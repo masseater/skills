@@ -13,6 +13,7 @@ The state it aims for is that the same random input is replayed from a seed, eve
 
 ## Rules
 
+- 費用を抑えるため、探索も判定もスクリプトに任せ、このスキルを動かすモデルは何も探索しない。ジョブのログの行を読み、振り分けるだけにする。Access 配下のサイトの実行も、コマンドを走らせてその行を読むだけにする。
 - Change nothing. Return findings as concrete fixes for the owner.
 - The run lives in `tools/monkey-test` of masseater.dev as the `daily` task of the workspace, so `daily.yml` runs it with the other daily jobs. It lists the targets by itself: the owner's published npm packages with a bin, the custom domains of the Cloudflare account that answer with a public HTML page, and the sites whose Access token it is given. Do not keep or pass a list of targets in this skill, because a fixed list goes stale the day an app is added.
 - Read the latest run of `daily.yml` in masseater.dev and its `monkey-test` job through the GitHub MCP tools; cloud sessions get 403 from the GitHub API directly. Collect each line of the form `monkey.finding <kind> <target> <detail>`. The last line `monkey.done seed=<n> findings=<n>` gives the seed; the same seed replays the same input. The job fails while any finding exists, so a red job is the signal and the lines are the content.
@@ -20,3 +21,4 @@ The state it aims for is that the same random input is replayed from a seed, eve
 - Route each finding like the rest of the daily audit. Tell the owning thread the kind, the target, the seed and the detail, and ask it to fix the cause; a finding on a published package goes to the thread that owns that package, and one on a site to the thread that owns the site. Do not ask anyone to silence a finding, to skip a page or to catch an error without handling it. Send findings with no owner together as one request for a single new thread.
 - A finding that disappears on a re-run with the same seed is still a finding, because the input was the same and the app is not deterministic; report it with that fact.
 - Report a check that could not run first: the `monkey-test` job missing or cancelled, an Access token that could not be obtained, or the install of a package that failed. A silent gap looks the same as a clean run.
+- 直したスレッドには、直す PR に再発防止を含めるよう頼む。機械で判定できるなら msch の検査か lint かテストにし、できないときだけスキルの規則に書く。種類ごとの手は references/finding-kinds.md にあり、見つかった不具合が表に無い種類なら、直す PR でその表に足す。
