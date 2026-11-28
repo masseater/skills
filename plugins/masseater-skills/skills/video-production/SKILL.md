@@ -9,6 +9,7 @@ description: 解説・紹介動画を、決まった構成の型と共通部品�
 - 見た目の型にする参照チャンネルと、それぞれの型の特徴は[`channel-styles`](references/channel-styles.md)に書いてある。
 - 動画を置くリポジトリ、コマンド、素材の取り先は[`masseater-dev`](references/masseater-dev.md)を読む。
 - 登場人物の役、口調、知っていることは[`cast`](references/cast.md)に書いてある。
+- ショートで伝えることと、長尺やドキュメントに回すことは[`short-format`](references/short-format.md)に書いてある。
 
 ## なぜこのスキルが必要で、どのような状態を目指すべきか
 
