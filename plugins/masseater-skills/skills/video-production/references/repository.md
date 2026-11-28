@@ -1,6 +1,8 @@
-# masseater.devでの置き場所とコマンド
+# 置き場所とコマンド
 
-- 動画は[`apps/videos`](github:masseater/masseater.dev/apps/videos)の`src/pages/<名前>/`に1本1フォルダで置く。台詞は`script.ts`、カットごとの絵は`video.tsx`の`draw`。
+- 動画のコードは、リポジトリID 1475841295 の非公開リポジトリに置く。デプロイもCIもしないので、masseater.devの検査やgitのフックは無い。`vp install`で入り、mainに直接pushしてよい。masseater.devには動画を置かない。
+
+- 動画は`apps/videos`の`src/pages/<名前>/`に1本1フォルダで置く。台詞は`script.ts`、カットごとの絵は`video.tsx`の`draw`。
 - 共通部品と`look`の層、尺の計算、字幕、立ち絵、検査は`libs/video-kit`にある。部品の使い方はそのREADMEを読む。素材のURLとキャッシュのパスは`apps/videos/src/shared/config/stock.ts`に並べる。
 - 書体はfontsourceのNoto Sans JP（300、500、700、900）とIBM Plex Monoを`libs/video-kit/src/app/video.css`で読み込む。
 - コマンドは`apps/videos`で`node bin/videos.ts <new|make|check|voice|assets|review|render> <名前>`を実行する。
@@ -14,7 +16,7 @@
 - TikTokに無いチャンネルは、HTMLの`ytInitialData`からショートのIDを読み、`https://i.ytimg.com/vi/<ID>/oardefault.jpg`と`maxres1.jpg`〜`maxres3.jpg`を画面として使う。
 - 落とした動画とそこから取った画面はスクラッチパッドだけに置き、リポジトリに入れない。
 - Remotionが自分でChromeを落とせない環境では、`REMOTION_BROWSER_EXECUTABLE`に手元のChrome Headless Shellを渡す。
-- 既定のBGMはきりん「探偵と助手の作戦会議」ループ用（[BOOTH](https://booth.pm/ja/items/8744266)、無料版と有料版は同じ）。利用規約は商用・YouTubeを含め用途を問わず可、クレジット不要（動画には`BGM:きりん`と載せる）で、音源の二次配布、大きな加工やリミックス、1曲を長時間ループさせた動画、AIの学習を禁じる。BOOTHはログインしないと落とせないので、持ち主が落としたファイルをプロジェクトファイルの`videos/bgm/`に置き、URLでなくそのファイルから読む。
+- 既定のBGMはきりん「探偵と助手の作戦会議」ループ用（[BOOTH](https://booth.pm/ja/items/8744266)、無料版と有料版は同じ）。利用規約は商用・YouTubeを含め用途を問わず可、クレジット不要（動画には`BGM:きりん`と載せる）で、音源の二次配布、大きな加工やリミックス、1曲を長時間ループさせた動画、AIの学習を禁じる。BOOTHはログインしないと落とせないので、持ち主が落としたファイルを非公開リポジトリの`apps/videos/public/assets/bgm/`にコミットし、URLでなくそのファイルから読む。拍は98BPM、最初の拍は0.07秒（`BGM_BEAT`）。
 - 以前の既定はしゃろう「Anyone in 2025?」ループ版（148BPM、最初の拍は0.395秒）。[利用条件](https://dl.tracks.co.jp/l?m=77c53d)は商用可・クレジット任意で、Content IDへの登録と音源の再配布を禁じる。
 - ほかのBGMの取り先の例：[甘茶の音楽工房](https://amachamusic.chagasi.com/terms.html)（クレジット任意、Content ID登録禁止）。
 - 効果音は[効果音ラボ](https://soundeffect-lab.info/agreement/)（クレジット任意、再配布不可、効果音が主役の動画は不可）の素材を`libs/video-kit/src/shared/config/sfx.ts`に並べている。直リンクを断るので、`make`と`assets`は一覧ページをChromiumで開いてダウンロードのリンクを押す。Chromiumは`BROWSER_EXECUTABLE`で渡せる。

@@ -1,6 +1,6 @@
 # 参照チャンネルの型
 
-masseater.devの`apps/videos/src/pages/pnpm-<型>/`に、各型でpnpmを紹介した動画がある。`blend`の手本は`pnpm-blend`。新しい動画は近い型のフォルダを写して始める。
+動画のリポジトリの`apps/videos/src/pages/pnpm-<型>/`に、各型でpnpmを紹介した動画がある。`blend`の手本は`pnpm-blend`。新しい動画は近い型のフォルダを写して始める。
 
 | 型 | チャンネル | 字幕 | 題名と背景 | 立ち絵と素材 |
 | --- | --- | --- | --- | --- |
