@@ -8,6 +8,8 @@ Effect、TanStack Start、および Elysia のアプリでは、[`@r_masseater/w
 
 Alchemy スタックでは、プロバイダーに `withWorkersTracing({ destinations })` を渡し、これにより Issues も有効になる。各 Worker に `observability` と互換性日を記述してはならない。後から追加された Worker は、誰も忘れずにトレースされる。すべての Effect を `run` または `runner` で実行し、そこから `Elysia` をインポートする。トレースをスキップするコードがリントに失敗するよう、oxlint プリセットを追加しておく。
 
+ブラウザのスパンとログ（Web Vitals やクリックなど）は、OpenTelemetry Browser SDK の OTLP JSON エクスポーターでアプリ自身の Worker に送る。Worker では workers-tracing の `browserSpans` と `browserLogs` で受け取り、Workers Logs に書き込む。受け取るルートはトレースしない。トレースすると、送信のたびに新しいテレメトリが生まれる。Workers のトレースはリモートの親を受け付けないので、ブラウザのトレースとは Worker のリクエストスパンの `http.request.header.traceparent` 属性で結び付ける。
+
 CI でスパンを確認するには、アカウントごとに一度だけ `traceSink` をデプロイする。その後、デプロイのたびに `workers-traces --request <url> --expect <span> --wait <seconds>` を実行する。到達しなくなったスパンは、デプロイジョブに失敗する。
 
 トレースとログを [export destinations](https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data) 経由で OTLP バックエンドに送信する。ダッシュボードのシグナルごとに 1 つの宛先を作成し、Worker の設定で名前を付ける。エクスポートには有料の Workers プランが必要であり、メトリクスはまだエクスポートできない。ダッシュボードにコピーを残さずに送信するには、`persist: false` を設定する。
