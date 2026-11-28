@@ -14,6 +14,7 @@
 - TikTokに無いチャンネルは、HTMLの`ytInitialData`からショートのIDを読み、`https://i.ytimg.com/vi/<ID>/oardefault.jpg`と`maxres1.jpg`〜`maxres3.jpg`を画面として使う。
 - 落とした動画とそこから取った画面はスクラッチパッドだけに置き、リポジトリに入れない。
 - Remotionが自分でChromeを落とせない環境では、`REMOTION_BROWSER_EXECUTABLE`に手元のChrome Headless Shellを渡す。
-- 既定のBGMは`src/shared/config/stock.ts`の`BGM`（しゃろう「Anyone in 2025?」ループ版、148BPM、最初の拍は0.395秒、`BGM_BEAT`）。[利用条件](https://dl.tracks.co.jp/l?m=77c53d)は商用可・クレジット任意で、Content IDへの登録と音源の再配布を禁じる。配布ページで利用条件に同意してから落とす形なので、`bgm`に`page`を書くと`make`がChromiumで同意して落とす。持ち主は2026-11-27にこの利用条件への同意を認めた。
+- 既定のBGMはきりん「探偵と助手の作戦会議」ループ用（[BOOTH](https://booth.pm/ja/items/8744266)、無料版と有料版は同じ）。利用規約は商用・YouTubeを含め用途を問わず可、クレジット不要（動画には`BGM:きりん`と載せる）で、音源の二次配布、大きな加工やリミックス、1曲を長時間ループさせた動画、AIの学習を禁じる。BOOTHはログインしないと落とせないので、持ち主が落としたファイルをプロジェクトファイルの`videos/bgm/`に置き、URLでなくそのファイルから読む。
+- 以前の既定はしゃろう「Anyone in 2025?」ループ版（148BPM、最初の拍は0.395秒）。[利用条件](https://dl.tracks.co.jp/l?m=77c53d)は商用可・クレジット任意で、Content IDへの登録と音源の再配布を禁じる。
 - ほかのBGMの取り先の例：[甘茶の音楽工房](https://amachamusic.chagasi.com/terms.html)（クレジット任意、Content ID登録禁止）。
 - 効果音は[効果音ラボ](https://soundeffect-lab.info/agreement/)（クレジット任意、再配布不可、効果音が主役の動画は不可）の素材を`libs/video-kit/src/shared/config/sfx.ts`に並べている。直リンクを断るので、`make`と`assets`は一覧ページをChromiumで開いてダウンロードのリンクを押す。Chromiumは`BROWSER_EXECUTABLE`で渡せる。
