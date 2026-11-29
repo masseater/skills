@@ -223,7 +223,7 @@ importers:
         version: 21.2.4
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.78.0(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.16.0(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.6)(fflate@0.8.3)(redis@6.3.1)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.78.0(0b7c0c9e5aa46fe85c4a672a7485be98)
       fallow:
         specifier: 'catalog:'
         version: 3.48.0
@@ -1405,12 +1405,6 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/node-main@0.1.0':
-    resolution: {integrity: sha512-hgfu+lsFDlGY3MuSU+woiXo4d7osQCRh2khIxb3KiU7gLsSPEMjcbAtfTH2RgRAdhXy3Gz3Ik/UEC3mWO3tzLQ==}
-    engines: {node: '>=26.13.1'}
-    peerDependencies:
-      effect: ^4.1.0
-
   '@r_masseater/node-main@0.2.1':
     resolution: {integrity: sha512-AmJJNyasr1XB5EnNFXEZCrsa4ZEdGwtIxBBtCR6uxf7Dm+yr8ZlyTZVLM3YO3MAt3dR/Vttu04OoUrZZYJOF2A==}
     engines: {node: '>=26.13.1'}
@@ -1447,17 +1441,18 @@ packages:
       minimatch:
         optional: true
 
-  '@r_masseater/vite-plus-adopt@0.16.0':
-    resolution: {integrity: sha512-WRFUBmC27jbidtKsoHIUftfdlSBcKApRuAIh5ljll7zf1HXLuUs35z4jmfM7jaPaZ4dh6lixwn5Q7PKkX3hVqg==}
+  '@r_masseater/vite-plus-adopt@0.20.2':
+    resolution: {integrity: sha512-UT6rDVEO4BeT/98MwR+lLQJpWejgY8wHj8u/oeSw7kKBdWuRZZ5yZ82soOPQUAcO8QM5oOAa7ly3pPFYO0xV6w==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
       '@andrewbranch/untar.js': '>=1.0.4'
       '@loaderkit/resolve': '>=1.0.6'
+      '@r_masseater/h56m': '>=0.3.0'
       cjs-module-lexer: '>=2.3.0'
       effect: ^4.1.0
       fflate: '>=0.8.3'
-      typescript: '>=7.1.0-beta'
+      tsrs: '>=7.1.0-beta.tsrs5'
       validate-npm-package-name: '>=8.0.0'
       vite: '*'
       vite-plus: '>=1.8.0'
@@ -1470,7 +1465,7 @@ packages:
         optional: true
       fflate:
         optional: true
-      typescript:
+      tsrs:
         optional: true
       validate-npm-package-name:
         optional: true
@@ -5358,7 +5353,7 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
 
-  '@r_masseater/msch@0.78.0(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.16.0(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.6)(fflate@0.8.3)(redis@6.3.1)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
+  '@r_masseater/msch@0.78.0(0b7c0c9e5aa46fe85c4a672a7485be98)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.3.1)
@@ -5378,7 +5373,7 @@ snapshots:
       '@r_masseater/oxlint-plugin-decision': 0.8.3(@effect/platform-node-shared@4.1.6(effect@4.1.6))(effect@4.1.6)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.6.3(effect@4.1.6)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja': 0.3.2(@r_masseater/y8@0.7.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(markdownlint@0.42.1)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(effect@4.1.6)(minimatch@11.0.9)
-      '@r_masseater/vite-plus-adopt': 0.16.0(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.6)(fflate@0.8.3)(redis@6.3.1)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
+      '@r_masseater/vite-plus-adopt': 0.20.2(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.6)(fflate@0.8.3)(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       '@r_masseater/wism': 0.4.4(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       '@r_masseater/y8': 0.7.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(markdownlint@0.42.1)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       '@shadcn/lint': 0.2.5(eslint@10.14.0(jiti@2.7.0))
@@ -5414,15 +5409,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@r_masseater/node-main@0.1.0(effect@4.1.6)(redis@6.3.1)':
-    dependencies:
-      '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.3.1)
-      effect: 4.1.6
-    transitivePeerDependencies:
-      - bufferutil
-      - redis
-      - utf-8-validate
-
   '@r_masseater/node-main@0.2.1(effect@4.1.6)(redis@6.3.1)':
     dependencies:
       '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.3.1)
@@ -5454,7 +5440,7 @@ snapshots:
     optionalDependencies:
       minimatch: 11.0.9
 
-  '@r_masseater/vite-plus-adopt@0.16.0(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.6)(fflate@0.8.3)(redis@6.3.1)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
+  '@r_masseater/vite-plus-adopt@0.20.2(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.6)(fflate@0.8.3)(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -5464,7 +5450,7 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@r_masseater/h56m': 0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.6)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
-      '@r_masseater/node-main': 0.1.0(effect@4.1.6)(redis@6.3.1)
+      '@r_masseater/node-main': 0.2.1(effect@4.1.6)(redis@6.3.1)
       '@textlint/config-loader': 16.1.3
       '@textlint/kernel': 16.1.3
       '@textlint/utils': 16.1.3
@@ -5480,11 +5466,13 @@ snapshots:
       '@loaderkit/resolve': 1.0.6
       cjs-module-lexer: 2.3.0
       fflate: 0.8.3
+      tsrs: 7.1.0-beta.tsrs5
       validate-npm-package-name: 8.0.0
     transitivePeerDependencies:
       - bufferutil
       - redis
       - supports-color
+      - typescript
       - utf-8-validate
 
   '@r_masseater/wism-linux-x64-gnu@0.4.4':
