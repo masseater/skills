@@ -11,6 +11,17 @@ type Entry = { title: string; source: string; children: Entry[] };
 type Summary = { title: string; groups: { title: string | null; entries: Entry[] }[] };
 type Flat = { entry: Entry; file: string; trail: string[] };
 
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+const SAFE_LINK = /^(?:https?:|mailto:|tel:|data:image\/(?:png|jpe?g|gif|webp|svg\+xml);)/i;
+
+function decodePath(encoded: string): string {
+  try {
+    return decodeURI(encoded);
+  } catch {
+    throw new Error(`${encoded} is not a valid link: it has a % that is not followed by two hex digits`);
+  }
+}
+
 const LINK_ITEM = /^(\s*)[-*+]\s+\[([^\]]+)\]\(([^)\s]+)\)\s*$/;
 
 export function parseSummary(text: string): Summary {
@@ -27,7 +38,7 @@ export function parseSummary(text: string): Summary {
     const item = LINK_ITEM.exec(line);
     if (item === null) continue;
     const indent = item[1]?.length ?? 0;
-    const entry: Entry = { title: plainText(item[2] ?? ""), source: decodeURI(item[3] ?? ""), children: [] };
+    const entry: Entry = { title: plainText(item[2] ?? ""), source: decodePath(item[3] ?? ""), children: [] };
     while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) stack.pop();
     const parent = stack.at(-1);
     if (parent !== undefined) parent.entry.children.push(entry);
@@ -120,15 +131,24 @@ export function build(sourceDir: string): Built {
     const ctx: Context = {
       slug: slugger(),
       resolve: (href) => {
-        if (/^[a-z][a-z0-9+.-]*:|^#|^\//i.test(href)) return href;
+        if (SCHEME.test(href)) {
+          if (!SAFE_LINK.test(href)) {
+            throw new Error(`${page.entry.source} links ${href}; only http, https, mailto, tel and image data links are allowed`);
+          }
+          return href;
+        }
+        if (/^#|^\//.test(href)) return href;
         const [target = "", hash] = href.split("#");
         if (!/\.md$/i.test(target)) {
           const asset = path.posix.normalize(path.posix.join(here, target));
+          if (asset === ".." || asset.startsWith("../")) {
+            throw new Error(`${page.entry.source} links ${target}, which is outside the document folder`);
+          }
           const published = `assets/${asset.replace(/[\\/]+/g, "-").replace(/^\.+-?/, "")}`;
           assets.set(published, path.join(sourceDir, asset));
           return published;
         }
-        const file = bySource.get(path.posix.normalize(path.posix.join(here, decodeURI(target))));
+        const file = bySource.get(path.posix.normalize(path.posix.join(here, decodePath(target))));
         if (file === undefined) throw new Error(`${page.entry.source} links ${target}, which SUMMARY.md does not list`);
         return hash === undefined ? file : `${file}#${hash}`;
       },

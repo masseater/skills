@@ -72,6 +72,37 @@ describe("build", () => {
     expect(() => build(source)).toThrow("b.md, which SUMMARY.md does not list");
   });
 
+  it.each([
+    "[x](javascript:alert(1))",
+    "[x](JavaScript:alert(1))",
+    "[x](vbscript:msgbox)",
+    "[x](data:text/html;base64,PHNjcmlwdD4=)",
+    "![x](javascript:alert(1))",
+  ])("refuses a link whose scheme can run script: %s", (link) => {
+    const source = write({ "SUMMARY.md": "* [A](a.md)\n", "a.md": `${link}\n` });
+    expect(() => build(source)).toThrow("only http, https, mailto, tel and image data links");
+  });
+
+  it.each([
+    "[x](https://example.com/a)",
+    "[x](mailto:a@example.com)",
+    "[x](tel:+8100000000)",
+    "![x](data:image/png;base64,AAAA)",
+  ])("keeps a link with a safe scheme: %s", (link) => {
+    const source = write({ "SUMMARY.md": "* [A](a.md)\n", "a.md": `${link}\n` });
+    expect(() => build(source)).not.toThrow();
+  });
+
+  it("refuses an image outside the document folder instead of publishing the file", () => {
+    const source = write({ "SUMMARY.md": "* [A](a.md)\n", "a.md": "![x](../../../../etc/hostname)\n" });
+    expect(() => build(source)).toThrow("outside the document folder");
+  });
+
+  it("names a link with a broken percent escape instead of failing with URIError", () => {
+    const source = write({ "SUMMARY.md": "* [A](a.md)\n", "a.md": "[x](b%zz.md)\n" });
+    expect(() => build(source)).toThrow("not a valid link");
+  });
+
   it("reads nesting from indentation", () => {
     const summary = parseSummary("# T\n\n* [A](a.md)\n  * [B](b.md)\n* [C](c.md)\n");
     expect(summary.groups[0]?.entries.map((entry) => [entry.title, entry.children.length])).toEqual([
