@@ -31,3 +31,5 @@ skills:
     - .claude/skills
 minimumReleaseAgeExclude:
   - "@r_masseater/*"
+  - effect
+  - "@effect/*"
