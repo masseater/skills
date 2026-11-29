@@ -7,6 +7,6 @@ effort: high
 
 # audit-deep
 
-Skill ツールで `masseater-skills:integrated-audit` を呼び、その手順に従って統合監査を行う。
+統合監査（`masseater-skills:integrated-audit`）を行う。
 
 追加の指示: $ARGUMENTS

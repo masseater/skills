@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 # compose
 
-Skill ツールで `masseater-skills:compose-music` を呼び、その手順に従って曲やパートを作る。
+曲やパートを作る（`masseater-skills:compose-music`）。
 
 作りたいもの: $ARGUMENTS

@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 # figure
 
-Skill ツールで `cogload:infographic` を呼び、その手順に従って図を描く。
+説明に使う図を描く（`cogload:infographic`）。
 
 図にしたい内容: $ARGUMENTS

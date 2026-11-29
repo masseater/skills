@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # weekly
 
-Skill ツールで `masseater-skills:weekly-review` を呼び、その手順に従って週次の記録を書く。
+週次の振り返りを記録する（`masseater-skills:weekly-review`）。週が渡されなければ、直前に終わった週にする。
 
 対象の週: $ARGUMENTS
-
-週が渡されなかったときは、直前に終わった週（月曜から日曜、JST）を対象にする。

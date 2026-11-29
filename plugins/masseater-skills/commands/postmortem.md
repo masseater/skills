@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 # postmortem
 
-Skill ツールで `masseater-skills:measure-postmortem` を呼び、その手順に従って PR を振り返る。
+次の PR が、事前の計測で防げた、または見つけられたかを振り返る（`masseater-skills:measure-postmortem`）。
 
 対象の PR: $ARGUMENTS

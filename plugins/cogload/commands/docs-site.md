@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 # docs-site
 
-Skill ツールで `cogload:gitbook-pages` を呼び、その手順に従って資料を GitBook 風の複数ページの HTML にする。
+資料を GitBook 風の複数ページの HTML にする（`cogload:gitbook-pages`）。
 
 資料: $ARGUMENTS

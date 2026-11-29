@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 # npm-auth
 
-Skill ツールで `masseater-skills:npm-web-auth` を呼び、その手順に従って npm の書き込みを通す。
+npm の書き込みを、持ち主の 2FA 承認リンクで通す（`masseater-skills:npm-web-auth`）。
 
 操作: $ARGUMENTS
