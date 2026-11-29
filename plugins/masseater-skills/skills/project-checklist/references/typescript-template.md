@@ -29,7 +29,7 @@
 
 ## 4. 型は `@effect/tsgo` でチェックされる
 
-- はじめに：`catalog:stack` の `@effect/tsgo` が存在し、すべてのパッケージの tsconfig が `tsconfig.base.json` を `extends` しており、各アプリの `prepare` が `effect-tsgo patch --typescript --oxlint` を実行する。
+- はじめに：`catalog:stack` の `@effect/tsgo` が存在し、すべてのパッケージの tsconfig が `tsconfig.base.json` を `extends` しており、各アプリの `prepare` が `effect-tsgo patch --typescript --oxlint --tsrs` を実行する。
 - 機能：`vite.config.ts` の `vp check` で `typeAware: true` および `typeCheck: true` が有効になっており、`@effect/tsgo/oxlint-presets` のエフェクトルールが読み込まれ、`tsconfig.base.json` の `strict`、`exactOptionalPropertyTypes`、および `noUncheckedIndexedAccess` が引き続き有効である。
 - 古い構造：カスタムのルーズな tsconfig が継承を置き換えていないか、プリセットの読み込みが削除されていないか、および prepare 内のパッチが削除されていないかを確認する。
 
