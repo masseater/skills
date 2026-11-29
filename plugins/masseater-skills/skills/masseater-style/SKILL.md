@@ -84,15 +84,16 @@ description: masseaterのリポジトリで作業する際のエントリーポ�
 - 日次監査（全リポジトリの日次点検）を行う際：`daily-check`。`daily-check` は次のスキルをこの順に読み込んで実行する：`check-cloudflare-cost`、`check-ci-duration`、`check-upstream-exits`、`check-upstream-updates`、`check-similar-code`、`cross-repo-similar-code`、`check-repeated-corrections`、`check-repo-conventions`、`check-skill-rules`、`check-private-terms`、`check-monkey-test`、`adopt-library-features`。`check-` で始まるスキルと `cross-repo-similar-code` は何も変更せず、`adopt-library-features` だけがコードを変更する。`check-similar-code` と `check-repeated-corrections` は `repo-conventions` の usecases/sweep-repeated-corrections.md の手順に従う。`check-cloudflare-cost` は `cloudflare-caution` に従う。`check-upstream-updates` は、自前で作り直したものの元が最後の判断のあとに新しい版を出していないかを、日次の msch-upstream の結果から読む。`check-repo-conventions` はコードと構造を規約と比べて違反から検査を提案し、`check-skill-rules` はスキルの文から機械的に判定できるルールを探し、msch の検査に移してその文を削るよう依頼する。`check-private-terms` は、非公開のリポジトリにある語の一覧で、持ち主の非公開の所属や活動が公開リポジトリに書かれていないかを走査する。`check-monkey-test` は、masseater.dev の monkey-test ジョブが種から再現できるランダム入力で見つけた、公開 CLI のクラッシュや画面の未捕捉エラーを読み、CI から届かない Access 配下のサイトを自分で走らせる。スキル全体の書き直しはしない。`adopt-library-features` は `integrate` に従って導入する。
 - masseater.dev か ecosystems の main の verify が失敗したと CI から依頼が届いた際：`fix-red-main`。赤の原因を直す PR を失敗ごとに 1 つだけ出す。
 - プロジェクトのスレッドを横断して、作業の質、部分最適、スレッド間の矛盾を見直す統合監査を行う際：`integrated-audit`。日次監査のレポートに未判断の上流の更新があれば、`decide-upstream-update` で取り込む・見送る・方針を変えるのどれかを判断する。
-- 毎日の振り返り（スケジュールされたタスク）が動いた際、持ち主に振り返りを頼まれた際：`retrospective`。同じ問題が 2 回以上起きたものと持ち主が言い直したことを洗い出し、再発を防ぐ対策を 1 つずつコーディネーターに渡す。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
-- 毎日の仕組みのシンプル化（スケジュールされたタスク）が動いた際、持ち主に仕組みの整理を頼まれた際：`simplify-mechanisms`。スキル、msch の検査、定期タスク、フック、ワークフロー、ツールのうち、守っているものを失わずに消す・まとめる・単純にできるものを見つける。再発を防ぐために足された対策も対象にする。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
+- 毎日の振り返り（スケジュールされたタスク）が動いた際、持ち主に振り返りを頼まれた際：`retrospective`。同じ問題が 2 回以上起きたものと持ち主が言い直したことを洗い出し、再発を防ぐ対策を 1 つずつコーディネーターに渡す。スケジュールされたタスクの指示文は `scheduled-task-prompt` の型で書く。
+- 毎日の仕組みのシンプル化（スケジュールされたタスク）が動いた際、持ち主に仕組みの整理を頼まれた際：`simplify-mechanisms`。スキル、msch の検査、定期タスク、フック、ワークフロー、ツールのうち、守っているものを失わずに消す・まとめる・単純にできるものを見つける。再発を防ぐために足された対策も対象にする。スケジュールされたタスクの指示文は `scheduled-task-prompt` の型で書く。
 - 30 分おきの定期のアイドルスレッド点検が動いた際：`push-idle-threads`。未 resolve のスレッドを全ページ読み、止まっているものに続けるか終えるかを促し、終わったものを resolve まで追う。
+- 依頼の受け取り口のスケジュールされたタスク「外部からの依頼を受け取る」が動いた際、またはそのタスクを作る・作り直す際：`take-external-requests`。受け取り口は Haiku で動き、依頼の本文を解釈せずにそのままコーディネーターに渡す。
 - 曲やパートを作る際、既存曲をリファレンスとして分析する際、作ったものが意図どおりか音を聴かずに確かめる際：`compose-music`。持ち主に残す範囲は `human-judgment-line` に従う。DAW が LUNA（UA の DAW）なら、LUNA の中の操作は `luna-music` と UA 公式プラグイン ua-luna-builder のスキルに従う。
 - LUNA につなぐ際、LUNA のセッションにトラックやノートを置く際、ステムを書き出す際：`luna-music`。クラウドから SSH で持ち主の PC につなぐ。SDK の基本は UA 公式プラグイン ua-luna-builder のスキルに従う。
 - 成果物の一部を持ち主の判断に回そうとする際、AI で機械化するのが難しい部分に気づいた際、新しいモデルが出て持ち主に任せる範囲を減らせるか確かめる際：`human-judgment-line`。持ち主に回してよいのは合意した一覧の項目だけで、それ以外は AI が自分で評価する。
 - npm に新しい名前を出す際、Trusted Publisher を登録し直す際、古い版を deprecate する際、npm の承認リンクが届かない際：`npm-web-auth`。クラウドのセッションから持ち主の 2FA 承認を通す。公開そのものは `publish.yml` が行い、承認は要らない。
 - 新しい claude.ai Project を作った際、Project 間でメモを引き継げるように設定する際、NDA 案件の Project を作る際：`setup-project`。Instructions を型どおりに作り、watashi に最初の project-overview を書く。
-- 前の週に何をしたかを週次の記録として残す際：`weekly-review`。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
-- 定期のメモリ整理タスクが動いた際、持ち主にプロジェクトのメモリの整理を頼まれた際：`memory-tidy`。MEMORY.md とノートを短くまとめ直す。持ち主が述べた決まりとその理由は削らない。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
-- 毎日の marketplace 導入の確認（スケジュールされたタスク）が動いたとき、またはスキルのプラグインをセットアップスクリプトで入れる回避策を外せるか持ち主に聞かれたとき：`marketplace-install-check`。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
-- 毎日のメドレー新着の取り込み（スケジュールされたタスク）が動いたとき、または持ち主にメドDB へ新着のメドレーを追加するよう頼まれたとき：`import-new-medleys`。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
+- 前の週に何をしたかを週次の記録として残す際：`weekly-review`。スケジュールされたタスクの指示文は `scheduled-task-prompt` の型で書く。
+- 定期のメモリ整理タスクが動いた際、持ち主にプロジェクトのメモリの整理を頼まれた際：`memory-tidy`。MEMORY.md とノートを短くまとめ直す。持ち主が述べた決まりとその理由は削らない。スケジュールされたタスクの指示文は `scheduled-task-prompt` の型で書く。
+- 毎日の marketplace 導入の確認（スケジュールされたタスク）が動いたとき、またはスキルのプラグインをセットアップスクリプトで入れる回避策を外せるか持ち主に聞かれたとき：`marketplace-install-check`。スケジュールされたタスクの指示文は `scheduled-task-prompt` の型で書く。
+- 毎日のメドレー新着の取り込み（スケジュールされたタスク）が動いたとき、または持ち主にメドDB へ新着のメドレーを追加するよう頼まれたとき：`import-new-medleys`。スケジュールされたタスクの指示文は `scheduled-task-prompt` の型で書く。

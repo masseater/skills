@@ -34,4 +34,4 @@ monkey-test が出す finding の種類ごとに、同じ不具合が二度と�
 
 不正な引数（型違い、必須の欠落、未知の項目、長い文字列、制御文字）に対し、サーバーが内部エラーで返す（server-error）、接続を切る（crash）、30 秒返さない（hang）。引数の検証は入力スキーマに任せ、検証で弾いた結果はエラー結果で返す。直すときは、スキーマを通った後の処理の例外を共通の部品でエラー結果に変える。
 
-走らせられるのは `readOnlyHint` が真のツールだけで、書き込むツールには呼び出さない。持ち主専用の MCP サーバー（sundries、twilog、watashi、mirucord）は、持ち主がログイン済みのポータルを通して走らせる（[portal-run.md](portal-run.md)）。トークンを出す手を持ち主に頼まない。アクセストークンの無いホストを直接つなぐ経路で走らせると `monkey.skip mcp <host> no access token` の行が出て飛ばされるので、その MCP サーバーはポータルの経路で走らせ直す。
+走らせられるのは `readOnlyHint` が真のツールだけで、書き込むツールには呼び出さない。持ち主専用の MCP サーバー（sundries、holon、twilog、watashi、mirucord）は、持ち主がログイン済みのポータルを通して走らせる（[portal-run.md](portal-run.md)）。トークンを出す手を持ち主に頼まない。アクセストークンの無いホストを直接つなぐ経路で走らせると `monkey.skip mcp <host> no access token` の行が出て飛ばされるので、その MCP サーバーはポータルの経路で走らせ直す。

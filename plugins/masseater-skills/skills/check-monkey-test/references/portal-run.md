@@ -1,6 +1,6 @@
 # ポータル経由で MCP を走らせる
 
-Access 配下や独自の OAuth を持つ MCP サーバー（sundries、twilog、watashi、mirucord）は、持ち主がすでにログインしているポータル（`masseater-mcp`）の `portal_codemode_execute` から呼べる。ポータルは上流の入力検証をそのまま通すので、型違い・長い文字列・制御文字といった乱数入力もそのまま上流に届く。持ち主に別のログインや、トークンを出す操作を頼まない。
+Access 配下や独自の OAuth を持つ MCP サーバー（sundries、holon、twilog、watashi、mirucord）は、持ち主がすでにログインしているポータル（`masseater-mcp`）の `portal_codemode_execute` から呼べる。ポータルは上流の入力検証をそのまま通すので、型違い・長い文字列・制御文字といった乱数入力もそのまま上流に届く。持ち主に別のログインや、トークンを出す操作を頼まない。
 
 入力の生成と判定は monkey-test の TypeScript が持ち、ポータルの中では呼び出して結果の種類を返すだけにする。生成と判定をここに書き写さない。
 
@@ -10,7 +10,7 @@ Access 配下や独自の OAuth を持つ MCP サーバー（sundries、twilog�
 2. `tools/monkey-test` で計画を出す。同じシードは同じ計画になる。
 
    ```sh
-   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server sundries --portal-server twilog --seed <n> > <計画のファイル>
+   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server sundries --portal-server holon --portal-server twilog --seed <n> > <計画のファイル>
    ```
 
 3. `portal_codemode_execute` に次のコードを渡す。`__PLAN__` を計画のファイルの中身（JSON の配列）に置き換える。コードは結果の種類だけを返し、トークンなどの値は返さない。
@@ -54,7 +54,7 @@ Access 配下や独自の OAuth を持つ MCP サーバー（sundries、twilog�
 4. 返ってきた配列を結果のファイルに書き、同じ引数に `--portal-outcomes <結果のファイル>` を足して判定する。
 
    ```sh
-   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server sundries --portal-server twilog --seed <n> --portal-outcomes <結果のファイル>
+   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server sundries --portal-server holon --portal-server twilog --seed <n> --portal-outcomes <結果のファイル>
    ```
 
    行は `monkey.finding mcp-... portal <ツール> <ラベル>: <詳細>` の形で出る。
