@@ -1,12 +1,11 @@
 ---
-name: display
+name: display-mode
 description: 日本語表示モードを切り替える。オンの間、Claude は英語で書き、hook がローカルの PLaMo 3 Translate で訳した日本語を画面と AskUserQuestion などのツールの入力に出す。transcript と Claude の文脈は英語のまま残る。
 argument-hint: "[on|off|reset|status]"
-disable-model-invocation: true
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/plamo-ja.ts *)
 ---
 
-# display
+# display-mode
 
 引数: `$ARGUMENTS`（空なら `on`）
 

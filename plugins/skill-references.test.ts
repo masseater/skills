@@ -55,11 +55,27 @@ describe("skill references", () => {
   });
 });
 
-const entries = skills.map((skill) => {
-  const text = readFileSync(path.join(skillsRoot(skill), skill, "SKILL.md"), "utf8");
-  const plugin = path.basename(path.dirname(skillsRoot(skill)));
-  return { skill, plugin, text, frontmatter: /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "" };
-});
+const pluginSkillRoots = [
+  path.resolve(import.meta.dirname, "art-workflow", "skills"),
+  path.resolve(import.meta.dirname, "cogload", "skills"),
+  path.resolve(import.meta.dirname, "cross-similar-code", "skills"),
+  path.resolve(import.meta.dirname, "masseater-skills", "skills"),
+  path.resolve(import.meta.dirname, "oneshot-prompts", "skills"),
+  path.resolve(import.meta.dirname, "plamo-ja", "skills"),
+];
+const entries = pluginSkillRoots.flatMap((root) =>
+  readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(path.join(root, entry.name, "SKILL.md")))
+    .map((entry) => {
+      const text = readFileSync(path.join(root, entry.name, "SKILL.md"), "utf8");
+      return {
+        skill: entry.name,
+        plugin: path.basename(path.dirname(root)),
+        text,
+        frontmatter: /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "",
+      };
+    }),
+);
 const qualifiedSkills = new Set(entries.map(({ plugin, skill }) => `${plugin}:${skill}`));
 
 describe.each(entries)("skill $plugin:$skill", ({ skill, text, frontmatter }) => {

@@ -14,11 +14,11 @@
 ## スキル
 
 - `search`: プロンプトを検索し、見つけたものをそのままコピーできる形で見せる。実行はしない
-- `execute`: ユーザーだけが呼べる。選んだモデル（haiku、sonnet、opus、fable、mythos）で `claude -p` にプロンプトを流す
+- `do-execute`: ユーザーだけが呼べる入口。本体は `run-prompt` で、選んだモデル（haiku、sonnet、opus、fable、mythos）で `claude -p` にプロンプトを流す
 
 ## 実行結果
 
-`results/` の下に、`execute` で実行した結果を置く。パスは `prompts/` の下のプロンプトの ID と同じで、その下に実行条件とモデルごとの JSON がある。
+`results/` の下に、`run-prompt` で実行した結果を置く。パスは `prompts/` の下のプロンプトの ID と同じで、その下に実行条件とモデルごとの JSON がある。
 
 ```text
 results/<ID>/
@@ -34,4 +34,4 @@ results/<ID>/
 
 ## インストール
 
-`/plugin install oneshot-prompts@masseater` でインストールする。`/oneshot-prompts:search ECサイト` のように検索し、`/oneshot-prompts:execute <id>` で実行する。
+`/plugin install oneshot-prompts@masseater` でインストールする。`/oneshot-prompts:search ECサイト` のように検索し、`/oneshot-prompts:do-execute <id>` で実行する。
