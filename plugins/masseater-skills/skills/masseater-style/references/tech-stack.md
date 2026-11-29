@@ -4,6 +4,23 @@
 
 完成形とは、物事が向かう先のことだ。モノレポへの集約やルート設定ファイルの削除といった移行は、要請があった際に実施される。それまでは、各リポジトリの現行ルールに従うこと。
 
+## 現在のスタック
+
+2026-11-29に確認した。masseaterはEffect、Cloudflare、VoidZeroと運命を共にする。すべてのレイヤーをこの3つに揃え、3つのどれにも無いものだけを、それ以外のツールで補う。正確な版はmasseater.devの`pnpm-workspace.yaml`の`catalogs`にあるので、ここには大きな系統だけを書く。
+
+- 言語：TypeScript 7とRust。
+- ランタイムとパッケージ：Node.js 26と、カタログを使うpnpm 12。
+- ツールチェーン：`vp`として動かすVite+ 1.x。Vite 8、Rolldown、Vitest 5、Oxlint、Oxfmt、Vite Taskが入っている。
+- 型検査：OxcプロジェクトによるTypeScript 7コンパイラのRust移植版`tsrs`。`@effect/tsgo`がEffectの言語サービスを足し、`oxlint-tsgolint`が型付きのlintルールを動かす。
+- 検査：リポジトリの検査はすべてmschに置く。fallowが未使用コードと類似コードを見つける。
+- コアライブラリ：Effect 4。スキーマ、RPC、SQL、設定、OpenTelemetry、`@effect/vitest`によるテストに使う。
+- UIとフルスタック：Effect UIをploverに載せ、Cloudflare Workersで動かす。TanStack StartとElysiaを使っているアプリはploverへ移し、そのあと`start-shell`を退役させる。
+- インフラ：Alchemy 2がCloudflareのリソースをEffectとして宣言する。秘密は`Config.Redacted`で読み、複数のアプリが使う秘密はCloudflare Secrets Storeに1つだけ置く。
+- アクセス：持ち主のいるアプリはすべてCloudflare Accessで守る。エージェントは、クレデンシャルブローカーを通して持ち主のログインで入る。
+- データ：D1とbetter-auth。ploverのアプリは`@effect/sql-d1`を使い、古いアプリはdrizzle-ormを使っている。
+- テスト：`vp test`で動かすVitest 5、`@vitest/browser-playwright`によるPlaywright、Workers向けのMiniflare、Rust向けの`cargo test`。
+- 計測：すべてのレイヤーでOpenTelemetryを使う。ploverと`workers-tracing`が、Workerとブラウザのトレースを自動で取る。
+
 ## 完成形の状態
 
 ### 「これが欲しい」と言うだけで構築されたもの
@@ -16,16 +33,16 @@
 
 ### 決定事項
 
-- 採用する言語はTypeScriptとRust。C#は使用しない。ただし、Unity内部で必要な場合に限り、クローズド例外として使用する。
+- 採用する言語はTypeScript 7とRust。C#は使用しない。ただし、Unity内部で必要な場合に限り、クローズド例外として使用する。
 - 音楽プラグインの形式はVST3に基づいている。Logic ProはAUしか読み込まないため、AUを同梱するかどうかは未定である。
 - 決済にはStripeのみを使用する。現時点ではライセンスサーバーを構築しない。
 - 配布対象はnpmとcrates.ioのみとする。その他が必要になった際に追加する。
 - 扱う3Dデータ形式はFBX、`.blend`、glTFである。その他が必要になった際に追加する。
 - PC向けのものは、Windows、macOS、Linuxで動作する。必要になった際に常駐プロセスを構築する。
 - Claudeは、claude.aiサービスの品質が良いため採用している。モデルは用途に応じて選択し、Claude以外のモデルも使用する。
-- UIはReactとTanStack Startで構築する。
-- 現在のD1、better-auth、drizzle-ormが、データベース、認証、ORMの標準となっている。
-- テストはTypeScriptではVitestとPlaywright、Rustでは`cargo test`を使用する。
+- UIはEffect UIとploverで構築する。TanStack StartとElysiaはスタックに含めず、まだ使っているアプリはploverへ移す。
+- D1とbetter-authが、データベースと認証の標準となっている。ploverのアプリは`@effect/sql-d1`を使い、古いアプリはdrizzle-ormを使っている。
+- TypeScriptのテストはVite+経由でVitestとPlaywrightを使い、Rustのテストは`cargo test`を使う。
 - ビジュアルチューニングに関するルールはまだない。
 - 計測データはCloudflareで管理している。
 - ドメインとDNSはCloudflareで管理している。Cloudflareからは取得できない`.jp`ドメインは、必要に応じて検討する。
@@ -34,7 +51,7 @@
 ### 個人利用限定、ベンダーロックインを歓迎
 
 - 汎用は求めない。自身のユースケースに特化し、他の環境向けのブランチや互換性は持たない。
-- Cloudflare、Claude、Vite+、GitHubへの依存を前提とする。SaaSへのロックインでも構わない。
+- Effect、Cloudflare、Claude、Vite+（VoidZero）、GitHubへの依存を前提とする。SaaSへのロックインでも構わない。
 - GitHubは公開リポジトリ向けに無料のActionsを提供しており、Claudeにはクラウド実行環境が付属している。この安さを活かす。
 
 ### 基本は大きなモノレポで開発する
@@ -58,7 +75,7 @@
 
 ### 借用するもの：言語仕様に準拠したコア、および適切に設計されたAPI
 
-- 言語仕様に準拠したコアを借用する。oxcのcrates、tsgo、rustc、rust-analyzer、`cargo metadata`がこれに該当する。
+- 言語仕様に準拠したコアを借用する。oxcのcrates、tsgoとそのRust移植版`tsrs`、rustc、rust-analyzer、`cargo metadata`がこれに該当する。
 - 他者が適切に設計したAPIを借用する。CloudflareやClaudeのAPI、およびVite Taskのキャッシュとリモートキャッシュがこれに該当する。
 
 コアは仕様が固定されており、不満を招く可能性は低い。再構築しても何も得られず、メンテナンスが増えるだけである。
@@ -100,3 +117,4 @@
 8. 次に、使いやすく手間がかからないReactとTanStack StartをUI用に維持し、計測データ、ドメイン、DNSをCloudflareに移行し、基本的にはユーザーからのリクエストを受け付けないこととした。現在のデータベース、認証、ORMが標準となり、テストについては、言語ごとに異なるフレームワークを使うのは煩雑なため、ユーザーは単一のエントリーポイントを望んでいた。ビジュアルチューニングにはまだルールがなく、最終的には自前で構築することになりそうだった。
 9. 2026-11-10にユーザーがPythonを完全に禁止した。コード、スクリプト、CI、検証、依存関係のどこにも記載せず、Blender内部の例外も削除された。Unity内部のみのC#用例外は残っている。
 10. 2026-11-15、ユーザーは自身のユースケースに合わせてライブラリを構築することを許可した。既存のものを再ビルドしたりラップしたりしないという方針は維持される。しかし、コードを汎用ライブラリの一般的な用途に適合させようとすることは効率を低下させ、本来の目的を損なうため、ユーザー自身のユースケースに合わせて設計されたライブラリを代わりに構築してもよい。
+11. 2026-11-29、ユーザーは、以前はTanStack StartとElysiaの組み合わせを書いていたが、基本はもうEffect、Cloudflare、VoidZeroと運命を共にする、と述べた。「現在のスタック」をこの3つを軸に書き直した。TanStack StartとElysiaは、まだploverへ移していないアプリにだけ残る。
