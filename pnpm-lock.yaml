@@ -190,8 +190,8 @@ catalogs:
       specifier: 21.2.4
       version: 21.2.4
     '@r_masseater/msch':
-      specifier: 0.86.0
-      version: 0.86.0
+      specifier: 0.86.1
+      version: 0.86.1
     fallow:
       specifier: 3.48.0
       version: 3.48.0
@@ -223,7 +223,7 @@ importers:
         version: 21.2.4
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.86.0(354fddcdafc55dc6455d04930725d0b9)
+        version: 0.86.1(354fddcdafc55dc6455d04930725d0b9)
       fallow:
         specifier: 'catalog:'
         version: 3.48.0
@@ -457,24 +457,11 @@ packages:
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
 
-  '@effect/platform-node-shared@4.1.6':
-    resolution: {integrity: sha512-RWKHX5TEZet2KC/NlBu5prBkZT30m6h8YTSWfJM0wIw0BNMkfEzCuH6N5HOw8mUudclWp5z1XTzsZ7xg0h+6Qw==}
-    engines: {node: '>=22.19.0'}
-    peerDependencies:
-      effect: ^4.1.6
-
   '@effect/platform-node-shared@4.1.7':
     resolution: {integrity: sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       effect: ^4.1.7
-
-  '@effect/platform-node@4.1.6':
-    resolution: {integrity: sha512-DNHzWIRARCCoK6Ez5MOqJ6H81e5FbQecH8GY41ftJGqATENUOVOLkT1iNgxBt6zPi36iF1EpraBen+MjKUqHpw==}
-    engines: {node: '>=22.19.0'}
-    peerDependencies:
-      effect: ^4.1.6
-      redis: '>=5.1.0 <7.0.0'
 
   '@effect/platform-node@4.1.7':
     resolution: {integrity: sha512-+hWmfkd5QtfeDKdCnyf+Vs/XK6lnNCfwXWMXWb6YOAyhAQC6qBvHNR5Tx6Lkk8l33eL8xAalHexXF64jL8ABiQ==}
@@ -1405,8 +1392,8 @@ packages:
       '@pnpm/workspace.workspace-manifest-writer':
         optional: true
 
-  '@r_masseater/msch@0.86.0':
-    resolution: {integrity: sha512-YJ3GMEfSzOR7tsJWPsBOjhuPexkmIRjIoUQNC1h1bX8YcVkCwog7/nxzigHNoUnUX8YDhcrWsez9n5o/rIfrTQ==}
+  '@r_masseater/msch@0.86.1':
+    resolution: {integrity: sha512-tNh6FYs9QshH6jCZhHgl7MgIE2r1xvtT+wIW8XIzQjH0K9WUx4LX67sXlqXzaebaR9ZVHiuWnEvqR9FzscOjyA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -4576,30 +4563,11 @@ snapshots:
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
-  '@effect/platform-node-shared@4.1.6(effect@4.1.7)':
-    dependencies:
-      '@types/ws': 8.18.2
-      effect: 4.1.7
-      ws: 8.23.0
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-
   '@effect/platform-node-shared@4.1.7(effect@4.1.7)':
     dependencies:
       '@types/ws': 8.18.2
       effect: 4.1.7
       ws: 8.23.0
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-
-  '@effect/platform-node@4.1.6(effect@4.1.7)(redis@6.3.1)':
-    dependencies:
-      '@effect/platform-node-shared': 4.1.6(effect@4.1.7)
-      effect: 4.1.7
-      redis: 6.3.1
-      undici: 8.13.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -5361,7 +5329,7 @@ snapshots:
 
   '@r_masseater/h56m@0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@effect/platform-node': 4.1.6(effect@4.1.7)(redis@6.3.1)
+      '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
       '@r_masseater/node-main': 0.2.1(effect@4.1.7)(redis@6.3.1)
       effect: 4.1.7
       vite-plus: 1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)
@@ -5385,7 +5353,7 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
 
-  '@r_masseater/msch@0.86.0(354fddcdafc55dc6455d04930725d0b9)':
+  '@r_masseater/msch@0.86.1(354fddcdafc55dc6455d04930725d0b9)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
