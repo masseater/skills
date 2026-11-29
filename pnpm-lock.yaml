@@ -190,8 +190,8 @@ catalogs:
       specifier: 21.2.4
       version: 21.2.4
     '@r_masseater/msch':
-      specifier: 0.86.1
-      version: 0.86.1
+      specifier: 0.87.2
+      version: 0.87.2
     fallow:
       specifier: 3.48.0
       version: 3.48.0
@@ -223,7 +223,7 @@ importers:
         version: 21.2.4
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.86.1(354fddcdafc55dc6455d04930725d0b9)
+        version: 0.87.2(354fddcdafc55dc6455d04930725d0b9)
       fallow:
         specifier: 'catalog:'
         version: 3.48.0
@@ -1367,8 +1367,8 @@ packages:
       vite:
         optional: true
 
-  '@r_masseater/kestrion@0.1.0':
-    resolution: {integrity: sha512-dWOHrPSTuRV7PLPnlTJjs45iOG0ahY7ihPaLqORCSCcBgnYXbkDUsz43k5BxOdUFUU7rcsNvWRMvDCFdQTqTnw==}
+  '@r_masseater/kestrion@0.1.1':
+    resolution: {integrity: sha512-/tfwpaD8TRgyj0WgIk7DYYS6sF/sEOpL0zW0WvNKdB/FcwFe8fy0QCoq7RRRlj1KL09ZE4PBxcxlScanDMvfDg==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@npmcli/package-json': '>=8.0.1'
@@ -1392,8 +1392,8 @@ packages:
       '@pnpm/workspace.workspace-manifest-writer':
         optional: true
 
-  '@r_masseater/msch@0.86.1':
-    resolution: {integrity: sha512-tNh6FYs9QshH6jCZhHgl7MgIE2r1xvtT+wIW8XIzQjH0K9WUx4LX67sXlqXzaebaR9ZVHiuWnEvqR9FzscOjyA==}
+  '@r_masseater/msch@0.87.2':
+    resolution: {integrity: sha512-Y5HYnX68CgZxNQJ9t0lPtvZB2KTc7yxsSeOoLfNdgwc87hrV+bV5omjaLNr2J740yxOCSnXJIXgy+qKKbqkR+g==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -5342,7 +5342,7 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@r_masseater/kestrion@0.1.0(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)':
+  '@r_masseater/kestrion@0.1.1(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
     optionalDependencies:
@@ -5353,7 +5353,7 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
 
-  '@r_masseater/msch@0.86.1(354fddcdafc55dc6455d04930725d0b9)':
+  '@r_masseater/msch@0.87.2(354fddcdafc55dc6455d04930725d0b9)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
@@ -5369,7 +5369,7 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
       '@r_masseater/fu4': 0.3.4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       '@r_masseater/h56m': 0.3.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
-      '@r_masseater/kestrion': 0.1.0(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)
+      '@r_masseater/kestrion': 0.1.1(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)
       '@r_masseater/oxlint-plugin-decision': 0.9.0(@effect/platform-node-shared@4.1.7(effect@4.1.7))(effect@4.1.7)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.6.4(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja': 0.3.2(@r_masseater/y8@0.7.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(markdownlint@0.42.1)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(effect@4.1.7)(minimatch@11.0.9)
