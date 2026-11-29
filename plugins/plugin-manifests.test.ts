@@ -162,9 +162,14 @@ describe("masseater-skills", () => {
     const details = claude(["plugin", "details", `masseater-skills@${marketplace.name}`]);
     expect(details.status, details.output).toBe(0);
 
+    const commandsRoot = path.join(pluginRoot, "commands");
+    const commands = (existsSync(commandsRoot) ? readdirSync(commandsRoot) : [])
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => f.slice(0, -".md".length));
     const skills = readdirSync(path.join(pluginRoot, "skills"), { withFileTypes: true })
       .filter((d) => d.isDirectory() && existsSync(path.join(pluginRoot, "skills", d.name, "SKILL.md")))
       .map((d) => d.name)
+      .concat(commands)
       .sort();
     const agentsRoot = path.join(pluginRoot, "agents");
     const agents = (existsSync(agentsRoot) ? readdirSync(agentsRoot) : [])

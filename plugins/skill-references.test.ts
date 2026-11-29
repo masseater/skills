@@ -53,3 +53,43 @@ describe("skill references", () => {
     expect(found).toEqual([]);
   });
 });
+
+const commandRoots = [
+  { plugin: "masseater-skills", dir: path.resolve(import.meta.dirname, "masseater-skills", "commands") },
+  { plugin: "cogload", dir: path.resolve(import.meta.dirname, "cogload", "commands") },
+];
+const qualifiedSkills = new Set(
+  [
+    ["masseater-skills", path.resolve(import.meta.dirname, "masseater-skills", "skills")],
+    ["cogload", path.resolve(import.meta.dirname, "cogload", "skills")],
+    ["cross-similar-code", path.resolve(import.meta.dirname, "cross-similar-code", "skills")],
+  ].flatMap(([plugin, root]) =>
+    readdirSync(root as string, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `${plugin}:${entry.name}`),
+  ),
+);
+const commands = commandRoots.flatMap(({ plugin, dir }) =>
+  readdirSync(dir)
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => ({ plugin, name: file.slice(0, -".md".length), text: readFileSync(path.join(dir, file), "utf8") })),
+);
+
+describe.each(commands)("command $plugin:$name", ({ plugin, name, text }) => {
+  const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
+
+  it("has a description and is only called by the owner", () => {
+    expect(frontmatter).toMatch(/^description: \S/m);
+    expect(frontmatter).toMatch(/^disable-model-invocation: true$/m);
+  });
+
+  it("does not share its name with a skill of its plugin, because the skill would hide it", () => {
+    expect(qualifiedSkills.has(`${plugin}:${name}`)).toBe(false);
+  });
+
+  it("names the skills it calls as plugin:skill and every one exists", () => {
+    const called = [...text.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)].map((match) => match[1] ?? "");
+    expect(called.length).toBeGreaterThan(0);
+    expect(called.filter((skill) => !qualifiedSkills.has(skill))).toEqual([]);
+  });
+});
