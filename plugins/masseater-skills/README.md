@@ -21,6 +21,7 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:do-green-main <リポジトリ>` | `fix-red-main` |
 | `/masseater-skills:do-tidy-memory` | `memory-tidy` |
 | `/masseater-skills:do-weekly [月曜の日付]` | `weekly-review` |
+| `/masseater-skills:do-setup-project [Project の名前]` | `setup-project` |
 | `/masseater-skills:do-slim-repo` | `simplify-repo` |
 | `/masseater-skills:do-new-repo-check [リポジトリ]` | `project-checklist` |
 | `/masseater-skills:do-postmortem <PR>` | `measure-postmortem` |

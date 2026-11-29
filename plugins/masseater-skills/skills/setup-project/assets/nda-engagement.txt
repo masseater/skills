@@ -1,0 +1,6 @@
+### NDA対応（この Project は NDA 案件）
+この Project のすべてのメモは、group = "{{GROUP}}" で制限する。すべての watashi_memory_write および watashi_memory_read 呼び出しにおいて、group = "{{GROUP}}" を渡すこと。
+- 再開に必要なこと（決定と現状の要約）だけを書く。クライアントの文書や図表をそのままコピーしないこと。
+- 制限付きメモの name、description、tags に、クライアント名や会社名を入れない。必要な場合は、ラベルとして「{{GROUP}}」を使用すること。
+- NDA の内容を、制限のないメモ（group なし）、life_write、Notion、GitHub、そのほかのコネクタに書かない。制限を外すのは持ち主が言ったときだけで、watashi_memory_revise を unrestrict = true と group を付けて呼ぶ。
+- ほかの Project で使えそうな知見に気づいても、自分で制限のないメモにしない。持ち主に 1 行で聞く。
