@@ -18,7 +18,3 @@
 3. `node maintenance/bin/capture-ui-gallery.ts <チェックアウトのパス>` を実行する。これにより、エントリが Tailwind、React プラグイン、共有 UI を備えたチェックアウトのアプリにコピーされ、開発サーバーが起動し、同梱の Chromium で各エントリがレンダリングされ、すべてのエントリをスタイル付きで保持する静的ページが `plugins/masseater-skills/skills/choose-ui-component/assets/gallery.html` に書き込まれる。その後、そのコピーが削除される。
 4. `assets/gallery.html`を開き、すべての部品が行に記載されている通りになっているか確認する。
 5. ページをコミットする。各新規エントリを、その場面の行からリンクする。
-
-## 保留中
-
-増えていく選択肢の並びを絞り込む、横にスクロールするチップ列を、masseater.dev ワークスペースで作っている最中である。マージされたら、`references/situations.md` のフィルタリング行にあるリンクを、その部品の宣言に向け直す。

@@ -4,6 +4,7 @@ import { Heading } from "@masseater.dev/ui/heading";
 import { PageFooter } from "@masseater.dev/ui/page-footer";
 import { PageHeader } from "@masseater.dev/ui/page-header";
 import { PortfolioHeader, SiteStage } from "@masseater.dev/ui";
+import { ScrollChipRow } from "@masseater.dev/ui/scroll-chip-row";
 import { INPUT_CLASS } from "@masseater.dev/ui/input-class";
 import { NATIVE_SELECT_CLASS } from "@masseater.dev/ui/native-select-class";
 import {
@@ -30,6 +31,28 @@ const Badge = badgeOf({
   },
   fallback: "default",
 });
+
+const TAGS = ["自己紹介", "デザイン", "部品", "OSS", "セキュリティ", "AIエージェント", "Claude", "MCP", "ガバメントAI", "国産LLM", "AI", "ベンチマーク", "クラウド", "行政"];
+
+const CHIP =
+  "border-border hover:bg-muted aria-[current=true]:bg-primary aria-[current=true]:border-primary aria-[current=true]:text-primary-foreground inline-flex min-h-8 items-center rounded-full border px-3 text-sm";
+
+const Chips = ({ tags }: Readonly<{ tags: readonly string[] }>): ReactNode => (
+  <ScrollChipRow label="タグで絞る">
+    <li>
+      <a aria-current="true" className={CHIP} href="#all">
+        すべて
+      </a>
+    </li>
+    {tags.map((tag) => (
+      <li key={tag}>
+        <a className={CHIP} href={"#" + tag}>
+          {tag}
+        </a>
+      </li>
+    ))}
+  </ScrollChipRow>
+);
 
 const COLUMNS = [{ label: "名前" }, { label: "種類" }, { label: "件数", className: "text-right" }];
 
@@ -78,6 +101,18 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
         <Button asChild>
           <a href="#link">ボタンの見た目のリンク</a>
         </Button>
+      </div>
+    </Shot>
+  ),
+  "scroll-chip-row": (
+    <Shot width={640}>
+      <div className="flex flex-col gap-6">
+        <Labeled name="収まらないとき: 1 行のまま横にスクロールし、端が薄れ、矢印が出る">
+          <Chips tags={TAGS} />
+        </Labeled>
+        <Labeled name="収まるとき: 薄れも矢印も出ない">
+          <Chips tags={TAGS.slice(0, 3)} />
+        </Labeled>
       </div>
     </Shot>
   ),
