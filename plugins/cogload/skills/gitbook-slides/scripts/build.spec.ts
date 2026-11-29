@@ -47,6 +47,21 @@ describe("readDeck", () => {
     expect(read.slides[0]?.body).toMatch(/src="data:image\/svg\+xml;base64,/);
   });
 
+  it("refuses an image outside the deck folder", () => {
+    const dir = deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": '<section><img src="../../../../etc/logo.png"></section>' });
+    expect(() => readDeck(dir)).toThrow("outside the document folder");
+  });
+
+  it("refuses a link whose scheme can run script", () => {
+    const dir = deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": '<section><a href="javascript:alert(1)">x</a></section>' });
+    expect(() => readDeck(dir)).toThrow("only http, https, mailto, tel and image data links");
+  });
+
+  it("keeps an https link as it is", () => {
+    const read = readDeck(deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": '<section><a href="https://example.com/">x</a></section>' }));
+    expect(read.slides[0]?.body).toContain('href="https://example.com/"');
+  });
+
   it("refuses a slide that is not one section", () => {
     const dir = deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": "<h1>loose</h1>" });
     expect(() => readDeck(dir)).toThrow(/one <section>/);

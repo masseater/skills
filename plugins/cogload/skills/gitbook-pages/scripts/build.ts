@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { Blocks, type Context, type Link, type NavGroup, type NavItem, Page, type TocEntry } from "./components.ts";
+import { assertSafeLink, isExternalLink, resolveInside } from "./links.ts";
 import { parseMarkdown, plainText } from "./markdown.ts";
 import { FONTS, SCRIPT, STYLE } from "./theme.ts";
 
@@ -10,9 +11,6 @@ const USAGE = "usage: build.ts <source-dir> <out-dir>\n  <source-dir> holds SUMM
 type Entry = { title: string; source: string; children: Entry[] };
 type Summary = { title: string; groups: { title: string | null; entries: Entry[] }[] };
 type Flat = { entry: Entry; file: string; trail: string[] };
-
-const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-const SAFE_LINK = /^(?:https?:|mailto:|tel:|data:image\/(?:png|jpe?g|gif|webp|svg\+xml);)/i;
 
 function decodePath(encoded: string): string {
   try {
@@ -131,19 +129,11 @@ export function build(sourceDir: string): Built {
     const ctx: Context = {
       slug: slugger(),
       resolve: (href) => {
-        if (SCHEME.test(href)) {
-          if (!SAFE_LINK.test(href)) {
-            throw new Error(`${page.entry.source} links ${href}; only http, https, mailto, tel and image data links are allowed`);
-          }
-          return href;
-        }
-        if (/^#|^\//.test(href)) return href;
+        assertSafeLink(href, page.entry.source);
+        if (isExternalLink(href) || /^#|^\//.test(href)) return href;
         const [target = "", hash] = href.split("#");
         if (!/\.md$/i.test(target)) {
-          const asset = path.posix.normalize(path.posix.join(here, target));
-          if (asset === ".." || asset.startsWith("../")) {
-            throw new Error(`${page.entry.source} links ${target}, which is outside the document folder`);
-          }
+          const asset = resolveInside(here, target, page.entry.source);
           const published = `assets/${asset.replace(/[\\/]+/g, "-").replace(/^\.+-?/, "")}`;
           assets.set(published, path.join(sourceDir, asset));
           return published;
