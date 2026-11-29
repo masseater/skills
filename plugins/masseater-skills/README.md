@@ -28,3 +28,4 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:do-tweak [画面や要素]` | `tweak-visually` |
 | `/masseater-skills:do-npm-auth <操作>` | `npm-web-auth` |
 | `/masseater-skills:do-compose [内容]` | `compose-music` |
+| `/masseater-skills:do-slog [主題]` | `slog` |
