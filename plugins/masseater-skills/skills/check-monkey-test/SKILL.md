@@ -9,10 +9,13 @@ description: Find crashes, hangs and uncaught errors that only random input expo
 
 This skill exists because the failures that random input finds, such as a published CLI that dies on a file with invalid bytes, a page that throws after a burst of clicks, or a form that returns a server error on a garbage string, appear only when someone does something no test author imagined. Verify never does it, and a model asked to try "a few odd inputs" tries the same few every time and judges what it sees differently each day. A run that depends on that judgment finds nothing the next day.
 
+モンキーテストは、デプロイされたものを叩くことだけではない。ツールそのものを、それを使う人がやらかしそうな入力で叩くことも含む。中身を知らない利用者として入力だけを与え、出てきたものを見る、ブラックボックステストの考え方で行う。特に、異常に長い名前や連続した文字列、巨大な表、深い入れ子、空の項目、変わった Unicode、大量のページは、利用者がよくやるので必ず入れる。ドキュメントを生成するツール（intent-book など）は、こうした入力から生成したサイトを複数の幅と明暗で開き、崩れを調べる。
+
 The state it aims for is that the same random input is replayed from a seed, every failure is a line a program printed and not an opinion, and each failure reaches the thread that owns the app within a day.
 
 ## Rules
 
+- 公開した生成ツールは、デプロイ先だけでなく、利用者の入力から作った出力も検査する。`tools/monkey-test` は、公開済みの `@r_masseater/intent-book` に異常なスキルパッケージを与えてサイトを作り、`doc-build`（生成の失敗）と `doc-layout`（幅と明暗ごとの崩れ）の行を出す。新しい生成ツールを公開したら、同じ形の検査をそこに足すよう依頼する。
 - 費用を抑えるため、探索も判定もスクリプトに任せ、このスキルを動かすモデルは何も探索しない。ジョブのログの行を読み、振り分けるだけにする。Access 配下のサイトの実行も、コマンドを走らせてその行を読むだけにする。
 - Change nothing. Return findings as concrete fixes for the owner.
 - The run lives in `tools/monkey-test` of masseater.dev as the `daily` task of the workspace, so `daily.yml` runs it with the other daily jobs. It lists the targets by itself: the owner's published npm packages with a bin, the custom domains of the Cloudflare account that answer with a public HTML page, the Tauri desktop apps found from their `tauri.conf.json` (the front end is served from its dev server with the Tauri IPC replaced), the custom domains whose `/mcp` answers with an OAuth challenge (every read-only tool is called with generated arguments), and the sites whose Access token it is given. Do not keep or pass a list of targets in this skill, because a fixed list goes stale the day an app is added.

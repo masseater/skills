@@ -60,3 +60,13 @@ Claude Code の持ち主が読む量、覚えておく量、手で打つ量を�
 見せたいことから図の型を選ぶカタログと、型ごとの見本は [catalog.md](skills/infographic/references/catalog.md) に書いてある。色と形の決まりは [palette.md](skills/infographic/references/palette.md) に書いてある。
 
 図で表すものと文字で書くものの良い例と悪い例は [figure-or-text.md](skills/infographic/references/figure-or-text.md) に書いてある。
+
+## 持ち主が呼ぶスキル
+
+持ち主が自分で呼ぶ作業は、名前が `do-` で始まるスキルにしてある。`disable-model-invocation: true` で、本文は依頼文だけである。
+
+| 呼び出し | 本体のスキル |
+| --- | --- |
+| `/cogload:do-slides [主題と聞き手]` | `slide-content`、`gitbook-slides` |
+| `/cogload:do-docs-site [資料]` | `gitbook-pages` |
+| `/cogload:do-figure [内容]` | `infographic` |

@@ -1,12 +1,11 @@
 ---
-name: execute
+name: run-prompt
 description: 置き場のプロンプトを、選んだモデル（haiku、sonnet、opus、fable、mythos）で claude -p に 1 回流して結果を見る。
 argument-hint: "<id> [haiku|sonnet|opus|fable|mythos]"
-disable-model-invocation: true
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/run.ts *)
 ---
 
-# execute
+# run-prompt
 
 引数: `$ARGUMENTS`
 
