@@ -12,7 +12,7 @@ This skill exists because an upstream deviation is temporary by definition, and 
 ## Rules
 
 - Change nothing. Return findings as concrete fixes for the owner.
-- Read the latest run of `daily.yml` in masseater.dev and its root `daily` job through the GitHub MCP tools. The job runs `msch-exits` where npm, crates.io and GitHub lookups work; cloud sessions get 403 from the GitHub API directly.
+- Read the latest run of `daily.yml` in masseater.dev and ecosystems and its root `daily` job through the GitHub MCP tools. The job runs `msch-exits` where npm, crates.io and GitHub lookups work; cloud sessions get 403 from the GitHub API directly.
 - If the job failed, collect each line of the form `<file>:<line> <section> <key>: the exit condition ... is met`.
 - For every met entry, name one owner for a single pull request that removes the entry and its patch file and passes verify. If verify still needs the deviation, the pull request replaces the condition with the next event.
 - Report a `could not be checked` entry as a finding of its own.
