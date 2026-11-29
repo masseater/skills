@@ -89,7 +89,7 @@ description: masseaterのリポジトリで作業する際のエントリーポ�
 - 30 分おきの定期のアイドルスレッド点検が動いた際：`push-idle-threads`。未 resolve のスレッドを全ページ読み、止まっているものに続けるか終えるかを促し、終わったものを resolve まで追う。
 - 曲やパートを作る際、既存曲をリファレンスとして分析する際、作ったものが意図どおりか音を聴かずに確かめる際：`compose-music`。持ち主に残す範囲は `human-judgment-line` に従う。DAW が LUNA（UA の DAW）なら、LUNA の中の操作は `luna-music` と UA 公式プラグイン ua-luna-builder のスキルに従う。
 - LUNA につなぐ際、LUNA のセッションにトラックやノートを置く際、ステムを書き出す際：`luna-music`。クラウドから SSH で持ち主の PC につなぐ。SDK の基本は UA 公式プラグイン ua-luna-builder のスキルに従う。
-- 成果物の一部を持ち主の判断に回そうとする際、AI で機械化するのが難しい部分に気づいた際、新しいモデルが出て持ち主に任せる範囲を減らせるか確かめる際：`human-judgment-line`。持ち主に回してよいのは合意した一覧の項目だけで、それ以外は AI が自分で評価する。
+- 持ち主に判断カードや質問を出す前、成果物の一部を持ち主の判断に回そうとする際、AI で機械化するのが難しい部分に気づいた際、新しいモデルが出て持ち主に任せる範囲を減らせるか確かめる際：`human-judgment-line`。持ち主に回してよいのは合意した一覧の項目だけで、それ以外は AI が自分で評価する。
 - npm に新しい名前を出す際、Trusted Publisher を登録し直す際、古い版を deprecate する際、npm の承認リンクが届かない際：`npm-web-auth`。クラウドのセッションから持ち主の 2FA 承認を通す。公開そのものは `publish.yml` が行い、承認は要らない。
 - 新しい claude.ai Project を作った際、Project 間でメモを引き継げるように設定する際、NDA 案件の Project を作る際：`setup-project`。Instructions を型どおりに作り、watashi に最初の project-overview を書く。
 - 前の週に何をしたかを週次の記録として残す際：`weekly-review`。スケジュールされたタスクの指示文は `scheduled-task-prompt` に従い、このスキルを実行するとだけ書く。
