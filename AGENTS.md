@@ -14,6 +14,7 @@ The base stack is Markdown skills, TypeScript that Node.js runs as is, and Vite+
 vp exec skills-ref validate plugins/<plugin>/skills/<name>   # validate frontmatter and layout
 vp dlx skills init <name>                   # scaffold a SKILL.md
 ./node_modules/.bin/vp run test             # msch's checks, plugin tests and manifest validation
+./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
 There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. Only `masseater-style` may name other skills, and every skill must be listed there. The tests check both.
