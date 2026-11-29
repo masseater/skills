@@ -12,7 +12,9 @@
 
 ## 絞り込み
 
-- ほかの内容を絞り込む選択肢の並びで、増えていくもの（タグ、種類など）。部品は、1 行のまま横にスクロールするチップ列で、[libs/ui](github:masseater/masseater.dev/libs/ui) に置く。理由は、折り返す行ではタグが増えるたびに行が増えて内容を押し下げ、持ち主が、タグが増えるたびに行が増える形を望まないからである。この部品はこのワークスペースで作っている最中である。
+- ほかの内容を絞り込む選択肢の並びで、増えていくもの（タグ、種類など）。部品は、1 行のまま横にスクロールする [ScrollChipRow](github:masseater/masseater.dev/libs/ui/src/shared/ui/scroll-chip-row.tsx#ScrollChipRow)。子には `li` を渡す。選択中のチップには `aria-current` か `aria-pressed` を付けると、薄れの外にあるときだけ行の中へ寄る。理由は、折り返す行ではタグが増えるたびに行が増えて内容を押し下げ、持ち主が、タグが増えるたびに行が増える形を望まないからである。
+
+[描画結果](../assets/gallery.html#scroll-chip-row)
 
 ## ラベル
 
