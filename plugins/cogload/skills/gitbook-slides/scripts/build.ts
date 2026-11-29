@@ -4,6 +4,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { parseSummary, placeEntries } from "../../gitbook-pages/scripts/build.ts";
 import { escape } from "../../gitbook-pages/scripts/components.ts";
+import { assertSafeLink, isExternalLink, resolveInside } from "../../gitbook-pages/scripts/links.ts";
 import { DARK, FONTS, LIGHT } from "../../gitbook-pages/scripts/theme.ts";
 
 const USAGE = "usage: build.ts <deck-dir> <out-dir> [--pdf]\n  <deck-dir> holds SUMMARY.md, the slide files it links and an optional deck.css";
@@ -24,8 +25,9 @@ const MEDIA: Record<string, string> = {
 
 function inlineAssets(html: string, here: string, deckDir: string, source: string): string {
   return html.replace(/\b(src|href)="([^"]+)"/g, (whole, attr: string, ref: string) => {
-    if (/^[a-z][a-z0-9+.-]*:|^#|^\//i.test(ref)) return whole;
-    const file = path.join(deckDir, here, ref);
+    assertSafeLink(ref, source);
+    if (isExternalLink(ref) || /^#|^\//.test(ref)) return whole;
+    const file = path.join(deckDir, resolveInside(here, ref, source));
     const media = MEDIA[path.extname(file).toLowerCase()];
     if (media === undefined) throw new Error(`${source} links ${ref}; only images can be put in a single-file deck`);
     if (!existsSync(file)) throw new Error(`${source} links ${ref}, which does not exist`);
