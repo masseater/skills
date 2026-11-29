@@ -87,6 +87,18 @@ describe.each(commands)("command $plugin:$name", ({ plugin, name, text }) => {
     expect(qualifiedSkills.has(`${plugin}:${name}`)).toBe(false);
   });
 
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const lines = body.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("# "));
+
+  it("is a request the owner would type, not a procedure: at most 4 lines and no list", () => {
+    expect(lines.length).toBeLessThanOrEqual(4);
+    expect(lines.filter((line) => /^\s*([-*]|\d+\.)\s/.test(line))).toEqual([]);
+  });
+
+  it("names no tool or command, because the means belong to the skill", () => {
+    expect(`${frontmatter}\n${body}`).not.toMatch(/ツール|\bgh\b|\bgit\b|\bcurl\b|\bclaude\b|\bvp\b|\bbun\b/);
+  });
+
   it("names the skills it calls as plugin:skill and every one exists", () => {
     const called = [...text.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)].map((match) => match[1] ?? "");
     expect(called.length).toBeGreaterThan(0);

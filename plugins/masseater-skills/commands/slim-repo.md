@@ -5,6 +5,6 @@ disable-model-invocation: true
 
 # slim-repo
 
-Skill ツールで `masseater-skills:simplify-repo` を呼び、その手順に従って今いるリポジトリを簡素化する。
+今いるリポジトリを簡素化する（`masseater-skills:simplify-repo`）。
 
 追加の指示: $ARGUMENTS

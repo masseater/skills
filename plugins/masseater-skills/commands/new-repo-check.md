@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # new-repo-check
 
-Skill ツールで `masseater-skills:project-checklist` を呼び、その手順に従って項目を確かめる。
+プロジェクトの設計で考慮すべき項目を実機で確かめる（`masseater-skills:project-checklist`）。対象が渡されなければ、今いるリポジトリにする。
 
 対象: $ARGUMENTS
-
-対象が空なら、今いるリポジトリを確かめる。

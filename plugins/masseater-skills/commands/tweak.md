@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 # tweak
 
-Skill ツールで `masseater-skills:tweak-visually` を呼び、その手順に従って見た目を調整する。
+React アプリの見た目を、画面で要素を直接動かして決める（`masseater-skills:tweak-visually`）。
 
 対象: $ARGUMENTS

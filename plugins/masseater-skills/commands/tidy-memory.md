@@ -5,6 +5,6 @@ disable-model-invocation: true
 
 # tidy-memory
 
-Skill ツールで `masseater-skills:memory-tidy` を呼び、その手順に従ってメモリを整理する。
+プロジェクトメモリを整理する（`masseater-skills:memory-tidy`）。
 
 追加の指示: $ARGUMENTS
