@@ -26,7 +26,6 @@ description: AI では今は確かめられず持ち主の判断に残す範囲�
 ## ユースケース
 
 - 一覧の項目を持ち主に渡す：[`hand-off`](usecases/hand-off.md)
-- 一覧に項目を足す、外す：[`change-line`](usecases/change-line.md)
 
 ## 参照
 

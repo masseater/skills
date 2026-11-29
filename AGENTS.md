@@ -33,6 +33,14 @@ Put each skill in its own `plugins/<plugin>/skills/<name>/`, with `name` equal t
 
 `metadata.derived-from` lists only the URLs of sources whose content was taken in and adapted, as permalinks pinned to a commit. Link sources that were only read or are cited as grounds from the body.
 
+#### Maintenance
+
+A skill directory holds only what a model needs while it uses the skill: `SKILL.md`, and the `usecases/`, `references/`, `assets/`, `examples/` and `scripts/` that using it requires. Loading a skill puts everything it links into the context of a model that is only using it, so how to update the skill, scripts that regenerate its files and the history of decisions do not belong in it.
+
+- Put maintainer context in `maintenance/`: `maintenance/<skill>.md` for update procedures and decisions, `maintenance/bin/<name>.ts` for scripts, and `maintenance/<skill>/` for the files those scripts need. Read `maintenance/<skill>.md` before changing the skill, and write a change in how the skill is updated there.
+- Scripts that the model runs while using a skill stay in the skill's `scripts/`, and so do their tests, because msch's `colocated-test` requires a test next to the module it tests.
+- `plugins/skill-structure.test.ts` fails on build project files, scripts that write beside themselves and headings about maintaining or regenerating the skill inside a skill directory. It cannot see prose, so keep update procedures out of `SKILL.md` and `usecases/` yourself.
+
 ### Plugins
 
 Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`: Claude Code keys the installed copy and its updates on the version, so a fixed one leaves every installed copy, including cloud sessions, on the old skills and hooks forever, while without it the commit SHA is the version and each commit updates them (measured 2026-11-28). The tests check it. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).

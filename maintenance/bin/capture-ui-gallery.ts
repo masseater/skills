@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 const checkout = path.resolve(process.argv[2] ?? "");
-const outDir = path.resolve(import.meta.dirname, "..", "assets");
+const outDir = path.resolve(import.meta.dirname, "..", "..", "plugins", "masseater-skills", "skills", "choose-ui-component", "assets");
 const PORT = 5199;
 const NEEDED = ["@tailwindcss/vite", "@vitejs/plugin-react", "@masseater.dev/ui"];
 
@@ -49,7 +49,7 @@ const hostOf = (): string => {
 const host = hostOf();
 const staged = path.join(host, ".gallery");
 rmSync(staged, { recursive: true, force: true });
-cpSync(path.join(import.meta.dirname, "gallery"), staged, { recursive: true });
+cpSync(path.join(import.meta.dirname, "..", "choose-ui-component", "gallery"), staged, { recursive: true });
 mkdirSync(outDir, { recursive: true });
 
 const server = spawn(
