@@ -1,9 +1,10 @@
 ---
+name: do-tidy-memory
 description: プロジェクトメモリ（MEMORY.md とリンク先のノート）を、持ち主の決まりと理由を落とさずに短く整理する。
 disable-model-invocation: true
 ---
 
-# tidy-memory
+# do-tidy-memory
 
 プロジェクトメモリを整理する（`masseater-skills:memory-tidy`）。
 

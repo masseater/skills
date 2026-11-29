@@ -61,12 +61,12 @@ Claude Code の持ち主が読む量、覚えておく量、手で打つ量を�
 
 図で表すものと文字で書くものの良い例と悪い例は [figure-or-text.md](skills/infographic/references/figure-or-text.md) に書いてある。
 
-## コマンド
+## 持ち主が呼ぶスキル
 
-持ち主が自分で呼ぶ作業は、`commands/` のコマンドにしてある。コマンドは `disable-model-invocation: true` で、本体の手順はスキルにある。
+持ち主が自分で呼ぶ作業は、名前が `do-` で始まるスキルにしてある。`disable-model-invocation: true` で、本文は依頼文だけである。
 
-| コマンド | 呼ぶスキル |
+| 呼び出し | 本体のスキル |
 | --- | --- |
-| `/cogload:slides [主題と聞き手]` | `slide-content`、`gitbook-slides` |
-| `/cogload:docs-site [資料]` | `gitbook-pages` |
-| `/cogload:figure [内容]` | `infographic` |
+| `/cogload:do-slides [主題と聞き手]` | `slide-content`、`gitbook-slides` |
+| `/cogload:do-docs-site [資料]` | `gitbook-pages` |
+| `/cogload:do-figure [内容]` | `infographic` |
