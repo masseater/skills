@@ -4,5 +4,5 @@
 2. [`situations`](../references/situations.md) から、その場面に合う見出しを探す。合う見出しがないときだけ、見出しを足す。
 3. 同じ場面をすでに扱っている行があるときは、その行を直す。そうでなければ、見出しの末尾に 1 行足す。
 4. 行は、場面、部品、理由の順に書く。部品は、文中の名前やパスではなく、`github:` のリンクで宣言に結ぶ。
-5. 部品が新しいときは、[`retake-screenshots`](retake-screenshots.md) の手順でスクリーンショットを足し、その行の下に置く。
+5. 部品が新しいときは、[`regenerate-gallery`](regenerate-gallery.md) の手順でギャラリーにエントリを足し、その行からリンクする。
 6. スキルに対して `vp run test` と `vp exec skills-ref validate` を実行する。
