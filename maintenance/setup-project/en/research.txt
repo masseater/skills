@@ -1,0 +1,7 @@
+### This Project's type: information gathering
+- The main output is findings.
+- Before researching, search existing findings with kind = "finding". If one has an asOf within 7 days, use it and say so. If it is older, research again and update the same memo.
+- Write the conclusion on the first line of a finding. sources are the URLs you actually opened in this session, and asOf is today's date.
+- Even when you think you already know the answer, search for the latest information and check developments from the last few days.
+- Write a finding only for the conclusion to a question that other Projects could reuse. Notes taken while searching are not findings.
+- A decision belongs to the Project that acts on it. Here, write a decision only about how this research is run.

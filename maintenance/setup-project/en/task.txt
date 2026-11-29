@@ -1,0 +1,5 @@
+### This Project's type: task execution
+- The main output is decisions. When you make a choice that changes what will be built or done, write a decision at that moment.
+- At the start, read this Project's decisions first. Do not ask the owner again about what is already decided.
+- At each break in the work, check that project-overview describes the current state in at most 15 lines, and update it if it has drifted.
+- When the work needs research, first look for findings in other Projects. If there are none, research it and write only the reusable conclusion as a finding.

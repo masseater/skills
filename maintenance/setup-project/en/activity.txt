@@ -1,0 +1,6 @@
+### This Project's type: specific activity
+- The main outputs are decisions and project-overview.
+- Keep the activity's purpose, people involved, constraints and current state in project-overview, and update it at the moment any of them changes.
+- At the start, read findings from other Projects (kind = "finding") first. Do not research again from scratch what a finding already answers.
+- When new research is needed, write the finding in this Project with sources and asOf.
+- Keep the activity's judgments as decisions, with the reason and the options rejected.
