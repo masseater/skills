@@ -63,8 +63,14 @@ const entries = skills.map((skill) => {
 const qualifiedSkills = new Set(entries.map(({ plugin, skill }) => `${plugin}:${skill}`));
 
 describe.each(entries)("skill $plugin:$skill", ({ skill, text, frontmatter }) => {
-  it(`is called only by the owner exactly when its name starts with ${ownerPrefix}`, () => {
-    expect(/^disable-model-invocation: true$/m.test(frontmatter)).toBe(skill.startsWith(ownerPrefix));
+  const disabled = /^disable-model-invocation: true$/m.test(frontmatter);
+
+  it(`has disable-model-invocation: true when its name starts with ${ownerPrefix}`, () => {
+    expect(skill.startsWith(ownerPrefix) && !disabled, `${skill} starts with ${ownerPrefix} but the model can still invoke it`).toBe(false);
+  });
+
+  it(`starts with ${ownerPrefix} when it has disable-model-invocation: true`, () => {
+    expect(disabled && !skill.startsWith(ownerPrefix), `${skill} is owner-only but its name does not start with ${ownerPrefix}`).toBe(false);
   });
 
   describe.runIf(skill.startsWith(ownerPrefix))("owner entry", () => {
