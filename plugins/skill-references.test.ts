@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 const hub = "masseater-style";
+const ownerPrefix = "do-";
 const roots = [
   path.resolve(import.meta.dirname, "masseater-skills", "skills"),
   path.resolve(import.meta.dirname, "cogload", "skills"),
@@ -17,7 +18,7 @@ const rootOf = new Map(
 );
 const skills = [...rootOf.keys()].sort();
 const skillsRoot = (skill: string): string => rootOf.get(skill) ?? "";
-const others = skills.filter((skill) => skill !== hub);
+const others = skills.filter((skill) => skill !== hub && !skill.startsWith(ownerPrefix));
 const hubText = readFileSync(path.join(skillsRoot(hub), hub, "SKILL.md"), "utf8");
 
 function markdownOf(skill: string): string[] {
@@ -54,54 +55,35 @@ describe("skill references", () => {
   });
 });
 
-const commandRoots = [
-  { plugin: "masseater-skills", dir: path.resolve(import.meta.dirname, "masseater-skills", "commands") },
-  { plugin: "cogload", dir: path.resolve(import.meta.dirname, "cogload", "commands") },
-];
-const qualifiedSkills = new Set(
-  [
-    ["masseater-skills", path.resolve(import.meta.dirname, "masseater-skills", "skills")],
-    ["cogload", path.resolve(import.meta.dirname, "cogload", "skills")],
-    ["cross-similar-code", path.resolve(import.meta.dirname, "cross-similar-code", "skills")],
-  ].flatMap(([plugin, root]) =>
-    readdirSync(root as string, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => `${plugin}:${entry.name}`),
-  ),
-);
-const commands = commandRoots.flatMap(({ plugin, dir }) =>
-  readdirSync(dir)
-    .filter((file) => file.endsWith(".md"))
-    .map((file) => ({ plugin, name: file.slice(0, -".md".length), text: readFileSync(path.join(dir, file), "utf8") })),
-);
+const entries = skills.map((skill) => {
+  const text = readFileSync(path.join(skillsRoot(skill), skill, "SKILL.md"), "utf8");
+  const plugin = path.basename(path.dirname(skillsRoot(skill)));
+  return { skill, plugin, text, frontmatter: /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "" };
+});
+const qualifiedSkills = new Set(entries.map(({ plugin, skill }) => `${plugin}:${skill}`));
 
-describe.each(commands)("command $plugin:$name", ({ plugin, name, text }) => {
-  const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
-
-  it("has a description and is only called by the owner", () => {
-    expect(frontmatter).toMatch(/^description: \S/m);
-    expect(frontmatter).toMatch(/^disable-model-invocation: true$/m);
+describe.each(entries)("skill $plugin:$skill", ({ skill, text, frontmatter }) => {
+  it(`is called only by the owner exactly when its name starts with ${ownerPrefix}`, () => {
+    expect(/^disable-model-invocation: true$/m.test(frontmatter)).toBe(skill.startsWith(ownerPrefix));
   });
 
-  it("does not share its name with a skill of its plugin, because the skill would hide it", () => {
-    expect(qualifiedSkills.has(`${plugin}:${name}`)).toBe(false);
-  });
+  describe.runIf(skill.startsWith(ownerPrefix))("owner entry", () => {
+    const body = text.replace(/^---\n[\s\S]*?\n---\n/, "");
+    const lines = body.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("# "));
 
-  const body = text.replace(/^---\n[\s\S]*?\n---\n/, "");
-  const lines = body.split("\n").filter((line) => line.trim() !== "" && !line.startsWith("# "));
+    it("is a request the owner would type, not a procedure: at most 4 lines and no list", () => {
+      expect(lines.length).toBeLessThanOrEqual(4);
+      expect(lines.filter((line) => /^\s*([-*]|\d+\.)\s/.test(line))).toEqual([]);
+    });
 
-  it("is a request the owner would type, not a procedure: at most 4 lines and no list", () => {
-    expect(lines.length).toBeLessThanOrEqual(4);
-    expect(lines.filter((line) => /^\s*([-*]|\d+\.)\s/.test(line))).toEqual([]);
-  });
+    it("names no tool or command, because the means belong to the skill", () => {
+      expect(`${frontmatter}\n${body}`).not.toMatch(/ツール|\bgh\b|\bgit\b|\bcurl\b|\bclaude\b|\bvp\b|\bbun\b/);
+    });
 
-  it("names no tool or command, because the means belong to the skill", () => {
-    expect(`${frontmatter}\n${body}`).not.toMatch(/ツール|\bgh\b|\bgit\b|\bcurl\b|\bclaude\b|\bvp\b|\bbun\b/);
-  });
-
-  it("names the skills it calls as plugin:skill and every one exists", () => {
-    const called = [...text.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)].map((match) => match[1] ?? "");
-    expect(called.length).toBeGreaterThan(0);
-    expect(called.filter((skill) => !qualifiedSkills.has(skill))).toEqual([]);
+    it("names the skills it calls as plugin:skill, and every one exists and is not an owner entry", () => {
+      const called = [...text.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)].map((match) => match[1] ?? "");
+      expect(called.length).toBeGreaterThan(0);
+      expect(called.filter((name) => !qualifiedSkills.has(name) || name.split(":")[1]?.startsWith(ownerPrefix))).toEqual([]);
+    });
   });
 });
