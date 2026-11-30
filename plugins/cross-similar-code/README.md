@@ -8,7 +8,11 @@
 
 ## スキル
 
-- [cross-repo-similar-code](skills/cross-repo-similar-code/SKILL.md): 異なるリポジトリにある似た関数を fallow similar-code で見つけ、1 つにまとめる依頼にする
+<!-- skills:generated -->
+| 呼び出し | 使う場面 | 本体のスキル |
+| --- | --- | --- |
+| `/cross-similar-code:cross-repo-similar-code` | Find similar functions that sit in different masseater repositories with fallow similar-code, and return each pair as a consolidation request. |  |
+<!-- /skills:generated -->
 
 ## 分かっていること
 

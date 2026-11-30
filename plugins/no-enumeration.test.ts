@@ -3,13 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
+import { END, START } from "../maintenance/bin/readme-skills.ts";
 import { namesSkill, pluginNames, skillNames } from "./skills.test.support.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const MOST_NAMES_IN_A_LINE = 3;
 const LONGEST_ROW_RUN = 4;
 const MOST_VALUES_FOR_A_FLAG = 2;
-const generated = new Set([".claude-plugin/marketplace.json"]);
+const generatedFiles = new Set([".claude-plugin/marketplace.json"]);
 
 type Finding = { line: number; reason: string };
 
@@ -21,6 +22,16 @@ function inFence(lines: string[]): boolean[] {
       return true;
     }
     return open;
+  });
+}
+
+function inGeneratedBlock(lines: string[]): boolean[] {
+  let open = false;
+  return lines.map((line) => {
+    if (line.includes(START)) open = true;
+    const inside = open;
+    if (line.includes(END)) open = false;
+    return inside;
   });
 }
 
@@ -83,7 +94,8 @@ function enumerationSignals(file: string, text: string, entities: string[]): Fin
   const lines = text.split("\n");
   if (file.endsWith(".md")) {
     const fenced = inFence(lines);
-    const prose = lines.map((line, index) => (fenced[index] ? "" : line));
+    const generated = inGeneratedBlock(lines);
+    const prose = lines.map((line, index) => (fenced[index] || generated[index] ? "" : line));
     return [...namesPerLine(prose, entities), ...rowRuns(prose, entities), ...repeatedFlags(lines)];
   }
   return [...namesInArrays(text, entities), ...repeatedFlags(lines)];
@@ -128,6 +140,12 @@ describe("enumerationSignals", () => {
     expect(enumerationSignals("usecase.md", "tool --server one --server two", entities)).toEqual([]);
   });
 
+  it("ignores a generated block, which the README test keeps in step with the skills", () => {
+    const rows = entities.slice(0, 5).map((entity) => `| \`/p:${entity}\` | text |`);
+    const text = [START, ...rows, END].join("\n");
+    expect(enumerationSignals("README.md", text, entities)).toEqual([]);
+  });
+
   it("ignores skill names inside a code block when counting names per line", () => {
     const text = ["```", "alpha-check beta-check gamma-check delta-check", "```"].join("\n");
     expect(enumerationSignals("SKILL.md", text, entities)).toEqual([]);
@@ -152,7 +170,7 @@ const tracked = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "
   encoding: "utf8",
 })
   .split("\0")
-  .filter((file) => /\.(md|ts|tsx)$/.test(file) && !generated.has(file) && existsSync(path.join(root, file)));
+  .filter((file) => /\.(md|ts|tsx)$/.test(file) && !generatedFiles.has(file) && existsSync(path.join(root, file)));
 const entities = [...new Set([...skillNames, ...pluginNames])];
 
 describe("hand-maintained enumerations", () => {
