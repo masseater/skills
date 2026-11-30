@@ -6,7 +6,7 @@ Access 配下や独自の OAuth を持つ MCP サーバーは、持ち主がす�
 
 ## 手順
 
-1. `portal_list_servers` が返すサーバーのうち、持ち主が運用するものすべてを走らせる対象にする。サーバーの名前をここに書き写さない。書き写すと、足したサーバーが走らされないまま気づかれない。`portal_codemode_search` で `codemode.tools()` を呼び、対象のサーバーのツールのうち `annotations.readOnlyHint` が真のものについて、`name`、`inputSchema`、`annotations` を JSON の配列にして、作業用のフォルダのファイルに書く。書き込むツールは `readOnlyHint` が真でないので、ここで外れる。第三者の API を呼ぶ上流（呼ぶと費用や副作用が第三者に出るもの）は対象にしない。
+1. `portal_list_servers` が返すサーバーのうち、持ち主が運用するものすべてを走らせる対象にする。対象のサーバーは毎回この一覧から決めるので、サーバーを足してもこの文書を直す必要はない。`portal_codemode_search` で `codemode.tools()` を呼び、対象のサーバーのツールのうち `annotations.readOnlyHint` が真のものについて、`name`、`inputSchema`、`annotations` を JSON の配列にして、作業用のフォルダのファイルに書く。書き込むツールは `readOnlyHint` が真でないので、ここで外れる。対象は持ち主が運用するサーバーだけで、第三者の API を呼んで費用や副作用が第三者に出る上流は含まれない。
 2. `tools/monkey-test` で計画を出す。同じシードは同じ計画になる。ツールの名前は `<サーバー>_<ツール>` の形なので、ステップ 1 でツールを書き出したサーバーを `--portal-server` に 1 つずつ渡す。
 
    ```sh

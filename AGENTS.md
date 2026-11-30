@@ -17,7 +17,7 @@ vp dlx skills init <name>                   # scaffold a SKILL.md
 ./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
-There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. Only `masseater-style` may name other skills, and it does not have to list every skill, because a list that each new skill must be added to goes stale. The tests check that no other skill names one.
+There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. Only `masseater-style` may name other skills: it names the skills a judgment spans, and each skill's `description` says when to load it. The tests check that no other skill names one.
 
 ## Rules
 
@@ -44,7 +44,7 @@ A skill directory holds only what a model needs while it uses the skill: `SKILL.
 
 ### Plugins
 
-Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`: Claude Code keys the installed copy and its updates on the version, so a fixed one leaves every installed copy, including cloud sessions, on the old skills and hooks forever, while without it the commit SHA is the version and each commit updates them (measured 2026-11-28). The tests check it. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
+Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`: Claude Code keys the installed copy and its updates on the version, so a fixed one leaves every installed copy, including cloud sessions, on the old skills and hooks forever, while without it the commit SHA is the version and each commit updates them (measured 2026-11-28). The tests check it. Each plugin README's `## スキル` table is generated from the skills' frontmatter: run `node maintenance/bin/readme-skills.ts` after adding, renaming or re-describing a skill, and `maintenance/bin/readme-skills.test.ts` fails when a README differs from the generated table. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
 
 #### Shared code
 

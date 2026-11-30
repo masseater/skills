@@ -13,8 +13,13 @@
 
 ## スキル
 
-- `search`: プロンプトを検索し、見つけたものをそのままコピーできる形で見せる。実行はしない
-- `do-execute`: ユーザーだけが呼べる入口。本体は `run-prompt` で、選んだモデルで `claude -p` にプロンプトを流す
+<!-- skills:generated -->
+| 呼び出し | 使う場面 | 本体のスキル |
+| --- | --- | --- |
+| `/oneshot-prompts:do-execute <id> [モデル]` | 置き場のプロンプトを、選んだモデルで 1 回流して結果を見る。 | `oneshot-prompts:run-prompt` |
+| `/oneshot-prompts:run-prompt <id> [モデル]` | 置き場のプロンプトを、選んだモデルで claude -p に 1 回流して結果を見る。 |  |
+| `/oneshot-prompts:search [--level 1-4] [keywords...]` | ワンショットプロンプトの置き場から、用途に合うプロンプトを探してユーザーに見せる。 |  |
+<!-- /skills:generated -->
 
 ## 実行結果
 

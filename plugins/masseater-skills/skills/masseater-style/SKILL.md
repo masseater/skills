@@ -35,7 +35,7 @@ description: masseaterのリポジトリで作業する際のエントリーポ�
 
 ## どのスキルを読むか
 
-スキルを読む状況は、各スキルのフロントマターの description に書いてある。作業に取り掛かる前に、description がその状況を挙げているスキルを読んでおくこと。このスキルは状況ごとの対応表を持たない。表を持つと、スキルを足すたびにここへ書き足すことになり、書き足し漏れで読まれないスキルが出る。
+スキルを読む状況は、各スキルのフロントマターの description に書いてある。作業に取り掛かる前に、description がその状況を挙げているスキルを読んでおくこと。スキルを足すときは、その description に使う状況を書けば、このスキルを直さずに読まれる。
 
 このスキルは、他のスキルを名称で指す唯一のスキルである。2つ以上のスキルにまたがる判定は、どちらか一方ではなく、ここに記述される。
 
@@ -58,7 +58,7 @@ description: masseaterのリポジトリで作業する際のエントリーポ�
 - モンキーテストの定義は `choose-test-technique` に従い、日次監査での実行結果の読み方は `check-monkey-test` に従う。
 - 曲づくりで持ち主に残す範囲は `human-judgment-line` に従う。DAW が LUNA（UA の DAW）なら、LUNA の中の操作は `luna-music` と UA 公式プラグイン ua-luna-builder のスキルに従う。
 - スケジュールされたタスクが実行ごとに Claude に渡す指示文は、どのタスクのものも `scheduled-task-prompt` の型で書く。
-- 日次監査は `daily-check` が、フロントマターの metadata に `daily-check` を持つスキルをすべて読み込んで実行する。実行するスキルの名前は、ここにも `daily-check` にも書かない。
+- 日次監査は `daily-check` が、フロントマターの metadata に `daily-check` を持つスキルをすべて読み込んで実行する。実行するスキルは `daily-check` がフロントマターから導くので、スキルを足すときはそのスキルに `daily-check` を書けばよい。
 - `check-similar-code` と `check-repeated-corrections` は `repo-conventions` の usecases/sweep-repeated-corrections.md の手順に従う。
 - `check-cloudflare-cost` は `cloudflare-caution` に従う。
 - `adopt-library-features` は `integrate` に従って導入する。
