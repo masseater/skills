@@ -1,6 +1,8 @@
 ---
 name: check-private-terms
 description: Find the owner's non-public affiliations and non-public activities written into public repositories, using a term list kept in the private repository. Use when running the private terms check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-private-terms

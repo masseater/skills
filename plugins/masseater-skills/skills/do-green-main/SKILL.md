@@ -1,6 +1,6 @@
 ---
 name: do-green-main
-description: masseater.dev、ecosystems、ai-produced の main の verify が赤いとき、緑に戻す。
+description: 指定したリポジトリの main の verify が赤いとき、緑に戻す。
 argument-hint: "<リポジトリ> [失敗した run の URL]"
 disable-model-invocation: true
 ---

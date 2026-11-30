@@ -14,7 +14,7 @@
 ## スキル
 
 - `search`: プロンプトを検索し、見つけたものをそのままコピーできる形で見せる。実行はしない
-- `do-execute`: ユーザーだけが呼べる入口。本体は `run-prompt` で、選んだモデル（haiku、sonnet、opus、fable、mythos）で `claude -p` にプロンプトを流す
+- `do-execute`: ユーザーだけが呼べる入口。本体は `run-prompt` で、選んだモデルで `claude -p` にプロンプトを流す
 
 ## 実行結果
 

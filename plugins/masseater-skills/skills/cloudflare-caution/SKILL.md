@@ -35,7 +35,7 @@ metadata:
 - ゾーンを所有するリポジトリではWAFのレート制限ルールを、所有していないリポジトリではWorkerの [Rate Limiting バインディング](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) を用いてレート制限を適用する。このバインディングはロケーションごとの近似値であり、制限を超えた場合でも停止しないことがある。正確な制限が必要な場合は、WAFのレート制限ルールまたはDurable Objectカウンターを使用する。
 - キューコンシューマー、Durable Objectアラーム、およびリトライ処理を冪等にする。自身で再エンキューを行わないこと。
 - 再エンキューおよびリトライの回数に上限を設ける。
-- モデルの呼び出しは [AI Gateway](https://developers.cloudflare.com/ai-gateway/) を経由させ、ゲートウェイに [支出制限](https://developers.cloudflare.com/ai-gateway/features/spend-limits/) を設定する。Workers AIには独自の上限がない。ループする呼び出し元や、すべてのファイルを判定するジョブは、誰かが気づくまでニューロン単位で課金され続ける。その日の予算を使い切ると、ゲートウェイはウィンドウがリセットされるまで429を返す。同じリクエストでモデルを再び動かさないよう、ゲートウェイのキャッシュを有効にする。コードの外から手で呼ぶときも同じで、REST の `/ai/run` には `cf-aig-gateway-id: default` と `cf-aig-metadata`（呼び出し元の名前）を必ず付ける。付けない呼び出しは `aiInferenceAdaptiveGroups` の `requestSource` が `rest api` になり、上限が掛からない。
+- モデルの呼び出しは [AI Gateway](https://developers.cloudflare.com/ai-gateway/) を経由させ、ゲートウェイに [支出制限](https://developers.cloudflare.com/ai-gateway/features/spend-limits/) を設定する。Workers AIには独自の上限がない。ループする呼び出し元や、すべてのファイルを判定するジョブは、誰かが気づくまでニューロン単位で課金され続ける。その日の予算を使い切ると、ゲートウェイはウィンドウがリセットされるまで429を返す。同じリクエストでモデルを再び動かさないよう、ゲートウェイのキャッシュを有効にする。コードの外から手で呼ぶときも同じで、REST の `/ai/run` には `cf-aig-gateway-id: default` と `cf-aig-metadata`（呼び出し元の名前）を必ず付ける。付けない呼び出しは `aiInferenceAdaptiveGroups` の `requestSource` が `rest api` になり、上限が掛からない。Claude が Bash、Write、Edit で付けずに書こうとすると、masseater-skills の PreToolUse hook が止める。
 - CIで、実行のたびにすべてのファイルへモデルを呼ばない。キャッシュに当たらないリクエストは実行ごとに課金されるので、費用はファイル数と実行回数の積で増える。変更された部分だけを問い、回答は実行をまたいで残るキャッシュに保存する。
 - アカウントに [予算アラート](https://developers.cloudflare.com/billing/manage/optimize-costs/) を設定する。これは停止させるためのものではなく、早期に検知するためのものである。
 

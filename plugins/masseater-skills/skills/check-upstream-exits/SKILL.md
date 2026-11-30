@@ -1,6 +1,8 @@
 ---
 name: check-upstream-exits
 description: Find upstream deviations (overrides, patches, package extensions, Cargo patches) whose exit condition is now met, from the daily msch-exits run in masseater.dev. Use when running the upstream exit check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-upstream-exits

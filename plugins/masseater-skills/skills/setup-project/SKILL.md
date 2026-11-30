@@ -28,4 +28,4 @@ description: 新しい claude.ai Project を作ったときに、その Project 
 
 ## 参照
 
-- Instructions の部品（日本語）は `assets/` にある。共通部分は `common.txt`、タイプ別は `task.txt`、`research.txt`、`activity.txt`、NDA は `nda-other.txt` と `nda-engagement.txt`。
+- Instructions の部品（日本語）は `assets/` にある。共通部分は `common.txt`、タイプ別は `<タイプ>.txt`、NDA は `nda-` で始まるファイルである。

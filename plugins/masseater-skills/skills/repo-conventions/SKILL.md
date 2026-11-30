@@ -7,7 +7,7 @@ description: masseaterのリポジトリに共通するルール。masseater/typ
 
 - リポジトリのAGENTS.mdおよびCLAUDE.mdのルールは、このスキルよりも優先される。
 - msch はほとんどの規約を強制し、その lint によって多くの違反を自動的に書き換える。このスキルには、msch がチェックできない規約のみがリストアップされている。ここで規約を探す前に、`vp exec msch` と `vp lint` を実行し、表示される内容に従うこと。ここで記述された規約が機械的に検出可能になった場合は、msch にチェックを追加し、ここからその規約を削除すること。
-- どのような状況でどのスキルを読むべきかについては、masseater-styleに従うこと。
+- どのスキルを読むべきかは、各スキルの description と、複数のスキルにまたがる判定を持つ masseater-style に従うこと。
 - `vp run verify` がパスした時点で作業完了となる。
 
 ## このスキルが必要な理由と、実現すべき状態
@@ -79,6 +79,7 @@ masseaterのリポジトリはすべて同一のテンプレートから作成�
 
 - 類似したコードは、抽象化が欠けている印である。類似した関数は、すべての呼び出し元に合う API を持つ 1 つにまとめること。判定ファイル（verdict）を残さず、「意図的」として例外にもしないこと。`fallow similar-code` の検出はすべて、まとめる対象である。
 - モジュールの import と再エクスポートのたびに、ファイルまで書くこと。`./model/build.ts`、`./ui/index.ts`、`#/features/build-site/index.ts` と書き、`./model/build`、`./ui`、`#/features/build-site` とは書かない。拡張子を省略したり、ディレクトリを指したりしてはならない。素の Node ESM と TypeScript の nodenext は、省略された拡張子もディレクトリの index も解決しない（`ERR_UNSUPPORTED_DIR_IMPORT`）。ファイルまで書く形なら、公開するコードかどうかにかかわらず、どのリゾルバーでも動く。msch の `explicit-import-path` ルールが相対パスを検査して自動修正する。ディレクトリを指す `#/` の import は、型検査がすでに失敗させる。ルールを無効にしてはならない。
+- 手で保守する網羅的な列挙を置かず、導くこと。ファイル、スキル、パッケージ、リポジトリ、サーバー、設定値の名前を、散文、表、配列、同じフラグの繰り返しで全部並べると、足すたびに書き足すことになり、書き足し漏れは気づかれないまま残る。名前の一覧は、ディレクトリの走査、命名の規約、フロントマターなどのメタデータ、実行時に問い合わせた結果のどれかから導く。導けない 2 つのスキルの関係のような判定は、全部を並べずに、関係ごとに 1 行で書く。例外の許可リストも列挙の一種なので、置かない。skills リポジトリでは `plugins/no-enumeration.test.ts` が、1 行に 4 つ以上のスキルやプラグインの名前、スキルやプラグインの名前で始まる行や表の行が 5 つ以上続く並び、同じフラグを 3 つ以上の別の値で繰り返す行、それらの名前を 4 つ以上並べた配列を落とす。この検査が見つけられない列挙（サーバー名や CLI の値のような他のリポジトリの名前）は、見つけた人が導く形に直す。
 - 状態を排他的なステータスを持つ判別付きユニオンとして表現し、ブールフラグのセットは使用しないこと。
 - ライブラリが提供する型の値を、それらの型そのままで `Schema.decode*` に渡すこと。`unknown` として受け取った場合、コンパイラはライブラリの型と Schema の不一致を検出できなくなる。
 - 環境変数には、環境ごとに変更される値のみを設定すること。コードや Alchemy の設定で変更されない値、またはツールに設定がある場合はフラグに値を設定すること。環境変数を追加するたびに、どの環境に何を設定するかの考慮事項が追加される。
@@ -124,7 +125,7 @@ masseaterのリポジトリはすべて同一のテンプレートから作成�
 - [`ci`](references/ci.md)。GitHub Actions ワークフローの追加・変更ルール。
 - [`model-calls`](references/model-calls.md)。モデルを呼び出すコードを書くためのルール。
 - [`vulnerabilities`](references/vulnerabilities.md)。ZAPアラートおよび audit の指摘の取り扱いルール。
-- [`instrumentation`](references/instrumentation.md)。スパン、CI 計測、および Web Vitals 向けのルール。Workers のトレースでは `@r_masseater/workers-tracing` を、テストでのテレメトリ確認では `@r_masseater/vitest-otlp` を、Web Vitals では `@r_masseater/web-vitals-flow` を使用する。
+- [`instrumentation`](references/instrumentation.md)。スパン、CI 計測、および Web Vitals 向けのルール。Workers のトレースでは `@r_masseater/masseater-utils/workers-tracing` を、テストでのテレメトリ確認では `@r_masseater/masseater-utils/vitest-otlp` を、Web Vitals では `@r_masseater/web-vitals-flow` を使用する。
 
 ## ユースケース
 

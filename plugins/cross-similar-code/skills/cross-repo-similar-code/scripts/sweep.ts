@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord, parseJson } from "@r_masseater/plugin-kit";
-import { cacheRootOf } from "@r_masseater/plugin-kit";
+import { isRecord, parseJson } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
 import { CACHE_SEGMENTS, ensureRuntime } from "../../../hooks/lib/runtime.ts";
 
 const SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/;
@@ -19,11 +19,21 @@ const IGNORE = [
 const PROBE_FILE = "no-such-file.ts";
 const SEED_BATCH = 40;
 const EMBED_ATTEMPTS = 8;
+const WARM_FUNCTIONS = 300;
+const DEFAULT_BUDGET_MINUTES = 150;
+const MINUTE_MS = 60_000;
 
 export type Unit = { repo: string; dir: string; shallow: boolean; files: string[] };
 export type Side = { path: string; name: string; startLine: number; endLine: number };
 export type Pair = { similarity: number; left: Side; right: Side };
-type Completion = { capped: boolean; embedded: boolean; compared: boolean; reasons: string[] };
+type Completion = {
+  capped: boolean;
+  embedded: boolean;
+  compared: boolean;
+  reasons: string[];
+  extracted: number;
+  limit: number;
+};
 
 export function sourceFiles(listing: string): string[] {
   return listing
@@ -81,6 +91,8 @@ export function readCompletion(report: unknown): Completion {
     embedded: status("embedding") === "complete",
     compared: status("comparison") === "complete",
     reasons,
+    extracted,
+    limit,
   };
 }
 
@@ -126,6 +138,16 @@ export function crossRepo(pairs: Pair[]): Pair[] {
 
 export function largest(units: Unit[]): Unit | undefined {
   return units.toSorted((a, b) => b.files.length - a.files.length)[0];
+}
+
+export function warmTargets(unit: Unit, countOf: (unit: Unit) => number): Unit[] {
+  if (countOf(unit) <= WARM_FUNCTIONS || !splittable(unit)) return [unit];
+  return split(unit).flatMap((child) => warmTargets(child, countOf));
+}
+
+export function unitName(unit: Unit): string {
+  const where = [unit.repo, unit.dir].filter((part) => part !== "").join("/");
+  return `${where}${unit.shallow ? " (top files)" : ""}`;
 }
 
 class Work {
@@ -233,13 +255,22 @@ function sweepRoot(
   return { pairs, failed };
 }
 
-function parseArgs(argv: string[]): { reposDir: string; out: string } {
+type Args = { reposDir: string; out: string; budgetMinutes: number };
+
+function parseArgs(argv: string[]): Args {
   const value = (flag: string) => argv[argv.indexOf(flag) + 1];
   const reposDir = value("--repos");
   const out = value("--out");
   if (!reposDir || !out)
-    throw new Error("usage: node sweep.ts --repos <directory of checkouts> --out <result.json>");
-  return { reposDir: path.resolve(reposDir), out: path.resolve(out) };
+    throw new Error(
+      "usage: node sweep.ts --repos <directory of checkouts> --out <result.json> [--budget-minutes <n>]",
+    );
+  const budget = Number(value("--budget-minutes") ?? DEFAULT_BUDGET_MINUTES);
+  return {
+    reposDir: path.resolve(reposDir),
+    out: path.resolve(out),
+    budgetMinutes: Number.isFinite(budget) && budget > 0 ? budget : DEFAULT_BUDGET_MINUTES,
+  };
 }
 
 function listFiles(clone: string): string[] {
@@ -250,8 +281,60 @@ function listFiles(clone: string): string[] {
   return sourceFiles(result.stdout);
 }
 
+function unitKey(unit: Unit): string {
+  return [unit.repo, unit.dir, String(unit.shallow)].join("\0");
+}
+
+type State = {
+  roots: Unit[][];
+  unresolved: Unit[][];
+  failed: string[];
+  skipped: string[];
+  pairs: Pair[];
+  finished: boolean;
+  startedAt: number;
+};
+
+function namesOf(units: Unit[]): string[] {
+  return units.map(unitName);
+}
+
+function resultOf(state: State): Record<string, unknown> {
+  const incomplete =
+    !state.finished ||
+    state.failed.length > 0 ||
+    state.unresolved.length > 0 ||
+    state.skipped.length > 0;
+  return {
+    complete: !incomplete,
+    finished: state.finished,
+    elapsedMinutes: Math.round((Date.now() - state.startedAt) / MINUTE_MS),
+    roots: state.roots.map(namesOf),
+    unresolved: state.unresolved.map(namesOf),
+    failedPhases: [...new Set(state.failed)],
+    skipped: [...new Set(state.skipped)],
+    pairs: crossRepo(state.pairs).sort((a, b) => b.similarity - a.similarity),
+  };
+}
+
+function warm(work: Work, target: Unit, clones: Map<string, string>): string[] {
+  const seed = target.files[0];
+  if (seed === undefined) return [];
+  work.materialize([target], clones);
+  const first = `${target.repo}/${seed}`;
+  let result = work.run([first]);
+  for (let attempt = 1; attempt < EMBED_ATTEMPTS && !result.completion.embedded; attempt++)
+    result = work.run([first]);
+  return result.completion.embedded
+    ? []
+    : result.completion.reasons.map((reason) => `warm ${unitName(target)}: ${reason}`);
+}
+
 async function main(): Promise<void> {
-  const { reposDir, out } = parseArgs(process.argv.slice(2));
+  const { reposDir, out, budgetMinutes } = parseArgs(process.argv.slice(2));
+  const startedAt = Date.now();
+  const deadline = startedAt + budgetMinutes * MINUTE_MS;
+  const overBudget = () => Date.now() >= deadline;
   const clones = new Map(
     readdirSync(reposDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -266,39 +349,64 @@ async function main(): Promise<void> {
   const root = await cacheRootOf(CACHE_SEGMENTS);
   const bin = await ensureRuntime(root);
   const work = new Work(path.join(root, "work"), bin);
-  const capped = (candidate: Unit[]): boolean => {
-    work.materialize(candidate, clones);
-    return work.run([PROBE_FILE]).completion.capped;
+  const state: State = {
+    roots: [],
+    unresolved: [],
+    failed: [],
+    skipped: [],
+    pairs: [],
+    finished: false,
+    startedAt,
   };
-  const { roots, unresolved } = plan(units, capped);
-  const pairs: Pair[] = [];
-  const failed: string[] = [];
-  for (const unitsOfRoot of roots) {
-    const result = sweepRoot(work, unitsOfRoot, clones);
-    pairs.push(...result.pairs);
-    failed.push(...result.failed);
+  const save = () => writeFileSync(out, JSON.stringify(resultOf(state), undefined, 2));
+  save();
+
+  const counts = new Map<string, number>();
+  let limit = 0;
+  const countOf = (unit: Unit): number => {
+    const key = unitKey(unit);
+    const known = counts.get(key);
+    if (known !== undefined) return known;
+    work.materialize([unit], clones);
+    const { completion } = work.run([PROBE_FILE]);
+    limit = Math.max(limit, completion.limit);
+    counts.set(key, completion.extracted);
+    return completion.extracted;
+  };
+  const capped = (candidate: Unit[]): boolean => {
+    const total = candidate.reduce((sum, unit) => sum + countOf(unit), 0);
+    return limit > 0 && total >= limit;
+  };
+
+  for (const target of units.flatMap((unit) => warmTargets(unit, countOf))) {
+    if (overBudget()) {
+      state.skipped.push(`not embedded before the budget ended: ${unitName(target)}`);
+      continue;
+    }
+    state.failed.push(...warm(work, target, clones));
+    save();
   }
-  const incomplete = failed.length > 0 || unresolved.length > 0;
-  const describe = (u: Unit[]) =>
-    u.map(
-      (x) =>
-        `${[x.repo, x.dir].filter((part) => part !== "").join("/")}${x.shallow ? " (top files)" : ""}`,
-    );
-  writeFileSync(
-    out,
-    JSON.stringify(
-      {
-        complete: !incomplete,
-        roots: roots.map(describe),
-        unresolved: unresolved.map(describe),
-        failedPhases: [...new Set(failed)],
-        pairs: crossRepo(pairs).sort((a, b) => b.similarity - a.similarity),
-      },
-      undefined,
-      2,
-    ),
-  );
-  process.exitCode = incomplete ? 1 : 0;
+
+  const planned = plan(units, capped);
+  state.roots = planned.roots;
+  state.unresolved = planned.unresolved;
+  save();
+  const swept: Unit[][] = [];
+  state.roots = swept;
+  for (const unitsOfRoot of planned.roots) {
+    if (overBudget()) {
+      state.skipped.push(`not compared before the budget ended: ${namesOf(unitsOfRoot).join(" + ")}`);
+      continue;
+    }
+    const result = sweepRoot(work, unitsOfRoot, clones);
+    swept.push(unitsOfRoot);
+    state.pairs.push(...result.pairs);
+    state.failed.push(...result.failed);
+    save();
+  }
+  state.finished = true;
+  save();
+  process.exitCode = (resultOf(state).complete as boolean) ? 0 : 1;
 }
 
 if (process.argv[1] === import.meta.filename) await main();

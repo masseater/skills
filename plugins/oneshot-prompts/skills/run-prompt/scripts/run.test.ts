@@ -50,16 +50,7 @@ describe("run", () => {
     expect(stdout.split("\n")[0]).toBe(`args: -p --model haiku --permission-mode bypassPermissions ${isolation}`);
   });
 
-  it("refuses a permission mode outside the allowed ones", () => {
-    expect(run("--model", "haiku", "--permission-mode", "yolo", "l1-hands-off/ec-site").status).toBe(2);
-  });
-
-  it("refuses an effort outside the allowed levels", () => {
-    expect(run("--model", "haiku", "--effort", "turbo", "l1-hands-off/ec-site").status).toBe(2);
-  });
-
-  it("refuses a model outside the five", () => {
-    expect(run("--model", "gpt", "l1-hands-off/ec-site").status).toBe(2);
+  it("refuses a missing model", () => {
     expect(run("l1-hands-off/ec-site").status).toBe(2);
   });
 

@@ -60,15 +60,15 @@ Claude Code セッションでは、設定で通常の `OTEL_*` 変数を用い�
 
 Fly.io では、管理対象の Prometheus から [組み込みメトリクス](https://fly.io/docs/monitoring/metrics/) を読み出せ。管理対象の Grafana には、それら用のダッシュボードが既に用意されている。
 
-テレメトリがセマンティック規約に従っているかを確認するには、CI で [OpenTelemetry Weaver](https://opentelemetry.io/blog/2025/otel-weaver/) のライブチェックを実行せよ。違反が検出された場合は 1 で終了する。テレメトリをエクスポートするテストでも、同様のチェックを実行できる。`@r_masseater/vitest-otlp` の `otlp()` に `semconv: true` を渡せ。
+テレメトリがセマンティック規約に従っているかを確認するには、CI で [OpenTelemetry Weaver](https://opentelemetry.io/blog/2025/otel-weaver/) のライブチェックを実行せよ。違反が検出された場合は 1 で終了する。テレメトリをエクスポートするテストでも、同様のチェックを実行できる。`@r_masseater/masseater-utils/vitest-otlp` の `otlp()` に `semconv: true` を渡せ。
 
 公開済みパッケージのサイズについては、[size-limit](https://github.com/ai/size-limit) を使用すること。制限値を現在のサイズに設定すれば、サイズが増加しても失敗し、その理由がコミットメッセージに反映される。
 
-テストでテレメトリが実際にエクスポートされたことを判定するには、[`@r_masseater/vitest-otlp`](github:masseater/ecosystems/libs/vitest-otlp) を使用すること。
+テストでテレメトリが実際にエクスポートされたことを判定するには、[`@r_masseater/masseater-utils/vitest-otlp`](github:masseater/ecosystems/libs/masseater-utils) を使用すること。
 
-コレクターのファイルエクスポーターが書き込んだファイル（CIのテレメトリアーティファクトやClaude Codeセッションのテレメトリなど）を読み取るには、[`@r_masseater/vitest-otlp/collector-files`](github:masseater/ecosystems/libs/vitest-otlp) にある `spansInFile`、`logsInFile`、`metricsInFile` を使用する。
+コレクターのファイルエクスポーターが書き込んだファイル（CIのテレメトリアーティファクトやClaude Codeセッションのテレメトリなど）を読み取るには、[`@r_masseater/masseater-utils/vitest-otlp/collector-files`](github:masseater/ecosystems/libs/masseater-utils) にある `spansInFile`、`logsInFile`、`metricsInFile` を使用する。
 
-Worker の自動スパンをテストするには、Miniflare で `@r_masseater/vitest-otlp/workers` の `tailWorker()` を指定して実行せよ。
+Worker の自動スパンをテストするには、Miniflare で `@r_masseater/masseater-utils/vitest-otlp/workers` の `tailWorker()` を指定して実行せよ。
 
 Web Vitals のページ読み込みや同一オリジンリンクの遷移には、[`@r_masseater/web-vitals-flow`](github:masseater/masseater.dev/libs/web-vitals-flow) を使用すること。実行する前に [web-vitals.md](references/web-vitals.md) を読んでおくこと。
 

@@ -1,6 +1,8 @@
 ---
 name: check-cloudflare-cost
 description: Find designs that raise the Cloudflare bill and metered usage with no cap across all masseater repositories, using production usage as well as code. Use when running the Cloudflare cost check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-cloudflare-cost

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, openSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { cacheRootOf } from "@r_masseater/plugin-kit";
+import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
 import { MODEL_ALIAS } from "./plamo.ts";
 
 const run = promisify(execFile);

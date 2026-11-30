@@ -1,16 +1,16 @@
 # ポータル経由で MCP を走らせる
 
-Access 配下や独自の OAuth を持つ MCP サーバー（sundries、holon、twilog、watashi、mirucord）は、持ち主がすでにログインしているポータル（`masseater-mcp`）の `portal_codemode_execute` から呼べる。ポータルは上流の入力検証をそのまま通すので、型違い・長い文字列・制御文字といった乱数入力もそのまま上流に届く。持ち主に別のログインや、トークンを出す操作を頼まない。
+Access 配下や独自の OAuth を持つ MCP サーバーは、持ち主がすでにログインしているポータル（`masseater-mcp`）の `portal_codemode_execute` から呼べる。ポータルは上流の入力検証をそのまま通すので、型違い・長い文字列・制御文字といった乱数入力もそのまま上流に届く。持ち主に別のログインや、トークンを出す操作を頼まない。
 
 入力の生成と判定は monkey-test の TypeScript が持ち、ポータルの中では呼び出して結果の種類を返すだけにする。生成と判定をここに書き写さない。
 
 ## 手順
 
-1. `portal_codemode_search` で `codemode.tools()` を呼び、走らせたいサーバーのツールのうち `annotations.readOnlyHint` が真のものについて、`name`、`inputSchema`、`annotations` を JSON の配列にして、作業用のフォルダのファイルに書く。書き込むツールは `readOnlyHint` が真でないので、ここで外れる。第三者の API を呼ぶ上流（flovia など、呼ぶと費用がかかるもの）は走らせない。
-2. `tools/monkey-test` で計画を出す。同じシードは同じ計画になる。
+1. `portal_list_servers` が返すサーバーのうち、持ち主が運用するものすべてを走らせる対象にする。サーバーの名前をここに書き写さない。書き写すと、足したサーバーが走らされないまま気づかれない。`portal_codemode_search` で `codemode.tools()` を呼び、対象のサーバーのツールのうち `annotations.readOnlyHint` が真のものについて、`name`、`inputSchema`、`annotations` を JSON の配列にして、作業用のフォルダのファイルに書く。書き込むツールは `readOnlyHint` が真でないので、ここで外れる。第三者の API を呼ぶ上流（呼ぶと費用や副作用が第三者に出るもの）は対象にしない。
+2. `tools/monkey-test` で計画を出す。同じシードは同じ計画になる。ツールの名前は `<サーバー>_<ツール>` の形なので、ステップ 1 でツールを書き出したサーバーを `--portal-server` に 1 つずつ渡す。
 
    ```sh
-   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server sundries --portal-server holon --portal-server twilog --seed <n> > <計画のファイル>
+   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server <サーバー> ... --seed <n> > <計画のファイル>
    ```
 
 3. `portal_codemode_execute` に次のコードを渡す。`__PLAN__` を計画のファイルの中身（JSON の配列）に置き換える。コードは結果の種類だけを返し、トークンなどの値は返さない。
@@ -54,7 +54,7 @@ Access 配下や独自の OAuth を持つ MCP サーバー（sundries、holon、
 4. 返ってきた配列を結果のファイルに書き、同じ引数に `--portal-outcomes <結果のファイル>` を足して判定する。
 
    ```sh
-   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server sundries --portal-server holon --portal-server twilog --seed <n> --portal-outcomes <結果のファイル>
+   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server <サーバー> ... --seed <n> --portal-outcomes <結果のファイル>
    ```
 
    行は `monkey.finding mcp-... portal <ツール> <ラベル>: <詳細>` の形で出る。

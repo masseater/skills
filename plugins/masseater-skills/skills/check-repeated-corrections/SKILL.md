@@ -1,6 +1,8 @@
 ---
 name: check-repeated-corrections
 description: Find violations no static check catches in all masseater repositories, so the owner never has to make the same correction twice. Use when running the repeated corrections check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-repeated-corrections
