@@ -190,8 +190,8 @@ catalogs:
       specifier: 21.2.4
       version: 21.2.4
     '@r_masseater/msch':
-      specifier: 0.90.1
-      version: 0.90.1
+      specifier: 0.91.1
+      version: 0.91.1
     fallow:
       specifier: 3.50.0
       version: 3.50.0
@@ -223,7 +223,7 @@ importers:
         version: 21.2.4
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.90.1(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.23.3(7d48c9a18232d5aea7bd8e1b9892b36e))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.91.1(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.24.0(7d48c9a18232d5aea7bd8e1b9892b36e))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       fallow:
         specifier: 'catalog:'
         version: 3.50.0
@@ -1418,8 +1418,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/msch@0.90.1':
-    resolution: {integrity: sha512-Ku7vg4d5u4EoR+9RxQDIwdO7PjrAt5WQW+vjTqGxG3617YLlUMUChkJ+dMuZkqwzwpa97Ig33JBhEntuGgCrnA==}
+  '@r_masseater/msch@0.91.1':
+    resolution: {integrity: sha512-bMAThEQnBqBFnbw2J75ZcH0HRKur/BAamFzeUWTYc5fuqzEMob2XY0N17OOVtSkp5I2aMBdMcV7RfDxFzV33JA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -1457,8 +1457,8 @@ packages:
       minimatch:
         optional: true
 
-  '@r_masseater/vite-plus-adopt@0.23.3':
-    resolution: {integrity: sha512-vRyaq3zYwYc4JjhM4ahNJcUnHVz19dyrb7kDwFiW1b0nGCxwnqIsz7U9nAH5XBkvz9PU4ctBRiHJ3CASHUHrpw==}
+  '@r_masseater/vite-plus-adopt@0.24.0':
+    resolution: {integrity: sha512-OLL0zs5B4WHyCcZR4uQ3xdro9aVgI09Ncs62M12EPq18ejmI8CUOCkhJpaXhEJe1PjTuJC63OsH+23BoGPsrsw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -3894,8 +3894,8 @@ packages:
   sprintf-js@1.0.3:
     resolution: {integrity: sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g==}
 
-  sql-parser-cst@0.45.2:
-    resolution: {integrity: sha512-PpnCMRveTq3G2VISyknsSN3RuVlrJxwu5eAj7KbeXx3HzxTDQKknBAMZAn6K3qqpKew+Br29PhsY+MB0MAG06w==}
+  sql-parser-cst@0.46.1:
+    resolution: {integrity: sha512-yWh7ucPigqpg8g+0ZIUx2hO0TSBtX/6h+7L18zCSC+/lX1/VOZFuBat0SnNn4gt5QnWIpbsbjjoa0lJFI0g3yg==}
 
   ssri@13.0.1:
     resolution: {integrity: sha512-QUiRf1+u9wPTL/76GTYlKttDEBWV1ga9ZXW8BG6kfdeyyM8LGPix9gROyg9V2+P0xNyF3X2Go526xKFdMZrHSQ==}
@@ -5394,7 +5394,7 @@ snapshots:
       effect: 4.1.7
       vite-plus: 1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.90.1(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.23.3(7d48c9a18232d5aea7bd8e1b9892b36e))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
+  '@r_masseater/msch@0.91.1(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.24.0(7d48c9a18232d5aea7bd8e1b9892b36e))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
@@ -5414,7 +5414,7 @@ snapshots:
       '@r_masseater/oxlint-plugin-decision': 0.9.1(@effect/platform-node-shared@4.1.7(effect@4.1.7))(effect@4.1.7)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.6.5(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja': 0.3.3(@r_masseater/y8@0.7.5(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(markdownlint@0.42.1)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(effect@4.1.7)(minimatch@11.0.9)
-      '@r_masseater/vite-plus-adopt': 0.23.3(7d48c9a18232d5aea7bd8e1b9892b36e)
+      '@r_masseater/vite-plus-adopt': 0.24.0(7d48c9a18232d5aea7bd8e1b9892b36e)
       '@r_masseater/wism': 0.4.6(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       '@r_masseater/y8': 0.7.5(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(markdownlint@0.42.1)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       '@shadcn/lint': 0.2.5(eslint@10.14.0(jiti@2.7.0))
@@ -5431,7 +5431,7 @@ snapshots:
       oxlint-plugin-eslint: 1.95.0
       rolldown: 1.3.4
       semver: 7.8.6
-      sql-parser-cst: 0.45.2
+      sql-parser-cst: 0.46.1
       textlint-filter-rule-comments: 1.3.0
       textlint-rule-preset-ja-technical-writing: 12.1.0
       toml-eslint-parser: 1.0.3
@@ -5477,7 +5477,7 @@ snapshots:
     optionalDependencies:
       minimatch: 11.0.9
 
-  '@r_masseater/vite-plus-adopt@0.23.3(7d48c9a18232d5aea7bd8e1b9892b36e)':
+  '@r_masseater/vite-plus-adopt@0.24.0(7d48c9a18232d5aea7bd8e1b9892b36e)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -8133,7 +8133,7 @@ snapshots:
 
   sprintf-js@1.0.3: {}
 
-  sql-parser-cst@0.45.2: {}
+  sql-parser-cst@0.46.1: {}
 
   ssri@13.0.1:
     dependencies:

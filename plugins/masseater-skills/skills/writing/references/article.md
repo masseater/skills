@@ -27,7 +27,7 @@ AIが記事を構築するのは、誰が何を読むかではなく、学習し
 
 ## タイトルと見出し
 
-タイトルは、記事の内容を示す最短の名詞句にせよ。「typescript-template の中身（2026年10月24日時点）」のように書き、「: start a TypeScript app that runs on Cloudflare with checks and CI in place」といったサブタイトルを付けて内容の説明を追加してはならない。説明は説明文と本文の冒頭に委ねよ。特定の時点に依存する記事の場合は、「（YYYY年M月D日時点）」（YYYY-MM-DD時点）とせよ。
+タイトルは、記事の内容を示す最短の名詞句にせよ。「Vite+ の中身（2026年10月24日時点）」のように書き、「: start a TypeScript app that runs on Cloudflare with checks and CI in place」といったサブタイトルを付けて内容の説明を追加してはならない。説明は説明文と本文の冒頭に委ねよ。特定の時点に依存する記事の場合は、「（YYYY年M月D日時点）」（YYYY-MM-DD時点）とせよ。
 
 見出しも同様に短くし、修飾語や補足を積み重ねるな。
 

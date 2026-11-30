@@ -15,7 +15,7 @@ metadata:
 
 # how-to-use-react
 
-原文は masseater/typescript-template から作成されたリポジトリ向けに改変されている。原文と矛盾する箇所については、改変版が優先される。
+原文は masseater のリポジトリ向けに改変されている。原文と矛盾する箇所については、改変版が優先される。
 
 - Effect AtomとTanStack Query間でステートを分割
 - 非同期ウォーターフォールを排除
