@@ -7,6 +7,8 @@ import {
   sourceFiles,
   type Pair,
   type Unit,
+  unitName,
+  warmTargets,
 } from "./sweep.ts";
 
 const unit = (repo: string, files: string[], dir = "", shallow = false): Unit => ({
@@ -62,6 +64,8 @@ describe("readCompletion", () => {
       embedded: true,
       compared: true,
       reasons: [],
+      extracted: 2399,
+      limit: 10000,
     });
   });
 
@@ -73,6 +77,25 @@ describe("readCompletion", () => {
 
   it("reports a missing report as unfinished", () => {
     expect(readCompletion(undefined).embedded).toBe(false);
+  });
+});
+
+describe("warmTargets", () => {
+  const files = (count: number, prefix: string) =>
+    Array.from({ length: count }, (_, i) => `${prefix}/f${i}.ts`);
+  const countByFiles = (u: Unit) => u.files.length * 10;
+
+  it("keeps a unit whole when its functions fit in one embedding run", () => {
+    const small = unit("r", files(5, "x"));
+    expect(warmTargets(small, countByFiles)).toEqual([small]);
+  });
+
+  it("splits a unit until each part fits, and keeps a part that cannot be split", () => {
+    const big = unit("r", [...files(20, "libs/a"), ...files(20, "libs/b"), "top.ts"]);
+    const parts = warmTargets(big, countByFiles).map(unitName);
+    expect(parts).toEqual(["r/libs/a", "r/libs/b", "r (top files)"]);
+    const flat = unit("r", files(40, "x").map((f) => f.slice(2)));
+    expect(warmTargets(flat, countByFiles)).toEqual([flat]);
   });
 });
 
