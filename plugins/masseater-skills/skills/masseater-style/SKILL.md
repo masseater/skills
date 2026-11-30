@@ -60,6 +60,7 @@ description: masseaterのリポジトリで作業する際のエントリーポ�
 - 曲づくりで持ち主に残す範囲は `human-judgment-line` に従う。DAW が LUNA（UA の DAW）なら、LUNA の中の操作は `luna-music` と UA 公式プラグイン ua-luna-builder のスキルに従う。
 - スケジュールされたタスクが実行ごとに Claude に渡す指示文は、どのタスクのものも `scheduled-task-prompt` の型で書く。
 - 日次監査は `daily-check` が、フロントマターの metadata に `daily-check` を持つスキルをすべて読み込んで実行する。実行するスキルは `daily-check` がフロントマターから導くので、スキルを足すときはそのスキルに `daily-check` を書けばよい。
+- 監査で、判断で確かめていた基準や、リポジトリ独自のテスト・スクリプトで確かめていた規約の検査を見つけたら、`daily-check` の各チェックも `integrated-audit` も、`repo-conventions` の usecases/move-criteria-to-msch.md の手順で msch に移す。
 - `check-similar-code` と `check-repeated-corrections` は `repo-conventions` の usecases/sweep-repeated-corrections.md の手順に従う。
 - `check-cloudflare-cost` は `cloudflare-caution` に従う。
 - `adopt-library-features` は `integrate` に従って導入する。
