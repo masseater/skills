@@ -8,10 +8,10 @@
 
 ## 公開静的ページ
 
-リクエストごとに内容が変更されないすべてのユーザーに表示されるページは、masseater/typescript-template の `apps/lp` と同じ形式で構築される。
+リクエストごとに内容が変更されないすべてのユーザーに表示されるページは、次の形式で構築される。
 
 - TanStack Start のプリレンダリングを用いて HTML 化し、`main` を渡さずに `Website.StaticSite` のみで静的アセットとして提供する。Worker SSR、`runWorkerFirst`、または R2 からの提供は使用しないこと。
-- CSP でノンスに依存しないこと。`apps/lp/inline-scripts.ts` の Vite プラグインはインラインスクリプトを外部ファイルに移動し、`security-headers` の `STATIC_PAGE_HEADERS` は `_headers` でアタッチされる。
+- CSP でノンスに依存しないこと。Vite プラグインでインラインスクリプトを外部ファイルに移動し、`security-headers` の `STATIC_PAGE_HEADERS` は `_headers` でアタッチされる。
 
 ## サイトを置く場所
 

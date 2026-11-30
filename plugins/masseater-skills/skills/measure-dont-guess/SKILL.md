@@ -42,5 +42,3 @@ description: 実装や修正を行う前に、仮説をどちらに収束させ�
 ## 参考文献
 
 測定する観点を列挙するときは、[`dimensions`](references/dimensions.md)を読んでください。
-
-masseater/typescript-template で作成されたリポジトリでは、[`typescript-template`](references/typescript-template.md)も併せて読んでください。その他のリポジトリでは、同様の役割を果たすものとして読んでください。

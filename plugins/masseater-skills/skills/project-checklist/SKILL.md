@@ -1,6 +1,6 @@
 ---
 name: project-checklist
-description: プロジェクトの設計で考慮すべき項目が満たされているか、実機を確認することで判断する。masseater/typescript-template から作成したリポジトリについては、GitHub の設定やテンプレートへの移行についても網羅する。新規リポジトリの作成時、AI への移行を完了した後、大幅な変更を行う前、および既存プロジェクトのレビュー時に活用する。全リポジトリのプロジェクトチェックリスト点検の定期タスクが動いたときにも使う。
+description: プロジェクトの設計で考慮すべき項目が満たされているか、実機を確認することで判断する。新規リポジトリの作成時、AI への移行を完了した後、大幅な変更を行う前、および既存プロジェクトのレビュー時に活用する。
 ---
 
 # project-checklist
@@ -47,14 +47,8 @@ description: プロジェクトの設計で考慮すべき項目が満たされ�
 - [`publishing`](references/publishing.md)。公開対象の一覧、URL の変更、および削除手順
 - [`testing`](references/testing.md)。各メカニズムの確認方法、およびテスト用にのみ存在する本番コード
 
-masseater/typescript-template から作成されたリポジトリでは、以下も参照してください。
-
-- [`typescript-template`](references/typescript-template.md)。テンプレートのスケルトンが導入され正常に動作しているか、および古い構造が残っていないか
-
 ## ユースケース
 
 以下を参照してください。
 
 - [`check`](usecases/check.md)。プロジェクトの現在の状態を確認し、判定する
-- [`setup`](usecases/setup.md)。テンプレートから作成されたリポジトリの GitHub 側の設定を gh に合わせる
-- [`audit-all`](usecases/audit-all.md)。定期タスクで持ち主の全リポジトリを毎日判定し、不十分を通した仕組みの直しをコーディネーターに渡す
