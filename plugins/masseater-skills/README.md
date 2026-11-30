@@ -27,7 +27,6 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:compose-music` | 曲やパートを作るとき、既存曲をリファレンスとして分析する（ステム分離、MIDI 化、作曲者の癖、音色）とき、作ったものが意図どおりか音を聴かずに確かめるときに使う。 |  |
 | `/masseater-skills:daily-check` | Run the daily audit of every masseater repository by running every use case of this skill in name order, routing findings to the threads that own them. |  |
 | `/masseater-skills:debug-like-a-human` | AIはオーナーと同じ認証パスを通じて、ログイン後の画面やAccessの本番環境にアクセスし、自ら確認を行う。 |  |
-| `/masseater-skills:decide-upstream-update` | Decide, for an upstream that released after the recorded verdict, whether to adopt its changes, skip them or change how the workspace follows it. |  |
 | `/masseater-skills:desktop-app-quality` | デスクトップアプリの設計、開発、レビューをするときに読む。 |  |
 | `/masseater-skills:do-audit [チェック名。例: monkey-test]` | masseater の全リポジトリの日次監査を今すぐ動かす。 | `masseater-skills:daily-check` |
 | `/masseater-skills:do-audit-deep` | プロジェクトのスレッド、日次監査の報告、最近マージされた PR を、Opus で全体として見直す統合監査を動かす。 | `masseater-skills:integrated-audit` |

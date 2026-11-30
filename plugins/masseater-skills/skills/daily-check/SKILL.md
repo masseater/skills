@@ -34,5 +34,4 @@ The state this skill aims for is that every finding reaches the thread that can 
 - [規約との比較](usecases/repo-conventions.md). すべてのリポジトリを規約の全観点と比べ、検出されない違反に検査かリファクタを提案する。
 - [すべてのリポジトリの類似関数](usecases/similar-code.md). 同じリポジトリの中も、リポジトリをまたぐものも、似た関数を足りない抽象化として見つける。
 - [`skill-rules`](usecases/skill-rules.md). スキルに書かれた規則のうち、msch の検査で機械的に判定できるものを見つける。
-- [`upstream-exits`](usecases/upstream-exits.md). 出口の条件が満たされた上流からの逸脱を見つける。
-- [`upstream-updates`](usecases/upstream-updates.md). 最後の判定のあとに新しい版を出した、再実装元の上流を見つける。
+- [`upstream`](usecases/upstream.md). 出口の条件が満たされた上流からの逸脱と、新しい版を出した再実装元の上流を、その場で判定する。
