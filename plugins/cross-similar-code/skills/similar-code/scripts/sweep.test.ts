@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  crossRepo,
   plan,
   readCompletion,
   split,
   sourceFiles,
   type Pair,
   type Unit,
+  uniquePairs,
   unitName,
   warmTargets,
 } from "./sweep.ts";
@@ -119,10 +119,15 @@ describe("warmTargets", () => {
   });
 });
 
-describe("crossRepo", () => {
-  it("keeps pairs across repositories once, whichever side they are seen from", () => {
-    const pairs = [pair("a/x.ts", "b/y.ts"), pair("b/y.ts", "a/x.ts"), pair("a/x.ts", "a/z.ts")];
-    expect(crossRepo(pairs)).toHaveLength(1);
+describe("uniquePairs", () => {
+  it("keeps each pair once, whichever side it is seen from, within one repository or across two", () => {
+    const pairs = [
+      pair("a/x.ts", "b/y.ts"),
+      pair("b/y.ts", "a/x.ts"),
+      pair("a/x.ts", "a/z.ts"),
+      pair("a/z.ts", "a/x.ts"),
+    ];
+    expect(uniquePairs(pairs)).toHaveLength(2);
   });
 });
 
@@ -130,6 +135,11 @@ describe("plan", () => {
   const a = unit("a", ["x/1.ts", "y/2.ts", "3.ts"]);
   const b = unit("b", ["q/1.ts"]);
   const c = unit("c", ["r/1.ts"]);
+  const overTwoFiles = (units: Unit[]) => units.reduce((sum, u) => sum + u.files.length, 0) > 2;
+
+  it("compares the inside of a single repository", () => {
+    expect(plan([a], () => false)).toEqual({ roots: [[a]], unresolved: [] });
+  });
 
   it("uses one root when nothing is capped", () => {
     expect(plan([a, b, c], () => false)).toEqual({ roots: [[a, b, c]], unresolved: [] });
@@ -144,10 +154,25 @@ describe("plan", () => {
     ]);
   });
 
-  it("splits the larger side of a capped pair and reports what cannot be split", () => {
-    const result = plan([a, b], (units) => units.some((u) => u.files.length > 1));
+  it("splits the larger side of a capped pair and compares the parts with each other too", () => {
+    const result = plan([a, b], overTwoFiles);
     expect(result.unresolved).toEqual([]);
     expect(result.roots.every((root) => root.every((u) => u.files.length === 1))).toBe(true);
+    const names = result.roots.map((root) => root.map(unitName));
+    expect(names).toContainEqual(["a/x", "a/y"]);
+    expect(names).toContainEqual(["a/x", "b"]);
+  });
+
+  it("splits a single capped repository and compares its parts pairwise", () => {
+    const result = plan([a], overTwoFiles);
+    expect(result.roots.map((root) => root.map(unitName))).toEqual([
+      ["a/x", "a/y"],
+      ["a/x", "a (top files)"],
+      ["a/y", "a (top files)"],
+    ]);
+  });
+
+  it("reports what cannot be split", () => {
     const stuck = plan([unit("a", ["1.ts", "2.ts"]), b], () => true);
     expect(stuck.roots).toEqual([]);
     expect(stuck.unresolved).toHaveLength(1);

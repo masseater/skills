@@ -1,6 +1,6 @@
 # cross-similar-code
 
-複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける。リポジトリごとのゲートは自分のリポジトリしか見ないので、分けたコードの同じ抽象化の欠けは、どのゲートにも映らない。
+すべてのリポジトリの似た関数を、同じリポジトリの中も、リポジトリをまたぐものも、足りない抽象化として見つける。リポジトリごとのゲートは自分のリポジトリしか見ず、似ているだけの関数は拒否できないので、足りない抽象化はどのゲートにも映らない。
 
 セッション開始フックが、固定バージョンの [fallow](https://github.com/fallow-rs/fallow) と `fallow-similar-code`、ローカルのモデル（`fallow similar-code setup --local --yes`）をユーザーのキャッシュ（`~/.cache/cross-similar-code`）に用意する。セッションはこの準備を待たない。モデルのダウンロードはオーナーが許可している。node と npm が要る。
 
@@ -11,7 +11,7 @@
 <!-- skills:generated -->
 | 呼び出し | 使う場面 | 本体のスキル |
 | --- | --- | --- |
-| `/cross-similar-code:cross-repo-similar-code` | Find similar functions that sit in different masseater repositories with fallow similar-code, and return each pair as a consolidation request. |  |
+| `/cross-similar-code:similar-code` | Find similar functions in all masseater repositories, inside one repository and across repositories, with fallow similar-code, and return each pair as a consolidation request. |  |
 <!-- /skills:generated -->
 
 ## 分かっていること

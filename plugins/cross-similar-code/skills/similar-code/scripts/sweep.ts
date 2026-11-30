@@ -133,14 +133,9 @@ export function readPairs(report: unknown): Pair[] {
   });
 }
 
-export function repoOf(file: string): string {
-  return file.split("/")[0] ?? "";
-}
-
-export function crossRepo(pairs: Pair[]): Pair[] {
+export function uniquePairs(pairs: Pair[]): Pair[] {
   const seen = new Set<string>();
   return pairs.filter((pair) => {
-    if (repoOf(pair.left.path) === repoOf(pair.right.path)) return false;
     const key = [pair.left, pair.right]
       .map((s) => `${s.path}:${s.startLine}`)
       .sort()
@@ -213,22 +208,16 @@ class Work {
 export type Plan = { roots: Unit[][]; unresolved: Unit[][] };
 
 export function plan(units: Unit[], capped: (units: Unit[]) => boolean): Plan {
-  const repos = new Set(units.map((u) => u.repo));
-  if (repos.size < 2) return { roots: [], unresolved: [] };
+  if (units.length === 0) return { roots: [], unresolved: [] };
   if (!capped(units)) return { roots: [units], unresolved: [] };
   if (units.length > 2) {
-    const pairs = units.flatMap((a, i) =>
-      units
-        .slice(i + 1)
-        .filter((b) => b.repo !== a.repo)
-        .map((b) => [a, b]),
-    );
+    const pairs = units.flatMap((a, i) => units.slice(i + 1).map((b) => [a, b]));
     return merge(pairs.map((pair) => plan(pair, capped)));
   }
   const biggest = largest(units);
   if (!biggest || !splittable(biggest)) return { roots: [], unresolved: [units] };
   const other = units.filter((u) => u !== biggest);
-  return merge(split(biggest).map((child) => plan([child, ...other], capped)));
+  return plan([...split(biggest), ...other], capped);
 }
 
 function merge(plans: Plan[]): Plan {
@@ -236,8 +225,7 @@ function merge(plans: Plan[]): Plan {
 }
 
 function seedsOf(units: Unit[]): string[] {
-  const skip = largest(units);
-  return units.filter((u) => u !== skip).flatMap((u) => u.files.map((f) => `${u.repo}/${f}`));
+  return units.flatMap((u) => u.files.map((f) => `${u.repo}/${f}`));
 }
 
 function sweepRoot(
@@ -328,7 +316,7 @@ function resultOf(state: State): Record<string, unknown> {
     unresolved: state.unresolved.map(namesOf),
     failedPhases: [...new Set(state.failed)],
     skipped: [...new Set(state.skipped)],
-    pairs: crossRepo(state.pairs).sort((a, b) => b.similarity - a.similarity),
+    pairs: uniquePairs(state.pairs).sort((a, b) => b.similarity - a.similarity),
   };
 }
 

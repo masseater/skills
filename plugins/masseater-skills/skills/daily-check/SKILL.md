@@ -28,12 +28,11 @@ The state this skill aims for is that every finding reaches the thread that can 
 
 - [`ci-duration`](usecases/ci-duration.md). GitHub Actions の実測から、遅くなったままの CI を見つける。
 - [`cloudflare-cost`](usecases/cloudflare-cost.md). Cloudflare の請求を押し上げる設計と、上限のない従量課金を、本番の使用量から見つける。
-- [リポジトリをまたぐ類似関数](usecases/cross-repo-similar-code.md). 別々のリポジトリにある似た関数を見つける。
 - [`monkey-test`](usecases/monkey-test.md). ランダムな入力でだけ現れるクラッシュ、ハング、未捕捉エラーを見つける。
 - [`private-terms`](usecases/private-terms.md). 持ち主の非公開の所属や活動が公開リポジトリに書かれていないかを走査する。
 - [`repeated-corrections`](usecases/repeated-corrections.md). どの検査にも引っかからない違反を見つけ、持ち主が同じ指摘を二度しなくて済むようにする。
 - [規約との比較](usecases/repo-conventions.md). すべてのリポジトリを規約の全観点と比べ、検出されない違反に検査かリファクタを提案する。
-- [`similar-code`](usecases/similar-code.md). リポジトリの中の似た関数を、足りない抽象化として見つける。
+- [すべてのリポジトリの類似関数](usecases/similar-code.md). 同じリポジトリの中も、リポジトリをまたぐものも、似た関数を足りない抽象化として見つける。
 - [`skill-rules`](usecases/skill-rules.md). スキルに書かれた規則のうち、msch の検査で機械的に判定できるものを見つける。
 - [`upstream-exits`](usecases/upstream-exits.md). 出口の条件が満たされた上流からの逸脱を見つける。
 - [`upstream-updates`](usecases/upstream-updates.md). 最後の判定のあとに新しい版を出した、再実装元の上流を見つける。
