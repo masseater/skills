@@ -19,7 +19,6 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 <!-- skills:generated -->
 | 呼び出し | 使う場面 | 本体のスキル |
 | --- | --- | --- |
-| `/masseater-skills:adopt-library-features` | Read the release notes of the library versions masseater repositories use now and rewrite code to use new features that make it more efficient. |  |
 | `/masseater-skills:build-explanation` | 読み手が既知の情報を起点とし、次に問われる質問に答える順序で展開する解説を、読み手向けに作成するための手順書。 |  |
 | `/masseater-skills:choose-test-technique` | 変更に適したテスト手法とその実行方法を選択する。 |  |
 | `/masseater-skills:choose-ui-component` | 画面要素が使う共有 UI 部品（フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠など）を決める。 |  |
@@ -71,6 +70,7 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:slog` | AIがSlogの記事を執筆する際に読む。 |  |
 | `/masseater-skills:take-external-requests` | Take the requests the owner queued from outside the project with send_to_claude and pass each one to the coordinator unchanged. |  |
 | `/masseater-skills:tweak-visually` | React アプリの見た目（余白、角丸、影、色、文字）を、CSS を手で書かず、ブラウザで要素を選んで動かして決める。 |  |
+| `/masseater-skills:update-dependencies` | Merge the dependency update pull requests and the floating pull requests of all masseater repositories through release, and rewrite code to use the new features of the bumped versions. |  |
 | `/masseater-skills:vite-plus` | Vite+ の `vp` でインストール、実行、確認、テストを行う。 |  |
 | `/masseater-skills:weekly-review` | 前の週（月曜〜日曜、JST）にこの claude.ai プロジェクトで何をしたかを洗い出し、watashi の週次の記録として portal の /weeks に残す。 |  |
 | `/masseater-skills:writing` | 文章の執筆や修正時に読む。 |  |
