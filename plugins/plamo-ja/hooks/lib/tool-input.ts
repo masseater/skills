@@ -1,4 +1,4 @@
-import { isRecord } from "@r_masseater/plugin-kit";
+import { isRecord } from "@r_masseater/masseater-utils/plugin-kit";
 
 export const TRANSLATED_FIELDS: Record<string, string[]> = {
   AskUserQuestion: [

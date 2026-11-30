@@ -48,11 +48,11 @@ Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.
 
 #### Shared code
 
-A plugin is installed on its own, and a symlink cannot reach outside it (claude.ai upload rejects symbolic links), so code that two plugins both need is the npm package `@r_masseater/plugin-kit`, which masseater/ecosystems publishes from `libs/plugin-kit`.
+A plugin is installed on its own, and a symlink cannot reach outside it (claude.ai upload rejects symbolic links), so code that two plugins both need is the `plugin-kit` subpath of the npm package `@r_masseater/masseater-utils`, which masseater/ecosystems publishes from `libs/masseater-utils`.
 
-- List it in the plugin's `package.json` `dependencies` with an exact version and commit the text `bun.lock` that `vp exec bun install` writes in the plugin directory. When Claude Code caches a plugin, it installs the dependencies from `package.json` and a supported lockfile (`bun.lock` or an npm lockfile; not `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`). Only registry packages at exact versions install.
-- Put code in plugin-kit when a second plugin needs it. Code that only one plugin uses stays in that plugin. When two functions in different plugins do the same job, move one to plugin-kit and call it from both. Do not record a function as an intentional duplicate.
-- A mod's hooks module can import only its own files by relative path and `claude-code`, so a mod cannot use plugin-kit. Code a mod needs stays in the mod.
+- List `@r_masseater/masseater-utils` in the plugin's `package.json` `dependencies` with an exact version, import from `@r_masseater/masseater-utils/plugin-kit`, and commit the text `bun.lock` that `vp exec bun install` writes in the plugin directory. When Claude Code caches a plugin, it installs the dependencies from `package.json` and a supported lockfile (`bun.lock` or an npm lockfile; not `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`). Only registry packages at exact versions install.
+- Put code in `masseater-utils/plugin-kit` when a second plugin needs it. Code that only one plugin uses stays in that plugin. When two functions in different plugins do the same job, move one to `masseater-utils/plugin-kit` and call it from both. Do not record a function as an intentional duplicate.
+- A mod's hooks module can import only its own files by relative path and `claude-code`, so a mod cannot use `masseater-utils/plugin-kit`. Code a mod needs stays in the mod.
 
 #### What a plugin is for
 

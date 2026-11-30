@@ -27,7 +27,7 @@
 
 ## メモリ
 
-- コマンドの実行中のマシン全体のピークを測定する。`lap` と CI のセットアップアクションが起動する Collector は、5 秒ごとに `system.memory.usage` をトレースの隣の `metrics.jsonl` に書く。`@r_masseater/vitest-otlp/collector-files` の `metricsInFile` で読む。
+- コマンドの実行中のマシン全体のピークを測定する。`lap` と CI のセットアップアクションが起動する Collector は、5 秒ごとに `system.memory.usage` をトレースの隣の `metrics.jsonl` に書く。`@r_masseater/masseater-utils/vitest-otlp/collector-files` の `metricsInFile` で読む。
 - クラウドセッションのメモリは約 16 GB で、それを大きく超えるメモリを要するタスクは VM に停止されることがある（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
 - 公開リポジトリの GitHub ホスト型ランナーは 4 vCPU、16 GB の RAM、14 GB の SSD で、プライベートリポジトリのランナーはこれより小さい（[ランナーの表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
 - Worker の isolate は 128 MB で、超えたリクエストはエラー 1102 で終了する（[Workers の制限](https://developers.cloudflare.com/workers/platform/limits/)）。

@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord, parseJson } from "@r_masseater/plugin-kit";
-import { cacheRootOf } from "@r_masseater/plugin-kit";
+import { isRecord, parseJson } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
 import { CACHE_SEGMENTS, ensureRuntime } from "../../../hooks/lib/runtime.ts";
 
 const SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/;

@@ -124,7 +124,7 @@ masseaterのリポジトリはすべて同一のテンプレートから作成�
 - [`ci`](references/ci.md)。GitHub Actions ワークフローの追加・変更ルール。
 - [`model-calls`](references/model-calls.md)。モデルを呼び出すコードを書くためのルール。
 - [`vulnerabilities`](references/vulnerabilities.md)。ZAPアラートおよび audit の指摘の取り扱いルール。
-- [`instrumentation`](references/instrumentation.md)。スパン、CI 計測、および Web Vitals 向けのルール。Workers のトレースでは `@r_masseater/workers-tracing` を、テストでのテレメトリ確認では `@r_masseater/vitest-otlp` を、Web Vitals では `@r_masseater/web-vitals-flow` を使用する。
+- [`instrumentation`](references/instrumentation.md)。スパン、CI 計測、および Web Vitals 向けのルール。Workers のトレースでは `@r_masseater/masseater-utils/workers-tracing` を、テストでのテレメトリ確認では `@r_masseater/masseater-utils/vitest-otlp` を、Web Vitals では `@r_masseater/web-vitals-flow` を使用する。
 
 ## ユースケース
 

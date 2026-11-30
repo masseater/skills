@@ -22,6 +22,8 @@ allowBuilds:
   "@anthropic-ai/claude-code": true
   "@openrouter/sdk": false
 permissions:
+  "@r_masseater/masseater-utils":
+    skills: false
   "@r_masseater/msch":
     skills: true
   fallow:
