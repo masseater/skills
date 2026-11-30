@@ -13,6 +13,18 @@ The state this skill aims for is that Claude, reading only the instruction text,
 
 ## Rules
 
+### Write every prompt in one shape
+
+Every scheduled task's prompt, both the schedules in holon (`apps/holon-mcp/src/shared/config/schedules.ts` in masseater.dev) and the scheduled tasks made on claude.ai, is five lines in Japanese, in this order, each starting with its label. The same shape lets the owner and Claude find the part they need in any task, and a missing finished state stands out.
+
+- `目的：` why the task runs, as the state it keeps or the thing it finds.
+- `読むもの：` the information sources.
+- `やること：` the skill to run, written `<skill> スキルを実行する。`, followed only by what must hold. A task without a skill writes what must hold here.
+- `報告：` where the result goes, to whom and in what form, including the run where nothing applied.
+- `完了：` the finished state, ending with `このスレッドが resolve されている。`
+
+Use the same terms in every prompt: このスレッド for the run's thread, コーディネーター, 持ち主, PR and resolve. Write in the plain form (である調). When a skill holds the rules, the lines name the same sources, report and finished state as the skill and add nothing the skill does not say. holon builds each prompt from these five parts, and its test checks the shape.
+
 ### Write no procedure
 
 - Do not write steps such as "first open X, then do Y". A procedure breaks when the layout of a page or a tool changes, and it turns carrying out the steps into the goal, so the run ends without meeting the finished state. When the information sources and the finished state are fixed, Claude can decide how to proceed.
