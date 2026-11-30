@@ -190,8 +190,8 @@ catalogs:
       specifier: 21.2.4
       version: 21.2.4
     '@r_masseater/msch':
-      specifier: 0.87.3
-      version: 0.87.3
+      specifier: 0.87.5
+      version: 0.87.5
     fallow:
       specifier: 3.49.0
       version: 3.49.0
@@ -223,7 +223,7 @@ importers:
         version: 21.2.4
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.87.3(354fddcdafc55dc6455d04930725d0b9)
+        version: 0.87.5(354fddcdafc55dc6455d04930725d0b9)
       fallow:
         specifier: 'catalog:'
         version: 3.49.0
@@ -1418,8 +1418,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/msch@0.87.3':
-    resolution: {integrity: sha512-B3UB4SBfmN0O1JHETly9maIYlDbfYvMTtsxc1C+Qz04FTdtmqoR61JXp9rfT0f9wXQr74j7ZeaMWVMTBuWYeCQ==}
+  '@r_masseater/msch@0.87.5':
+    resolution: {integrity: sha512-rbBDsCshWXAVPp8KrdiywdKdZ/5VmR7e95x32tA2kJFayhzPLXBDsLKzOCVXfcgAKQxYVmoyhxfB8kX9vbDxuQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -5386,7 +5386,7 @@ snapshots:
       effect: 4.1.7
       vite-plus: 1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.87.3(354fddcdafc55dc6455d04930725d0b9)':
+  '@r_masseater/msch@0.87.5(354fddcdafc55dc6455d04930725d0b9)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
