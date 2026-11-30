@@ -15,15 +15,32 @@ const TEXT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Edit: ["new_string"],
 };
 
+const REST_ENDPOINT = /accounts\/[^\s"'`/]+\/ai\/run(?![\w-])/u;
+
+const SHELL_CLIENT = /(?:^|[;&|(`\n])\s*(?:sudo\s+)?(?:curl|wget|http|https|xh)\s/u;
+
+const CODE_CLIENT = /\b(?:fetch|axios(?:\.\w+)?|got|ky)\s*\(|HttpClientRequest\.\w+\(/u;
+
+const NOT_A_CALL_PATH = /\.(?:md|mdx|txt)$|\.(?:test|spec)\.[cm]?[jt]sx?$/u;
+
 const textOf = ({ toolName, toolInput }: ToolCall): string =>
   (TEXT_FIELDS[toolName] ?? [])
     .map((field) => toolInput[field])
     .filter((value): value is string => typeof value === "string")
     .join("\n");
 
+const isSkippedFile = ({ toolInput }: ToolCall): boolean =>
+  typeof toolInput["file_path"] === "string" && NOT_A_CALL_PATH.test(toolInput["file_path"]);
+
+const makesRequest = (text: string): boolean => SHELL_CLIENT.test(text) || CODE_CLIENT.test(text);
+
 export function decide(call: ToolCall): { hookSpecificOutput: Record<string, string> } | undefined {
   const text = textOf(call);
-  if (!text.includes(AI_RUN) || text.includes(GATEWAY_HEADER)) return undefined;
+  if (
+    !REST_ENDPOINT.test(text) || text.includes(GATEWAY_HEADER) || !makesRequest(text) || isSkippedFile(call)
+  ) {
+    return undefined;
+  }
   return {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
