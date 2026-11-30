@@ -1,10 +1,12 @@
 import { fileURLToPath } from "node:url";
 
+import { secretsOf } from "@r_masseater/msch/config";
 import { markdownOf } from "@r_masseater/msch/lint";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   commitlint: { extends: [fileURLToPath(import.meta.resolve("@commitlint/config-conventional"))] },
+  h56m: secretsOf({ paths: [String.raw`(^|/)render-instructions\.spec\.ts$`] }),
   y8: markdownOf({
     docs: {
       agents: { skillNames: { index: "masseater-style" } },
