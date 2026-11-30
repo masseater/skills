@@ -109,7 +109,7 @@ metadata:
 - `description` は持ち主向けの 1 文にし、手段を書かない。
 - `commands/` は使わない。公式にもスキルへ統合されており、スキルは検査の対象になる。
 
-接頭辞と `disable-model-invocation` の対応、本文の行数、箇条書きや番号、ツールの名前は、`plugins/skill-references.test.ts` が検査する。
+接頭辞と `disable-model-invocation` の対応、本文の行数、箇条書きや番号、ツールの名前は、msch の `skill-reference` が検査する。
 
 ## frontmatter
 

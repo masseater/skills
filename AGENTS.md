@@ -21,6 +21,7 @@ There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.
 
 ## Rules
 
+- Build every check of the repository, such as convention checks on skills and plugins, into msch. Do not create checks anywhere else. The tests under `plugins/` only run Claude Code itself (`claude plugin validate`, `install`, `details` and `test`), which msch does not.
 - Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exception and is written in English.
 - Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
 
@@ -40,11 +41,11 @@ A skill directory holds only what a model needs while it uses the skill: `SKILL.
 
 - Put maintainer context in `maintenance/`: `maintenance/<skill>.md` for update procedures and decisions, `maintenance/bin/<name>.ts` for scripts, and `maintenance/<skill>/` for the files those scripts need. Read `maintenance/<skill>.md` before changing the skill, and write a change in how the skill is updated there.
 - Scripts that the model runs while using a skill stay in the skill's `scripts/`, and so do their tests, because msch's `colocated-test` requires a test next to the module it tests.
-- `plugins/skill-structure.test.ts` fails on build project files, scripts that write beside themselves and headings about maintaining or regenerating the skill inside a skill directory. It cannot see prose, so keep update procedures out of `SKILL.md` and `usecases/` yourself.
+- msch's `skill-maintainer-context` check fails on build project files, scripts that write beside themselves and headings about maintaining or regenerating the skill inside a skill directory. It cannot see prose, so keep update procedures out of `SKILL.md` and `usecases/` yourself.
 
 ### Plugins
 
-Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`: Claude Code keys the installed copy and its updates on the version, so a fixed one leaves every installed copy, including cloud sessions, on the old skills and hooks forever, while without it the commit SHA is the version and each commit updates them (measured 2026-11-28). The tests check it. Each plugin README's `## スキル` table is generated from the skills' frontmatter: run `node maintenance/bin/readme-skills.ts` after adding, renaming or re-describing a skill, and `maintenance/bin/readme-skills.test.ts` fails when a README differs from the generated table. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
+Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`: Claude Code keys the installed copy and its updates on the version, so a fixed one leaves every installed copy, including cloud sessions, on the old skills and hooks forever, while without it the commit SHA is the version and each commit updates them (measured 2026-11-28). msch's `plugin-layout` check enforces it. Each plugin README's `## スキル` table is generated from the skills' frontmatter by msch's `readme-skills` check: after adding, renaming or re-describing a skill, run `vp exec msch` and commit the rewritten README. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
 
 #### Shared code
 

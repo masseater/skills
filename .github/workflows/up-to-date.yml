@@ -38,8 +38,6 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: vp exec msch --message "$TITLE (#$NUMBER)"
       - if: github.event_name == 'pull_request'
-        run: vp test run maintenance/bin/readme-skills.test.ts
-      - if: github.event_name == 'pull_request'
         env:
           VPA_BASE: HEAD^1
         run: vp exec msch-unbumped

@@ -1,8 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, type Dirent } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, type Dirent } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { readProperties } from "skills-ref";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { claude as runClaude } from "./claude-cli.test.support.ts";
 
@@ -17,7 +16,6 @@ const marketplace: Marketplace = JSON.parse(
   readFileSync(path.join(root, ".claude-plugin/marketplace.json"), "utf8"),
 );
 const localPlugins = marketplace.plugins.filter((p): p is LocalEntry => typeof p.source === "string");
-const npmPlugins = marketplace.plugins.filter((p) => typeof p.source !== "string");
 const tracked = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
   cwd: root,
   encoding: "utf8",
@@ -36,11 +34,6 @@ function listed(details: string, kind: string): string[] {
   if (line === undefined) return [];
   const names = line.replace(/^\s*\S+ \(\d+\)\s*/, "").trim();
   return names === "" ? [] : names.split(", ").sort();
-}
-
-function filesOf(source: string): string[] {
-  const prefix = `${path.posix.normalize(source)}/`;
-  return tracked.filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length));
 }
 
 beforeAll(() => {
@@ -74,14 +67,6 @@ describe("marketplace", () => {
     expect(unexpected, result.output).toEqual([]);
   });
 
-  it("is not itself a plugin", () => {
-    expect(existsSync(path.join(root, ".claude-plugin/plugin.json"))).toBe(false);
-  });
-
-  it.each(npmPlugins)("$name comes from a scoped npm package", ({ source }) => {
-    expect(source).toEqual({ source: "npm", package: expect.stringMatching(/^@[a-z0-9_-]+\/[a-z0-9-]+$/) });
-  });
-
   describe.each(localPlugins)("$name", ({ name, source }) => {
     it("passes claude plugin validate with no warning but the missing version", () => {
       const result = claude(["plugin", "validate", source, "--json"]);
@@ -97,57 +82,6 @@ describe("marketplace", () => {
     it("installs from the marketplace", () => {
       const result = claude(["plugin", "install", `${name}@${marketplace.name}`, "--scope", "user"]);
       expect(result.status, result.output).toBe(0);
-    });
-
-    describe("claude.ai sync", () => {
-      const files = filesOf(source);
-
-      it("has exactly one manifest, at .claude-plugin/plugin.json", () => {
-        expect(files.filter((f) => f.endsWith(".claude-plugin/plugin.json"))).toEqual([
-          ".claude-plugin/plugin.json",
-        ]);
-      });
-
-      it("sets no version, so that every commit reaches installed copies", () => {
-        const manifest = JSON.parse(readFileSync(path.join(root, source, ".claude-plugin/plugin.json"), "utf8"));
-        expect(manifest.version).toBeUndefined();
-      });
-
-      it("names the plugin within the allowed form", () => {
-        const manifest = JSON.parse(readFileSync(path.join(root, source, ".claude-plugin/plugin.json"), "utf8"));
-        expect(manifest.name).toBe(name);
-        expect(manifest.name).toMatch(/^[\p{Ll}\p{Nd}-]{1,64}$/u);
-        expect((manifest.description ?? "").length).toBeLessThanOrEqual(500);
-      });
-
-      it("ships no top-level bin/", () => {
-        expect(files.filter((f) => f.startsWith("bin/"))).toEqual([]);
-      });
-
-      it("keeps paths, symlinks and sizes within the limits", () => {
-        expect(files.length).toBeLessThanOrEqual(5000);
-        for (const file of files) {
-          expect(file).toMatch(/^[A-Za-z0-9 _.\-/(),]+$/);
-          expect(file.length).toBeLessThanOrEqual(472);
-          expect(file.split("/").length).toBeLessThanOrEqual(12);
-          expect(file.split("/").every((part) => part.length <= 255)).toBe(true);
-          expect(file.endsWith(".zip"), file).toBe(false);
-          expect(lstatSync(path.join(root, source, file)).isSymbolicLink(), file).toBe(false);
-        }
-      });
-
-      it("gives every SKILL.md a unique name and a description without XML tags", async () => {
-        const skills = files.filter((f) => f.endsWith("/SKILL.md") || f === "SKILL.md");
-        const names: string[] = [];
-        for (const skill of skills) {
-          const { name: skillName, description } = await readProperties(path.join(root, source, path.dirname(skill)));
-          expect(skillName, skill).not.toBe("");
-          expect(description, skill).not.toBe("");
-          expect(`${skillName}\n${description}`, skill).not.toMatch(/<[A-Za-z][^>]*>/);
-          names.push(skillName);
-        }
-        expect(new Set(names).size).toBe(names.length);
-      });
     });
   });
 });
