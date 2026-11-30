@@ -75,6 +75,19 @@ function numberAt(value: unknown, key: string): number {
   return isRecord(value) && typeof value[key] === "number" ? value[key] : 0;
 }
 
+const TRUNCATION = "token-truncation";
+
+function embeddedWhole(completion: unknown, embedding: unknown): boolean {
+  const skips = isRecord(completion) && Array.isArray(completion.skips) ? completion.skips : [];
+  const embeddingSkips = skips.filter((skip) => isRecord(skip) && skip.phase === "embedding");
+  return (
+    isRecord(embedding) &&
+    typeof embedding.total === "number" &&
+    embedding.processed === embedding.total &&
+    embeddingSkips.every((skip) => isRecord(skip) && skip.reason === TRUNCATION)
+  );
+}
+
 export function readCompletion(report: unknown): Completion {
   const completion = isRecord(report) ? report.completion : undefined;
   const phases = isRecord(completion) && Array.isArray(completion.phases) ? completion.phases : [];
@@ -83,12 +96,14 @@ export function readCompletion(report: unknown): Completion {
     isRecord(phase(name)) ? (phase(name) as Record<string, unknown>).status : "missing";
   const limit = isRecord(completion) ? numberAt(completion.limits, "max_functions") : 0;
   const extracted = numberAt(phase("extraction"), "processed");
+  const embedded =
+    status("embedding") === "complete" || embeddedWhole(completion, phase("embedding"));
   const reasons = ["embedding", "comparison"]
-    .filter((name) => status(name) !== "complete")
+    .filter((name) => (name === "embedding" ? !embedded : status(name) !== "complete"))
     .map((n) => `${n} ${String(status(n))}`);
   return {
     capped: limit > 0 && extracted >= limit,
-    embedded: status("embedding") === "complete",
+    embedded,
     compared: status("comparison") === "complete",
     reasons,
     extracted,

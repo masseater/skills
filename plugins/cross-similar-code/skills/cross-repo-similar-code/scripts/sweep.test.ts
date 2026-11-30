@@ -75,6 +75,26 @@ describe("readCompletion", () => {
     expect(done.reasons).toEqual(["embedding partial"]);
   });
 
+  it("counts an embedding that only truncated over-long functions as complete", () => {
+    const truncated = {
+      completion: {
+        limits: { max_functions: 10000 },
+        phases: [
+          { phase: "embedding", status: "partial", processed: 5636, total: 5636 },
+          { phase: "comparison", status: "complete" },
+        ],
+        skips: [{ phase: "embedding", reason: "token-truncation", count: 3 }],
+      },
+    };
+    expect(readCompletion(truncated)).toMatchObject({ embedded: true, reasons: [] });
+    const dropped = structuredClone(truncated);
+    dropped.completion.skips = [{ phase: "embedding", reason: "provider-error", count: 3 }];
+    expect(readCompletion(dropped)).toMatchObject({
+      embedded: false,
+      reasons: ["embedding partial"],
+    });
+  });
+
   it("reports a missing report as unfinished", () => {
     expect(readCompletion(undefined).embedded).toBe(false);
   });
