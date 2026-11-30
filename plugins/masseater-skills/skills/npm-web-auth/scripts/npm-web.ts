@@ -35,43 +35,99 @@ const optionsFor = (npmCommand: string): Options => {
   return { registry: REGISTRY, forceAuth: { token }, authType: "web", npmCommand, maxSockets: 1 };
 };
 
+type Outcome<T> = { value: T } | { error: Failure };
+type Job<T> = { label: string; run: (code: string | undefined) => Promise<T> };
+type Pending<T> = { job: Job<T>; index: number; authUrl: string; doneUrl: string };
+
+const attempt = async <T>(job: Job<T>, code: string | undefined, retries = 2): Promise<Outcome<T>> => {
+  const outcome: Outcome<T> = await job.run(code).then(
+    (value) => ({ value }),
+    (error: Failure) => ({ error }),
+  );
+  if ("value" in outcome || outcome.error.statusCode !== 429 || retries === 0) return outcome;
+  await wait(PACE_MILLISECONDS);
+  return attempt(job, undefined, retries - 1);
+};
+
+const poll = async (doneUrl: string, options: Options): Promise<{ status: number; token?: string }> => {
+  const polled = await npmFetch(doneUrl, { ...options, cache: false }).catch(
+    (error: Failure): Polled => ({ status: error.statusCode ?? 0, json: async () => ({}) }),
+  );
+  return polled.status === 200 ? { status: 200, token: (await polled.json()).token } : { status: polled.status };
+};
+
 const approved = async (url: string, doneUrl: string, options: Options): Promise<string> => {
   say("APPROVAL", url);
   for (let waited = 0; waited < APPROVAL_SECONDS; waited += 1) {
-    const polled = await npmFetch(doneUrl, { ...options, cache: false }).catch(
-      (error: Failure): Polled => ({ status: error.statusCode ?? 0, json: async () => ({}) }),
-    );
-    if (polled.status === 200) {
-      const { token } = await polled.json();
-      if (token !== undefined) return token;
-    }
+    const { token } = await poll(doneUrl, options);
+    if (token !== undefined) return token;
     await wait(1000);
   }
   throw new Error(`the link was not approved within ${String(APPROVAL_SECONDS)} seconds: ${url}`);
 };
 
-let otp: string | undefined;
-
-const write = async <T>(options: Options, action: (code: string | undefined) => Promise<T>): Promise<T> => {
-  const first = await action(otp).then(
-    (value) => ({ value }),
-    (error: Failure) => ({ error }),
-  );
-  if ("value" in first) return first.value;
-  const { authUrl, doneUrl } = first.error.body ?? {};
-  if (authUrl === undefined || doneUrl === undefined) throw first.error;
-  otp = await approved(authUrl, doneUrl, options);
-  await wait(PACE_MILLISECONDS);
-  try {
-    return await action(otp);
-  } catch (error) {
-    if ((error as Failure).statusCode !== 429) throw error;
-    otp = undefined;
+const writeAll = async <T>(options: Options, jobs: Array<Job<T>>): Promise<T[]> => {
+  const results = new Map<number, T>();
+  const unfinished: string[] = [];
+  const pending: Array<Pending<T>> = [];
+  for (const [index, job] of jobs.entries()) {
+    const outcome = await attempt(job, undefined);
+    if ("value" in outcome) {
+      results.set(index, outcome.value);
+      say("DONE", job.label);
+      continue;
+    }
+    const { authUrl, doneUrl } = outcome.error.body ?? {};
+    if (authUrl === undefined || doneUrl === undefined) throw outcome.error;
+    pending.push({ job, index, authUrl, doneUrl });
     await wait(PACE_MILLISECONDS);
-    return await write(options, action);
-  } finally {
-    otp = undefined;
   }
+  for (const { job, authUrl } of pending) say("APPROVAL", `${authUrl} ${job.label}`);
+  if (pending.length > 0) say("APPROVALS", String(pending.length));
+  const deadline = Date.now() + APPROVAL_SECONDS * 1000;
+  const open = new Set(pending);
+  const close = (item: Pending<T>, outcome: Outcome<T>, note = ""): void => {
+    open.delete(item);
+    if ("value" in outcome) {
+      results.set(item.index, outcome.value);
+      say("DONE", `${item.job.label}${note}`);
+    } else {
+      say("FAILED", `${item.job.label} ${String(outcome.error.statusCode)}`);
+      unfinished.push(item.job.label);
+    }
+  };
+  while (open.size > 0 && Date.now() < deadline) {
+    for (const item of [...open]) {
+      if (!open.has(item)) continue;
+      const { status, token } = await poll(item.doneUrl, options);
+      if (status === 404) {
+        open.delete(item);
+        say("EXPIRED", item.job.label);
+        unfinished.push(item.job.label);
+      }
+      if (token === undefined) continue;
+      await wait(PACE_MILLISECONDS);
+      const outcome = await attempt(item.job, token);
+      close(item, outcome);
+      if (!("value" in outcome)) continue;
+      for (const other of [...open]) {
+        const reused = await attempt(other.job, undefined, 0);
+        if ("value" in reused) close(other, reused, " (no approval needed)");
+      }
+    }
+    await wait(1000);
+  }
+  for (const { job } of open) {
+    say("EXPIRED", job.label);
+    unfinished.push(job.label);
+  }
+  if (unfinished.length > 0) throw new Error(`not completed: ${unfinished.join(", ")}`);
+  return jobs.map((_, index) => results.get(index) as T);
+};
+
+const write = async <T>(options: Options, label: string, run: Job<T>["run"]): Promise<T> => {
+  const [value] = await writeAll(options, [{ label, run }]);
+  return value as T;
 };
 
 const send = (path: string, options: Options) => (code: string | undefined) =>
@@ -99,7 +155,7 @@ const visible = async (name: string): Promise<void> => {
   }
 };
 
-const claim = async (packageDir: string): Promise<void> => {
+const prepareClaim = async (packageDir: string): Promise<Job<unknown> & { name: string }> => {
   const source = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8")) as Record<string, unknown>;
   const name = source["name"] as string;
   const manifest = {
@@ -121,21 +177,34 @@ const claim = async (packageDir: string): Promise<void> => {
   const pacote = npmRequire("pacote") as { tarball: (spec: string, options: Options) => Promise<Buffer> };
   const tarball = await pacote.tarball(`file:${placeholder}`, { Arborist: npmRequire("@npmcli/arborist") });
   const options = { ...optionsFor("publish"), access: "public", provenance: false };
-  await write(options, (code) => publish(manifest, tarball, { ...options, ...(code === undefined ? {} : { otp: code }) }));
-  say("PUBLISHED", name);
-  await visible(name);
-  say("VISIBLE", name);
+  return {
+    name,
+    label: `claim ${name}`,
+    run: (code) => publish(manifest, tarball, { ...options, ...(code === undefined ? {} : { otp: code }) }),
+  };
+};
+
+const claim = async (packageDirs: string[]): Promise<void> => {
+  const jobs: Array<Job<unknown> & { name: string }> = [];
+  for (const packageDir of packageDirs) jobs.push(await prepareClaim(packageDir));
+  await writeAll(optionsFor("publish"), jobs);
+  for (const { name } of jobs) {
+    await visible(name);
+    say("VISIBLE", name);
+  }
 };
 
 const trust = async (repository: string, file: string, environment: string, name: string): Promise<void> => {
   const path = `/-/package/${escaped(name)}/trust`;
   const options = optionsFor("trust");
-  const listed = await write(options, send(path, { ...options, method: "GET" })).then((response) => response.json());
+  const listed = await write(options, `list trust ${name}`, send(path, { ...options, method: "GET" })).then((response) =>
+    response.json(),
+  );
   const current = listed as unknown as Array<{ id: string }> | { configs?: Array<{ id: string }> };
   const configs = Array.isArray(current) ? current : (current.configs ?? []);
   for (const { id } of configs) {
     await wait(PACE_MILLISECONDS);
-    await write(options, send(`${path}/${id}`, { ...options, method: "DELETE", ignoreBody: true }));
+    await write(options, `untrust ${name} ${id}`, send(`${path}/${id}`, { ...options, method: "DELETE", ignoreBody: true }));
     say("UNTRUSTED", `${name} ${id}`);
   }
   await wait(PACE_MILLISECONDS);
@@ -146,11 +215,11 @@ const trust = async (repository: string, file: string, environment: string, name
       permissions: ["createPackage"],
     },
   ];
-  await write(options, send(path, { ...options, method: "POST", body, ignoreBody: true }));
+  await write(options, `trust ${name}`, send(path, { ...options, method: "POST", body, ignoreBody: true }));
   say("TRUSTED", `${name} ${repository} ${file} ${environment}`);
 };
 
-const deprecate = async (message: string, target: string): Promise<void> => {
+const prepareDeprecate = async (message: string, target: string): Promise<Job<unknown>> => {
   const at = target.lastIndexOf("@");
   const name = at > 0 ? target.slice(0, at) : target;
   const only = at > 0 ? target.slice(at + 1).split(",") : undefined;
@@ -164,9 +233,16 @@ const deprecate = async (message: string, target: string): Promise<void> => {
     if (entry === undefined) say("MISSING", `${name}@${version}`);
     else entry.deprecated = message;
   }
-  await wait(PACE_MILLISECONDS);
-  await write(options, send(uri, { ...options, method: "PUT", body: packument, ignoreBody: true }));
-  say("DEPRECATED", target);
+  return {
+    label: `deprecate ${target}`,
+    run: send(uri, { ...options, method: "PUT", body: packument, ignoreBody: true }),
+  };
+};
+
+const deprecate = async (message: string, targets: string[]): Promise<void> => {
+  const jobs: Array<Job<unknown>> = [];
+  for (const target of targets) jobs.push(await prepareDeprecate(message, target));
+  await writeAll(optionsFor("deprecate"), jobs);
 };
 
 const [command, ...rest] = process.argv.slice(2);
@@ -179,13 +255,13 @@ if (command === "login") {
 } else if (!existsSync(npmrc)) {
   throw new Error(`no session token at ${npmrc}; run login first`);
 } else if (command === "claim" && rest.length > 0) {
-  for (const packageDir of rest) await claim(packageDir);
+  await claim(rest);
 } else if (command === "trust" && rest.length > 3) {
   const [repository = "", file = "", environment = "", ...names] = rest;
   for (const name of names) await trust(repository, file, environment, name);
 } else if (command === "deprecate" && rest.length > 1) {
   const [message = "", ...targets] = rest;
-  for (const target of targets) await deprecate(message, target);
+  await deprecate(message, targets);
 } else {
   console.error(USAGE);
   process.exit(2);
