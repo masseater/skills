@@ -50,7 +50,7 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:humanity-and-humanness` | AIが人間の読み方、考え方、感覚を前提として持つように読む。 |  |
 | `/masseater-skills:import-new-medleys` | Add the medleys newly posted to Niconico to med-db, one row per video, without touching rows already registered. |  |
 | `/masseater-skills:integrate` | ライブラリや新しい実装手段を導入する際に使用する。 |  |
-| `/masseater-skills:integrated-audit` | Review the project's threads, the daily audit report and the recently merged pull requests as a whole on Opus, to find wrong conclusions, partial fixes and conflicts between threads. |  |
+| `/masseater-skills:integrated-audit` | Review the project's threads, the owner's messages, red mains, the daily audit report and the recently merged pull requests as a whole on Opus, to find wrong conclusions, partial fixes, conflicts between threads and problems that happened more than once. |  |
 | `/masseater-skills:luna-music` | クラウドから SSH で持ち主の Windows PC の LUNA（UA の DAW）につなぎ、セッションにトラック、クリップ、ノートを置き、ステムを書き出すときに使う。 |  |
 | `/masseater-skills:make-reproducible` | オーナーが「再現可能なしくみにして」と言ったとき、または一度手作業や使い捨てのスクリプトで行った手順をもう一度行おうとしているときに、どのような仕組みを作るかを選ぶ。 |  |
 | `/masseater-skills:marketplace-install-check` | Check whether the masseater-skills plugin can be added from the claude.ai marketplace again, and if so move the cloud environment setup back to it and remove the temporary setup-script install. |  |
@@ -64,7 +64,6 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:project-checklist` | プロジェクトの設計で考慮すべき項目が満たされているか、実機を確認することで判断する。 |  |
 | `/masseater-skills:push-idle-threads` | Find every idle unresolved thread of the project, push it to continue or to finish, and make sure finished threads resolve themselves. |  |
 | `/masseater-skills:repo-conventions` | masseaterのリポジトリに共通するルール。 |  |
-| `/masseater-skills:retrospective` | Review the last day's threads, the owner's corrections and red mains to find problems that happened more than once, and send the coordinator one concrete measure for each. |  |
 | `/masseater-skills:scheduled-task-prompt` | Write or revise the instruction text that a scheduled task hands to Claude on every run, naming the information sources to read and the state that holds when the run is done, and leaving the procedure to Claude. |  |
 | `/masseater-skills:setup-project` | 新しい claude.ai Project を作ったときに、その Project の Instructions を仕上げ、watashi の最初の project-overview メモを書く。 |  |
 | `/masseater-skills:simplify-mechanisms` | Review the skills, repository checks, scheduled tasks, hooks and workflows as a whole, including the measures added recently, and find those that can be deleted, merged or made much simpler without losing what they prevent. |  |
