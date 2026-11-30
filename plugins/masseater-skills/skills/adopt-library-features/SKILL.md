@@ -16,6 +16,6 @@ This skill exists because a library update lands the version but not its feature
 - This skill changes code. Open pull requests, run verify and merge them through the merge queue yourself.
 - Library updates themselves are Renovate's work. Leave them alone.
 - List the current versions in all repositories, then read the release notes and changelogs up to today's latest. Always cover pnpm, Node.js, TypeScript, Effect, oxlint, Vite+, Alchemy and `@tanstack/*`, and as many other libraries as you can.
-- Look for places where a feature of the installed version makes the implementation more efficient or effective, and rewrite them. Adopt each one the way the hub prescribes for adopting a library: migrate existing code and enforce the use mechanically.
+- Look for places where a feature of the installed version makes the implementation more efficient or effective, and rewrite them. Adopt each one by migrating existing code and enforcing the use mechanically.
 - Changelogs: `raw.githubusercontent.com` for the Effect, Alchemy and oxc changelogs, and unpkg for the pnpm changelog. Read Vite+ and TypeScript releases through the web fetch agent.
 - Report only what changed, with the pull request links. When the pull requests are merged or closed, this step is done.
