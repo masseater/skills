@@ -19,6 +19,6 @@ The state it aims for is that every upstream release is read once by a stronger 
   - `adopted` when the change belongs to what the workspace follows. The implementing thread ports it and re-records the fixtures.
   - `skipped` when the change is outside what the workspace follows or contradicts a decision the owner made, such as a rule the workspace leaves out on purpose. Say which.
   - `changed` when the upstream now does what the reimplementation was made for, or the reason it was made has ended. The way of following changes, for example replacing the reimplementation with the upstream or owning a copy.
-- A `changed` verdict that replaces or removes the reimplementation is a proposal to the owner, with the facts that support it. Do not implement it until the owner says go. Adopted and skipped need no approval.
+- A `changed` verdict that replaces or removes the reimplementation is implemented like the others, with the facts that support it in the reason. No verdict waits for the owner's go.
 - Send each decision to the coordinator through `message_coordinator`, with the workspace, the versions read, the verdict and a one-line reason. The implementing thread writes `reviewed` (the latest version read, never above it), `verdict` and `reason` into the `upstream` record of the workspace's `package.json`, bumps the version, and ports an adopted change in the same pull request.
 - Add no recurring check for this. The decision runs inside the integrated audit.
