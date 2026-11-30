@@ -55,6 +55,7 @@ description: masseaterのリポジトリで作業する際のエントリーポ�
 - 業務の提案や見積もりの資料をスライドにするなら、`work-proposal-deck` に加えて `slide-content` にも従う。
 - Slog の本文そのものは `writing` に従う。投稿はまず英語で書き、PLaMo で翻訳する。
 - 解説・紹介動画を作る際、動画の台本を書く際：リポジトリID 1475841295 の非公開リポジトリの `.claude/skills/` にあるスキルに従う。
+- 美的センスのある人と作品を集める参考収集の定期タスクが動いた際、収集キューの 1 人を調べるスレッドを開かれた際：リポジトリID 1478096742 の非公開リポジトリの `.claude/skills/` にあるスキルに従う。
 - モンキーテストの定義は `choose-test-technique` に従い、日次監査での実行結果の読み方は `check-monkey-test` に従う。
 - 曲づくりで持ち主に残す範囲は `human-judgment-line` に従う。DAW が LUNA（UA の DAW）なら、LUNA の中の操作は `luna-music` と UA 公式プラグイン ua-luna-builder のスキルに従う。
 - スケジュールされたタスクが実行ごとに Claude に渡す指示文は、どのタスクのものも `scheduled-task-prompt` の型で書く。
