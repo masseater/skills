@@ -1,8 +1,6 @@
 ---
 name: adopt-library-features
-description: Read the release notes of the library versions masseater repositories use now and rewrite code to use new features that make it more efficient. Use when running the library feature adoption step of the daily audit.
-metadata:
-  daily-check: change
+description: Read the release notes of the library versions masseater repositories use now and rewrite code to use new features that make it more efficient. Use when the owner asks to adopt new library features.
 ---
 
 # adopt-library-features

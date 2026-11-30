@@ -1,8 +1,6 @@
 ---
 name: cross-repo-similar-code
 description: Find similar functions that sit in different masseater repositories with fallow similar-code, and return each pair as a consolidation request. Use when running the cross-repo similar code check of the daily audit or when the owner asks whether code is duplicated across repositories.
-metadata:
-  daily-check: read
 ---
 
 # cross-repo-similar-code
