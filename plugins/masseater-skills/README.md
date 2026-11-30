@@ -21,21 +21,11 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | --- | --- | --- |
 | `/masseater-skills:adopt-library-features` | Read the release notes of the library versions masseater repositories use now and rewrite code to use new features that make it more efficient. |  |
 | `/masseater-skills:build-explanation` | 読み手が既知の情報を起点とし、次に問われる質問に答える順序で展開する解説を、読み手向けに作成するための手順書。 |  |
-| `/masseater-skills:check-ci-duration` | Find CI that has become slow for good, from real GitHub Actions durations on main across all masseater repositories. |  |
-| `/masseater-skills:check-cloudflare-cost` | Find designs that raise the Cloudflare bill and metered usage with no cap across all masseater repositories, using production usage as well as code. |  |
-| `/masseater-skills:check-monkey-test` | Find crashes, hangs and uncaught errors that only random input exposes, from the daily monkey-test run in masseater.dev, and cover the owner-only sites that CI cannot reach. |  |
-| `/masseater-skills:check-private-terms` | Find the owner's non-public affiliations and non-public activities written into public repositories, using a term list kept in the private repository. |  |
-| `/masseater-skills:check-repeated-corrections` | Find violations no static check catches in all masseater repositories, so the owner never has to make the same correction twice. |  |
-| `/masseater-skills:check-repo-conventions` | Compare every masseater repository with every viewpoint of the repo conventions and propose checks and refactors for what is not detected. |  |
-| `/masseater-skills:check-similar-code` | Find similar functions across masseater repositories that should be merged into one abstraction, using fallow similar-code. |  |
-| `/masseater-skills:check-skill-rules` | Find rules written in masseater's skills that a msch check could decide mechanically, and ask for the check and for removing the sentences it replaces. |  |
-| `/masseater-skills:check-upstream-exits` | Find upstream deviations (overrides, patches, package extensions, Cargo patches) whose exit condition is now met, from the daily msch-exits run in masseater.dev. |  |
-| `/masseater-skills:check-upstream-updates` | Find upstreams of reimplemented workspaces that released after the last recorded verdict, from the daily msch-upstream run. |  |
 | `/masseater-skills:choose-test-technique` | 変更に適したテスト手法とその実行方法を選択する。 |  |
 | `/masseater-skills:choose-ui-component` | 画面要素が使う共有 UI 部品（フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠など）を決める。 |  |
 | `/masseater-skills:cloudflare-caution` | Cloudflareの料金を吊り上げるような設計は避け、コストを抑えた形式を選択しよう。 |  |
 | `/masseater-skills:compose-music` | 曲やパートを作るとき、既存曲をリファレンスとして分析する（ステム分離、MIDI 化、作曲者の癖、音色）とき、作ったものが意図どおりか音を聴かずに確かめるときに使う。 |  |
-| `/masseater-skills:daily-check` | Run the daily audit of every masseater repository by running every skill that declares `daily-check` in its metadata, routing findings to the threads that own them. |  |
+| `/masseater-skills:daily-check` | Run the daily audit of every masseater repository by running every use case of this skill in name order, routing findings to the threads that own them. |  |
 | `/masseater-skills:debug-like-a-human` | AIはオーナーと同じ認証パスを通じて、ログイン後の画面やAccessの本番環境にアクセスし、自ら確認を行う。 |  |
 | `/masseater-skills:decide-upstream-update` | Decide, for an upstream that released after the recorded verdict, whether to adopt its changes, skip them or change how the workspace follows it. |  |
 | `/masseater-skills:desktop-app-quality` | デスクトップアプリの設計、開発、レビューをするときに読む。 |  |

@@ -63,4 +63,4 @@ Access 配下や独自の OAuth を持つ MCP サーバーは、持ち主がす�
 
 - 説明の付いた入力検証の失敗は正常な拒否として受け入れる。
 - 説明が空の失敗は `mcp-contract`、`HTTP 5xx` や内部エラーの文は `mcp-server-error`、30 秒返さないものは `mcp-hang` になる。
-- 直接つなぐ経路と違い、`tools/list` の順序の安定、接続の切断（`mcp-crash`）、`outputSchema` の違反は見えない。これらも見たいサーバーは、直接つなぐ経路（SKILL.md の `MONKEY_ACCESS_TOKENS`）でも走らせる。
+- 直接つなぐ経路と違い、`tools/list` の順序の安定、接続の切断（`mcp-crash`）、`outputSchema` の違反は見えない。これらも見たいサーバーは、直接つなぐ経路（usecases/monkey-test.md の `MONKEY_ACCESS_TOKENS`）でも走らせる。
