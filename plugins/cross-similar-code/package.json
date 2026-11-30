@@ -4,6 +4,6 @@
   "description": "リポジトリ横断の類似コード検出。セッション開始時に fallow とローカルモデルを用意し、複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける",
   "type": "module",
   "dependencies": {
-    "@r_masseater/masseater-utils": "0.1.2"
+    "@r_masseater/masseater-utils": "0.1.3"
   }
 }
