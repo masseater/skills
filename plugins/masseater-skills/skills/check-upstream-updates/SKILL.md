@@ -1,6 +1,8 @@
 ---
 name: check-upstream-updates
 description: Find upstreams of reimplemented workspaces that released after the last recorded verdict, from the daily msch-upstream run. Use when running the upstream update check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-upstream-updates

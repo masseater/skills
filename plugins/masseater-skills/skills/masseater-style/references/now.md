@@ -14,7 +14,7 @@
 ## 2026-11-28
 
 - 人間の認知負荷を軽減する。つまり、人が読み、念頭に置き、手入力しなければならない内容のことである。
-  - スキル：`cognitive-load`、`infographic`、`gitbook-pages`、`slide-content`、`humanity-and-humanness`、`human-judgment-line`、`measure-dont-guess`、`masseater-style`。
+  - スキル：報告、資料、図、判断の仕方を決めるスキル群。`cognitive-load` が軸である。
   - これらを強制するフック：[cogloadフック](https://github.com/masseater/skills/tree/main/plugins/cogload/hooks)（スキル優先、簡潔なレポート、非公式ソースの確認）および[Stopスタイルチェック](https://github.com/masseater/skills/blob/main/plugins/masseater-skills/hooks/stop-style-check.ts)。
   - 計測：[lap](https://github.com/masseater/masseater.dev/tree/main/tools/lap)、[lapse](https://github.com/masseater/masseater.dev/tree/main/libs/lapse)、および[work-metrics](https://github.com/masseater/masseater.dev/tree/main/tools/work-metrics)。
   - [タスクグラフ](https://claude.ai/artifact/6TcZa8WS9sPpaxqHyyM9Ug)のアーティファクトで、作業の状況を視覚的に示す。

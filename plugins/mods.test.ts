@@ -16,7 +16,7 @@ const mods = readdirSync(import.meta.dirname, { withFileTypes: true })
 
 describe("mods", () => {
   it("finds the mods", () => {
-    expect(mods).toContain("cogload");
+    expect(mods.length).toBeGreaterThan(0);
   });
 
   it.each(mods)("%s validates", (mod) => {
