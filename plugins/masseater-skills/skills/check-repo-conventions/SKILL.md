@@ -1,6 +1,8 @@
 ---
 name: check-repo-conventions
 description: Compare every masseater repository with every viewpoint of the repo conventions and propose checks and refactors for what is not detected. Use when running the repo conventions check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-repo-conventions

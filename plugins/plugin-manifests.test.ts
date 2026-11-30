@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, type Dirent } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { readProperties } from "skills-ref";
@@ -152,32 +152,30 @@ describe("marketplace", () => {
   });
 });
 
-describe("masseater-skills", () => {
+describe.each(localPlugins)("$name contents", ({ name, source }) => {
   it("loads every skill and every agent in the plugin", () => {
-    const entry = localPlugins.find((p) => p.name === "masseater-skills");
-    expect(entry).toBeDefined();
-    const pluginRoot = path.join(root, entry?.source ?? "");
-    const installed = claude(["plugin", "install", `masseater-skills@${marketplace.name}`, "--scope", "user"]);
+    const pluginRoot = path.join(root, source);
+    const installed = claude(["plugin", "install", `${name}@${marketplace.name}`, "--scope", "user"]);
     expect(installed.status, installed.output).toBe(0);
-    const details = claude(["plugin", "details", `masseater-skills@${marketplace.name}`]);
+    const details = claude(["plugin", "details", `${name}@${marketplace.name}`]);
     expect(details.status, details.output).toBe(0);
 
-    const commandsRoot = path.join(pluginRoot, "commands");
-    const commands = (existsSync(commandsRoot) ? readdirSync(commandsRoot) : [])
-      .filter((f) => f.endsWith(".md"))
-      .map((f) => f.slice(0, -".md".length));
-    const skills = readdirSync(path.join(pluginRoot, "skills"), { withFileTypes: true })
-      .filter((d) => d.isDirectory() && existsSync(path.join(pluginRoot, "skills", d.name, "SKILL.md")))
-      .map((d) => d.name)
-      .concat(commands)
-      .sort();
-    const agentsRoot = path.join(pluginRoot, "agents");
-    const agents = (existsSync(agentsRoot) ? readdirSync(agentsRoot) : [])
-      .filter((f) => f.endsWith(".md"))
-      .map((f) => f.slice(0, -".md".length))
-      .sort();
+    const namesIn = (directory: string, isEntry: (entry: Dirent) => boolean, strip: (entry: string) => string) => {
+      const dir = path.join(pluginRoot, directory);
+      return (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : [])
+        .filter(isEntry)
+        .map((entry) => strip(entry.name));
+    };
+    const skills = [
+      ...namesIn(
+        "skills",
+        (entry) => entry.isDirectory() && existsSync(path.join(pluginRoot, "skills", entry.name, "SKILL.md")),
+        (entry) => entry,
+      ),
+      ...namesIn("commands", (entry) => entry.name.endsWith(".md"), (entry) => entry.slice(0, -".md".length)),
+    ].sort();
+    const agents = namesIn("agents", (entry) => entry.name.endsWith(".md"), (entry) => entry.slice(0, -".md".length)).sort();
 
-    expect(skills.length).toBeGreaterThan(0);
     expect(listed(details.output, "Skills"), details.output).toEqual(skills);
     expect(listed(details.output, "Agents"), details.output).toEqual(agents);
   });

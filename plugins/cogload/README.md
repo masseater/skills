@@ -65,8 +65,4 @@ Claude Code の持ち主が読む量、覚えておく量、手で打つ量を�
 
 持ち主が自分で呼ぶ作業は、名前が `do-` で始まるスキルにしてある。`disable-model-invocation: true` で、本文は依頼文だけである。
 
-| 呼び出し | 本体のスキル |
-| --- | --- |
-| `/cogload:do-slides [主題と聞き手]` | `slide-content`、`gitbook-slides` |
-| `/cogload:do-docs-site [資料]` | `gitbook-pages` |
-| `/cogload:do-figure [内容]` | `infographic` |
+呼び出し名は `/<プラグイン>:<スキル名>` で、引数と本体のスキルは各 `do-` スキルの `argument-hint` と本文にある。この README に一覧は置かない。置くと、`do-` スキルを足すたびに書き足すことになる。

@@ -1,6 +1,8 @@
 ---
 name: check-skill-rules
 description: Find rules written in masseater's skills that a msch check could decide mechanically, and ask for the check and for removing the sentences it replaces. Use when running the skill rules check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-skill-rules

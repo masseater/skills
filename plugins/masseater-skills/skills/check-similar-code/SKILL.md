@@ -1,6 +1,8 @@
 ---
 name: check-similar-code
 description: Find similar functions across masseater repositories that should be merged into one abstraction, using fallow similar-code. Use when running the similar code check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-similar-code

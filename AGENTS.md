@@ -2,7 +2,7 @@
 
 This repository holds the agent skills shared by masseater's repositories. The root is a Claude Code plugin marketplace.
 
-Follow `masseater-style`, which says which skills to load in each situation, including the ones for creating a skill and for writing prose.
+Follow `masseater-style`, which holds the principles and the judgments that span several skills. Each skill's `description` says when to load it, including the ones for creating a skill and for writing prose.
 
 ## Tech stack
 
@@ -17,7 +17,7 @@ vp dlx skills init <name>                   # scaffold a SKILL.md
 ./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
-There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. Only `masseater-style` may name other skills, and every skill must be listed there. The tests check both.
+There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. Only `masseater-style` may name other skills, and it does not have to list every skill, because a list that each new skill must be added to goes stale. The tests check that no other skill names one.
 
 ## Rules
 

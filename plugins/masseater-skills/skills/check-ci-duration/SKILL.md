@@ -1,6 +1,8 @@
 ---
 name: check-ci-duration
 description: Find CI that has become slow for good, from real GitHub Actions durations on main across all masseater repositories. Use when running the CI duration check of the daily audit.
+metadata:
+  daily-check: read
 ---
 
 # check-ci-duration

@@ -48,7 +48,7 @@
 ## 7. 検証の単一のエントリポイントは `vp run verify` である
 
 - はじめに：検証のエントリポイントとして `vp run verify` が存在する。現在のテンプレートでは、ルートの `vite.config.ts` にある `run.tasks.verify` とその dependsOn グラフがエントリポイントとなっており、スクリプトが連鎖していても、一つのエントリポイントからチェックがまとめて実行されていれば動作する。
-- 機能：CI の検証ジョブである `.vite-hooks/pre-push` と `.claude/hooks/stop-gate.ts` は、同じ `vp run verify` を呼び出す。test、syncpack、markdown-lint、renovate、actions-lint、steiger、db:check、fallow、audit など、リポジトリ内にターゲットを持つチェックは、エントリポイントから実行される。
+- 機能：CI の検証ジョブである `.vite-hooks/pre-push` と `.claude/hooks/stop-gate.ts` は、同じ `vp run verify` を呼び出す。リポジトリ内にターゲットを持つチェックはすべては、エントリポイントから実行される。
 - 古い構造：検証の外にチェックが散在していないか、ターゲットのないタスクが残っていないか、あるいはタスクを削除してgreenにした痕跡がないかを確認する。
 
 ## 8. ローカルゲートとCIゲートが有効である
