@@ -18,14 +18,15 @@ The state this skill aims for is that every mechanism exists for a problem it st
 - Read each mechanism as it stands on main, not as a diff. Take everything added since the previous run first, because it has been judged least, then the mechanisms in the order of their last change, oldest first. A mechanism nobody has touched for the longest time is the most likely to have lost its reason, and the order needs no record of earlier runs.
 - Decide from facts, not from how the mechanism reads: whether anything still uses the entry (search the owner's repositories), whether another mechanism already covers the same rule (a sentence in a skill that a check enforces is the clearest case), whether the thing it guards still exists, how often it fires and how often that was wrong, and what it costs, in CI time or in lines read by every session.
 - The absence of a recurrence is not a reason to remove a measure. A measure that works looks like nothing happening, so the reason must be that its cause is gone, that something else covers it, that it fires wrongly, that it costs more than the recurrence it prevents, or that a simpler form does the same job.
-- Behavior stays. For each mechanism you would delete or merge, name the problem it prevents and the mechanism that still prevents it after the change. When you cannot name both, leave it alone. Prefer deleting to merging and merging to rewriting.
+- Behavior stays. For each mechanism you would delete or merge, name the problem it prevents and the mechanism that still prevents it after the change. When you cannot name both, leave it alone.
 - Add nothing. A gap you notice is reported to the coordinator as one line with its evidence and is not filled by this run; adding is done after a recurrence, not by this run, and a run that both adds and removes cannot be judged.
-- Report at most three findings per run, the largest reduction first. When many removals land together, nothing tells which one broke something.
+- Report every finding the run reaches, the largest reduction first, with no cap per run. Each finding becomes its own pull request through the merge queue, and a red main is bisected and fixed fast, so a cap only lets the debt pile up.
+- The scope includes structural consolidation, not only small deletions: merging whole skills, splitting or restructuring a skill that has grown, folding several mechanisms into one. Propose it as one finding with the whole target structure.
 - Write no code, and do not wait for the owner's go: the owner decided that improving their own tools proceeds without asking. For each finding, send the coordinator one message through `message_coordinator`, in Japanese and under 2000 characters: the mechanism and its path, the facts that show it is unneeded, exactly what to delete or merge into what, and the mechanism that keeps preventing the problem. The coordinator starts the implementation thread.
 - Never message another thread directly.
 
 ## Finished state
 
-- Every finding of the run, at most three, was sent to the coordinator with the facts behind it.
+- Every finding of the run was sent to the coordinator with the facts behind it.
 - This thread holds one line: what was found, or that nothing could be simplified without losing a protection. If a source could not be read, the line starts with that source and the reason.
 - The thread is resolved.
