@@ -19,7 +19,6 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 <!-- skills:generated -->
 | 呼び出し | 使う場面 | 本体のスキル |
 | --- | --- | --- |
-| `/masseater-skills:adopt-library-features` | Read the release notes of the library versions masseater repositories use now and rewrite code to use new features that make it more efficient. |  |
 | `/masseater-skills:build-explanation` | 読み手が既知の情報を起点とし、次に問われる質問に答える順序で展開する解説を、読み手向けに作成するための手順書。 |  |
 | `/masseater-skills:choose-test-technique` | 変更に適したテスト手法とその実行方法を選択する。 |  |
 | `/masseater-skills:choose-ui-component` | 画面要素が使う共有 UI 部品（フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠など）を決める。 |  |
@@ -27,7 +26,6 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:compose-music` | 曲やパートを作るとき、既存曲をリファレンスとして分析する（ステム分離、MIDI 化、作曲者の癖、音色）とき、作ったものが意図どおりか音を聴かずに確かめるときに使う。 |  |
 | `/masseater-skills:daily-check` | Run the daily audit of every masseater repository by running every use case of this skill in name order, routing findings to the threads that own them. |  |
 | `/masseater-skills:debug-like-a-human` | AIはオーナーと同じ認証パスを通じて、ログイン後の画面やAccessの本番環境にアクセスし、自ら確認を行う。 |  |
-| `/masseater-skills:decide-upstream-update` | Decide, for an upstream that released after the recorded verdict, whether to adopt its changes, skip them or change how the workspace follows it. |  |
 | `/masseater-skills:desktop-app-quality` | デスクトップアプリの設計、開発、レビューをするときに読む。 |  |
 | `/masseater-skills:do-audit [チェック名。例: monkey-test]` | masseater の全リポジトリの日次監査を今すぐ動かす。 | `masseater-skills:daily-check` |
 | `/masseater-skills:do-audit-deep` | プロジェクトのスレッド、日次監査の報告、最近マージされた PR を、Opus で全体として見直す統合監査を動かす。 | `masseater-skills:integrated-audit` |
@@ -72,6 +70,7 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 | `/masseater-skills:slog` | AIがSlogの記事を執筆する際に読む。 |  |
 | `/masseater-skills:take-external-requests` | Take the requests the owner queued from outside the project with send_to_claude and pass each one to the coordinator unchanged. |  |
 | `/masseater-skills:tweak-visually` | React アプリの見た目（余白、角丸、影、色、文字）を、CSS を手で書かず、ブラウザで要素を選んで動かして決める。 |  |
+| `/masseater-skills:update-dependencies` | Merge the dependency update pull requests and the floating pull requests of all masseater repositories through release, and rewrite code to use the new features of the bumped versions. |  |
 | `/masseater-skills:vite-plus` | Vite+ の `vp` でインストール、実行、確認、テストを行う。 |  |
 | `/masseater-skills:weekly-review` | 前の週（月曜〜日曜、JST）にこの claude.ai プロジェクトで何をしたかを洗い出し、watashi の週次の記録として portal の /weeks に残す。 |  |
 | `/masseater-skills:writing` | 文章の執筆や修正時に読む。 |  |

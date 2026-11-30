@@ -22,6 +22,7 @@ The state this skill aims for is that `masseater-skills` comes from the marketpl
 ## Finished state
 
 - When the marketplace install works again, the setup script of the environment no longer installs `masseater-skills`, the README and the memory note no longer call the install a workaround, and the last message of the run's thread says so in one line with the pull request.
+- After the workaround is removed, this skill and the schedule are deleted in the same run: the pull request also deletes this skill, the `marketplace-install-check` definition in `apps/holon-mcp/src/shared/config/schedules.ts` of masseater.dev, and the README section on the workaround, and the memory note `masseater-skills-plugin-workaround` is deleted. A check that stays after the problem is gone is the machinery this skill exists to remove.
 - When it still does not work, the last message of the run's thread is one line saying that the marketplace install is still unavailable and the date checked. Nothing is sent to the coordinator.
 - When a source could not be read, or `masseater-skills` is installed neither from the marketplace nor by the setup script, one line naming the source or the gap is sent to the coordinator.
 - The thread is resolved.
