@@ -15,7 +15,7 @@ The state this skill aims for is that every pair of similar functions in differe
 
 - Check out every repository as a real directory under one parent, at the latest `main`. Symlinked repositories are silently skipped by fallow, so a link gives an empty result that looks clean. List the repositories the way the daily check does: the owner's non-archived, non-fork repositories that point at the repo conventions, private ones included.
 - Run `usecases/sweep.md`. It shards the run until every part is compared in full, because a part that hit a limit would hide pairs.
-- When the result says `complete: false`, start the report with the unfinished parts (`failedPhases`, `unresolved`) and say that the rest is not a clean result. Never report a partial run as clean.
+- When the result says `complete: false`, or `finished: false` because the run was killed, start the report with the unfinished parts (`failedPhases`, `unresolved`, `skipped`) and say that the rest is not a clean result. Never report a partial run as clean.
 - Only pairs whose two sides are in different repositories belong here. Pairs inside one repository are the repository's own similar-code sweep.
 - For each pair, read both functions, name the missing abstraction, and say where it belongs and what API fits both callers. A pair at similarity 1 is a copy: one side is deleted and imports the other. Do not propose a verdict and do not call a similarity intentional. If where the abstraction belongs is unclear, report the pair to the coordinator with the facts and draw no conclusion.
 - Change nothing. Return the pairs as concrete consolidation requests for the owner; the daily audit routes them to the owning threads and writes the report.
