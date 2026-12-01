@@ -17,7 +17,7 @@ vp dlx skills init <name>                   # scaffold a SKILL.md
 ./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
-There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `masseater-skills` tells the agent to read `masseater-style`. msch checks that no skill names one.
+There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `masseater-skills` tells the agent to read `masseater-style`. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `masseater-style`.
 
 ## Rules
 
