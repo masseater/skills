@@ -13,11 +13,12 @@ The base stack is Markdown skills, TypeScript that Node.js runs as is, and Vite+
 ```sh
 vp exec skills-ref validate plugins/<plugin>/skills/<name>   # validate frontmatter and layout
 vp dlx skills init <name>                   # scaffold a SKILL.md
-./node_modules/.bin/vp run test             # msch's checks, plugin tests and manifest validation
+./node_modules/.bin/vp run verify           # msch's checks; the pre-push hook runs it
+./node_modules/.bin/vp run ci               # verify, plugin tests and manifest validation; the ci workflow runs it on each push to main
 ./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
-There is no build or lint. `vp run test` also runs on pre-push. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `masseater-skills` tells the agent to read `masseater-style`. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `masseater-style`.
+There is no build or lint. Tests do not run before a push: the `ci` workflow runs them on main. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `masseater-skills` tells the agent to read `masseater-style`. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `masseater-style`.
 
 ## Rules
 

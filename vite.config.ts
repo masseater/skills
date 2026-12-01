@@ -16,7 +16,9 @@ export default defineConfig({
   run: {
     tasks: {
       msch: { command: "msch", cache: false },
-      test: { command: "vp test run", dependsOn: ["msch"] },
+      test: { command: "vp test run" },
+      verify: { command: [], dependsOn: ["msch"] },
+      ci: { command: [], dependsOn: ["verify", "test"] },
     },
   },
 });
