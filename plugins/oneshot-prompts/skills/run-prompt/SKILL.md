@@ -7,18 +7,26 @@ allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/run.ts *)
 
 # run-prompt
 
+対話セッションの中でプロンプトをそのまま試すと、導入済みの MCP・スキル・ユーザー設定・Artifact ツールなど実行環境の要素が混ざり、モデル自体の出力差を比べられなくなる。
+
+置き場のプロンプトを環境から隔離した `claude -p` に 1 回だけ流し、選んだモデル単体の出力を利用者へそのまま返す状態を保つ。
+
+## 引数の確定と実行
+
 引数: `$ARGUMENTS`
 
-1. 1 つ目の引数を ID とする。無ければ、ユーザーに ID を尋ねる
-2. 2 つ目の引数にモデルが無ければ、AskUserQuestion で「どのモデルで実行するか」を、`claude --model` が受け付ける名前（別名か完全な ID）から選んでもらう。どれかを勧めない。モデルによって結果が違うのを見るために実行するので、選ぶのはユーザーである
-3. 次のコマンドを 1 回実行し、出力をそのままユーザーに伝える
+1. 第 1 引数をプロンプト ID とする（未指定なら利用者に尋ねる）。
+2. 第 2 引数のモデルが未指定なら、モデル間の比較を歪めないよう特定のモデルを勧めず、`claude --model` が受け付ける名前（別名または完全 ID）から `AskUserQuestion` で選んでもらう。
+3. 次のコマンドを 1 回実行し、出力をそのまま伝える。終了コードが `0` 以外なら標準エラーを伝え、別モデルでの自動再実行は行わない。
 
 ```bash
 node ${CLAUDE_SKILL_DIR}/scripts/run.ts --model <モデル> <id>
 ```
 
-- スクリプトはプロンプトの本文を標準入力から `claude -p --model <モデル>` に渡す。値は `claude` にそのまま渡し、受け付けるかどうかは `claude` に任せる。`mythos` は `claude` が別名として認識しないので、`claude-mythos-5-2` に置き換えて渡す。承認された組織でないと使えない
-- ユーザーが effort を指定したときだけ、`--effort <effort>` を付ける。指定が無ければ付けない
-- 常に `--tools Bash,Write,Edit,Read --strict-mcp-config --disable-slash-commands --setting-sources project` を付ける。`claude -p` の組み込みツールを Bash、Write、Edit、Read だけにし、MCP、スキル、ユーザー設定を外す。Artifact ツールやユーザーのデザインシステムなど、実行環境にある物が結果に混ざるのを防ぐ。`--bare` はサブスクリプションの認証で使えないので使わない
-- ユーザーが権限モードを指定したときだけ、`--permission-mode <モード>` を付ける。指定が無ければ付けない
-- 終了コードが 0 でなければ、標準エラーの内容を伝える。別のモデルで自動で再実行しない
+## スクリプトが行う隔離とオプション指定
+
+| 項目 | 挙動 |
+| --- | --- |
+| モデル指定 | 標準入力からプロンプト本文を `claude -p --model <モデル>` に渡す。受け付けるかの判定は `claude` に任せるが、別名として認識されない `mythos` のみ `claude-mythos-5-2`（承認組織限定）へ置換する |
+| 環境の隔離 | 常に `--tools Bash,Write,Edit,Read --strict-mcp-config --disable-slash-commands --setting-sources project` を付けて組み込み 4 ツールに絞り、MCP・スキル・ユーザー設定を外す（`--bare` はサブスクリプション認証不可のため不使用） |
+| 任意オプション | 利用者が明示したときだけ `--effort <effort>` や `--permission-mode <モード>` を付け、未指定なら付けない |

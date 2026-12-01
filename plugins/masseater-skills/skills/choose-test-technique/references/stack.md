@@ -1,22 +1,18 @@
-# スタックのツール
+# スタックのテストツール
 
-## Vite+でVitest
+## Vite+ と Vitest
 
-- `vp test` でテストを実行する。`vp test run --since-last-run` は、変更が影響するテストのみを実行する。
-- `--repeats <n>` は各テストを繰り返し、不安定テストを検出する。不安定テストとは、テストまたはコード内のバグのことである。修正すること。再試行しないこと。
-- `clearMocks` はデフォルトで有効になっているため、モックの呼び出し履歴が次のテストに残らない。`vi.when(spy).calledWith(...)` は、各引数の戻り値を設定する。
-- 偽のタイマーは `Temporal` も偽装する。
+- 全体実行は `vp test`、変更影響分のみは `vp test run --since-last-run`、不安定テストのあぶり出しは `--repeats <n>` を使う（不安定なテストはリトライでごまかさず原因を直す）。
+- 既定で `clearMocks` が有効なためモック履歴は次のテストへ残らない。引数別の戻り値は `vi.when(spy).calledWith(...)` で設定し、フェイクタイマーは `Temporal` にも効く。
 
-## Effectライブラリ
+## Effect
 
-- `it.effect` は `TestClock` と `TestConsole` を使用してエフェクトを実行する。スリープは待機せず、`TestClock.adjust(duration)` は時間を移動させる。`it.live` は実際のクロックを使用する。`it.layer(layer)` はテスト間でレイヤーを共有する。`buildPerTest: true` を指定すると、各テストごとにレイヤーがビルドされる。
-- `it.prop` と `it.effect.prop` はプロパティテストである。`effect/testing` の `TestSchema.Asserts` は、Schema のデコーディング、エンコーディング、およびラウンドトリップをテストする。
-- サービスをテスト用のレイヤーに置き換え、そのレイヤー経由でテストする。そうすれば、コードは本番と同じように動く。
+- `it.effect` は `TestClock` と `TestConsole` 付きで走るため、実時間 sleep ではなく `TestClock.adjust(duration)` で時計を進める。実時間が要るときは `it.live`、テスト間のレイヤー共有は `it.layer(layer)`（テストごとに再構築するときは `buildPerTest: true`）を使う。
+- 本番と同じコード経路を通すため、サービスをテスト用レイヤーへ差し替えてレイヤー越しに検証する。
 
 ## Cloudflare Workers
 
-- `@cloudflare/vitest-plugin` は Workers ランタイムでテストを実行する。2026-08-19 より前は `@cloudflare/vitest-pool-workers` という名称だった。リポジトリ内の古い名称を、codemod `@cloudflare/codemods vitest:pool-workers-to-vitest-plugin` で移行すること。
-- `cloudflare:workers` は `env`（バインディング）と `exports` をエクスポートする。`exports.default.fetch(request)` は、同一のアイソレート内でメインの Worker を呼び出す。
-- `cloudflare:test` には、`createExecutionContext`、`waitOnExecutionContext`、`runInDurableObject`、`runDurableObjectAlarm`、`listDurableObjectIds`、`applyD1Migrations`、および `introspectWorkflowInstance` がある。
-- 外向きのリクエストは `@msw/cloudflare` でモックする。
-- ストレージは各テストファイルごとに分離される。あるファイルで作成されたDurable Objectは、別のファイルには表示されない。
+- `@cloudflare/vitest-plugin` を使う（2026-08-19 より前の旧 `@cloudflare/vitest-pool-workers` が残るリポジトリは `@cloudflare/codemods vitest:pool-workers-to-vitest-plugin` で移行する）。
+- `cloudflare:workers` から `env` と `exports` を取得でき、`exports.default.fetch(request)` で同一 isolate 内のメイン Worker を直接呼べる。
+- `cloudflare:test` は `createExecutionContext`・`waitOnExecutionContext`・`runInDurableObject`・`runDurableObjectAlarm`・`listDurableObjectIds`・`applyD1Migrations`・`introspectWorkflowInstance` を備え、外向き通信モックには `@msw/cloudflare` を使う。
+- ストレージはテストファイル単位で分離されるため、別ファイルで作った Durable Object は見えない。

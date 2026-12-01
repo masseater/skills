@@ -1,23 +1,19 @@
 ---
 name: update-dependencies
-description: Merge the dependency update pull requests and the floating pull requests of all masseater repositories through release, and rewrite code to use the new features of the bumped versions. Use when the dependency updates scheduled task fires or the owner asks to handle the updates.
+description: masseater の全リポジトリで開いている依存更新 PR と宙に浮いた PR をリリース完了まで進め、上がったバージョンの新機能を使うようコードを書き換える。依存更新の定期タスク発火時、または持ち主から更新対応を求められたときに使う。
 ---
 
 # update-dependencies
 
-## Why this skill exists and the state it aims for
+依存更新 PR をマージしただけではバージョン番号が上がるだけで、誰かがリリースノートを読んで書き換えない限りコードは古い書き方のまま残る。またボットの更新で壊れた PR や担当スレッドが離れた PR は放置され、`main` だけが先へ進んでいく。
 
-This skill exists because an update pull request lands the version but not its features: the code keeps the old way until someone reads the release notes, and the new way never gets used. Pull requests that nobody owns also wait: a bot's update that broke something, or a branch no thread finished, sits open while main moves on.
+開いているすべての依存更新 PR と放置 PR がマージ・リリースまで完了し、導入済みバージョンの新機能へ既存コードが移行されて機械的に強制され、理由なく開いたままの PR が 1 本もない状態を保つ。
 
-The state it aims for is that every open update pull request and floating pull request is merged and released, the code uses what the installed versions offer, with existing code migrated and the use enforced mechanically, and nothing is left open without a reason.
+## 更新マージと新機能取り込みの規則
 
-## Rules
+このスキルは実際にコードを変更し、PR 作成・`verify`・マージキュー投入まで自分で行う（サブエージェントは使わずメインセッションだけで完結させる。override やパッチなど上流逸脱の撤去は日次監査の領分なのでここでは扱わない）。
 
-- This skill changes code. Open pull requests, run verify and merge them through the merge queue yourself. Do the file edits and the work in the main session only, without subagents.
-- List the owner's non-archived, non-fork repositories now and take every open pull request: the bot's dependency updates and the ones nobody is working on. Merge each through release. When an update breaks something, fix the cause in place, for example by running the repository's generator that the update made stale; do not leave the pull request waiting and do not add a check or a task to notice it.
-- A published package needs its version bumped in the pull request and its release to finish. Do not call a pull request done at the merge.
-- For every version bumped by those pull requests, read the release notes and changelogs up to today's latest, not from memory. Always cover pnpm, Node.js, TypeScript, Effect, oxlint, Vite+, Alchemy and `@tanstack/*` when they are in use, and as many other libraries as you can.
-- Look for places where a feature of the installed version makes the implementation more efficient or effective, and rewrite them. Adopt each one by migrating the existing code and enforcing the use mechanically.
-- Changelogs: `raw.githubusercontent.com` for the Effect, Alchemy and oxc changelogs, and unpkg for the pnpm changelog. Read Vite+ and TypeScript releases through the web fetch agent.
-- Removing deviations from upstream (overrides, patches) is not done here: the exit conditions are read by the daily audit.
-- Report the pull requests merged and released, and the ones left open with the reason. When every pull request is merged and released or has its reason written, this run is done.
+- **全オープン PR の処理とリリース確認**：持ち主の非アーカイブ・非フォーク全リポジトリをその場で列挙し、ボットの依存更新 PR と誰も作業していない PR をすべて拾う。更新で壊れた箇所は生成物の再生成などでその場で原因から直し、放置や監視タスクの追加はしない。公開パッケージを含む PR はバージョンを上げてリリース完了まで見届け、マージ時点では完了とみなさない。
+- **リリースノートの精読**：更新された全パッケージについて、記憶に頼らず直近の最新版までのリリースノートと changelog を読む（利用中の pnpm・Node.js・TypeScript・Effect・oxlint・Vite+・Alchemy・`@tanstack/*` は必ず網羅し、他ライブラリも可能な限り読む。Effect・Alchemy・oxc は `raw.githubusercontent.com`、pnpm は `unpkg`、Vite+ と TypeScript は Web 取得エージェントから読む）。
+- **新機能への移行と機械強制**：導入済みバージョンの機能で実装をより効率的・簡潔に書ける箇所を探して書き換え、既存コードの移行と機械的な強制（lint・型等）までセットで行う。
+- **完了報告**：マージ・リリースまで終えた PR と、理由があって開いたまま残した PR（理由つき）を報告し、全 PR の処理または理由記録が済んだ時点で完了とする。

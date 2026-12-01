@@ -1,12 +1,12 @@
 # 要素を動かして見た目を決める
 
-1. 対象が Vite の React アプリか確かめる。違えば、このスキルは使わない。
-2. 作業用のブランチを作り、made-refine と `vite-plugin-singlefile` を、そのリポジトリの流儀で `devDependencies` に足す。
-3. 作業用のブランチで、`App` に `<DirectEdit />` を常に描画させ、`vite.config.ts` に `viteSingleFile()` と `build: { minify: false }` を足す。`init` は使わない。理由は [`made-refine`](../references/made-refine.md) に書いてある。
-4. ビルドし、[`wrap-artifact.ts`](../scripts/wrap-artifact.ts) でアーティファクト用の HTML にして公開する。`node scripts/wrap-artifact.ts dist/index.html artifact.html "<名前>"` を実行し、できた `artifact.html` を Artifact ツールで公開する。名前はアプリの名前にする。
-5. 白紙でないことを、ローカルで `vite preview` を開いて自分で確かめてから、URL を持ち主に伝える。
-6. 持ち主に、`Ctrl + .`（Mac は `Cmd + .`）で編集画面を開き、要素をクリックして動かし、右下のコピーボタンで差分をコピーしてチャットに貼るよう伝える。
-7. 貼られた差分を受け取る。`selector` と `context` で要素を見つけ、`edits` の値を、そのリポジトリのスタイルの書き方に直して、ソースのブランチに反映する。
-8. 作業用のブランチをソースのブランチに合わせ、3 から 4 をやり直し、同じファイルを同じ URL に公開し直す。
-9. 持ち主が「これで確定」と言うまで、6 から 8 を繰り返す。
-10. 確定したら、作業用のブランチを捨て、ソースのブランチの `git diff` に、反映した見た目の変更だけが残っていることを確かめる。
+1. 対象が Vite の React アプリであることを確かめる。異なる構成ならこのスキルは使わない。
+2. 作業用ブランチを切り、リポジトリの流儀に従って made-refine と `vite-plugin-singlefile` を `devDependencies` に足す。
+3. 作業用ブランチで `App` に `<DirectEdit />` を常時描画させ、`vite.config.ts` に `viteSingleFile()` と `build: { minify: false }` を足す。`init` は使わない（理由は [`made-refine`](../references/made-refine.md) も読むこと）。
+4. ビルドした `dist/index.html` に [`wrap-artifact.ts`](../scripts/wrap-artifact.ts) を掛け、`node scripts/wrap-artifact.ts dist/index.html artifact.html "<名前>"`（名前はアプリ名）で出力した `artifact.html` を Artifact ツールで公開する。
+5. ローカルで `vite preview` を開いて白紙になっていないか自分で確かめてから、URL を持ち主に渡す。
+6. `Ctrl + .`（Mac は `Cmd + .`）で編集画面を開き、要素をクリックして調整し、右下のコピーボタンで得た差分をチャットへ貼るよう持ち主に伝える。
+7. 貼られた差分から `selector` と `context` で対象要素を特定し、`edits` の値をリポジトリ既存のスタイル記法に書き直してソースのブランチへ反映する。
+8. 作業用ブランチをソースのブランチに追従させて手順 3・4 をやり直し、同じ URL へ上書き公開する。
+9. 持ち主から確定の返事が出るまで手順 6〜8 を繰り返す。
+10. 確定したら作業用ブランチを消し、ソースのブランチの `git diff` に反映した見た目の変更だけが残っていることを確かめる。

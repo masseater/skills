@@ -1,9 +1,9 @@
-# repeated-corrections
+# 検査をすり抜ける違反と暗黙の状態機械を洗い出す
 
-A correction the owner makes by hand is lost once the conversation ends, so the same mistake returns. The owner must not have to say the same thing twice: what a gate cannot see is found across all of main, and whatever can be decided deterministically becomes a check.
+持ち主が会話で直接直した指摘はスレッドが終われば消え、同じ失敗が繰り返される。静的ゲートが見抜けない違反を全リポジトリの `main` 全体から洗い出し、決定論的に判定できるものはすべて検査へ落として持ち主が同じ指摘を二度しなくて済む状態にする。
 
-- Follow [the repeated-corrections sweep](../../repo-conventions/usecases/sweep-repeated-corrections.md), reading all of main in every repository, not only recent changes.
-- Look for documentation that restates what the code says, inline scripts that should be Vite+ tasks, workflow jobs repeated with different parameters or existing for one workspace, and exceptions that no longer do anything: disabled rules, ignore patterns, allowlist words, overrides, suppression directives and `cache: false`.
-- Look for implicit state machines: one piece of state spread over booleans, nullable fields, magic strings or the existence of files and markers, with transitions decided by scattered checks such as "run A if file X exists". Code written by agents gains these one fix at a time, and they hide impossible combinations and missed transitions. For each, propose one explicit state with named cases and the transitions in one place.
-- For each exception, determine whether removing it changes any check result. For `cache: false`, run the task twice and see whether the second run hits the cache and restores the same output.
-- A correction found twice is a missing check: ask for it with tests in [the msch package](github:masseater/ecosystems/libs/msch).
+- [一掃手順](../../repo-conventions/usecases/sweep-repeated-corrections.md) に従い、直近の差分だけでなく全リポジトリの `main` 全体を読む。
+- コードの内容を書き写しただけの文書、Vite+ タスクにすべきインラインスクリプト、引数違いの重複ワークフロージョブや単一ワークスペース専用ジョブ、および形骸化した例外（off ルール、ignore パターン、許可リスト、overrides、抑止ディレクティブ、`cache: false`）を探す。
+- 各例外は外して検査結果が変わるか確かめる（`cache: false` はタスクを 2 回走らせ、2 回目でキャッシュヒットして同じ出力が復元されるか見る）。
+- エージェントが修正のたびに継ぎ足した**暗黙の状態機械**（真偽値フラグ・`null` 許容フィールド・マジック文字列・ファイルやマーカーの有無に散らばり、「ファイル X があれば A を走らせる」式の分岐が各所に散った状態）を探し、名前付きケースを持つ 1 つの明示的な状態と 1 か所の遷移処理への統合を提案する。
+- 2 度見つかった指摘は欠けている検査とみなし、[msch パッケージ](github:masseater/ecosystems/libs/msch) へのテスト付きルール追加を依頼する。

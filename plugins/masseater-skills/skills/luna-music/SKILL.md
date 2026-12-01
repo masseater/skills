@@ -1,30 +1,23 @@
 ---
 name: luna-music
-description: クラウドから SSH で持ち主の Windows PC の LUNA（UA の DAW）につなぎ、セッションにトラック、クリップ、ノートを置き、ステムを書き出すときに使う。UA 公式プラグインのスキルに書かれていない LUNA の使い方と事実だけを持つ。
+description: クラウドから SSH で持ち主の Windows PC 上の LUNA（UA の DAW）へつなぎ、セッションにトラック・クリップ・ノートを置いてステムを書き出すときに使う。UA 公式プラグインのスキルに載っていない接続手順と実測の挙動だけを扱う。
 ---
 
 # luna-music
 
-## このスキルが存在する理由と目指すべき状態
+LUNA は持ち主の Windows PC 上で動き、ベータ版の Luna Builder SDK には公式ドキュメントどおりに動かない API がある。SDK の基本操作は UA 公式プラグイン（`claude plugin install ua-luna-builder@luna-builder-sdk`）のスキルに任せ、ここではクラウドからの SSH 接続手順と実機で確かめた挙動差分だけを定める。
 
-このスキルが必要な理由は、LUNA が持ち主の Windows PC で動き、AI がクラウドで動くうえ、Luna Builder SDK がベータ版で、ドキュメントどおりに動かない API があるからである。UA 公式プラグインのスキルは SDK の使い方を書いているが、クラウドからの接続の方法と、試して分かった食い違いは書いていない。それがないと、AI は毎回の作業で接続の方法を調べ直し、同じ API で同じ失敗をする。
+作業前に [`luna-facts`](references/luna-facts.md) も読み、数日単位で更新される LUNA と SDK のバージョンを毎回確認して記載の挙動が現行版でも成り立つか確かめる。
 
-このスキルが目指す状態は、AI がクラウドから迷わず持ち主の開いている LUNA のセッションにつながり、置いたものと書き出したものが意図どおりになることである。
+## 接続と音源の制約
 
-## ルール
-
-- SDK の基本的な使い方は UA 公式プラグイン（`claude plugin install ua-luna-builder@luna-builder-sdk`）のスキルに従い、このスキルにはそこに書かれていないことだけを書く。
-- PC にはクラウドのセッションから SSH でつなぐ（[`connect-to-luna`](usecases/connect-to-luna.md)）。Remote Control は起動しない。持ち主がすでに SSH の経路を用意していて、Remote Control を使わないよう頼んでいるからである。
-- LUNA は、PC 上の Node スクリプトから SDK 経由で操作する。SDK にセッションを編集するコマンドは付いていないので、`Luna.connect()` を呼ぶスクリプトを書く。
-- Windows 版の LUNA に入っているインストゥルメントは Polymax だけなので、ドラムはワンショットの WAV をクリップとして並べる。
-- SDK は数日ごとに変わるので、LUNA と SDK の最新のバージョンを毎回確認し、[`luna-facts`](references/luna-facts.md) の事実が今も成り立つかを確かめる。
+- **SSH 経由の Node スクリプト実行**：持ち主が用意済みの SSH 経路で PC へつなぎ、不要と指定されている Remote Control は起動しない。SDK にセッション編集 CLI はないため、`Luna.connect()` を呼ぶ Node スクリプトを PC 上で動かす。
+- **Windows 版の同梱音源**：同梱インストゥルメントは Polymax のみのため、ドラムはワンショット WAV をクリップとして並べる。
 
 ## ユースケース
 
-- クラウドから LUNA につなぐ：[`connect-to-luna`](usecases/connect-to-luna.md)
-- セッションにトラック、クリップ、ノートを置く：[`build-session`](usecases/build-session.md)
-- ステムとメインを書き出す：[`export-stems`](usecases/export-stems.md)
+選んだ手順も読むこと。
 
-## 参照
-
-- LUNA Builder SDK のドキュメントに書かれていない事実：[`luna-facts`](references/luna-facts.md)
+- [`connect-to-luna`](usecases/connect-to-luna.md)。クラウドから SSH で LUNA につなぐ
+- [`build-session`](usecases/build-session.md)。セッションにトラック・クリップ・ノートを配置する
+- [`export-stems`](usecases/export-stems.md)。ステムとメインを書き出す

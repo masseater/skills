@@ -1,29 +1,28 @@
 ---
 name: memory-tidy
-description: Shorten and consolidate the project memory (MEMORY.md and its linked notes) without losing the owner's standing rules or their reasons. Use when the periodic memory-tidy scheduled task fires or the owner asks to tidy the memory.
+description: 持ち主が定めた恒久ルールとその理由を一切落とさずに、プロジェクトメモリ（MEMORY.md とリンク先のノート）を短く統合・整理する。定期タスクの memory-tidy が動いたときや、持ち主からメモリの整理を頼まれたときに使う。
 ---
 
 # memory-tidy
 
-## Why this skill exists and the state it aims for
+プロジェクトメモリは全スレッドの開始時に読まれる一方、各セッションが追記し続けるため重複や完了済み作業が膨らんで先頭 4 KB の表示枠を食い潰す。逆に雑な整理で持ち主が一度だけ述べた恒久ルールを消せば、失われたこと自体に持ち主も気づけないまま永久に失われる。
 
-This skill exists because project memory is read in full at the start of every thread, and every thread and every scheduled run appends to it. Entries pile up: the same rule is recorded twice in different words, finished work stays listed as open, and notes outgrow the size at which only their first part is recalled. A longer index costs every later session context and buries the rules that matter, and an agent that tidies carelessly does the opposite damage, because a rule the owner stated once is gone for good when it is dropped and the owner cannot tell it was lost.
+持ち主が定めたすべての恒久ルールと理由が漏れなく探せるまま、重複・完了済み項目・リンク切れ・4 KB 超のノートが 1 つもない最小サイズで最新の状態だけが記述されている状態を保つ。
 
-The state this skill aims for is that the memory is as short as it can be while every standing rule the owner stated, and the reason the owner gave for it, can still be found. What remains describes the present, not the past.
+## 同時書き込みの保護とサイズ上限
 
-## Rules
+多数のセッションが同時に書き込むため、索引（`MEMORY.md`）と各ノートは変更する直前に読み直し、整理する箇所だけを書き換える（前に読んだ控えを上書き保存しない）。メモリの構成や命名規則は変えず、整理作業に不要な項目も新たに足さない。
 
-- Memory is written by many sessions at the same time. Read the index and each note immediately before changing it, change only what you tidy, and never write back a copy read earlier.
-- Keep every standing rule and preference the owner stated, with its reason. Shorten the wording, never the content. When a rule has no recorded reason, keep it as it is.
-- Merge entries that say the same thing into one, keeping the strictest version and every reason. Fix `[[links]]` that pointed to a merged or deleted note.
-- Drop an item only when you have confirmed it is finished or no longer true, such as work whose pull request is merged or whose thread is resolved, or a claim the current state contradicts. When you cannot confirm it, keep it. Convert relative dates to absolute dates.
-- Keep only what a later session cannot learn from the repositories, the task graph or the thread list. Do not keep progress logs or results of past work.
-- Keep each note under 4 KB including the frontmatter, with a one-line description, because recall shows only the first 4 KB. Split or summarize a note that is larger.
-- Do not add entries that the tidying itself does not need, and do not change the memory's structure or naming conventions.
+呼び出し時に表示されるのは先頭 4 KB までなので、各ノートは **フロントマター込みで 4 KB 未満** に収めて 1 行の説明を付け、4 KB を超えるノートは分割または圧縮する。
 
-## Finished state
+## 残すもの・統合するもの・消すもの
 
-- Every standing rule and reason found at the start is still findable.
-- The index and notes contain no duplicates, no finished items listed as open, no links to notes that no longer exist and no note over 4 KB.
-- The run's thread holds one line: the size of the index before and after, and what was merged or dropped. If nothing needed tidying, one line says so. If a file could not be read or written, the line starts with that file and the reason.
-- The thread is resolved.
+| 対象 | 扱い |
+| --- | --- |
+| 持ち主が述べた恒久ルール・好み | 理由とセットですべて残し、表現の冗長さだけを削る（理由未記録のルールも残す）。同じ趣旨の項目は **最も厳しい条件とすべての理由** を残して 1 つに統合し、変わったノートを指す `[[links]]` を貼り直す。相対的な日付表記は絶対日付に書き換える |
+| 完了済み作業・古い記述 | PR のマージやスレッド解決が確認できた完了済み作業、または実態と明確に矛盾する記述など、不要になった裏付けが取れたものだけを消す（裏付けが取れないものは残す） |
+| リポジトリ・タスクグラフ・スレッド一覧から自力で分かる事柄や途中経過ログ | 後続セッションが直接確認できるためメモリに残さない |
+
+## 完了報告
+
+整理前後の索引サイズと統合・削除の概要（整理不要ならその旨、読み書きできなかったファイルがあれば先頭にファイル名と理由）をこのスレッドに 1 行で残し、スレッドを解決する。

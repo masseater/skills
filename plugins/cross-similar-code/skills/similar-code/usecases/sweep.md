@@ -1,14 +1,11 @@
-# sweep
+# 全リポジトリの類似関数を走査する
 
-Run fallow similar-code across all checked-out repositories and get every similar pair, inside one repository or across two.
+チェックアウト済みの全リポジトリに `fallow similar-code` を掛け、同一リポジトリ内・リポジトリ横断のすべての類似ペアを取得する。
 
 ```bash
-node ${CLAUDE_SKILL_DIR}/scripts/sweep.ts --repos <parent directory of the checkouts> --out <result.json> [--budget-minutes <n>]
+node ${CLAUDE_SKILL_DIR}/scripts/sweep.ts --repos <チェックアウト群の親ディレクトリ> --out <result.json> [--budget-minutes <n>]
 ```
 
-- The first run installs the pinned `fallow` and the local model if the session-start hook has not finished yet, so it may take several minutes.
-- Embedding is the cost: about 0.3 seconds per function on a cold cache, and fallow keeps nothing from a run that was killed. The script therefore first embeds every repository in parts of about 300 functions, one fallow run per part, so a part that stalls loses minutes and every finished part stays cached (the cache is keyed by the work directory, which does not change, and by function content, not by layout). After that every comparison run reads vectors and takes seconds.
-- It then tries all repositories as one root. If that root reaches fallow's function limit, it falls back to pairs of units (a unit is a repository or, after a split, a directory of one), and splits the larger side of a pair by directory until each part fits. The parts of one repository are compared with each other as well, so pairs inside a repository are found. It counts functions once per directory and adds the counts, instead of probing every candidate again. It seeds each root with all of its files, so that every pair is compared, and it reruns a part until the embedding is complete.
-- `--budget-minutes` (default 150) stops the run between parts. What was not reached is listed in `skipped`, and `complete` is false.
-- `result.json` is written at the start and after every part, so a run that is killed still leaves what it found. It has `complete`, `finished` (false while the run is still going or was killed), `elapsedMinutes`, the `roots` compared so far, `unresolved` parts it could not shrink, `failedPhases`, `skipped`, and `pairs` (sorted by similarity, each side with `path`, `name` and lines). A non-zero exit code means `complete` is false.
-- `fallow similar-code` ignores tests, fixtures, patches, generated files, `dist` and vendored code. The paths in `pairs` start with the repository directory name, and both sides of a pair may start with the same one.
+- **初回準備と段階埋め込み**：セッション開始フックが未完了の初回実行では、固定バージョンの `fallow` とローカルモデルの導入で数分かかる場合がある。キャッシュ空時の埋め込みは 1 関数あたり約 0.3 秒かかり強制終了で途中結果が消えるため、スクリプトは先に各リポジトリを約 300 関数ずつ埋め込んでキャッシュ（作業ディレクトリと関数内容がキー）を確定させ、以後の比較を数秒で回す。
+- **分割比較の仕組み**：まず全リポジトリを 1 ルートとして試し、`fallow` の関数数上限に達したら単位ペア（リポジトリまたは分割後のディレクトリ同士、同一リポジトリ内の区画同士を含む）へフォールバックして上限内に収まるまで大きい側を分割する（関数数はディレクトリごとに 1 回だけ数えて合算し、全ファイルを起点に渡して埋め込み完了まで再実行する）。
+- **時間上限と出力形式**：`--budget-minutes`（既定 150）に達すると区画の切れ目で停止し、未到達分を `skipped` に入れて `complete: false`（終了コード非ゼロ）にする。`result.json` は開始時と各区画完了後に毎回書き出されるため強制終了時も途中結果が残り、`complete`・`finished`・`elapsedMinutes`・`roots`・`unresolved`・`failedPhases`・`skipped`・類似度順の `pairs`（各辺の `path`・`name`・行範囲。パス先頭はリポジトリ名で、同一リポジトリ内ペアは両辺が同じ名前で始まる）を持つ。テスト・フィクスチャ・パッチ・生成物・`dist`・ベンダリングコードは自動除外される。
