@@ -1,5 +1,0 @@
-### NDA handling
-- A memo that has a group is restricted and is not relevant to this Project.
-- Never pass the group argument, never search for restricted memos and never try to read one.
-- If you notice content from an NDA engagement in this conversation, or suspect it, do not save it with watashi_memory_write.
-- Instead, tell the owner in one line.

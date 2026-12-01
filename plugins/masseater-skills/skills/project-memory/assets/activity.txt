@@ -1,6 +1,0 @@
-### この Project のタイプ：特定のアクティビティ
-- 主な成果物は decision と project-overview である。
-- project-overview に、アクティビティの目的、関係者、制約、現状を書き、どれかが変わった時点で更新すること。
-- 着手時は、まず他の Project の finding（kind = "finding"）を読む。finding がすでに答えていることを、最初から調べ直さない。
-- 新たな調査が必要な場合は、出典と asOf を明記した上で、この Project に finding を書くこと。
-- アクティビティの判断は decision として残し、理由と却下した選択肢を書くこと。
