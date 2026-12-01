@@ -6,6 +6,8 @@ SessionStart フックは、セッションの開始時と再開時、`/clear` �
 
 Stop フックは、masseater のリポジトリで差分が残っているとき、終える前に `masseater-style` と照らし合わせるよう 1 回だけ促す。
 
+PreToolUse フックは、git フックを迂回するツール呼び出しを拒否する。`--no-verify` や `git commit -n`、`core.hooksPath` の書き換え、`HUSKY=0` や `VP_GIT_HOOKS=0` のようなフック管理ツールの停止スイッチ、シェルからのフックファイルの削除や上書き、GitHub API や GitHub の MCP ツールでファイルや ref を直接書く操作が対象である。検出の中心は [block-no-verify](https://github.com/tupe12334/block-no-verify) で、Vite+ のフックとファイルや API の操作はこのプラグインが足している。verify が環境の都合で落ちても迂回はできないので、落ちた原因を直して通す。同じフックは、Workers AI の REST を AI Gateway を通さずに呼ぶコマンドも拒否する。
+
 フックは、スレッドの開始と解決でタスクグラフを書く。スレッドが最初の進捗チェックリストを投稿すると、フックはそのスレッドのタスクを `graph.json` に足し、チェックリストの見出しをタイトル、進行中のステップを `now` にする。スレッドが解決されると、タスクのスレッドがすべて解決された時点でそのタスクを閉じ、最後の報告の 1 行目を `result` にする。プロジェクトファイルの `status-view/graph.json` が無いセッションでは、何もしない。
 
 ## スキル
