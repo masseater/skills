@@ -1,16 +1,16 @@
 # 新しい Project を設定する
 
-1. 持ち主に聞く。Project の名前、タイプ（`task`、`research`、`activity`）、NDA 案件か。すでに会話で分かっていることは聞かない。
-2. watashi をこの会話から読めるか確かめる。`watashi_memory_read` を `project` にその名前を渡して呼ぶ。
-   - 失敗したら、ルールのとおり 1 行で伝え、手順 3 だけ行って手順 4 と 5 は飛ばす。
-   - すでにメモがあれば、その Project は設定済みである。メモの一覧を持ち主に見せ、Instructions だけ作り直すか、確かめる。既存のメモは書き換えない。
-3. Instructions を作る。
+1. Project の名前、タイプ（`task`・`research`・`activity`）、NDA 案件かどうかを持ち主に確認する。会話ですでに分かっている項目は聞き直さない。
+2. `project` にその名前を渡して `watashi_memory_read` を呼び、この会話から watashi を読めるか確かめる。
+   - 失敗した場合はルールのとおり 1 行で伝え、手順 3 だけ行って手順 4・5 は飛ばす。
+   - すでにメモが存在する場合は設定済みのため、既存メモの一覧を見せて Instructions だけ作り直すか持ち主に確かめ、既存メモには手をつけない。
+3. Instructions を生成する。
 
    ```sh
    node plugins/masseater-skills/skills/setup-project/scripts/render-instructions.ts --project "<名前>" --type <タイプ> [--nda]
    ```
 
-   スクリプトは標準出力に Instructions を、`--nda` のときは標準エラーに `group=grp-…` を出す。skills リポジトリがない環境では、プラグインのキャッシュにある同じパスのスクリプトを使う。出力は Markdown のファイルに保存し、持ち主に渡すファイルとして添付する。チャットには貼らない。
-4. `project-overview` を書く。持ち主が話した目的、制約、現状を 15 行以内にまとめ、`watashi_memory_write` に `project`、`name: "project-overview"`、`kind: "context"`、`tags`（2〜5 語）を渡す。NDA 案件では `group` も渡し、クライアント名を入れない。持ち主がまだ何も話していなければ、目的を 1 文だけ聞いて書く。
-5. 書いたメモを同じ引数で読み戻し、内容が一致することを確かめる。NDA 案件では、`group` なしで検索して出てこないことも確かめる。
-6. 持ち主に、Instructions のファイルを添えて 1 行で伝える。貼る場所は claude.ai のその Project の Instructions 欄である。NDA 案件では、合言葉をチャットに書かない。ファイルだけに入っている。
+   標準出力に Instructions が出力され、`--nda` 指定時は標準エラーに `group=grp-…` も出る。skills リポジトリがない環境では、プラグインキャッシュ内の同じパスにあるスクリプトを使う。出力はチャット本文に貼らず Markdown ファイルへ保存して添付する。
+4. 持ち主が話した目的・制約・現状を 15 行以内にまとめ、`watashi_memory_write` に `project`・`name: "project-overview"`・`kind: "context"`・`tags`（2〜5 語）を渡して書き込む。NDA 案件では `group` も渡し、クライアント名を含めない。持ち主がまだ目的を話していなければ 1 文だけ聞いてから書く。
+5. 同じ引数で読み戻して内容の一致を確かめ、NDA 案件では `group` なしの検索でヒットしないことも確かめる。
+6. Instructions のファイルを添え、claude.ai の該当 Project の Instructions 欄へ貼るよう 1 行で伝える。NDA 案件では合言葉をチャット本文に書かず、添付ファイル内だけに留めること。

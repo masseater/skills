@@ -1,40 +1,10 @@
-# コンポーネントAPI
+# コンポーネント API
 
-- `onXxxChange` 形式の名前イベント
-- ブール型のpropsの先頭に `is` を付けず、省略した場合は false とする
-- 視覚的な分岐を `variant` と `size` に限定する
-- コンテンツを `children` で渡し、クラスターで合成する
-- インタラクティブな値をデフォルトで制御付きpropsとする
-
-## イベント
-
-| 使用 | 使用しない |
-| --- | --- |
-| `onChange`, `onOpenChange`, `onValueChange`, `onCheckedChange`, `onConfirm` | `setFoo`, `handleClick`, `changeOpen`, `onScrollTable` |
-
-使用しない
-
-## ブール値および複数値
-
-| 使用 | 使用しない |
-| --- | --- |
-| `open`, `disabled`, `checked`, `required`, `readOnly` | `isOpen`, `isLoading`, `hasMultiple` |
-| `variant` と `size` に文字列ユニオンを使用する | 見た目のためのブール値の乱立、enum のインポート |
-
-視覚的な分岐を `variant` と `cva` の `size` に限定する。振る舞いの分岐が増えた場合はブール値を追加せず、コンポーネントを分割するかクラスターで合成する。
-
-## 合成
-
-- コンテンツを `children` で渡す。`children` を関数やオブジェクトにしない
-- ダイアログ、メニュー、テーブルを shadcn/ui と同じクラスターで構築し、`DropdownMenuTrigger`、`DropdownMenuContent`、`DropdownMenuItem` を用いて `DropdownMenu` の形式で作成する。
-- `header={...}` や `footer={...}`、`renderHeader` などのスロットpropsを公開しない。
-
-## 見た目のオーバーライド
-
-呼び出し箇所で色、半径、シャドウをオーバーライドしない。`@shadcn/lint` の `no-restyle` で停止する。レイアウトと間隔のみが許可される。新しい見た目が必要な場合は、コンポーネント側で `variant` を追加する。
-
-## 制御
-
-インタラクティブな値をデフォルトで制御付きpropsとする。`value` と `onValueChange`、`checked` と `onCheckedChange`、`open` と `onOpenChange` のペア。一時的な値用のコンテナは、コンポーネント内ではなく呼び出し元の Effect Atom 内に保持する。
-
-文言が固定された確認ダイアログなど、コンテンツが固定されているものに限り、`title`、`description`、`confirmLabel` などの文字列propsは問題ない。
+| 観点 | 使う形 | 使わない形 |
+| --- | --- | --- |
+| イベント props 名 | `onChange`, `onOpenChange`, `onValueChange`, `onCheckedChange`, `onConfirm` | `setFoo`, `handleClick`, `changeOpen`, `onScrollTable` |
+| イベント引数 | 第 1 引数に現在の値、必要なら最後の引数に DOM イベント（親側の Effect Atom 更新手段を内部へ漏らさない） | Atom 自体や setter を直接渡す形 |
+| 真偽値 props | 先頭の `is` を省いた形容詞・過去分詞（`open`, `disabled`, `checked`, `required`, `readOnly`）、省略時は `false` | `isOpen`, `isLoading`, `hasMultiple` |
+| 見た目と振る舞いの分岐 | 見た目は `cva` の `variant` / `size` の文字列ユニオン、振る舞いが変わるなら別コンポーネントかクラスタへ分割 | 見た目切り替え用 boolean の乱立、enum の import |
+| 合成（クラスタ） | `children`（ReactNode のみ）と shadcn/ui 流の複合コンポーネント（`DropdownMenu` + `DropdownMenuTrigger` + `DropdownMenuContent` + `DropdownMenuItem`） | 関数・オブジェクトの `children`、`header={...}` 等のスロット props、`renderHeader` 等の render props |
+| 制御と例外 | `value` + `onValueChange`、`checked` + `onCheckedChange`、`open` + `onOpenChange` の制御 props 組 | 定型文の確認ダイアログ（`title`・`description`・`confirmLabel` 等の文字列 props を許容）以外での文言 props 乱立 |

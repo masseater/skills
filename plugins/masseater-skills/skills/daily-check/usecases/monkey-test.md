@@ -1,15 +1,23 @@
-# monkey-test
+# モンキーテストの結果を回収し Access 配下も検査する
 
-The failures that random input finds, such as a published CLI that dies on a file with invalid bytes, a page that throws after a burst of clicks, or a form that returns a server error on a garbage string, appear only when someone does something no test author imagined. Verify never does it, and a model asked to try "a few odd inputs" tries the same few every time and judges what it sees differently each day. The same random input must be replayed from a seed, every failure must be a line a program printed and not an opinion, and each failure must reach the thread that owns the app within a day.
+壊れたバイト列での CLI 異常終了、連打後の画面クラッシュ、異常文字列での 500 エラー、極端な長文・巨大表・深い入れ子でのレイアウト崩れは、通常の `verify` やモデルの思いつき入力では再現しない。同じシードから同じ乱数入力を再現し、プログラムが出力した機械判定行だけを根拠として 1 日以内に担当スレッドへ届ける（費用を抑えるため、この監査を動かすモデル自身は手探りの探索を一切せず、ジョブやコマンドの出力行を読んで振り分けるだけに徹する）。
 
-モンキーテストは、デプロイされたものを叩くことだけではない。ツールそのものを、それを使う人がやらかしそうな入力で叩くことも含む。中身を知らない利用者として入力だけを与え、出てきたものを見る、ブラックボックステストの考え方で行う。特に、異常に長い名前や連続した文字列、巨大な表、深い入れ子、空の項目、変わった Unicode、大量のページは、利用者がよくやるので必ず入れる。ドキュメントを生成するツール（intent-book など）は、こうした入力から生成したサイトを複数の幅と明暗で開き、崩れを調べる。
+## 公開対象（`daily.yml`）のログ回収
 
-- 公開した生成ツールは、デプロイ先だけでなく、利用者の入力から作った出力も検査する。`tools/monkey-test` は、公開済みの `@r_masseater/intent-book` に異常なスキルパッケージを与えてサイトを作り、`doc-build`（生成の失敗）と `doc-layout`（幅と明暗ごとの崩れ）の行を出す。新しい生成ツールを公開したら、同じ形の検査をそこに足すよう依頼する。
-- 費用を抑えるため、探索も判定もスクリプトに任せ、この手順を動かすモデルは何も探索しない。ジョブのログの行を読み、振り分けるだけにする。Access 配下のサイトの実行も、コマンドを走らせてその行を読むだけにする。
-- The run lives in `tools/monkey-test` of masseater.dev as the `daily` task of the workspace, so `daily.yml` runs it with the other daily jobs. It lists the targets by itself: the owner's published npm packages with a bin, the custom domains of the Cloudflare account that answer with a public HTML page, the Tauri desktop apps found from their `tauri.conf.json` (the front end is served from its dev server with the Tauri IPC replaced), the custom domains whose `/mcp` answers with an OAuth challenge (every read-only tool is called with generated arguments), and the sites whose Access token it is given. Do not keep or pass a list of targets here, because a fixed list goes stale the day an app is added.
-- Read the latest run of `daily.yml` in masseater.dev and its `monkey-test` job through the GitHub MCP tools. Collect each line of the form `monkey.finding <kind> <target> <detail>`. The last line `monkey.done seed=<n> findings=<n>` gives the seed; the same seed replays the same input. The job fails while any finding exists, so a red job is the signal and the lines are the content.
-- CI has no way to pass an Access token, so the owner-only MCP servers, which are the servers the owner runs that `portal_list_servers` returns, are covered here through the masseater-mcp portal that the owner is already logged in to. Take the servers from that listing on each run, so that a server added later is covered without an edit here. Follow [monkey-test-portal-run](../references/monkey-test-portal-run.md): dump the read-only tools with `codemode.tools()`, let `node bin/monkey-test.ts --portal-tools` plan the calls from a seed, run the plan in `portal_codemode_execute`, and judge the returned kinds with `--portal-outcomes`. Never ask the owner to log in, to open a browser or to issue a token for this. Never write a token to a file, a log, a pull request or the report. Only the portal route is for MCP servers; for the page-load and click checks of a site behind Access, get a token with the portal `get_access_token` tool and pass `MONKEY_ACCESS_TOKENS` (a JSON object that maps each host to its token) when it returns `ok`, and report the site as not covered when it returns `login`. The run sends only GET and HEAD requests and aborts anything else, so it changes nothing on the site.
-- Tell the owning thread the kind, the target, the seed and the detail, and ask it to fix the cause; a finding on a published package goes to the thread that owns that package, and one on a site to the thread that owns the site. Do not ask anyone to silence a finding, to skip a page or to catch an error without handling it.
-- A finding that disappears on a re-run with the same seed is still a finding, because the input was the same and the app is not deterministic; report it with that fact.
-- Report a run that could not happen first: the `monkey-test` job missing or cancelled, an Access token that could not be obtained, or the install of a package that failed.
-- 直したスレッドには、直す PR に再発防止を含めるよう頼む。機械で判定できるなら msch の検査か lint かテストにし、できないときだけスキルの規則に書く。種類ごとの手は [monkey-test-finding-kinds](../references/monkey-test-finding-kinds.md) にあり、見つかった不具合が表に無い種類なら、直す PR でその表に足す。
+`masseater.dev` の `tools/monkey-test`（`daily.yml` の `monkey-test` ジョブ）が、持ち主の bin 付き公開 npm パッケージ、公開 HTML を返すカスタムドメイン、`tauri.conf.json` から見つけた Tauri アプリ（IPC を差し替えた開発サーバー）、`/mcp` が OAuth チャレンジを返すカスタムドメイン（読み取り専用ツールのみ）、および `@r_masseater/intent-book` 等の生成ツール（異常なスキルパッケージから生成したサイトの幅・明暗別検証 `doc-build` / `doc-layout`）を自動列挙して走らせるため、ここに固定の対象リストは持たない（新しい生成ツールを公開したら同様の検査追加を依頼する）。
+
+- **実行不能の先行報告**：`monkey-test` ジョブの欠落・キャンセル、Access トークンの取得失敗、パッケージ導入失敗などで走らなかった対象があれば、何よりも先に報告する。
+- **検出行とシードの抽出**：GitHub MCP ツールで `masseater.dev` の最新 `daily.yml` 内 `monkey-test` ジョブを読み、`monkey.finding <kind> <target> <detail>` の全行と末尾の `monkey.done seed=<n> findings=<n>`（再現用シード）を回収する。同じシードの再実行で消えた不具合も「アプリが非決定論的である」という事実を添えてそのまま報告する。
+
+## CI から届かない Access 配下の実行
+
+トークンをファイル・ログ・PR・報告書に書き出すことや、持ち主にブラウザ操作・ログイン・トークン発行を頼むことは絶対に行わない。
+
+| 対象 | 実行経路と手順 |
+| --- | --- |
+| **持ち主運用の専用 MCP サーバー** | `portal_list_servers` が返す持ち主運用のサーバーを毎回動的に取り、[monkey-test-portal-run](../references/monkey-test-portal-run.md) に従って `codemode.tools()` の読み取り専用ツール一覧から `--portal-tools` で計画を作り、`portal_codemode_execute` で実行して `--portal-outcomes` で判定する |
+| **Access 配下の Web サイト** | ポータルの `get_access_token` が `ok` を返したホストを JSON マップ `MONKEY_ACCESS_TOKENS` で渡してページ読み込み・クリック検査を走らせる（GET と HEAD 以外は中断されるため副作用はない。`login` が返ったサイトは未カバーとして報告する） |
+
+## 振り分けと再発防止の依頼
+
+公開パッケージの不具合はそのパッケージの担当スレッド、サイトの不具合はそのサイトの担当スレッドへ、`kind`・`target`・`seed`・`detail` を渡して根本原因の修正を頼む（エラーの握りつぶしやページのスキップは決して依頼しない）。併せて [monkey-test-finding-kinds](../references/monkey-test-finding-kinds.md) に沿った再発防止（機械判定できるものは `msch`・lint・テスト、できないものだけスキル規則。未知の `kind` ならその表への追記も）を同じ修正 PR に含めるよう依頼する。

@@ -1,37 +1,36 @@
 ---
 name: daily-check
-description: Run the daily audit of every masseater repository by running every use case of this skill in name order, routing findings to the threads that own them. Use when the daily check scheduled task fires or the owner asks for the daily check.
+description: このスキルのすべてのユースケースを名前順に走らせて masseater の全リポジトリを日次監査し、検出結果をそれぞれの担当スレッドへ振り分ける。日次監査の定期タスク発火時、または持ち主から日次監査を求められたときに使う。
 ---
 
 # daily-check
 
-## Why this skill exists and the state it aims for
+リポジトリ横断で最も深刻になるのは単一リポジトリのゲートには映らない問題であり、放置すれば誰の担当にもならないまま積み上がって持ち主が同じ指摘を繰り返す羽目になる。一方で全検査を共通の作法なしに 1 回の実行へ詰め込めば、作業中のスレッドと編集が衝突したり不確かな判断で勝手に変更が入ったりする。
 
-This skill exists because the problems that matter most across the repositories are the ones no repository's own gate sees, and they pile up unowned: the owner would otherwise have to notice and say the same thing again. Putting every check in one run without a shared way to report means findings collide with threads already working in the same files, or land as changes on judgments the run was unsure about.
+すべての検出結果が具体的な修正案として担当スレッドへ届き、判断に迷う点は即座にコーディネーターへ上がり、持ち主が 1 日 1 通の短い報告を読むだけで済む状態を保つ。
 
-The state this skill aims for is that every finding reaches the thread that can act on it with a concrete fix, anything uncertain reaches the coordinator immediately, and the owner reads one short report a day.
+## 監査全体の共通規則
 
-## Rules
+`usecases/` 配下の全ファイルを名前順に実行する（新しい検査は `usecases/` にファイルを足すだけで自動的に組み込まれ、このファイル自体の編集は要らない）。各検査の個別基準はそれぞれのファイルに従い、以下の規則は全検査に共通して適用する。Python はどこでも一切使わない。
 
-- Run every file in `usecases/` in name order. A new check joins the run by adding a file there, so this skill needs no edit. The criteria of each check live in its file; the rules below hold for all of them.
-- Change nothing. A check returns findings as concrete fixes for the thread that owns the files, so the audit never collides with work in progress.
-- Take the view from above the individual repositories, threads and checks. The ideal state is the one the hub describes: its target state, its principles and the completed stack. Do not define a second one. For what each check looks at, judge where the current state differs from it, and propose a change for each difference. A repository can pass every check and still be far from the ideal, so a list of the violations a check reports is not the finding. Propose rebuilding the whole current state from scratch when that is the right fix: the repositories have one maintainer and no compatibility to keep, so a rebuild is cheap, while patching a wrong structure piece by piece leaves the difference in place. A rebuild is sent as a finding with its grounds and is never done inside the run.
-- When a criterion that a check judges by reading could be decided by a machine, or a repository holds its own test, script or workflow step that checks a repository convention, the finding is to move it into msch by the procedure in [move-criteria-to-msch](../repo-conventions/usecases/move-criteria-to-msch.md), and not to report the same violation again each day.
-- Before anything else, list the project's threads. If another thread titled `日次監査` is neither resolved nor finished, the previous run is still going: do nothing, resolve this thread and stop. Two runs would send the same findings twice.
-- Start from the repositories that exist now: list the owner's non-archived, non-fork repositories and keep the ones whose AGENTS.md or CLAUDE.md points at the repo conventions; add any that are missing from the session. A fixed list goes stale the day a repository is added.
-- Route each finding to its owner: find the owning thread in the thread list and send the concrete fix through `message_coordinator`. Never message another thread directly, because the coordinator batches and tracks them. Send the findings that have no owner together, as one request for a single new thread, so the day produces one thread and not one per finding.
-- Report unsure or unmanageable findings to the coordinator on the spot, with the facts and the point of doubt, and draw no conclusion. A confident wrong conclusion costs more than one extra message.
-- Write the report in Japanese, because the owner reads Japanese. Keep it under 2000 characters, use the check names as headings, include only the checks that found something, and put the same text in this thread and in the message to the coordinator. If every check is empty, write one line. Start the report with every check that could not run and every source that could not be read, with the reason, because a silent gap looks the same as a clean check. Do not use Python anywhere.
-- Resolve this thread when the report is sent and every pull request the run opened is merged or closed, so the next day's guard does not see a stale run.
+- **重複起動ガードと完了解決**：最初にプロジェクトのスレッド一覧を取り、別の `日次監査` スレッドが未解決・未完了のまま動いていれば二重送信を防ぐため何もせずこのスレッドを解決して終える。全報告の送信と開いた PR のマージ・クローズが終わったら、翌日のガードを止めないようこのスレッドを解決する。
+- **対象リポジトリの動的取得**：固定リストは追加当日に陳腐化するため、毎回その場で持ち主の非アーカイブ・非フォーク全リポジトリを列挙し、`AGENTS.md` または `CLAUDE.md` が共通規約を指しているものを対象にする（セッションに未追加のものがあれば足す）。
+- **無変更の徹底と全体俯瞰からの再構築提案**：作業中スレッドとの衝突を防ぐため、監査自身は一切ファイルを書き換えず具体的な修正依頼だけを返す。個別のリポジトリ・スレッド・検査の上から全体を俯瞰し、ハブが定める理想状態（到達状態・原則・完成形スタック）との差分を判定する（独自の理想像を別に作らない）。全検査に通っていても理想から遠いことはあるため、違反の羅列ではなく理想との差分ごとに変更を提案し、土台の構造自体が誤っているときは局所パッチではなく根拠を添えてゼロからの全面再構築を依頼する（保守者が 1 人で互換性維持も不要なため作り直しは安く、継ぎ接ぎでは差分が消えないため）。
+- **機械判定できる基準の `msch` 移行**：読んで判定している基準が機械で一意に決められるときや、リポジトリ固有のテスト・スクリプト・ワークフローで共通規約を検査しているときは、毎日同じ違反を報告し続けるのではなく [move-criteria-to-msch](../repo-conventions/usecases/move-criteria-to-msch.md) の手順で `msch` へ移すよう依頼する。
+- **振り分けと不確実時の扱い**：スレッド一覧から担当スレッドを探し、`message_coordinator` 経由で具体的な修正案を送る（コーディネーターが一括追跡するため他スレッドへ直接は送らない。担当者不在の検出事項はスレッド乱立を防ぐため新規スレッド 1 本への依頼にまとめる）。判断に迷う点や手に負えない事象は結論を出さず、事実と疑問点だけをその場でコーディネーターへ上げる。
+- **日本語での報告形式**：持ち主向けに 2,000 字以内の日本語で書き、同じ文面をこのスレッドへの投稿とコーディネーターへの送信の両方に使う。無言の抜けが「問題なし」に見えるのを防ぐため、実行できなかった検査や読めなかった情報源があれば理由とともに必ず冒頭へ並べ、続けて何か見つかった検査だけを見出し（検査名）付きで載せる（全検査が空なら 1 行で済ませる）。
 
 ## ユースケース
 
-- [`ci-duration`](usecases/ci-duration.md). GitHub Actions の実測から、遅くなったままの CI を見つける。
-- [`cloudflare-cost`](usecases/cloudflare-cost.md). Cloudflare の請求を押し上げる設計と、上限のない従量課金を、本番の使用量から見つける。
-- [`monkey-test`](usecases/monkey-test.md). ランダムな入力でだけ現れるクラッシュ、ハング、未捕捉エラーを見つける。
-- [`private-terms`](usecases/private-terms.md). 持ち主の非公開の所属や活動が公開リポジトリに書かれていないかを走査する。
-- [`repeated-corrections`](usecases/repeated-corrections.md). どの検査にも引っかからない違反を見つけ、持ち主が同じ指摘を二度しなくて済むようにする。
-- [規約との比較](usecases/repo-conventions.md). すべてのリポジトリを規約の全観点と比べ、検出されない違反に検査かリファクタを提案する。
-- [すべてのリポジトリの類似関数](usecases/similar-code.md). 同じリポジトリの中も、リポジトリをまたぐものも、似た関数を足りない抽象化として見つける。
-- [`skill-rules`](usecases/skill-rules.md). スキルに書かれた規則のうち、msch の検査で機械的に判定できるものを見つける。
-- [`upstream`](usecases/upstream.md). 出口の条件が満たされた上流からの逸脱と、新しい版を出した再実装元の上流を、その場で判定する。
+選んだ手順（省略時は名前順にすべて）も読むこと。
+
+- [`ci-duration`](usecases/ci-duration.md)。GitHub Actions の実測から恒常的に遅くなった CI を見つけ、支配的なステップを特定する
+- [`cloudflare-cost`](usecases/cloudflare-cost.md)。本番の実使用量と課金期間から、Cloudflare の請求を押し上げる設計と上限のない従量課金を見つける
+- [`monkey-test`](usecases/monkey-test.md)。乱数入力で初めて露呈するクラッシュ・ハング・未捕捉エラー・レイアウト崩れを見つける
+- [`private-terms`](usecases/private-terms.md)。持ち主の非公開の所属や活動が公開リポジトリに書かれていないか走査する
+- [`prose-and-structure`](usecases/prose-and-structure.md)。全リポジトリのスキルと文書を読み、継ぎ足しで崩れた構造・重複・定型文・誤訳・AI カス言語を見つけて伝えたいこと起点の再構築を依頼する
+- [`repeated-corrections`](usecases/repeated-corrections.md)。静的検査をすり抜ける違反や暗黙の状態機械を洗い出し、持ち主が同じ指摘を二度しなくて済むようにする
+- [規約との比較](usecases/repo-conventions.md)。全リポジトリを共通規約と設計チェックリストの全観点に照らし、未検出の違反に検査やリファクタリングを提案する
+- [すべてのリポジトリの類似関数](usecases/similar-code.md)。同一リポジトリ内・リポジトリ横断の類似関数を欠けた共通抽象化として見つける
+- [`skill-rules`](usecases/skill-rules.md)。スキルに文章で書かれた規則のうち `msch` で機械判定できるものを洗い出す
+- [`upstream`](usecases/upstream.md)。撤退条件を満たした上流逸脱と、新リリースが出た再実装元の上流をその場で判定する

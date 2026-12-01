@@ -1,8 +1,7 @@
-# ci-duration
+# 恒常的に遅くなった CI を見つける
 
-Slow CI creeps: each change adds seconds, every run still passes, and nobody notices until every merge waits. Find a sustained slowdown from measurements, trace it to the step that causes it, and hand it to the thread that can fix it.
+CI の遅延は変更ごとに数秒ずつ積み上がり、テスト自体は通り続けるためマージ待ちが常態化するまで誰も気づかない。実測値から恒常的な遅延を見つけ、支配的なステップを特定して担当スレッドへ渡す。
 
-- Read the durations of `verify`, `release` and the other workflows on main for the last week from real runs. A guess from the workflow file is not a measurement.
-- If most successful runs exceed 10 minutes and have for days, report an anomaly. A single slow run is not one.
-- For an anomaly, find the cause from step timings and name the step that dominates.
-- If a thread is already working on CI speed, send it the timings instead of starting a second effort.
+- ワークフロー定義からの推測ではなく、直近 1 週間の `main` における実際の実行記録から `verify`・`release`・その他ワークフローの所要時間を読む。
+- 成功した実行の大半が数日にわたって 10 分を超えている場合を異常として報告する（単発の遅い実行は異常とみなさない）。
+- 異常が見つかったらステップ別の所要時間から原因を辿り、時間を支配しているステップ名を特定する（すでに CI 高速化に取り組んでいるスレッドがあれば、二重に着手せずそのスレッドへ計測値を送る）。

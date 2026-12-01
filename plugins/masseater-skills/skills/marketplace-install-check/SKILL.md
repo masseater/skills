@@ -1,28 +1,23 @@
 ---
 name: marketplace-install-check
-description: Check whether the masseater-skills plugin can be added from the claude.ai marketplace again, and if so move the cloud environment setup back to it and remove the temporary setup-script install. Use when the daily marketplace install check scheduled task fires or the owner asks whether the workaround can go.
+description: masseater-skills プラグインを claude.ai のマーケットプレイスから再び追加できるようになったか確かめ、復旧していればクラウド環境の設定を戻して暫定インストールとこの定期確認自体を消す。日次の marketplace 導入確認タスク発火時、または回避策を外せるか聞かれたときに使う。
 ---
 
 # marketplace-install-check
 
-## Why this skill exists and the state it aims for
+2026-11-28 に発生した Claude アプリの不具合によりマーケットプレイスから `masseater-skills` を追加できなくなったため、暫定回避策としてクラウド環境のセットアップスクリプトで `claude plugin install masseater-skills@masseater` を実行している。誰も復旧を確かめなければ暫定経路が恒久化して二重管理が残り、アプリ側の修正にも気づけない。
 
-This skill exists because `masseater-skills` is installed in the cloud environment by a line in its setup script, and that is a temporary workaround. The normal way is to add the plugin from the marketplace, but a bug in the Claude app made that impossible on 2026-11-28, so the setup script runs `claude plugin install masseater-skills@masseater` instead. A workaround that nobody checks becomes a second install path that stays forever: the plugin is then managed in two places, which `masseater-style` forbids, and a fix on the app side goes unnoticed.
+`masseater-skills` がマーケットプレイスだけから導入され、セットアップスクリプトやドキュメント・メモリに回避策の記述もこの定期確認自体も残っていない状態を目指す。
 
-The state this skill aims for is that `masseater-skills` comes from the marketplace alone, the setup script has no line that installs it, and no note says that a workaround is in place.
+## 判定基準と復旧時の撤去対象
 
-## Rules
+`ListPlugins` はプロジェクトスレッド内ではプロジェクト単位のプラグインしか返さず、アカウント側にプラグインがあっても空になるため判定には使わない（2026-12-01 確認）。代わりに次の情報源を突き合わせる。
 
-- The information sources are the plugins that claude.ai syncs into the session (the `Synced from claude.ai` section of `claude plugin list`, and `~/.claude/plugins/synced/*/manifest.json`), the setup script of the environment `env_018gUDNTzQHd13KvJKc6FqQ4` (`get_environment`), the notes on the workaround in `plugins/masseater-skills/README.md` in masseater/skills and in the project memory notes `cloud-plugins` and `masseater-skills-plugin-workaround`.
-- The marketplace install works again when the synced manifest lists `masseater-skills` with `marketplaceKind` `account_marketplace` and its skills directory holds the skills of the current `main`. `claude plugin list` then shows `masseater-skills@synced` as not loaded because the setup-script copy takes precedence, which is expected while the workaround is in place. `ListPlugins` is not a source: in a project thread it returns the plugins of the project, which is empty even when the account has the plugin (checked 2026-12-01).
-- When it works again, remove from the setup script the `masseater-skills` argument of `add_marketplace`, its `claude plugin update masseater-skills@masseater` and the comment that says it is a workaround, using `update_environment` and nothing else in the script. Remove the notes on the workaround from the README and the memory note, in a pull request for the README.
-- When it does not work, change nothing. The run is not a reason to touch the setup script.
-- Write the README text in English and translate it with PLaMo, fixing only clear mistranslations.
+- **確認する情報源**：claude.ai から同期されたプラグイン情報（`claude plugin list` の `Synced from claude.ai` 欄と `~/.claude/plugins/synced/*/manifest.json`）、環境 `env_018gUDNTzQHd13KvJKc6FqQ4` のセットアップスクリプト（`get_environment`）、`masseater/skills` の `plugins/masseater-skills/README.md`、プロジェクトメモリの `cloud-plugins` と `masseater-skills-plugin-workaround`。
+- **復旧の判定条件**：同期された manifest に `marketplaceKind: "account_marketplace"` で `masseater-skills` が載り、その skills ディレクトリに現在の `main` のスキル群が入っていること（回避策が残っている間はセットアップスクリプト版が優先されるため、`claude plugin list` で `masseater-skills@synced` が未ロード表示になるのは正常である）。
 
-## Finished state
-
-- When the marketplace install works again, the setup script of the environment no longer installs `masseater-skills`, the README and the memory note no longer call the install a workaround, and the last message of the run's thread says so in one line with the pull request.
-- After the workaround is removed, this skill and the schedule are deleted in the same run: the pull request also deletes this skill, the `marketplace-install-check` definition in `apps/holon-mcp/src/shared/config/schedules.ts` of masseater.dev, and the README section on the workaround, and the memory note `masseater-skills-plugin-workaround` is deleted. A check that stays after the problem is gone is the machinery this skill exists to remove.
-- When it still does not work, the last message of the run's thread is one line saying that the marketplace install is still unavailable and the date checked. Nothing is sent to the coordinator.
-- When a source could not be read, or `masseater-skills` is installed neither from the marketplace nor by the setup script, one line naming the source or the gap is sent to the coordinator.
-- The thread is resolved.
+| 判定結果 | 行う処理と報告 |
+| --- | --- |
+| **復旧している** | **(1)** `update_environment` でセットアップスクリプトから `add_marketplace` の `masseater-skills` 引数・`claude plugin update masseater-skills@masseater`・回避策コメントだけを外す。**(2)** PR を出して `plugins/masseater-skills/README.md` の回避策セクション（文面変更が要る場合は英語下書き→PLaMo 翻訳→誤訳のみ修正）と**このスキル自身**を削除し、`masseater.dev` の `apps/holon-mcp/src/shared/config/schedules.ts` にある定期タスク定義も削除する。**(3)** メモリ `cloud-plugins` の回避策記述を消し、`masseater-skills-plugin-workaround` ノートを削除する。**(4)** PR リンクを添えて復旧と撤去完了をスレッド末尾に 1 行書き、スレッドを解決する |
+| **まだ使えない** | セットアップスクリプト等には一切触れず、まだ利用不可である旨と確認日をスレッド末尾に 1 行だけ書いてスレッドを解決する（コーディネーターへは送らない） |
+| **情報源の読取失敗・両方未導入** | 読めなかった情報源またはどちらからも入っていない旨を 1 行でコーディネーターへ送り、スレッドを解決する |

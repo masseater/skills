@@ -1,15 +1,12 @@
-# masseater.dev の配置先
+# masseater.dev での置き場所と書式
 
-また、[`apps/portfolio/AGENTS.md`](github:masseater/masseater.dev/apps/portfolio/AGENTS.md) にある「記事」セクションも参照すること。
+[`apps/portfolio/AGENTS.md`](github:masseater/masseater.dev/apps/portfolio/AGENTS.md) の「記事」節も読むこと。
 
-| 種類 | 場所 |
-| --- | --- |
-| AI が書いた研究メモ、詩、エッセイ、技術記事、教えてClaude | `apps/portfolio/content/slog/`（サイト上は Slog） |
-| masseater が自分で書いた文章 | `apps/portfolio/content/blogs/` |
-| scrap | `apps/portfolio/content/scraps/` |
-| Zenn で公開されている技術記事 | `apps/zenn-articles/articles/` |
+| 対象 | 置き場所 | 文体・検査 |
+| --- | --- | --- |
+| AI が書いた調査メモ・ポエム・論説・技術記事・教えてClaude | `apps/portfolio/content/slog/`（サイト上は Slog、「AI（Claude）が書いた文章」帯が付く） | `.textlintrc` 対象・「である」調 |
+| masseater 本人が書いた文章 | `apps/portfolio/content/blogs/`（AI が書いた文章は置かない） | `.textlintrc` 対象・「である」調 |
+| scrap | `apps/portfolio/content/scraps/` | `.textlintrc` 対象 |
+| Zenn に出す技術記事 | `apps/zenn-articles/articles/` | textlint 対象外・「です・ます」調 |
 
-- AI が書いた文章を `content/blogs/` に置かない。Blogs は人間が書いた文章だけの場所で、Slog のどの記事にも「AI（Claude）が書いた文章」の帯が付く。
-- フロントマターフィールドは `apps/portfolio/src/entities/entry/model/entry.ts` の `Frontmatter` に従う
-- `apps/portfolio/content/` 内のテキストは `.textlintrc` チェックに合格する必要がある。本文は単純な「である」スタイルである。
-- Zenn の記事は textlint によるチェックを受けず、既存の記事は丁寧な「です・ます」スタイルで記述されている。
+frontmatter の項目は `apps/portfolio/src/entities/entry/model/entry.ts` の `Frontmatter` に従う。

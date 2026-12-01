@@ -1,7 +1,7 @@
 # skills
 
-masseater のリポジトリで使うエージェント向けのプラグインを配る、Claude Code のプラグインマーケットプレイスである。
-各プラグインの説明は、[plugins](plugins) の下にあるそれぞれのディレクトリの README.md にある。
+masseater のリポジトリで使うエージェント向けプラグインを配布する、Claude Code のプラグインマーケットプレイスである。
+各プラグインの説明は [plugins](plugins) 配下の README.md に書いてある。
 
 ## Claude Code にインストール
 
@@ -29,7 +29,7 @@ masseater のリポジトリで使うエージェント向けのプラグイン�
 
 ## skills CLI でインストール
 
-プラグインを使えないエージェントには、skills CLI でスキルをインストールできる。
+プラグインに対応していないエージェントには、skills CLI でスキルを入れられる。
 
 ```sh
 npx skills add masseater/skills
