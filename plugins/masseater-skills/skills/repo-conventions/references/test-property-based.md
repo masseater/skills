@@ -12,11 +12,11 @@
 
 ## スタック別の API
 
-| 対象 | 使う API・パッケージ |
-| --- | --- |
-| Effect・Schema を使うコード | `@effect/vitest` の `it.prop` / `it.effect.prop` に Schema または `effect/Arbitrary` を配列・名前付きオブジェクトで渡す（別パッケージ不要）。`Arbitrary.CheckOptions` で `runs`・`size`・`seed`・`replay` を指定し、失敗時のリプレイトークンで反例と縮小経路を再現する |
-| 任意 Schema の往復変換 | `effect/testing` の `TestSchema.Asserts.verifyRoundTrip({ seed, runs })` |
-| Effect を使わないコード・モデルへのコマンド列生成 | `fast-check` と `@fast-check/vitest` |
+| 対象                                              | 使う API・パッケージ                                                                                                                                                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Effect・Schema を使うコード                       | `@effect/vitest` の `it.prop` / `it.effect.prop` に Schema または `effect/Arbitrary` を配列・名前付きオブジェクトで渡す（別パッケージ不要）。`Arbitrary.CheckOptions` で `runs`・`size`・`seed`・`replay` を指定し、失敗時のリプレイトークンで反例と縮小経路を再現する |
+| 任意 Schema の往復変換                            | `effect/testing` の `TestSchema.Asserts.verifyRoundTrip({ seed, runs })`                                                                                                                                                                                               |
+| Effect を使わないコード・モデルへのコマンド列生成 | `fast-check` と `@fast-check/vitest`                                                                                                                                                                                                                                   |
 
 ## 運用と落とし穴
 

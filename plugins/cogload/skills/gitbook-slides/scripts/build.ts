@@ -4,12 +4,24 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { parseSummary, placeEntries } from "../../gitbook-pages/scripts/build.ts";
 import { escape } from "../../gitbook-pages/scripts/components.ts";
-import { assertSafeLink, isExternalLink, resolveInside } from "../../gitbook-pages/scripts/links.ts";
+import {
+  assertSafeLink,
+  isExternalLink,
+  resolveInside,
+} from "../../gitbook-pages/scripts/links.ts";
 import { DARK, FONTS, LIGHT } from "../../gitbook-pages/scripts/theme.ts";
 
-const USAGE = "usage: build.ts <deck-dir> <out-dir> [--pdf]\n  <deck-dir> holds SUMMARY.md, the slide files it links and an optional deck.css";
+const USAGE =
+  "usage: build.ts <deck-dir> <out-dir> [--pdf]\n  <deck-dir> holds SUMMARY.md, the slide files it links and an optional deck.css";
 
-export type Slide = { title: string; group: string | null; source: string; className: string; body: string; notes: string };
+export type Slide = {
+  title: string;
+  group: string | null;
+  source: string;
+  className: string;
+  body: string;
+  notes: string;
+};
 export type Deck = { title: string; slides: Slide[]; css: string };
 
 const NOTES = /<aside\s+class="notes"\s*>([\s\S]*?)<\/aside>/i;
@@ -29,7 +41,8 @@ function inlineAssets(html: string, here: string, deckDir: string, source: strin
     if (isExternalLink(ref) || /^#|^\//.test(ref)) return whole;
     const file = path.join(deckDir, resolveInside(here, ref, source));
     const media = MEDIA[path.extname(file).toLowerCase()];
-    if (media === undefined) throw new Error(`${source} links ${ref}; only images can be put in a single-file deck`);
+    if (media === undefined)
+      throw new Error(`${source} links ${ref}; only images can be put in a single-file deck`);
     if (!existsSync(file)) throw new Error(`${source} links ${ref}, which does not exist`);
     return `${attr}="data:${media};base64,${readFileSync(file).toString("base64")}"`;
   });
@@ -44,13 +57,25 @@ export function readDeck(deckDir: string): Deck {
     const file = path.join(deckDir, source);
     if (!existsSync(file)) throw new Error(`SUMMARY.md links ${source}, which does not exist`);
     const section = SECTION.exec(readFileSync(file, "utf8"));
-    if (section === null) throw new Error(`${source} must be one <section>, optionally with a class attribute`);
+    if (section === null)
+      throw new Error(`${source} must be one <section>, optionally with a class attribute`);
     const raw = inlineAssets(section[2] ?? "", path.dirname(source), deckDir, source);
     const notes = NOTES.exec(raw)?.[1]?.trim() ?? "";
-    return { title: slideTitle, group, source, className: section[1] ?? "", body: raw.replace(NOTES, "").trim(), notes };
+    return {
+      title: slideTitle,
+      group,
+      source,
+      className: section[1] ?? "",
+      body: raw.replace(NOTES, "").trim(),
+      notes,
+    };
   });
   const cssPath = path.join(deckDir, "deck.css");
-  return { title: title || slides[0]?.title || "Slides", slides, css: existsSync(cssPath) ? readFileSync(cssPath, "utf8") : "" };
+  return {
+    title: title || slides[0]?.title || "Slides",
+    slides,
+    css: existsSync(cssPath) ? readFileSync(cssPath, "utf8") : "",
+  };
 }
 
 const STYLE = `
@@ -213,7 +238,9 @@ export function script(deck: Deck): string {
       .replaceAll("&quot;", '"')
       .replaceAll("&amp;", "&")
       .trim();
-  const parts = deck.slides.map((slide, index) => `## ${index + 1}. ${slide.title}\n\n${text(slide.notes)}`);
+  const parts = deck.slides.map(
+    (slide, index) => `## ${index + 1}. ${slide.title}\n\n${text(slide.notes)}`,
+  );
   return `# ${deck.title}\n\n${parts.join("\n\n")}\n`;
 }
 
@@ -228,12 +255,18 @@ export function render(deck: Deck): string {
     .map(
       (group) =>
         `${group.title === null ? "" : `<h2>${escape(group.title)}</h2>`}<ol>${group.items
-          .map(({ slide, index }) => `<li><a href="#${index + 1}"><span>${index + 1}</span><span>${escape(slide.title)}</span></a></li>`)
+          .map(
+            ({ slide, index }) =>
+              `<li><a href="#${index + 1}"><span>${index + 1}</span><span>${escape(slide.title)}</span></a></li>`,
+          )
           .join("")}</ol>`,
     )
     .join("");
   const slides = deck.slides
-    .map((slide, index) => `<section class="${["slide", slide.className].filter(Boolean).join(" ")}" id="slide-${index + 1}" data-title="${escape(slide.title)}" aria-label="${index + 1}. ${escape(slide.title)}">${slide.body}</section>`)
+    .map(
+      (slide, index) =>
+        `<section class="${["slide", slide.className].filter(Boolean).join(" ")}" id="slide-${index + 1}" data-title="${escape(slide.title)}" aria-label="${index + 1}. ${escape(slide.title)}">${slide.body}</section>`,
+    )
     .join("\n");
   const notes = deck.slides.map((slide) => `<div class="note">${slide.notes}</div>`).join("\n");
   return `<!doctype html>
@@ -283,7 +316,13 @@ async function writePdf(htmlPath: string, pdfPath: string): Promise<void> {
     const page = await browser.newPage();
     await page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" });
     await page.emulateMedia({ media: "print" });
-    await page.pdf({ path: pdfPath, width: "1920px", height: "1080px", printBackground: true, preferCSSPageSize: true });
+    await page.pdf({
+      path: pdfPath,
+      width: "1920px",
+      height: "1080px",
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
   } finally {
     await browser.close();
   }
@@ -307,7 +346,10 @@ async function main(): Promise<void> {
   writeFileSync(htmlPath, render(deck));
   const scriptPath = path.join(outDir, "script.md");
   writeFileSync(scriptPath, script(deck));
-  const result: { file_path: string; script: string; pdf?: string } = { file_path: htmlPath, script: scriptPath };
+  const result: { file_path: string; script: string; pdf?: string } = {
+    file_path: htmlPath,
+    script: scriptPath,
+  };
   if (values.pdf) {
     result.pdf = path.join(outDir, "slides.pdf");
     await writePdf(htmlPath, result.pdf);

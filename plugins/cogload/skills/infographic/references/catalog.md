@@ -14,38 +14,38 @@
 
 ![手順、分かれ道、繰り返し、段階、日付のどれかで、流れと順序の型を選ぶ](../examples/catalog-flow.svg)
 
-| 見せたいこと | 型 | 系統 | 見本 |
-| --- | --- | --- | --- |
-| 手順が順に進む | フロー（左から右） | 模式図 | [schematic.svg](../examples/schematic.svg) |
-| 条件で分かれる | 分岐つきのフロー | 模式図 | [branching-flow.svg](../examples/branching-flow.svg) |
-| 繰り返す | サイクル | 模式図 | [cycle.svg](../examples/cycle.svg) |
-| 段階で絞られる | 漏斗 | 模式図 | [tako の funnel](../usecases/draw-with-tako.md) |
-| 日付に沿って並ぶ | タイムライン | 模式図 | [timeline.svg](../examples/timeline.svg) |
+| 見せたいこと     | 型                 | 系統   | 見本                                                 |
+| ---------------- | ------------------ | ------ | ---------------------------------------------------- |
+| 手順が順に進む   | フロー（左から右） | 模式図 | [schematic.svg](../examples/schematic.svg)           |
+| 条件で分かれる   | 分岐つきのフロー   | 模式図 | [branching-flow.svg](../examples/branching-flow.svg) |
+| 繰り返す         | サイクル           | 模式図 | [cycle.svg](../examples/cycle.svg)                   |
+| 段階で絞られる   | 漏斗               | 模式図 | [tako の funnel](../usecases/draw-with-tako.md)      |
+| 日付に沿って並ぶ | タイムライン       | 模式図 | [timeline.svg](../examples/timeline.svg)             |
 
 ## つながりと構造
 
 ![渡す相手、親子、内と外、2 つの軸、各部の名前のどれかで、つながりと構造の型を選ぶ](../examples/catalog-structure.svg)
 
-| 見せたいこと | 型 | 系統 | 見本 |
-| --- | --- | --- | --- |
-| 誰が誰に何を渡すか | 構成図 | 模式図 | [system-map.svg](../examples/system-map.svg) |
-| 親と子 | ツリー | 模式図 | [tree.svg](../examples/tree.svg) |
-| 内と外、範囲 | 入れ子の箱 | 模式図 | [nested.svg](../examples/nested.svg) |
-| 2 つの軸での位置 | 2 軸の位置づけ図 | 模式図 | [tako の quadrant](../usecases/draw-with-tako.md) |
-| 各部の名前と働き | 注記付きの絵 | 注記付きの図解 | [annotated.svg](../examples/annotated.svg) |
+| 見せたいこと       | 型               | 系統           | 見本                                              |
+| ------------------ | ---------------- | -------------- | ------------------------------------------------- |
+| 誰が誰に何を渡すか | 構成図           | 模式図         | [system-map.svg](../examples/system-map.svg)      |
+| 親と子             | ツリー           | 模式図         | [tree.svg](../examples/tree.svg)                  |
+| 内と外、範囲       | 入れ子の箱       | 模式図         | [nested.svg](../examples/nested.svg)              |
+| 2 つの軸での位置   | 2 軸の位置づけ図 | 模式図         | [tako の quadrant](../usecases/draw-with-tako.md) |
+| 各部の名前と働き   | 注記付きの絵     | 注記付きの図解 | [annotated.svg](../examples/annotated.svg)        |
 
 ## 数値
 
 ![変化、大小、基準との差、内訳、量の行き先、数のどれかで、数値の型を選ぶ](../examples/catalog-numbers.svg)
 
-| 見せたいこと | 型 | 系統 | 見本 |
-| --- | --- | --- | --- |
-| 時間でどう変わったか | 折れ線 | エディトリアルのデータ図 | [editorial-chart.svg](../examples/editorial-chart.svg) |
-| どちらが大きいか | 棒グラフ | エディトリアルのデータ図 | [bar.svg](../examples/bar.svg) |
-| 目標や上限との差 | 基準線つきの棒 | エディトリアルのデータ図 | [threshold.svg](../examples/threshold.svg) |
-| 何でできているか | 積み上げ棒 | エディトリアルのデータ図 | [stacked.svg](../examples/stacked.svg) |
-| 量の行き先 | サンキー図 | エディトリアルのデータ図 | [sankey.svg](../examples/sankey.svg) |
-| ものを数える | 同じ記号の列 | アイソタイプ | [isotype.svg](../examples/isotype.svg) |
+| 見せたいこと         | 型             | 系統                     | 見本                                                   |
+| -------------------- | -------------- | ------------------------ | ------------------------------------------------------ |
+| 時間でどう変わったか | 折れ線         | エディトリアルのデータ図 | [editorial-chart.svg](../examples/editorial-chart.svg) |
+| どちらが大きいか     | 棒グラフ       | エディトリアルのデータ図 | [bar.svg](../examples/bar.svg)                         |
+| 目標や上限との差     | 基準線つきの棒 | エディトリアルのデータ図 | [threshold.svg](../examples/threshold.svg)             |
+| 何でできているか     | 積み上げ棒     | エディトリアルのデータ図 | [stacked.svg](../examples/stacked.svg)                 |
+| 量の行き先           | サンキー図     | エディトリアルのデータ図 | [sankey.svg](../examples/sankey.svg)                   |
+| ものを数える         | 同じ記号の列   | アイソタイプ             | [isotype.svg](../examples/isotype.svg)                 |
 
 ## 選ぶときの決まり
 

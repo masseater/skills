@@ -24,10 +24,13 @@ const APPROVAL_SECONDS = 300;
 const PACE_MILLISECONDS = 1500;
 const dir = process.env["NPM_WEB_DIR"] ?? join(process.env["TMPDIR"] ?? "/tmp", "npm-web");
 const npmrc = join(dir, "npmrc");
-const npmRequire = createRequire(join(execSync("npm root -g").toString().trim(), "npm", "package.json"));
+const npmRequire = createRequire(
+  join(execSync("npm root -g").toString().trim(), "npm", "package.json"),
+);
 const npmFetch = npmRequire("npm-registry-fetch") as Fetch;
 
-const say = (kind: string, text: string): void => console.log(`${new Date().toISOString()} ${kind} ${text}`);
+const say = (kind: string, text: string): void =>
+  console.log(`${new Date().toISOString()} ${kind} ${text}`);
 const escaped = (name: string): string => name.replace("/", "%2f");
 
 const optionsFor = (npmCommand: string): Options => {
@@ -39,7 +42,11 @@ type Outcome<T> = { value: T } | { error: Failure };
 type Job<T> = { label: string; run: (code: string | undefined) => Promise<T> };
 type Pending<T> = { job: Job<T>; index: number; authUrl: string; doneUrl: string };
 
-const attempt = async <T>(job: Job<T>, code: string | undefined, retries = 2): Promise<Outcome<T>> => {
+const attempt = async <T>(
+  job: Job<T>,
+  code: string | undefined,
+  retries = 2,
+): Promise<Outcome<T>> => {
   const outcome: Outcome<T> = await job.run(code).then(
     (value) => ({ value }),
     (error: Failure) => ({ error }),
@@ -49,11 +56,16 @@ const attempt = async <T>(job: Job<T>, code: string | undefined, retries = 2): P
   return attempt(job, undefined, retries - 1);
 };
 
-const poll = async (doneUrl: string, options: Options): Promise<{ status: number; token?: string }> => {
+const poll = async (
+  doneUrl: string,
+  options: Options,
+): Promise<{ status: number; token?: string }> => {
   const polled = await npmFetch(doneUrl, { ...options, cache: false }).catch(
     (error: Failure): Polled => ({ status: error.statusCode ?? 0, json: async () => ({}) }),
   );
-  return polled.status === 200 ? { status: 200, token: (await polled.json()).token } : { status: polled.status };
+  return polled.status === 200
+    ? { status: 200, token: (await polled.json()).token }
+    : { status: polled.status };
 };
 
 const approved = async (url: string, doneUrl: string, options: Options): Promise<string> => {
@@ -135,7 +147,11 @@ const send = (path: string, options: Options) => (code: string | undefined) =>
 
 const login = async (): Promise<void> => {
   const options = { registry: REGISTRY, authType: "web", npmCommand: "login", maxSockets: 1 };
-  const { loginUrl, doneUrl } = (await npmFetch.json("/-/v1/login", { ...options, method: "POST", body: {} })) as {
+  const { loginUrl, doneUrl } = (await npmFetch.json("/-/v1/login", {
+    ...options,
+    method: "POST",
+    body: {},
+  })) as {
     loginUrl: string;
     doneUrl: string;
   };
@@ -146,17 +162,22 @@ const login = async (): Promise<void> => {
 
 const visible = async (name: string): Promise<void> => {
   for (;;) {
-    const found = await npmFetch.json(`/${escaped(name)}`, { registry: REGISTRY, preferOnline: true }).then(
-      () => true,
-      () => false,
-    );
+    const found = await npmFetch
+      .json(`/${escaped(name)}`, { registry: REGISTRY, preferOnline: true })
+      .then(
+        () => true,
+        () => false,
+      );
     if (found) return;
     await wait(10_000);
   }
 };
 
 const prepareClaim = async (packageDir: string): Promise<Job<unknown> & { name: string }> => {
-  const source = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8")) as Record<string, unknown>;
+  const source = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8")) as Record<
+    string,
+    unknown
+  >;
   const name = source["name"] as string;
   const manifest = {
     name,
@@ -170,17 +191,25 @@ const prepareClaim = async (packageDir: string): Promise<Job<unknown> & { name: 
   const placeholder = join(dir, "placeholders", escaped(name));
   mkdirSync(placeholder, { recursive: true });
   writeFileSync(join(placeholder, "package.json"), JSON.stringify(manifest, null, 2));
-  writeFileSync(join(placeholder, "README.md"), `# ${name}\n\nThis version only reserves the name. Releases come from CI.\n`);
+  writeFileSync(
+    join(placeholder, "README.md"),
+    `# ${name}\n\nThis version only reserves the name. Releases come from CI.\n`,
+  );
   const { publish } = npmRequire("libnpmpublish") as {
     publish: (manifest: unknown, tarball: Buffer, options: Options) => Promise<unknown>;
   };
-  const pacote = npmRequire("pacote") as { tarball: (spec: string, options: Options) => Promise<Buffer> };
-  const tarball = await pacote.tarball(`file:${placeholder}`, { Arborist: npmRequire("@npmcli/arborist") });
+  const pacote = npmRequire("pacote") as {
+    tarball: (spec: string, options: Options) => Promise<Buffer>;
+  };
+  const tarball = await pacote.tarball(`file:${placeholder}`, {
+    Arborist: npmRequire("@npmcli/arborist"),
+  });
   const options = { ...optionsFor("publish"), access: "public", provenance: false };
   return {
     name,
     label: `claim ${name}`,
-    run: (code) => publish(manifest, tarball, { ...options, ...(code === undefined ? {} : { otp: code }) }),
+    run: (code) =>
+      publish(manifest, tarball, { ...options, ...(code === undefined ? {} : { otp: code }) }),
   };
 };
 
@@ -194,17 +223,28 @@ const claim = async (packageDirs: string[]): Promise<void> => {
   }
 };
 
-const trust = async (repository: string, file: string, environment: string, name: string): Promise<void> => {
+const trust = async (
+  repository: string,
+  file: string,
+  environment: string,
+  name: string,
+): Promise<void> => {
   const path = `/-/package/${escaped(name)}/trust`;
   const options = optionsFor("trust");
-  const listed = await write(options, `list trust ${name}`, send(path, { ...options, method: "GET" })).then((response) =>
-    response.json(),
-  );
+  const listed = await write(
+    options,
+    `list trust ${name}`,
+    send(path, { ...options, method: "GET" }),
+  ).then((response) => response.json());
   const current = listed as unknown as Array<{ id: string }> | { configs?: Array<{ id: string }> };
   const configs = Array.isArray(current) ? current : (current.configs ?? []);
   for (const { id } of configs) {
     await wait(PACE_MILLISECONDS);
-    await write(options, `untrust ${name} ${id}`, send(`${path}/${id}`, { ...options, method: "DELETE", ignoreBody: true }));
+    await write(
+      options,
+      `untrust ${name} ${id}`,
+      send(`${path}/${id}`, { ...options, method: "DELETE", ignoreBody: true }),
+    );
     say("UNTRUSTED", `${name} ${id}`);
   }
   await wait(PACE_MILLISECONDS);
@@ -215,7 +255,11 @@ const trust = async (repository: string, file: string, environment: string, name
       permissions: ["createPackage"],
     },
   ];
-  await write(options, `trust ${name}`, send(path, { ...options, method: "POST", body, ignoreBody: true }));
+  await write(
+    options,
+    `trust ${name}`,
+    send(path, { ...options, method: "POST", body, ignoreBody: true }),
+  );
   say("TRUSTED", `${name} ${repository} ${file} ${environment}`);
 };
 

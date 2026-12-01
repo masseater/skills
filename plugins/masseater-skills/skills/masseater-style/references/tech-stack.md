@@ -6,13 +6,13 @@ masseater エコシステム全体の完成形と、自作するもの・借り�
 
 汎用性や他環境への互換性は求めず、**Effect・Cloudflare・VoidZero（Vite+）・Claude・GitHub** へのロックイン（公開リポジトリ向け Actions 無料枠や Claude クラウド実行環境を含む）を前提に全レイヤーを揃え、どれにも無い箇所だけを別ツールで補う。
 
-| レイヤー | 採用している技術 |
-| --- | --- |
-| **言語・ランタイム** | TypeScript 7、Rust、Node.js 26、カタログ管理の pnpm 12（Python は全面不使用、C# は Unity 内部の閉じた箇所のみ例外） |
-| **ツールチェーン・検査** | `vp` で動かす Vite+ 1.x（Vite 8・Rolldown・Vitest 5・Oxlint・Oxfmt・Vite Task）、`tsrs` + `@effect/tsgo` + `oxlint-tsgolint`、リポジトリ検査 `msch`、未使用・類似コード検出 `fallow` |
-| **コア・UI・フルスタック** | Effect 4（Schema・RPC・SQL・Config・OTel・`@effect/vitest`）、Effect UI + `plover`（Cloudflare Workers 上で動作） |
+| レイヤー                   | 採用している技術                                                                                                                                                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **言語・ランタイム**       | TypeScript 7、Rust、Node.js 26、カタログ管理の pnpm 12（Python は全面不使用、C# は Unity 内部の閉じた箇所のみ例外）                                                                                                                                                                             |
+| **ツールチェーン・検査**   | `vp` で動かす Vite+ 1.x（Vite 8・Rolldown・Vitest 5・Oxlint・Oxfmt・Vite Task）、`tsrs` + `@effect/tsgo` + `oxlint-tsgolint`、リポジトリ検査 `msch`、未使用・類似コード検出 `fallow`                                                                                                            |
+| **コア・UI・フルスタック** | Effect 4（Schema・RPC・SQL・Config・OTel・`@effect/vitest`）、Effect UI + `plover`（Cloudflare Workers 上で動作）                                                                                                                                                                               |
 | **インフラ・認証・データ** | Alchemy 2（Cloudflare リソースを Effect 宣言、秘密値は `Config.Redacted` と Cloudflare Secrets Store）、Cloudflare Access（AI はクレデンシャルブローカー経由で入る）、D1（`plover` アプリは `@effect/sql-d1`、旧アプリは `drizzle-orm`）+ `better-auth`、Cloudflare DNS（`.jp` は必要時に検討） |
-| **テスト・計測** | `vp test`（Vitest 5、`@vitest/browser-playwright`、Miniflare）と `cargo test`。全層 OpenTelemetry（`plover`・`workers-tracing` で Worker とブラウザのトレースを自動取得） |
+| **テスト・計測**           | `vp test`（Vitest 5、`@vitest/browser-playwright`、Miniflare）と `cargo test`。全層 OpenTelemetry（`plover`・`workers-tracing` で Worker とブラウザのトレースを自動取得）                                                                                                                       |
 
 ## 完成形の状態と決定事項
 
@@ -26,9 +26,9 @@ masseater エコシステム全体の完成形と、自作するもの・借り�
 
 仕様が固まったコアは借り、他者 OSS の合意フローを待たず日常の不満をその場で AI 修正したい「開発者が触れる表面とつなぎ目」および自分専用ライブラリだけを自作する（それ以外は既存手段を使う）。
 
-| 区分 | 該当するもの | 理由・条件 |
-| --- | --- | --- |
-| **借りる** | 言語仕様準拠のコア（`oxc` クレート群、`tsgo`/`tsrs`、`rustc`、`rust-analyzer`、`cargo metadata`）、設計の良い外部 API・基盤（Cloudflare、Claude、Vite Task のキャッシュ・リモートキャッシュ） | 仕様が固定されており、作り直しても保守負担が増えるだけで得るものがない |
-| **自作する** | TS と Rust を統合するモノレポ管理、Vite+ 拡張（Cargo グラフ統合・OTLP/Workers Logs 送出・`.git/info/exclude` 生成）、lint・format・テストの統一入口（コアは `oxc` 等を借用）、汎用ライブラリに合わせると効率が落ちる自分専用ライブラリ | 合意手順を省いて問題を即座に直せ、自分の用途に最短で合わせられる |
-| **借りたものを直す** | 拡張ポイントがなく上流修正の見込みもない箇所の最小パッチ・フォーク（例：`package.json` しかノードに持てない Vite Task グラフへの入口追加） | 欠けた箇所だけに限定し、上流互換の維持は不要（必要な変更だけ選んで取り込む） |
-| **作らない** | OS、独自のプログラミング言語、公開パッケージの利用者向け自動移行コマンド | 環境差分の吸収コストが見合わないため、移行はコーディングエージェントに任せる |
+| 区分                 | 該当するもの                                                                                                                                                                                                                           | 理由・条件                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **借りる**           | 言語仕様準拠のコア（`oxc` クレート群、`tsgo`/`tsrs`、`rustc`、`rust-analyzer`、`cargo metadata`）、設計の良い外部 API・基盤（Cloudflare、Claude、Vite Task のキャッシュ・リモートキャッシュ）                                          | 仕様が固定されており、作り直しても保守負担が増えるだけで得るものがない       |
+| **自作する**         | TS と Rust を統合するモノレポ管理、Vite+ 拡張（Cargo グラフ統合・OTLP/Workers Logs 送出・`.git/info/exclude` 生成）、lint・format・テストの統一入口（コアは `oxc` 等を借用）、汎用ライブラリに合わせると効率が落ちる自分専用ライブラリ | 合意手順を省いて問題を即座に直せ、自分の用途に最短で合わせられる             |
+| **借りたものを直す** | 拡張ポイントがなく上流修正の見込みもない箇所の最小パッチ・フォーク（例：`package.json` しかノードに持てない Vite Task グラフへの入口追加）                                                                                             | 欠けた箇所だけに限定し、上流互換の維持は不要（必要な変更だけ選んで取り込む） |
+| **作らない**         | OS、独自のプログラミング言語、公開パッケージの利用者向け自動移行コマンド                                                                                                                                                               | 環境差分の吸収コストが見合わないため、移行はコーディングエージェントに任せる |

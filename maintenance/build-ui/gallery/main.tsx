@@ -7,13 +7,7 @@ import { PortfolioHeader, SiteStage } from "@masseater.dev/ui";
 import { ScrollChipRow } from "@masseater.dev/ui/scroll-chip-row";
 import { INPUT_CLASS } from "@masseater.dev/ui/input-class";
 import { NATIVE_SELECT_CLASS } from "@masseater.dev/ui/native-select-class";
-import {
-  ColumnHeadings,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@masseater.dev/ui/table";
+import { ColumnHeadings, Table, TableBody, TableCell, TableRow } from "@masseater.dev/ui/table";
 import { Titled } from "@masseater.dev/ui/titled";
 import { StrictMode } from "react";
 import type { ReactNode } from "react";
@@ -32,7 +26,22 @@ const Badge = badgeOf({
   fallback: "default",
 });
 
-const TAGS = ["自己紹介", "デザイン", "部品", "OSS", "セキュリティ", "AIエージェント", "Claude", "MCP", "ガバメントAI", "国産LLM", "AI", "ベンチマーク", "クラウド", "行政"];
+const TAGS = [
+  "自己紹介",
+  "デザイン",
+  "部品",
+  "OSS",
+  "セキュリティ",
+  "AIエージェント",
+  "Claude",
+  "MCP",
+  "ガバメントAI",
+  "国産LLM",
+  "AI",
+  "ベンチマーク",
+  "クラウド",
+  "行政",
+];
 
 const CHIP =
   "border-border hover:bg-muted aria-[current=true]:bg-primary aria-[current=true]:border-primary aria-[current=true]:text-primary-foreground inline-flex min-h-8 items-center rounded-full border px-3 text-sm";
@@ -62,10 +71,7 @@ const ROWS = [
   ["表", "データ", "20"],
 ] as const;
 
-const Shot = ({
-  width,
-  children,
-}: Readonly<{ width: number; children: ReactNode }>): ReactNode => (
+const Shot = ({ width, children }: Readonly<{ width: number; children: ReactNode }>): ReactNode => (
   <section className="bg-background p-6" style={{ width }}>
     {children}
   </section>
@@ -82,7 +88,7 @@ const Labeled = ({
 );
 
 const SHOTS: Readonly<Record<string, ReactNode>> = {
-  "button": (
+  button: (
     <Shot width={640}>
       <div className="flex flex-wrap items-center gap-3">
         <Button>保存</Button>
@@ -116,7 +122,7 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
       </div>
     </Shot>
   ),
-  "badge": (
+  badge: (
     <Shot width={640}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge>公開中</Badge>
@@ -125,34 +131,34 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
       </div>
     </Shot>
   ),
-  "heading": (
+  heading: (
     <Shot width={640}>
       <div className="flex flex-col gap-6">
         <Labeled name='variant="marked"'>
-        <Heading variant="marked" count={12}>
-          新着
-        </Heading>
+          <Heading variant="marked" count={12}>
+            新着
+          </Heading>
         </Labeled>
         <Labeled name='variant="ruled"'>
-        <Heading variant="ruled" count="3 件">
-          カテゴリ
-        </Heading>
+          <Heading variant="ruled" count="3 件">
+            カテゴリ
+          </Heading>
         </Labeled>
       </div>
     </Shot>
   ),
-  "titled": (
+  titled: (
     <Shot width={640}>
       <div className="flex flex-col gap-8">
         <Labeled name='kind="section"'>
-        <Titled kind="section" title="使い方">
-          <p className="text-sm">節のタイトルと、その内容のまとまり。</p>
-        </Titled>
+          <Titled kind="section" title="使い方">
+            <p className="text-sm">節のタイトルと、その内容のまとまり。</p>
+          </Titled>
         </Labeled>
         <Labeled name='kind="figure"'>
-        <Titled kind="figure" title="図 1. 処理時間の推移">
-          <div className="bg-muted h-24 rounded-md" />
-        </Titled>
+          <Titled kind="figure" title="図 1. 処理時間の推移">
+            <div className="bg-muted h-24 rounded-md" />
+          </Titled>
         </Labeled>
       </div>
     </Shot>
@@ -161,17 +167,17 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
     <Shot width={720}>
       <div className="flex flex-col gap-8">
         <Labeled name='layout="stacked"'>
-        <PageHeader layout="stacked" title="ページのタイトル">
-          <p className="text-muted-foreground">導入文から始まるページの見出し。</p>
-        </PageHeader>
+          <PageHeader layout="stacked" title="ページのタイトル">
+            <p className="text-muted-foreground">導入文から始まるページの見出し。</p>
+          </PageHeader>
         </Labeled>
         <Labeled name='layout="bar"'>
-        <PageHeader layout="bar" title="面接の振り返り">
-          <Button variant="outline" size="sm">
-            コピー
-          </Button>
-          <Button size="sm">保存</Button>
-        </PageHeader>
+          <PageHeader layout="bar" title="面接の振り返り">
+            <Button variant="outline" size="sm">
+              コピー
+            </Button>
+            <Button size="sm">保存</Button>
+          </PageHeader>
         </Labeled>
       </div>
     </Shot>
@@ -180,43 +186,43 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
     <Shot width={720}>
       <div className="flex flex-col gap-6">
         <Labeled name='variant="rule"'>
-        <PageFooter variant="rule">サイト名 ― サイトの説明</PageFooter>
+          <PageFooter variant="rule">サイト名 ― サイトの説明</PageFooter>
         </Labeled>
         <Labeled name='variant="links"'>
-        <PageFooter variant="links">
-          <a href="#a">GitHub</a>
-          <a href="#b">X</a>
-        </PageFooter>
+          <PageFooter variant="links">
+            <a href="#a">GitHub</a>
+            <a href="#b">X</a>
+          </PageFooter>
         </Labeled>
         <Labeled name='variant="credit"'>
-        <PageFooter variant="credit">Illustration by someone</PageFooter>
+          <PageFooter variant="credit">Illustration by someone</PageFooter>
         </Labeled>
       </div>
     </Shot>
   ),
-  "table": (
+  table: (
     <Shot width={640}>
       <div className="flex flex-col gap-6">
         {(["plain", "tinted", "ruled", "compact"] as const).map((variant) => (
           <Labeled key={variant} name={`variant="${variant}"`}>
-          <Table>
-            <ColumnHeadings columns={COLUMNS} variant={variant} />
-            <TableBody>
-              {ROWS.map(([name, kind, count]) => (
-                <TableRow key={name}>
-                  <TableCell>{name}</TableCell>
-                  <TableCell>{kind}</TableCell>
-                  <TableCell className="text-right">{count}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+            <Table>
+              <ColumnHeadings columns={COLUMNS} variant={variant} />
+              <TableBody>
+                {ROWS.map(([name, kind, count]) => (
+                  <TableRow key={name}>
+                    <TableCell>{name}</TableCell>
+                    <TableCell>{kind}</TableCell>
+                    <TableCell className="text-right">{count}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </Labeled>
         ))}
       </div>
     </Shot>
   ),
-  "input": (
+  input: (
     <Shot width={480}>
       <div className="flex flex-col gap-3">
         <Input placeholder="テキスト入力" />
@@ -240,10 +246,6 @@ const wanted = new URLSearchParams(location.search).get("shot");
 
 if (root !== null) {
   const shown =
-    wanted === null ? (
-      <ul data-ids={Object.keys(SHOTS).join(",")} />
-    ) : (
-      (SHOTS[wanted] ?? false)
-    );
+    wanted === null ? <ul data-ids={Object.keys(SHOTS).join(",")} /> : (SHOTS[wanted] ?? false);
   createRoot(root).render(<StrictMode>{shown}</StrictMode>);
 }

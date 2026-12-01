@@ -17,12 +17,12 @@ AI に図を作らせると文書と同じく上から順に箱を積んで文�
 
 全 16 種の型の選び方は [catalog.md](references/catalog.md) も読むこと。場面の系統ごとに該当する解説も読むこと。
 
-| 示す関係 | 場面の例 | 系統 | 解説 | 見本 |
-| --- | --- | --- | --- | --- |
-| 仕組み・流れ・段階・分岐 | サイクル、路線図、漏斗、工程ライン | 模式図 | [schematic.md](references/schematic.md) | [schematic.svg](examples/schematic.svg) |
-| ものや場所の各部の名前と働き | 建物、地図、画面、装置 | 注記付きの図解 | [annotated.md](references/annotated.md) | [annotated.svg](examples/annotated.svg) |
-| 数値の変化や比較 | 時間軸、ゲージ | エディトリアルのデータ図 | [editorial-chart.md](references/editorial-chart.md) | [editorial-chart.svg](examples/editorial-chart.svg) |
-| 量の大小を数えられる形 | 同じ記号の列 | アイソタイプ | [isotype.md](references/isotype.md) | [isotype.svg](examples/isotype.svg) |
+| 示す関係                     | 場面の例                           | 系統                     | 解説                                                | 見本                                                |
+| ---------------------------- | ---------------------------------- | ------------------------ | --------------------------------------------------- | --------------------------------------------------- |
+| 仕組み・流れ・段階・分岐     | サイクル、路線図、漏斗、工程ライン | 模式図                   | [schematic.md](references/schematic.md)             | [schematic.svg](examples/schematic.svg)             |
+| ものや場所の各部の名前と働き | 建物、地図、画面、装置             | 注記付きの図解           | [annotated.md](references/annotated.md)             | [annotated.svg](examples/annotated.svg)             |
+| 数値の変化や比較             | 時間軸、ゲージ                     | エディトリアルのデータ図 | [editorial-chart.md](references/editorial-chart.md) | [editorial-chart.svg](examples/editorial-chart.svg) |
+| 量の大小を数えられる形       | 同じ記号の列                       | アイソタイプ             | [isotype.md](references/isotype.md)                 | [isotype.svg](examples/isotype.svg)                 |
 
 ## 凡例ゼロ・文字と線・要素の分類
 

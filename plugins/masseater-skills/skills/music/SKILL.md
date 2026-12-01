@@ -25,14 +25,14 @@ AI は音を直接聴けないため、測りやすいテンポやドラム位�
 
 必要に応じて次も読むこと。
 
-| 資料 | 扱う内容 |
-| --- | --- |
-| [`reference-tools`](references/reference-tools.md) | リファレンス分析に使うモデル・ライセンス・実行環境 |
-| [`verification-metrics`](references/verification-metrics.md) | 音響・リズムの検証指標と合格基準 |
-| [`pitch-metrics`](references/pitch-metrics.md) | 耳コピ・音程・小節線・半音衝突の検証指標と合格基準 |
-| [`listening-models`](references/listening-models.md) | 音声入力対応モデルで聴く際の扱いと試行結果 |
-| [`separate-drums`](references/separate-drums.md) | ドラム分離とスウィング・ハット配列・ベロシティの測定手順 |
-| [`uk-garage-drums`](references/uk-garage-drums.md) | UK ガレージのドラム実測値 |
+| 資料                                                         | 扱う内容                                                 |
+| ------------------------------------------------------------ | -------------------------------------------------------- |
+| [`reference-tools`](references/reference-tools.md)           | リファレンス分析に使うモデル・ライセンス・実行環境       |
+| [`verification-metrics`](references/verification-metrics.md) | 音響・リズムの検証指標と合格基準                         |
+| [`pitch-metrics`](references/pitch-metrics.md)               | 耳コピ・音程・小節線・半音衝突の検証指標と合格基準       |
+| [`listening-models`](references/listening-models.md)         | 音声入力対応モデルで聴く際の扱いと試行結果               |
+| [`separate-drums`](references/separate-drums.md)             | ドラム分離とスウィング・ハット配列・ベロシティの測定手順 |
+| [`uk-garage-drums`](references/uk-garage-drums.md)           | UK ガレージのドラム実測値                                |
 
 ## ユースケース
 

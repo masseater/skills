@@ -8,7 +8,15 @@ if (source === undefined || destination === undefined || title === undefined) {
 
 const html = readFileSync(source, "utf8");
 const blocks = (tag: string): string[] =>
-  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "g"))].map((match) => match[0]);
-const body = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1]?.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "") ?? "";
+  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "g"))].map(
+    (match) => match[0],
+  );
+const body =
+  /<body[^>]*>([\s\S]*)<\/body>/
+    .exec(html)?.[1]
+    ?.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "") ?? "";
 
-writeFileSync(destination, [`<title>${title}</title>`, ...blocks("style"), body, ...blocks("script")].join("\n"));
+writeFileSync(
+  destination,
+  [`<title>${title}</title>`, ...blocks("style"), body, ...blocks("script")].join("\n"),
+);

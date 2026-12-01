@@ -20,6 +20,8 @@
 node maintenance/bin/skill-reach.ts --workspace <directory holding the repositories> --repositories <comma-separated names> --take-probe <probe.json>
 ```
 
+まだインストールされていない最新のプラグインを含めて測るときは、`--plugin-dir <directory>` を繰り返し渡す。各ディレクトリは `claude --plugin-dir` に渡される。
+
 ## 測定
 
 ```sh
@@ -29,6 +31,8 @@ node maintenance/bin/skill-reach.ts --workspace <directory holding the repositor
 レポートには、任意のスキルで記述されたルールの割合、到達率、各ルールのチャネル、どこにも記述されていないルール、記述されているが到達していないルール、および本文が異なる複数のコピーに記載された名称が記載されている。
 
 説明文は、予算が尽きるまでリストの順にモデル化される。Claude Codeは最も使用頻度の低いスキルの説明文から順に削除するため、すべての説明文が合致する場合にのみモデルが正確な状態となる。
+
+ルール単位の検索も参考値として出る。すべてのスキルのすべてのルール行を候補にし、指示との類似度で並べたときに、マーカーに一致する行が上位 3 位と上位 10 位に入る件数である。スキル単位の説明文では届かない指示に、ルール単位の索引が効くかどうかを判断するのに使う。
 
 ## ケース
 

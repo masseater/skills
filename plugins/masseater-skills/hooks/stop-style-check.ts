@@ -4,14 +4,19 @@ import { decide } from "./lib/style-check.ts";
 
 const git = (cwd: string, args: readonly string[]): string => {
   try {
-    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
   } catch {
     return "";
   }
 };
 
 const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-const record = typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
+const record =
+  typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
 const cwd = typeof record.cwd === "string" ? record.cwd : process.cwd();
 
 const remote = git(cwd, ["remote", "get-url", "origin"]);

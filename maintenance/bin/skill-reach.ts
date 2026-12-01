@@ -18,6 +18,7 @@ const UNKNOWN_DESCRIPTION_CHARS = 550;
 const DEFAULT_BUDGET = 30000;
 const HUB = "masseater-style";
 const ENTRY_OVERHEAD = 4;
+const MIN_CHUNK = 12;
 
 export interface ReachCase {
   readonly id: string;
@@ -55,6 +56,7 @@ export interface Verdict {
   readonly routedRank: number | null;
   readonly describedAmongFound: boolean;
   readonly descriptionRank: number | null;
+  readonly chunkRank: number | null;
   readonly reachedBy: readonly ("inline" | "hub" | "listing")[];
   readonly reached: boolean;
 }
@@ -207,6 +209,72 @@ const cosine = (left: Vector, right: Vector): number => {
   return sum;
 };
 
+interface Index {
+  readonly idf: ReadonlyMap<string, number>;
+  readonly vectors: readonly Vector[];
+}
+
+const weightOf = (
+  counts: ReadonlyMap<string, number>,
+  idf: ReadonlyMap<string, number>,
+): Vector => {
+  const weighted = new Map<string, number>();
+  let norm = 0;
+  for (const [token, count] of counts) {
+    const weight = (1 + Math.log(count)) * (idf.get(token) ?? 0);
+    weighted.set(token, weight);
+    norm += weight * weight;
+  }
+  const length = Math.sqrt(norm) || 1;
+  return new Map([...weighted].map(([token, weight]) => [token, weight / length]));
+};
+
+export const indexOf = (documents: readonly string[]): Index => {
+  const counted = documents.map((document) => countOf(tokensOf(document)));
+  const frequency = new Map<string, number>();
+  for (const counts of counted) {
+    for (const token of counts.keys()) {
+      frequency.set(token, (frequency.get(token) ?? 0) + 1);
+    }
+  }
+  const idf = new Map(
+    [...frequency].map(([token, count]) => [token, Math.log(1 + documents.length / count)]),
+  );
+  return { idf, vectors: counted.map((counts) => weightOf(counts, idf)) };
+};
+
+export const scoresOf = (index: Index, query: string): readonly number[] => {
+  const queryVector = weightOf(countOf(tokensOf(query)), index.idf);
+  return index.vectors.map((vector) => cosine(queryVector, vector));
+};
+
+export interface Chunk {
+  readonly skill: string;
+  readonly text: string;
+}
+
+export const chunksOf = (entries: readonly Entry[]): readonly Chunk[] => {
+  const seen = new Set<string>();
+  const chunks: Chunk[] = [];
+  for (const [directory, entry] of uniqueEntries(entries)) {
+    for (const file of markdownIn(directory)) {
+      let heading = "";
+      const body = readFileSync(file, "utf8").replace(/^---\n[\s\S]*?\n---\n/u, "");
+      for (const line of body.split("\n")) {
+        const title = /^#{1,6}\s+(.*)$/.exec(line);
+        const text = line.trim();
+        if (title !== null) {
+          heading = title[1] ?? "";
+        } else if (text.length >= MIN_CHUNK && !seen.has(`${entry.base}\u0000${text}`)) {
+          seen.add(`${entry.base}\u0000${text}`);
+          chunks.push({ skill: entry.base, text: `${entry.base} ${heading} ${text}` });
+        }
+      }
+    }
+  }
+  return chunks;
+};
+
 export const rankOf = (query: string, documents: readonly string[]): readonly number[] => {
   const [queryVector, ...documentVectors] = vectorsOf([query, ...documents]);
   const scores = documentVectors.map((vector) =>
@@ -262,6 +330,8 @@ export interface Context {
   readonly described: ReadonlySet<string>;
   readonly hubInline: string;
   readonly hubText: string;
+  readonly chunks: readonly Chunk[];
+  readonly chunkIndex: Index;
 }
 
 export const contextOf = (entries: readonly Entry[], budget: number): Context => {
@@ -271,7 +341,15 @@ export const contextOf = (entries: readonly Entry[], budget: number): Context =>
     hub?.directory === null || hub === undefined
       ? ""
       : readFileSync(path.join(hub.directory ?? "", "SKILL.md"), "utf8");
-  return { entries, described: describedUnder(entries, budget), hubInline, hubText: hubInline };
+  const chunks = chunksOf(entries);
+  return {
+    entries,
+    described: describedUnder(entries, budget),
+    hubInline,
+    hubText: hubInline,
+    chunks,
+    chunkIndex: indexOf(chunks.map((chunk) => chunk.text)),
+  };
 };
 
 export const uniqueEntries = (entries: readonly Entry[]): ReadonlyMap<string, Entry> => {
@@ -342,6 +420,16 @@ export const evaluate = (reachCase: ReachCase, context: Context, TOP_K: number =
   const describedAmongFound = context.entries.some(
     (entry) => foundIn.includes(entry.base) && context.described.has(entry.listed),
   );
+  const scores = scoresOf(context.chunkIndex, reachCase.instruction);
+  const goldScores = context.chunks
+    .map((chunk, index) =>
+      markersMatch(chunk.text, reachCase.markers) ? (scores[index] ?? 0) : null,
+    )
+    .filter((score): score is number => score !== null);
+  const chunkRank =
+    goldScores.length === 0
+      ? null
+      : 1 + scores.filter((score) => score > Math.max(...goldScores)).length;
   const reachedBy: ("inline" | "hub" | "listing")[] = [];
   if (written && inline) {
     reachedBy.push("inline");
@@ -360,6 +448,7 @@ export const evaluate = (reachCase: ReachCase, context: Context, TOP_K: number =
     routedRank,
     describedAmongFound,
     descriptionRank,
+    chunkRank,
     reachedBy,
     reached: reachedBy.length > 0,
   };
@@ -402,13 +491,15 @@ export const report = (
     `- by channel: inline ${count((v) => v.reachedBy.includes("inline"))}, hub ${count((v) => v.reachedBy.includes("hub"))}, listing ${count((v) => v.reachedBy.includes("listing"))}`,
     `- description rank ≤${TOP}: ${count((v) => v.written && v.descriptionRank !== null && v.descriptionRank <= TOP)}, ≤10: ${count((v) => v.written && v.descriptionRank !== null && v.descriptionRank <= 10)}`,
     "",
+    `- rule-level retrieval (every rule line of every skill is a candidate): rank ≤${TOP}: ${count((v) => v.chunkRank !== null && v.chunkRank <= TOP)}, ≤10: ${count((v) => v.chunkRank !== null && v.chunkRank <= 10)}`,
+    "",
     "## per case",
     "",
-    "| id | written | inline | hub rank | described | desc rank | reached | found in |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| id | written | inline | hub rank | described | desc rank | rule rank | reached | found in |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...verdicts.map(
       (v) =>
-        `| ${v.id} | ${v.written ? "y" : "**no**"} | ${v.inline ? "y" : ""} | ${v.routedRank ?? ""} | ${v.describedAmongFound ? "y" : ""} | ${v.descriptionRank ?? ""} | ${v.reached ? "y" : "**no**"} | ${v.foundIn.join(", ")} |`,
+        `| ${v.id} | ${v.written ? "y" : "**no**"} | ${v.inline ? "y" : ""} | ${v.routedRank ?? ""} | ${v.describedAmongFound ? "y" : ""} | ${v.descriptionRank ?? ""} | ${v.chunkRank ?? ""} | ${v.reached ? "y" : "**no**"} | ${v.foundIn.join(", ")} |`,
     ),
     "",
     "## not written in any skill",
@@ -434,7 +525,11 @@ const budgetOf = (log: string): { count: number; chars: number; budget: number }
   return { count: Number(match[1]), chars: Number(match[2]), budget: Number(match[3]) };
 };
 
-export const probeOf = (workspace: string, repositories: readonly string[]): Probe => {
+export const probeOf = (
+  workspace: string,
+  repositories: readonly string[],
+  pluginDirs: readonly string[],
+): Probe => {
   const log = path.join(tmpdir(), `skill-reach-${process.pid}.log`);
   const args = [
     "-p",
@@ -449,6 +544,9 @@ export const probeOf = (workspace: string, repositories: readonly string[]): Pro
   ];
   for (const repository of repositories) {
     args.push("--add-dir", path.join(workspace, repository));
+  }
+  for (const pluginDir of pluginDirs) {
+    args.push("--plugin-dir", path.resolve(pluginDir));
   }
   const output = execFileSync("claude", args, {
     cwd: workspace,
@@ -490,6 +588,7 @@ const main = (): void => {
       "take-probe": { type: "string" },
       workspace: { type: "string", default: path.resolve(import.meta.dirname, "..", "..", "..") },
       repositories: { type: "string", default: "" },
+      "plugin-dir": { type: "string", multiple: true, default: [] },
       json: { type: "boolean", default: false },
     },
   });
@@ -498,7 +597,7 @@ const main = (): void => {
   if (values["take-probe"] !== undefined) {
     writeFileSync(
       values["take-probe"],
-      `${JSON.stringify(probeOf(workspace, repositories), null, 2)}\n`,
+      `${JSON.stringify(probeOf(workspace, repositories, values["plugin-dir"] ?? []), null, 2)}\n`,
     );
     return;
   }
