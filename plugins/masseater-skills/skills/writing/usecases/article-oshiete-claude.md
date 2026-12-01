@@ -7,7 +7,7 @@
 - 壁打ちをしたセッションで「記事化して」と言われたら、そのセッションの会話を材料にして書く
 - 発言の順序と中身は変えない
 - 発言は話者ごとに `:::masseater` と `:::claude` のブロックで囲む
-- frontmatter の `tags` に「教えてClaude」を入れ、置き場所は `apps/portfolio/content/slog/` にする
+- frontmatter の `tags` に「教えてClaude」を入れ、置き場所は `apps/portfolio/content/slogs/` にする
 
 ```md
 :::masseater
