@@ -1,11 +1,7 @@
-# Compare every repository with the conventions
+# 全リポジトリを共通規約と設計チェックリストに照らす
 
-A repository can pass every warning and still be shaped wrongly: no warning asks for a slice that should exist or a layout that will not scale. Every repository must match every viewpoint of the conventions, and what is not detected mechanically has either a check proposed for it or a refactor.
+静的警告がゼロでも「本来切るべきスライスがない」「先々破綻する構成になっている」といった設計の歪みは警告されない。すべてのリポジトリを共通規約と設計チェックリストの全観点に適合させ、機械検出されていない違反には検査追加またはリファクタリングを提案する。
 
-- Compare code and structure with every viewpoint written in the conventions, not only layering and colocation, and do not stop at an absent warning.
-- For violations no check detects, propose a msch check that would detect them in every repository.
-- For violations that are hard to detect mechanically, propose the refactor: create the slice, regroup into a shape that scales, merge duplicated pieces.
-- Conflicts with other threads touching the same files are not a reason to leave a finding out. Name the thread and send the finding there.
-- Judge every repository against every item of the project checklist as well, using [`check`](../../project-checklist/usecases/check.md), and do not thin out the items or the repositories. Decide the targets from the repositories that exist now: every repository of the owner that is neither archived nor a fork.
-- For each item judged insufficient, name the mechanism that let it pass: an msch check, a convention or a skill rule that either did not exist or did not work. Propose the fix on that mechanism first. Fix a mechanism that did not work instead of adding another beside it, and attach the repository's own concrete fix to the same finding.
-- When an item could not be checked, say which item and why at the head of the report. A silent gap looks the same as a satisfied item.
+- **共通規約の全観点照合**：レイヤーやコロケーションに限らず[共通規約](../../repo-conventions/SKILL.md)の全観点とコード・構成を突き合わせ、警告がないだけで良しとしない。機械検出できる未検出違反には全リポジトリに効く `msch` 検査を提案し、機械検出が難しい歪みにはスライス新設・再編成・重複統合のリファクタリングを提案する（同じファイルを触る別スレッドがあっても除外せず、そのスレッドを名指しして送る）。
+- **設計チェックリストの全項目判定**：持ち主の非アーカイブ・非フォーク全リポジトリ（その場で動的に列挙）に対し、項目もリポジトリも間引かず [`check`](../../project-checklist/usecases/check.md) で全項目を判定する（確認できなかった項目があれば無言の抜けを防ぐため、対象と理由を報告冒頭に明記する）。
+- **すり抜けさせた仕組み自体の修正**：チェックリストで「不足」と判定した項目ごとに、それを通過させた仕組み（存在しなかったか機能しなかった `msch` 検査・共通規約・スキル規則）を特定する。横に 2 つ目の仕組みを足すのではなく機能しなかった仕組み自体の修正を真っ先に提案し、同じ依頼に対象リポジトリ側の具体的な修正も添える。

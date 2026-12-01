@@ -1,12 +1,8 @@
-# skill-rules
+# スキル内の機械判定できる規則を msch へ移す
 
-A rule written only in a skill holds only while a model reads it and recalls it at the moment it applies. The model reads the skill once, the rule competes with every other sentence for attention, and a violation passes every gate because nothing but the text knows the rule. Every such sentence is also read in every session that loads the skill, so skills grow longer while enforcing less. A check decides the same rule every time and states the fix at the moment it applies. Every rule in a skill that a machine can decide must live in msch, and the skills keep only what needs judgment.
+スキルに文章だけで書かれた規則は、モデルが読んで適用時点で思い出したときしか効かず、違反してもどのゲートも止めないうえ毎セッションのコンテキストを圧迫し続ける。機械が一意に判定できる規則はすべて `msch` へ移し、スキルには判断を要する規則だけを残す。
 
-- Read every skill that the masseater repositories author: `SKILL.md`, `usecases/` and `references/`. Read an installed copy under `.agents/skills/` or `.claude/skills/` at its source instead, so the finding names the file to change.
-- Start from the sentences, not from code: a rule a machine can decide is a finding even when no repository breaks it today.
-- A rule is decidable when the repository's files, configuration or commit messages always give the same verdict without judgment, for example a forbidden file, key, value, word, dependency or command, a required field or section, or a value that must match another. Leave out rules about what an agent does during a session and rules that need judgment, and do not list them, because a report of what cannot be checked asks the owner to read it for nothing.
-- Before calling a rule already enforced, find the msch rule or repository test that decides it and the test case that covers it. A similar name is not coverage. For an enforced rule, ask only for removing the sentences.
-- For a rule nothing decides yet, ask for a msch check, and send the check and the text change as one finding to the thread that owns msch, with the skill file and line, the quoted rule, and the sentences to remove or shorten.
-- Ask for removing or shortening only the sentences the check covers.
-- Keep a sentence whose violation does harm before any check runs, such as publishing, deleting or spending a paid quota, even when a check is added. A check after the fact does not undo it.
-- Skip a rule for which this run or an open pull request in masseater/ecosystems already asks for a check.
+- **原本の全件精読**：`.agents/skills/` や `.claude/skills/` の導入コピーではなく、masseater の各リポジトリが管理しているスキル原本（`SKILL.md`・`usecases/`・`references/`）をすべて読む。違反しているリポジトリがまだなくても、文章で書かれた機械判定可能な規則はすべて検出対象とする。
+- **機械判定可能性の基準**：禁止または必須のファイル・キー・値・語句・依存・コマンド・セクション、値同士の一致など、リポジトリのファイル・設定・コミットメッセージから判断なしで毎回同じ合否が出る規則だけを拾う（セッション中の振る舞いや文脈判断が要る規則は対象外とし、「検査できないもの一覧」も持ち主に無駄な読解を強いるため一切出さない）。
+- **既存検査の裏取りと依頼の束ね方**：すでに強制済みとみなす前に、対応する `msch` ルール（またはリポジトリテスト）とそれを覆うテストケースの実在を確かめる（名前が似ているだけでは不可）。強制済みの規則には該当文の削除だけを依頼し、未強制の規則には「`msch` 検査の追加」と「スキル側の該当文の削除・短縮」を 1 件の依頼にまとめて（ファイルと行番号・引用文・削除対象文を添えて）`msch` 担当スレッドへ送る（今回の実行または `masseater/ecosystems` のオープン PR で依頼済みの規則は飛ばす）。
+- **事前害のある安全規則の保持**：公開・削除・有料枠の消費など、検査が走る前に取り返しのつかない害が出る操作の禁止文は、検査を足してもスキル側に残す。

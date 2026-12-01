@@ -1,21 +1,21 @@
-# Web Vitalsの測定
+# Web Vitals の測定
 
-`web-vitals-flow` は [Lighthouse ユーザーフロー](https://github.com/GoogleChrome/lighthouse/blob/main/docs/user-flows.md) を用いて Chrome を駆動する。各 URL に対してナビゲーションを記録する。その後、ページ内の同一オリジンリンクのクリックにかかる時間スパンを記録する。Lighthouse で INP を測定するのは時間スパンのみであるため、INP はこれらのリンク遷移から得られる。
+`web-vitals-flow` は [Lighthouse ユーザーフロー](https://github.com/GoogleChrome/lighthouse/blob/main/docs/user-flows.md)で Chrome を動かす。対象 URL ごとにナビゲーションを記録したあと、元のページへ戻って同一オリジンリンクのクリック遷移を timespan モードで記録する。Lighthouse では timespan モードでしか INP を測れないため、このリンク遷移から INP を得る。
 
 ```sh
 vp dlx @r_masseater/web-vitals-flow https://example.com/
 ```
 
-デプロイ後のジョブで、デプロイ済みの本番用 URL を測定する。
+デプロイ後ジョブから、デプロイ済みの本番 URL に対して実行する。
 
-このフローはデフォルトで 5 回実行され、各ステップはその中央値で判定される。これは Lighthouse の [変動性に関するガイダンス](https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md) に準拠している。CI ランナーの CPU 負荷は変動が大きいため、1 回の実行は測定値とはならない。
+CI ランナーの CPU 性能はばらつきが大きく単発の実行では測定にならないため、Lighthouse の[ばらつき対策ガイド](https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md)にならい、既定で 5 回走らせて各ステップの中央値で合否を判定する。
 
-ステップの LCP、INP、または CLS の中央値が 0.9 未満の場合、コマンドは失敗する。これが Lighthouse の合格スコアとなる。FCP、TTFB、TBT が表示されるが、これらはコマンドの失敗を意味するものではない。
+いずれかのステップで LCP・INP・CLS のスコア中央値が Lighthouse の合格ラインである 0.9 を下回るとコマンドが失敗する。FCP・TTFB・TBT も表示されるが、合否判定には使われない。
 
-各実行時には、`--report-dir` に `flow-<run>.html` と `flow-<run>.json` を書き込む。デフォルトは `report` である。レポートは CI アーティファクトとして保持する。
+実行ごとに `--report-dir`（既定は `report`）へ `flow-<run>.html` と `flow-<run>.json` が出力されるため、CI アーティファクトとして保存しておく。
 
-サンドボックス化されたコンテナでは、`--chrome-flags="--no-sandbox"` などの Chrome フラグを渡す。プロキシの背後でも `--proxy-server=$HTTPS_PROXY` を渡す。Chrome が見つからない場合は `CHROME_PATH` を設定する。
+サンドボックス化されたコンテナ内では `--chrome-flags="--no-sandbox"` などのフラグを渡し、プロキシ配下ではさらに `--proxy-server=$HTTPS_PROXY` を渡す。Chrome が見つからない環境では `CHROME_PATH` を指定する。
 
-このコマンドは、`web-vitals.flow`、`web-vitals.load`、`web-vitals.transition`、`web-vitals.audit`、および `web-vitals.judge` のスパンを出力する。これは `OTEL_TRACES_EXPORTER=otlp` かつエンドポイントが設定されている場合に行われる。`web-vitals.judge` は合格スコアに届かなかったメトリクスを `failures` に列挙し、いずれかが失敗した場合はエラーとなる。
+`OTEL_TRACES_EXPORTER=otlp` とエンドポイントが設定されていれば、`web-vitals.flow`・`web-vitals.load`・`web-vitals.transition`・`web-vitals.audit`・`web-vitals.judge` のスパンが出力される。合格ラインを割った指標があると `web-vitals.judge` の `failures` に列挙され、エラースパンになる。
 
-ラボデータはフィールドデータを置き換えるものではない。実際の訪問者がどのような体験をするかについては、ページを提供しているプラットフォームのアナリティクスを利用する。Cloudflare Web Analytics がその一例である。
+ラボ測定はフィールドデータの代わりにはならない。実際の訪問者の体験は、Cloudflare Web Analytics など配信基盤側のアナリティクスで確認する。

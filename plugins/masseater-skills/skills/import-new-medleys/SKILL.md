@@ -1,38 +1,28 @@
 ---
 name: import-new-medleys
-description: Add the medleys newly posted to Niconico to med-db, one row per video, without touching rows already registered. Use when the daily medley import scheduled task fires or the owner asks to pick up new medleys.
+description: ニコニコ動画に新しく投稿されたメドレーを、登録済みの行に手を触れず動画 1 本につき 1 行ずつ med-db に追加する。日次のメドレー取り込み定期タスクが動いたときや、持ち主から新着メドレーの取り込みを頼まれたときに使う。
 ---
 
 # import-new-medleys
 
-## Why this skill exists and the state it aims for
+`med-db`（https://med-db.masseater.dev）は投稿されたメドレーが載っていて初めて役に立つが、動画 ID の一意制約がないため未確認で足せば行が重複し、登録済み動画に対して `register_video` を呼べば手入力済みのパート表が丸ごと上書きされて消える。
 
-This skill exists because med-db (https://med-db.masseater.dev) is only useful when it lists the medleys people post, and new ones arrive on Niconico every day with no one to enter them. A run that adds them by hand from memory goes wrong in two ways. med-db has no unique constraint on the video id, so a run that does not look first adds a second row for a video that is already there. `register_video` replaces the part table of a video that is already registered, so a run that calls it on a registered video wipes the parts entered by hand.
+直近 7 日間に投稿された対象メドレーがすべて `med-db` にちょうど 1 行ずつ入り、既存の登録データが一切失われず、追加内容（または未完了の理由）がスレッドに明記されている状態を保つ。
 
-The state this skill aims for is that every medley posted in the last seven days is in med-db exactly once, no row that existed before the run has lost anything, and the run's thread says what was added or why nothing could be.
+## 情報源とスコープ
 
-## Rules
+- **ニコニコ動画 API**：スナップショット検索 API（`https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search`、`_context=meddb`）で `ニコニコメドレーシリーズ`・`ニコメド`・`ニコニコメドレー`・`ニコニコ動画メドレー` のいずれかにタグ完全一致（`targets=tagsExact`）し、実行時刻の 7 日前（JST）以降に投稿された動画を `totalCount` まで全ページ読む。投稿者名は `https://ext.nicovideo.jp/api/getthumbinfo/<contentId>` の `user_nickname` から取る（取得不能なら推測せず空文字にする）。上記 4 タグを持たない動画と YouTube は読まない。
+- **med-db（ポータル経由）**：`masseater-mcp` ポータルの `med-db` 上流にある `find_catalog`（`kind: "video"`）で既存行を読み、`register_video` と `correct_entry` で書き込む（`med-db` が提供する `registering-medleys` スキルの決まりに従い、パート表は読まない）。
 
-### Information sources
+## 既存行との照合と書き込み
 
-- New videos are those that the Niconico snapshot search API (`https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search`, `_context=meddb`) returns with an exact tag match (`targets=tagsExact`) on one of `ニコニコメドレーシリーズ`, `ニコメド`, `ニコニコメドレー` or `ニコニコ動画メドレー`, posted at or after seven days before the run (JST). Read every page up to `totalCount`.
-- The uploader name is `user_nickname` of `https://ext.nicovideo.jp/api/getthumbinfo/<contentId>`.
-- The current state of med-db is `find_catalog` with `kind: "video"` of the `med-db` upstream in the masseater-mcp portal. Write with `register_video` and `correct_entry` of the same upstream, following the `registering-medleys` skill that med-db serves.
-- Do not read videos without those four tags, YouTube, or med-db part tables.
+| 区分 | 判定条件 | 行う操作 |
+| --- | --- | --- |
+| 登録済み | いずれかの行の `videoId` または `url` に `contentId` が含まれる | **何もしない**（パート表消失を防ぐため `register_video` は一度も呼ばない） |
+| 未紐付けの既存行 | `videoId` が空で、タイトルがその動画と完全一致する行がある（パート表の引用由来） | 新規行を作らず、`correct_entry` で `url` と `videoId` を埋める |
+| 未登録 | 上記のいずれにも該当しない | 空の `parts` を渡した `register_video` で 1 行作る（`url`: `https://www.nicovideo.jp/watch/<contentId>`、`videoId`: `contentId`、`title`、`publishedAt`: JST 投稿日 `YYYY-MM-DD`、`thumbnailUrl`、`uploader`、`kind`: タグに `合作` があれば `collab`・なければ `medley`） |
 
-### Judgments
+## 報告と解決
 
-- A video is registered when a row has its `contentId` as `videoId` or in `url`.
-- A row is an unlinked row for a video when it has no `videoId` and its title is exactly the video's title. Such rows come from quotes in part tables.
-- `kind` is `collab` when the tags include `合作`, and `medley` otherwise.
-- When the uploader name cannot be read, leave `uploader` empty. Do not guess it.
-
-## Finished state
-
-- Every video the API returned for the period has exactly one row in med-db.
-- Nothing was written to a video that was already registered, and `register_video` was not called for one.
-- An unlinked row has `url` and `videoId` filled in with `correct_entry` instead of a new row.
-- Each new row was made with `register_video` and an empty `parts`, with `url` `https://www.nicovideo.jp/watch/<contentId>`, `videoId` the `contentId`, `title`, `publishedAt` the posting date in JST (`YYYY-MM-DD`), `thumbnailUrl` from the API, `uploader` and `kind`.
-- The last message of the run's thread lists the number of videos added and the `contentId` and title of each video added or linked. When there was nothing to add, it is one line: `新着なし（API の該当 N 件はすべて登録済み）`.
-- When the run could not finish, for example because `med-db` is missing from the portal, refuses as unauthorized, or the API cannot be read, the last message starts with the source that could not be read, its error text and the one step the owner needs to take (for an unauthorized `med-db`, reconnect masseater-mcp in the claude.ai connector settings and authorize med-db with a passkey). When nothing was written, it says so.
-- The thread is resolved in every case.
+- **完了時**：追加・紐付けした件数と各動画の `contentId`・タイトルを最終メッセージに並べてスレッドを解決する。対象が 0 件なら `新着なし（API の該当 N 件はすべて登録済み）` の 1 行だけにする。
+- **未完了時**：ポータル上の `med-db` 欠落・未認可・API 読取失敗などで完了できなかった場合は、最終メッセージの先頭に「読めなかった情報源・エラー文・持ち主に必要な 1 手（`med-db` 未認可なら claude.ai のコネクタ設定で `masseater-mcp` を再接続しパスキーで `med-db` を認可する手順）」を書き、未書き込みならその旨も明記してスレッドを解決する。

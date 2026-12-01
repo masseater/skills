@@ -1,53 +1,35 @@
 ---
 name: scheduled-task-prompt
-description: Write or revise the instruction text that a scheduled task hands to Claude on every run, naming the information sources to read and the state that holds when the run is done, and leaving the procedure to Claude. Use when creating or editing a scheduled task's prompt, not for a one-off request made in the moment.
+description: 定期タスクが毎回の実行で Claude に渡す指示文を作成・改訂する。読むべき情報源と完了時に成り立つべき状態を明記し、途中の手順は Claude に委ねる。定期タスクのプロンプトを作るときに使い、その場限りの単発依頼には使わない。
 ---
 
 # scheduled-task-prompt
 
-## Why this skill exists and the state it aims for
+定期実行のセッションにはタスク作成時の会話の記憶がなく、終了コードの成功もエラーなく閉じたことしか意味しないため、読む場所・完了の定義・該当 0 件時の扱いを書き漏らすと毎回 Claude の当て推量で動くことになる。指示文を読むだけで迷わず情報源にたどり着き、質問なしで完了を判定でき、処理済み・該当なし・途中失敗のどれだったかを第三者が結果から一目で判別できる状態にする。
 
-This skill exists because a scheduled run does not remember the conversation in which the task was requested. Claude reads only the instruction text and must carry the work to the end without asking anyone. A run that succeeds says only that the session ended without an error, not that the requested work was done, so whether it was done is decided by the finished state written in the instruction text. Whatever the requester left in their head, such as where to look, what counts as done or what to do when nothing applies, is filled in by Claude's guesses, and every run guesses again.
+## 5 行の固定フォーマット
 
-The state this skill aims for is that Claude, reading only the instruction text, can find what to read without searching, can tell without asking when the work is finished, and leaves a result from which a third party can tell whether the run did the work, found nothing or could not finish.
+holon のスケジュール定義（`masseater.dev` の `apps/holon-mcp/src/shared/config/schedules.ts`）と claude.ai 上の定期タスクはどちらも、次のラベルで始まる日本語 5 行（常体・である調）をこの順に並べて書く。holon はこの 5 要素からプロンプトを組み立ててテストで型を検査している。
 
-## Rules
+| 行ラベル | 書く内容 |
+| --- | --- |
+| `目的：` | 保つべき状態または見つける対象として書く、タスクを動かす理由 |
+| `読むもの：` | 検索せずに一意に特定できる情報源（URL・正確なチャンネル名・JST の相対期間・読まない対象・記載がない項目の扱い） |
+| `やること：` | `<skill> スキルを実行する。` に続けて守るべき条件のみを書く（スキルを使わないタスクは守るべき条件のみ） |
+| `報告：` | 該当 0 件や読み取り失敗時も含め、結果をどこへ・誰に・どの形式で出すか |
+| `完了：` | 達成・未達成を第三者が判定できる状態記述。末尾は必ず `このスレッドが resolve されている。` で結ぶ |
 
-### Write every prompt in one shape
+用語は全プロンプトで `このスレッド`・`コーディネーター`・`持ち主`・`PR`・`resolve` に統一する。スキル側に規則があるタスクでは、スキルと同じ情報源・報告・完了状態だけを挙げて余計な指示を足さず、タスク設定には読み取りに要るコネクタだけを残す。
 
-Every scheduled task's prompt, both the schedules in holon (`apps/holon-mcp/src/shared/config/schedules.ts` in masseater.dev) and the scheduled tasks made on claude.ai, is five lines in Japanese, in this order, each starting with its label. The same shape lets the owner and Claude find the part they need in any task, and a missing finished state stands out.
+## 3 つの設計原則
 
-- `目的：` why the task runs, as the state it keeps or the thing it finds.
-- `読むもの：` the information sources.
-- `やること：` the skill to run, written `<skill> スキルを実行する。`, followed only by what must hold. A task without a skill writes what must hold here.
-- `報告：` where the result goes, to whom and in what form, including the run where nothing applied.
-- `完了：` the finished state, ending with `このスレッドが resolve されている。`
+- **手順ではなく状態と制約を書く**：「まず X を開き、次に Y をする」のような操作手順は UI や仕様変更で壊れ、手順の消化自体が目的化する。進め方を縛りたいときは守るべき条件として書く。
+- **情報源と期間を固定値にしない**：期間は「前回実行以降」「直近 24 時間」「今週月曜 0:00（JST）以降」のように実行時点からの相対表現にし、対象外のチャンネル・アーカイブ行・社外投稿や、情報源にない値の扱い（空欄にする・「不明」と書く・推測しない）を明記する。
+- **0 件時と失敗時の完了状態を落とさない**：「整理する」「まとめる」のような動詞ではなく完了時の状態で書き、判断項目には基準（「重要」の定義や分類選択肢、基準がなければ空欄）を添える。何事もなかった実行と途中で壊れた実行を区別できるよう、0 件時（例：「該当なしの旨が 1 行投稿されている」）と読み取り失敗時（例：「読めなかった情報源と理由が先頭に書かれている」）の状態を必ず含める。
 
-Use the same terms in every prompt: このスレッド for the run's thread, コーディネーター, 持ち主, PR and resolve. Write in the plain form (である調). When a skill holds the rules, the lines name the same sources, report and finished state as the skill and add nothing the skill does not say. holon builds each prompt from these five parts, and its test checks the shape.
-
-### Write no procedure
-
-- Do not write steps such as "first open X, then do Y". A procedure breaks when the layout of a page or a tool changes, and it turns carrying out the steps into the goal, so the run ends without meeting the finished state. When the information sources and the finished state are fixed, Claude can decide how to proceed.
-- When you want to constrain how Claude proceeds, write it as a thing to keep or as a condition on the finished state, not as a procedure.
-- Bad: "Open Slack and read #sales, then open the case database in Notion, find the matching rows and update them." Good: under information sources, "posts in #sales since the previous run"; under the finished state, "for every case mentioned in those posts, the 'latest status' in the case database matches the post".
-
-### Name the information sources
-
-Write what to read for the judgment in a form Claude can identify without searching.
-
-- Write a place as a URL or an exact name: the URL for a Notion page or database, the channel name for Slack, the folder link for Google Drive.
-- Write a period relative to the run: "since the previous run", "the last 24 hours", "since 0:00 on this week's Monday (JST)". A fixed date is stale from the second run on.
-- Write times in JST.
-- Write what not to read: channels out of scope, archived rows, posts by people outside the company.
-- Write how to treat what the information sources do not say: do not fill it by guessing, leave it empty, or write "unknown".
-- Include in the task's settings the connectors needed to read the information sources, and remove the ones that are not needed.
-
-### Define the finished state
-
-Write where, what and how things stand when the run is done, in a form a third party can judge as done or not done.
-
-- Write the place and the format: the URL of a Notion page, a Slack channel, a Gmail draft.
-- Write it as a state, not as an action such as "put together" or "tidy up". Bad: "Tidy up new inquiries." Good: "Every inquiry that arrived since the previous run is in the inquiry database as one row each, with 'category' and 'owner' filled in."
-- Write the state for a run where nothing applied, for example "one line saying nothing applied is posted". If nothing is left behind, no one can tell whether the task ran or stopped.
-- Write the state for a run that could not finish, for example "the information sources that could not be read, and why, are at the top of the post".
-- Write the criteria for judgments when there are any: what "important" or "urgent" means, the options for a category. When there are no criteria, have Claude leave the field empty.
+```text
+悪い例: Slack の #sales を読んで Notion の案件 DB を探し、新規の問い合わせを整理する。
+良い例:
+  読むもの: 前回実行以降の #sales の投稿（社外ゲスト投稿を除く）と案件 DB（<URL>）
+  完了: 該当投稿で言及された全案件の「最新状況」が投稿内容と一致し、このスレッドが resolve されている。
+```

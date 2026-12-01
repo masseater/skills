@@ -1,15 +1,21 @@
-# private-terms
+# 非公開の所属・案件名の混入を走査する
 
-The rule against putting non-public affiliations into public places is a sentence that a model obeys only when it happens to recall it. When it produces a test fixture, a README or an environment name, the model fills in the concrete name that sits in its context, and the leak lands in the history of a public repository, where only the owner would notice it. A check that finds the leak needs the list of terms, and that list is itself the non-public information, so the list and the public repositories have to stay apart. No public place may hold a non-public affiliation or activity of the owner, and a leak must be found within a day, before it is copied further.
+「非公開の所属先を公開の場に書かない」という規則は文章だけでは忘れられ、テストフィクスチャや README、環境名を作るときに文脈上の実名が紛れ込んで公開履歴に残る。一方で検出語リスト自体が非公開情報であるため公開 CI には置けない。すべての公開場所から持ち主の非公開の所属・活動を排除し、万一混入しても拡散前の 1 日以内に見つける。
 
-- Change nothing in the public repositories.
-- Read the terms from `docs/private-terms.txt` in the private repository with repository ID 1403864815, from the session's clone or through the GitHub MCP tools. Each line is one extended regular expression; skip blank lines and lines starting with `#`. Never copy the file or a term into a public repository, a pull request, a commit message, a skill or a public CI log. Only this thread and the message to the coordinator may name a term.
-- List the owner's non-archived, non-fork public repositories now; a fixed list goes stale the day a repository is added. Report a repository that could not be read, because a silent gap looks the same as a clean one.
-- Scan with git, which needs no other tool. In a clone made with `git clone --filter=blob:none --no-single-branch`, with the terms written one per line to `patterns` and joined with `paste -sd'|' patterns`:
-  - the tree of the default branch: `git grep -n -I -i -E -f patterns`
-  - commit messages on every branch: `git log --all -i -E --since='3 days ago' --grep="$joined"`
-  - added and removed lines on every branch: `git log --all -i -E --since='3 days ago' -G "$joined"`
-  - titles and bodies of open pull requests and of issues updated in the last 3 days, read through the GitHub MCP tools and matched against the same patterns
-- A match in the tree or in a pull request or issue is a leak to remove now. A match only in a commit from the last 3 days is a leak already in history: report it, and leave rewriting a public history to the owner's decision.
-- Tell the owning thread the repository, the file and the line, or the commit or pull request, and ask it to replace the text with a generic description. It reads the match itself, and its commit message and pull request text must not contain the term either.
-- When the owner names a new non-public term, add one line to the list in the private repository.
+## 語句リストの取得と厳守事項
+
+公開リポジトリ側には一切変更を加えない。非公開リポジトリ（リポジトリ ID `1403864815`）の `docs/private-terms.txt` をクローンまたは GitHub MCP ツールで読む（1 行 1 拡張正規表現、空行と `#` 始まりは除外。持ち主が新しい非公開語を挙げたときはこのファイルに 1 行足す）。
+
+語句ファイルや個別の語句を、公開リポジトリ・PR・コミットメッセージ・スキル・公開 CI ログへ写すことは厳禁とする（語句を書けるのはこのスレッド内とコーディネーターへの送信文だけである）。
+
+## 走査対象と検出時の振り分け
+
+持ち主の非アーカイブ・非フォーク公開リポジトリをその場で列挙して全件走査し、読めなかったリポジトリがあれば無言の抜けを防ぐため必ず報告する。`git clone --filter=blob:none --no-single-branch` で取得し、語句を 1 行ずつ書いた `patterns` と `paste -sd'|' patterns` で連結した `$joined` を使って次の 4 か所を当てる。
+
+| 走査箇所 | 確認方法 | 一致時の扱い |
+| --- | --- | --- |
+| **デフォルトブランチの作業ツリー** | `git grep -n -I -i -E -f patterns` | 直ちに削除すべき漏えいとして担当スレッドへ回す |
+| **オープン PR と直近 3 日更新の Issue** | GitHub MCP ツールでタイトル・本文を取得して照合 | 直ちに一般化すべき漏えいとして担当スレッドへ回す |
+| **全ブランチの直近 3 日のコミット文・差分** | `git log --all -i -E --since='3 days ago'` に `--grep="$joined"` と `-G "$joined"` をそれぞれ実行 | ツリーから消えていても履歴に残った漏えいとして報告し、公開履歴の書き換え可否は持ち主の判断に委ねる |
+
+担当スレッドへの依頼には「リポジトリ・ファイルと行（またはコミット・PR）」だけを伝えて一般的な表現への置き換えを頼み、担当スレッド自身のコミットメッセージや PR 本文にも該当語を書かせない。

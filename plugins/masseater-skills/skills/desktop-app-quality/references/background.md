@@ -1,120 +1,99 @@
 # 基準の背景
 
-## 17. 最近のOSの変更 (2026-08～2026-11)
+## 17. OS の直近変更 (2026-08〜2026-11)
 
-表には、ユーザーが目にする内容と、Tauriアプリに求められる機能が記載されている。
+### macOS 27 (`2026-09-14`; `10-26` に 27.2、`11-09` に 27.2.1、`11-03` に 27.3 beta 1)
 
-### macOS 27 (2026-09-14; 10-26に27.2, 11-09に27.2.1, 11-03に27.3 beta 1)
+出典：[macOS 27 リリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)、[27.2 リリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27_2-release-notes)、[Developer News](https://developer.apple.com/news/)。
 
-出典は[macOS 27のリリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)、[27.2ノート](https://developer.apple.com/documentation/macos-release-notes/macos-27_2-release-notes)、および[Developer News](https://developer.apple.com/news/)である。
-
-| 変化 | 利用者に起きること | Tauri で要ること |
+| 変化 | 利用者への影響 | Tauri で要る対応 |
 | --- | --- | --- |
-| Apple siliconのみ。Rosettaは27で終了し、Intelソフトウェアは28では動作しない。27.2以降、アップグレードしてもRosettaは削除されなくなった | Intelアプリは「macOS 28では動作しない」と表示される | arm64 かユニバーサルビルドで出す。x86専用の同梱プログラムを確認。`hostArchitecture`のない.pkgはarm64として動作する |
-| 旧開発者IDサブCAの有効期限は2027-02-01まで | 旧.pkgファイルのインストール停止 | G2証明書による再署名および再公証 |
-| 他の開発者のアプリデータはデフォルトで拒否される。XProtectはブラウザプロファイルや類似のデータを保護する。アプリはTCCデータベースを直接読み込めなくなる | インポート機能はサイレントに失敗し、ユーザーは手動でアクセス権を付与する必要がある | EPERMを検出し、ユーザーを設定へ案内する |
-| フルディスクアクセスの付与を困難にする計画を発表（日程未定） | 警告が増える形での付与フローを想定 | フルディスクアクセスに依存しない |
-| ユーザーはローカルネットワークの権限を削除し、再申請できる (27.2) | アプリの実行中に権限を取り消すことができる | 取り消し処理を行う |
-| メニューアイコンが非表示になる | アプリメニューからアイコンが消える | 27 SDK でビルドする場合は `preferredImageVisibility` を使用する |
-| オープンパネルと保存パネルはウィンドウメニューから移動できる。ジェスチャー認識機能はデフォルトで排他的に使用される | − | − |
-| launchd が quarantine 属性を持つ plist ファイルをロードしない | インストール済みの LaunchAgent が動作しない | インストール時に属性を削除する |
-| Safari 27 および WKWebView: デフォルトでスクロールアンカーが有効、同一ページ内のナビゲーションでCSPが有効、`data:` へのリダイレクトがブロック、ループバックでセキュアクッキーが許可される。これは macOS 26 および Sequoia でも同様である。 | スクロール位置が変更され、古い JavaScript が動作しなくなる | 画面を再度テストする |
-| Siri AI の App Intents（27.3 beta、開発版のみ。App Storeへの提出は2027年春に開始） | まだなし | Swift拡張機能が必要。Webレイヤーからのパスが存在しない |
-| Liquid Glassの採用が必要 | macOSでは未確認 | 未確認 |
+| Apple silicon 専用。Rosetta は 27 が最後で 28 では Intel アプリ不可（27.2 以降は更新時に Rosetta を自動削除しない） | Intel 向けアプリに「macOS 28 では動作しない」警告が出る | `arm64` またはユニバーサルでビルドし、x86 専用の同梱バイナリがないか検査する（`hostArchitecture` なしの `.pkg` は `arm64` 扱い） |
+| 旧 Developer ID Sub-CA が `2027-02-01` に失効 | 旧証明書署名の `.pkg` が導入不可になる | G2 証明書で再署名・再公証する |
+| 他開発者のアプリデータコンテナが既定拒否。XProtect がブラウザプロファイル等を保護し TCC DB の直接読取も不可 | インポートが黙って失敗する | `EPERM` を検知して設定画面へ案内する |
+| フルディスクアクセス付与手順の厳格化を発表（時期未定） | 警告が増えた付与フローになる見込み | フルディスクアクセスに依存しない |
+| ローカルネットワーク権限の削除・再設定が可能に (27.2) | 実行中に権限を取り消されうる | 実行中の権限取り消しを処理する |
+| メニューアイコンが既定で非表示 | アプリメニューからアイコンが消える | 27 SDK ビルド時は `preferredImageVisibility` を指定する |
+| 「開く」「保存」パネルを「ウィンドウ」メニューから移動可能。ジェスチャー認識が既定で排他動作 | − | − |
+| `launchd` が `quarantine` 属性付き plist を読まない | 導入済み LaunchAgent が起動しない | 導入時に `quarantine` 属性を外す |
+| Safari 27 と WKWebView（macOS 26・Sequoia も同様）でスクロールアンカリング既定有効化、同一ページ内遷移への CSP 適用、`data:` リダイレクト遮断、ループバック Secure Cookie 許可 | スクロール位置ずれや旧 JS の停止が起きる | 実画面を再テストする |
+| Siri AI 向け App Intents（27.3 beta、開発用のみ。App Store 提出は 2027 年春〜） | 未影響 | Web 層からは呼べず Swift 拡張が要る |
+| Liquid Glass 採用の要否 | 未確認 | 未確認 |
 
-### Windows 11 26H2 (2026-09-29)
+### Windows 11 26H2 (`2026-09-29`)
 
-出典：[IT Pro guide](https://techcommunity.microsoft.com/blog/windows-itpro-blog/an-it-pro%e2%80%99s-guide-to-windows-11-version-26h2/4559760)。26H1は新型Arm PC専用の別リリースであり、そのまま26H2へアップグレードすることはできない。
+出典：[IT Pro guide](https://techcommunity.microsoft.com/blog/windows-itpro-blog/an-it-pro%e2%80%99s-guide-to-windows-11-version-26h2/4559760)（26H1 は新型 Arm PC 専用別系統で 26H2 へ直接更新不可）。
 
-| 変化 | 利用者に起きること | Tauri で要ること |
+| 変化 | 利用者への影響 | Tauri で要る対応 |
 | --- | --- | --- |
-| Smart App Controlは再インストール不要で切り替え可能（2026-04以降） | 導入ユーザーが増え、署名のないソフトウェアがブロックされる | すべてのexe、DLL、サイドカーに署名する |
-| 管理者保護は一般提供され、10 月の更新で基準の既定になった | すべての昇格時に Windows Hello が要求される | ユーザーごとにインストールする |
-| Windows Update とアプリの更新を連携させるオプトイン方式 | − | − |
-| パッケージ未同梱のデスクトップアプリに対するカメラ、マイク、位置情報の権限、およびデフォルトで署名済みコードのみを許可するBaseline Security Mode（Insider でテスト中、時期未定） | ユーザーに権限の確認メッセージが表示され、署名のないアプリは「未署名」または誤った名称で表示される | アプリに署名し、パブリッシャー情報を統一する |
-| WebView2は152 から 2 週間ごとのリリースになり、Beta検証期間は約21日である（[アナウンス](https://github.com/MicrosoftEdge/WebView2Announcements/issues/137)） | 回帰現象の発生が早まる | Edge BetaおよびDevでCIを実行する。固定版は2倍の頻度で差し替える必要がある |
-| Windows 上の MCP は依然としてプレリリース段階にある。Microsoft Execution Containers が一般提供開始された ([2026-10-07](https://blogs.windows.com/windowsdeveloper/2026/10/07/microsoft-execution-containers-policy-driven-containment-for-ai-agents/)) | − | OS に MCP コネクタを公開するにはパッケージ ID（MSIX または MCPB）が必要 |
-| 2026-10-22 付 Microsoft Store ポリシー 7.20 | − | 第1章 |
+| OS 再導入なしで Smart App Control を切替可能に（`2026-04` 以降） | 有効化端末が増え未署名ソフトが遮断される | 全 `exe`・`DLL`・サイドカーに署名する |
+| 管理者保護が一般提供され 10 月更新でセキュリティベースライン既定に | 昇格のたびに Windows Hello を要求される | ユーザー単位インストールにする |
+| Windows Update 連携のアプリ更新（オプトイン） | − | − |
+| 非パッケージアプリのカメラ・マイク・位置情報権限管理と署名必須の Baseline Security Mode（Insider 検証中、時期未定） | 未署名アプリが「未署名」や誤名で警告表示される | 署名と発行元情報を揃える |
+| WebView2 が 152 から 2 週間周期になり Beta 検証期間が約 21 日に短縮（[告知](https://github.com/MicrosoftEdge/WebView2Announcements/issues/137)） | 退行が早期に表面化する | Edge Beta・Dev で CI を回す（固定版同梱は更新頻度が倍増） |
+| Windows MCP はプレリリース継続。Microsoft Execution Containers が一般提供（[2026-10-07](https://blogs.windows.com/windowsdeveloper/2026/10/07/microsoft-execution-containers-policy-driven-containment-for-ai-agents/)） | − | OS へ MCP コネクタを公開するには MSIX または MCPB のパッケージ ID が要る |
+| `2026-10-22` 施行 Microsoft Store ポリシー 7.20 | − | [`criteria`](criteria.md) の 1 章を参照 |
 
 ### Linux
 
-| 変化 | 利用者に起きること | Tauri で要ること |
+| 変化 | 利用者への影響 | Tauri で要る対応 |
 | --- | --- | --- |
-| GNOME 50 (2026-03) および Plasma 6.8 (2026-10-14) で X11 セッションが削除された。Ubuntu 26.10 (10-15) および Fedora 45 (11月上旬) はこれを出荷する | X11 のテクニックに依存するグローバルホットキー、ウィンドウ位置指定、画面キャプチャが動作しなくなる | ポータルを利用し、ウィンドウ位置を設定する API に依存しない。ウィンドウサイズと最大化状態は自分で保存する |
-| GTK 4.23 (GNOME 51) は `xdg-session-management-v1` でウィンドウを復元する | GTK4 アプリは以前の位置で開く | Tauri は GTK3 を使用しており、この恩恵を受けない |
-| GNOME Software と Ubuntu App Center はインストール前に権限を表示する | 広すぎる権限が目に見える | 権限を狭く設定する |
-| WebKitGTK 2.54 (2026-09) がコンポジターを Skia に切り替え | レンダリングの差異と視覚的なリグレッション | 2.54 でテスト。LTS ディストリビューションは遅れている |
-| Ubuntu 26.10 は Rust で書かれた coreutils を使用している | − | インストーラーおよびシェルスクリプトのテスト |
-| Flatpak 1.18.1～1.18.4 にはサンドボックス脱出の修正が含まれている | − | − |
+| GNOME 50 (`2026-03`) と Plasma 6.8 (`2026-10-14`) で X11 セッション廃止、Ubuntu 26.10 (`10-15`)・Fedora 45（11 月上旬）がそのまま出荷 | X11 前提のグローバルホットキー・位置指定・画面キャプチャが動かない | ポータルを使い位置設定 API に頼らない。サイズと最大化状態のみ自前保存する |
+| GTK 4.23 (GNOME 51) が `xdg-session-management-v1` でウィンドウ位置復元 | GTK4 アプリは前回位置に開く | Tauri は GTK3 のため対象外 |
+| GNOME Software と Ubuntu App Center が導入前に権限を表示 | 過剰な権限が可視化される | 権限を最小限に絞る |
+| WebKitGTK 2.54 (`2026-09`) がコンポジターを Skia へ切替 | 描画差や表示崩れが起きうる | 2.54 でテストする（LTS には未収録） |
+| Ubuntu 26.10 が Rust 製 coreutils を採用 | − | インストーラーとシェルスクリプトを検証する |
+| Flatpak 1.18.1〜1.18.4 でサンドボックス脱出修正 | − | − |
 
-## 18. 規格と法律
+## 18. 規格・ライセンス・法規制
 
-ユーザーにはこれらが尊重されていることしか分からないため、本章ではそれぞれが適用される条件とその内容を列挙する。
-
-| 枠組み | 中身 | 個人の無償アプリへの当てはまり |
+| 枠組み | 要点 | 個人の無償アプリへの適用 |
 | --- | --- | --- |
-| [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) | 9つの品質特性：機能適合性、性能効率、互換性、相互作用能力（旧ユーザビリティ：適切性の認識可能性、学習可能性、操作性、ユーザエラー保護、ユーザエンゲージメント、包括性、ユーザ支援、自己記述性）、信頼性（無故障性、可用性、耐故障性、回復可能性）、セキュリティ（機密性、完全性、否認防止、説明責任、真正性、耐性）、保守性、柔軟性（旧ポータビリティ：適応性、設置性、交換性、拡張性）、および安全性（2023年に追加）。使用上の品質はISO/IEC 25019に移行した。サブ特性の後半部分は二次資料（[Sonar](https://www.sonarsource.com/resources/library/iso-iec-25010-explained/)）による。 | 必須ではない。カバレッジのチェックリストとして有用 |
-| [OWASP Desktop App Security Top 10](https://owasp.org/www-project-desktop-app-security-top-10/) | 依然としてアップデートのない2021年版：インジェクション、認証とセッション、機密データの漏洩、暗号技術の悪用、認可、設定ミス、安全でない通信、コード品質の低さ、既知の脆弱性を持つコンポーネント、およびログ記録と監視の不足。[ASVS 5.0.0](https://asvs.owasp.org/) (2025-05-30) は WebView 側に適用される | 必須ではない |
-| Tauri 2の外部監査 | Radically Open Securityが2023-11から2024-08まで監査を実施し、23件の指摘事項（11件がHigh）は2.0より前に修正された（[報告](https://github.com/tauri-apps/tauri/blob/dev/audits/Radically_Open_Security-v2-report.pdf)）。Electronは20項目のチェックリストを保有している（[Electron](https://www.electronjs.org/docs/latest/tutorial/security)） | − |
-| EUサイバーレジリエンス法（CRA, 2024/2847） | 2026年9月11日以降の、積極的に悪用された脆弱性および深刻なインシデントの報告（24時間、72時間、14日間）、および2027年12月11日以降の全面適用。製造業者は、少なくとも 5 年のサポート期間を設け、各アップデートを少なくとも 10 年間提供し続けなければならない。また、SBOM、脆弱性の報告窓口、安全な更新の仕組みを用意し、CE マークを付けなければならない（[欧州委員会](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)） | 「商業活動の過程で」提供された製品にのみ適用される。収益化されていないフリーのオープンソースソフトウェアは対象外とする。有料版、サービスを通じた収益化、またはセキュリティや互換性以外の目的で個人データを必要とする場合は対象となる。寄付については情報源間で意見が分かれている |
-| 欧州アクセシビリティ法の技術標準である EN 301 549 | v4.1.1 は 2026-09-02 に公開され、そのソフトウェア条項 (11.7) は WCAG 2.2 AA を参照している。公式ジャーナルに掲載されたバージョンのみが法的効力を有し、それまでは v3.2.1 (WCAG 2.1) となる。公開は 2026 年末となる見込みである ([AccessibleEU](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en)) | 個人による非営利アプリは義務の対象外である |
-| EU AI法第50条 | 2026-08-02 から、チャットボットとエージェント、ディープフェイク、人間による審査を受けていない公共性の高い事項についての AI 生成テキストは、そのことを開示しなければならない。綴りの修正、書式の整え、翻訳、人間が確かめた文章は除かれる | 第12章 |
-| 改正個人情報保護法（令和8年法律第56号） | 2026-07-17公布、2年以内に施行。政令はまだ決まっていない（2026-10-14時点）。課徴金と、16 歳未満の子どもについての法定代理人の同意と最善の利益を考える義務を加え、顔画像データに関する規定や、統計に該当するAI開発を含む統計作成の同意の例外を追加（[個人情報保護委員会](https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/)） | クラッシュレポートやテレメトリへの適用については十分に調査されていない |
-| 電気通信事業法の外部伝送ルール（第27条の12、2023年6月16日施行） | メッセージ仲介、ソーシャルネットワーク、検索、オンライン情報サービスの4種類のサービスを対象とする。Cookieだけでなく、テレメトリおよびアナリティクスSDKも含まれる。サービスに必要な情報およびプロバイダー自身への伝送は除外される。それ以外の場合、プロバイダーは通知または公開を行うか、同意を得るか、あるいはオプトアウトを提示しなければならない（[総務省FAQ](https://www.soumu.go.jp/main_sosiki/joho_tsusin/d_syohi/gaibusoushin_kiritsu_00002.html)）。2026年のワーキンググループでは、より広範な範囲の検討が行われている | デバイス上でのみ動作するアプリは、対象外であると思われる（FAQより推察） |
-| JIS X 8341 | 2016年の第3部（WCAG 2.0相当）が現行である。WCAG 2.2の改訂版が策定中であり、新版は発表されていない。デスクトップUIを扱う第2部の現行版は確認できなかった | − |
-| AGPL-3.0 および GPL-3.0 第6条 | バイナリを配布する者は、対応するソースコードを提供しなければならない。バイナリに同梱するか、少なくとも 3 年間有効な書面で申し出るか、ダウンロードと同じ場所から提供する。第13条（ネットワーク経由の利用）はローカルアプリ ([OSI](https://opensource.org/license/agpl-v3)) には適用されない | − |
-| LGPL-3.0 第4節 | Rust はデフォルトで静的にリンクするため、LGPL クレートを含めるには再リンク可能なフォームまたは動的リンク ([OSI](https://opensource.org/license/lgpl-3-0)) が必要である。`cargo-about` は依存関係ライセンスのリストを構築し、`cargo-deny` はポリシーに照らしてそれらを検証する | 未確認（依存関係ライセンスのリストは同梱されていない） |
-| WebView2 の配布 | デフォルトの Evergreen モードは共有ランタイムを使用する。固定版は 250 MB 以上をバンドルし、自身でパッチを当てる必要がある。`WebView2Loader` はバンドルまたは静的にリンクする必要がある ([Learn](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution), 2026-10) | ○ Evergreen |
+| [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) | 9 品質特性（機能適合性・性能効率性・互換性・相互作用能力・信頼性・セキュリティ・保守性・柔軟性・2023 年追加の安全性。利用時品質は ISO/IEC 25019 へ分離。副特性の一部は [Sonar](https://www.sonarsource.com/resources/library/iso-iec-25010-explained/) 参照） | 法的義務なし（抜け漏れ点検用） |
+| [OWASP Desktop App Security Top 10](https://owasp.org/www-project-desktop-app-security-top-10/) | 2021 年版（インジェクション・認証・機密露出・暗号誤用・認可不備・設定ミス・非暗号通信・低コード品質・脆弱部品・ログ不足）。WebView 側には [ASVS 5.0.0](https://asvs.owasp.org/) (`2025-05-30`) が該当 | 法的義務なし |
+| Tauri 2 外部監査 | Radically Open Security（`2023-11`〜`2024-08`）の指摘 23 件（High 11 件）は 2.0 までに修正済み（[報告書](https://github.com/tauri-apps/tauri/blob/dev/audits/Radically_Open_Security-v2-report.pdf)、参考：[Electron 20 項目](https://www.electronjs.org/docs/latest/tutorial/security)） | − |
+| EU サイバーレジリエンス法（CRA, 2024/2847） | `2026-09-11` から悪用中脆弱性・重大インシデント報告義務（24h / 72h / 14 日）、`2027-12-11` 全面適用（最低 5 年サポート・更新 10 年提供・SBOM・脆弱性窓口・安全更新・CE マーク、[欧州委員会](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)） | 商業活動のみ対象で非収益化 FLOSS は対象外（有料版・サービス収益化・セキュリティ/互換性目的外の個人データ要求で対象化。寄付の扱いは解釈が割れている） |
+| 欧州 EN 301 549 | `2026-09-02` 公開の v4.1.1（条項 11.7）が WCAG 2.2 AA を引用。EU 官報掲載（2026 年末見込み）までは v3.2.1 (WCAG 2.1) が法的効力を持つ（[AccessibleEU](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en)） | 個人の非営利アプリは義務対象外 |
+| EU AI 法第 50 条 | `2026-08-02` 適用。チャットボット・エージェント・ディープフェイク・未確認の公益 AI 生成文に開示義務（誤字修正・整形・翻訳・人間確認済み文は除外） | [`criteria`](criteria.md) の 12 章を参照 |
+| 改正個人情報保護法（令和 8 年法律第 56 号） | `2026-07-17` 公布、2 年以内施行（政令は `2026-10-14` 時点で未定）。課徴金、16 歳未満の法定代理人同意、顔特徴データ規定、AI 開発を含む統計作成の同意例外を追加（[個人情報保護委員会](https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/)） | クラッシュレポート・テレメトリへの適用は未調査 |
+| 電気通信事業法 外部送信規律（第 27 条の 12、`2023-06-16` 施行） | メッセージ媒介・SNS・検索・オンライン情報提供の 4 類型で Cookie やテレメトリ・解析 SDK の外部送信に通知/公表・同意・オプトアウトを要求（不可欠通信と提供者自身への送信は除外、[総務省 FAQ](https://www.soumu.go.jp/main_sosiki/joho_tsusin/d_syohi/gaibusoushin_kiritsu_00002.html)。2026 年作業部会で対象拡大議論中） | 端末内完結アプリは対象外とみられる（FAQ からの推察） |
+| JIS X 8341 | 第 3 部は 2016 年版（WCAG 2.0 相当、WCAG 2.2 改訂中）。デスクトップ UI の第 2 部は現行版未確認 | − |
+| AGPL-3.0 / GPL-3.0 第 6 条 | バイナリ配布時はソース提供（同梱・3 年有効の書面申出・同一配布場所公開のいずれか）が必須。AGPL 第 13 条はローカルアプリには不適用（[OSI](https://opensource.org/license/agpl-v3)） | − |
+| LGPL-3.0 第 4 条 | Rust は既定で静的リンクのため、LGPL クレート利用時は再リンク可能形式か動的リンクが要る（[OSI](https://opensource.org/license/lgpl-3-0)）。`cargo-about` で一覧生成、`cargo-deny` で照合可能 | 依存ライセンス一覧未同梱なら未確認 |
+| WebView2 配布 | Evergreen は共有ランタイム利用。固定版は 250 MB 超同梱＋自前パッチ更新が必須。`WebView2Loader` は同梱か静的リンクが必要（[Learn](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution), `2026-10`） | Evergreen なら追加負担なし |
 
-## 19. 作り手が品質を確かめる方法
+## 19. 品質の検証手段
 
-ユーザーには見えないが、ここまでの体験を保つための手段である。
-
-| 手段 | 現状 |
+| 対象 | 使える手段と制約 |
 | --- | --- |
-| 実際のアプリでのE2Eテスト | TauriはWebdriverIOの`@wdio/tauri-service`を正式に推奨している。デフォルトの組み込みモードではWebDriverサーバーがアプリ内に配置されるため、macOSでも動作する（[Tauri](https://v2.tauri.app/develop/tests/webdriver/), 2026-06-29）。`tauri-driver`単体ではWindowsとLinuxのみに対応している。これはAppleがWKWebView用のドライバーを同梱していないためである。PlaywrightはCDP経由でWebView2に接続することで、Windowsでのみ動作する（[Playwright](https://playwright.dev/docs/webview2)） |
-| 画面のユニットテスト | `@tauri-apps/api/mocks` の `mockIPC` と `mockWindows` |
-| 視覚的な回帰 | OSによってレンダリングやフォントが異なるため、OSごとの参照画像を保持する |
-| IME | CDPの`Input.imeSetComposition`を通じて、WebView2のみがコンポジションを駆動できる。WKWebViewおよびWebKitGTKは手動でテストする必要がある |
-| アクセシビリティ | Windows は CI における自動チェックと、重大なリグレッション発生時のリリース停止を推奨している |
-| 擬似ローカライズ | qps-ploc などを用いて長文や切り捨てを確認する |
-| クラッシュやハングの追跡 | `tauri-plugin-sentry`（実験的）は、別のプロセスで受信したJavaScriptエラー、Rustのパニック、およびミニダンプを収集する。SentryのネイティブSDKにおけるハング検出はデフォルトでオフになっている。ベンチマークはモバイルのみであり、クラッシュのないセッションの中央値は99.95%である（[Luciq 2025](https://www.luciq.ai/mobile-app-stability-outlook-2025)）。デスクトップでは、セッションは起動から終了まで継続するため、数値を比較することはできない |
-| ログ | 公式ログプラグインがログをローテーションし続ける |
-| パフォーマンス | 起動時間、入力遅延、アイドル時のメモリおよびCPUを測定する。macOSではアクティビティモニタの「エネルギー」タブに、WindowsではQoSおよび効率モードに表示される |
-| リリース前のWebView | WebView2 BetaおよびDev、WebKitGTK 2.54でCIを実行 |
+| 実アプリ E2E | Tauri 公式推奨は WebdriverIO `@wdio/tauri-service`（組み込み WebDriver モードなら WKWebView 用ドライバー不在の macOS でも動作、[Tauri](https://v2.tauri.app/develop/tests/webdriver/), `2026-06-29`）。`tauri-driver` 単体は Windows / Linux 限定、Playwright CDP 接続は WebView2（Windows）限定（[Playwright](https://playwright.dev/docs/webview2)） |
+| 画面単体テスト | `@tauri-apps/api/mocks` の `mockIPC` と `mockWindows` |
+| ビジュアル退行 | フォント・描画差があるため OS 別にベースライン画像を持つ |
+| IME | CDP `Input.imeSetComposition` で自動検証できるのは WebView2 のみ。WKWebView と WebKitGTK は実機手動確認が必須 |
+| アクセシビリティ | Windows は CI 自動検査と重大退行時のリリース停止を推奨 |
+| 擬似ローカライズ | `qps-ploc` 等で長文時の見切れ・はみ出しを検出 |
+| クラッシュ・ハング | 実験段階の `tauri-plugin-sentry` で JS エラー・Rust panic・別プロセス受け取りミニダンプを収集（Sentry ネイティブ SDK のハング検出は既定オフ。モバイル中央値はクラッシュなしセッション率 99.95%［[Luciq 2025](https://www.luciq.ai/mobile-app-stability-outlook-2025)］だがデスクトップは 1 起動＝1 セッションのため単純比較不可） |
+| ログ | 公式 `log` プラグインでローテーション保存 |
+| 性能・省電力 | 起動時間・入力遅延・待機時メモリと CPU を計測（macOS はアクティビティモニタ「エネルギー」、Windows はタスクマネージャー QoS・効率モードで確認） |
+| 先行版 WebView | WebView2 Beta / Dev と WebKitGTK 2.54 で CI を回す |
 
-## 20. Tauri では埋められない穴
+## 20. Tauri 2.12.5 ではネイティブ実装が要る穴
 
-2.12.5 の時点では、OSの規約に従うには、独自のネイティブコードまたはサードパーティ製プラグインが必要となる。
+Tauri 2.12.5 単体では次の項目が未対応または不具合を抱えており、OS の作法に合わせるには自前のネイティブコードかサードパーティ製プラグインが要る（Tauri 3.0 `alpha.6`［`2026-11-06`、[移行ガイド](https://v3.tauri.app/start/migrate/from-tauri-2/)］では数百 MB 増と引き換えに CEF 同梱を選べる）。
 
-- 印刷設定、PDFエクスポートとサイレント印刷（#4917, #12284）、iframeの印刷（#13451）
-- ファイルをドラッグして実際のファイルを作成する (#2593)、およびWindowsでファイルドロップとHTML5のドラッグ＆ドロップを併用する (#15138)
-- ジャンプリストとDockメニュー (#9916, #14460, #14699)
-- Quick Look、Windowsプレビュー、Spotlight、Windows検索への登録
-- 共有シート
-- Linux上のスクリーンリーダー (WebKitGTK)
-- Waylandでのグローバルショートカット（plugins-workspace #3267）、およびLinuxでのトレイクリック
-- Waylandでのウィンドウ復元（GTK3 のまま）
-- Linuxにおける分数スケーリング (GTK3)
-- ステージドロールアウト、デルタアップデート、およびアップデート用チャネル
-- シークレットストレージ（公式キーリングプラグインなし、v3でストロングホールドが削除される）
-- プロキシのPACおよび認証
-- 管理者向けポリシー（ADMXなど）
-- 再現可能なビルド (#13612)
-- IMEの不具合（Windows #16391 および #15436、macOS #15924、Linux #11412 および wry #1724）
-- window-state プラグインのバグ (#3289, #3521, #3474, #3350)
-- NSIS の更新が途中で止まる (#16277)
-Tauri 3.0 (alpha.6, 2026-11-06) では、アプリが Chromium をバンドルした CEF ランタイムを選択できるようになる。これにより WebView 間の差異は解消されるが、バンドルサイズは数百 MB 増加する ([移行ガイド](https://v3.tauri.app/start/migrate/from-tauri-2/))。
+- **印刷・PDF**：印刷設定・PDF 書き出し・サイレント印刷（#4917, #12284）、iframe 印刷（#13451）
+- **ドラッグ＆ドロップ**：アプリ外ドラッグでの実ファイル生成（#2593）、Windows でのファイルドロップと HTML5 DnD の併用（#15138）
+- **シェル統合**：ジャンプリスト・Dock メニュー（#9916, #14460, #14699）、Quick Look・Windows プレビュー・Spotlight・Windows Search 登録、共有シート
+- **Linux / Wayland**：WebKitGTK のスクリーンリーダー対応、Wayland のグローバルショートカット（plugins-workspace #3267）・ウィンドウ位置復元（GTK3）・分数スケーリング（GTK3）、Linux トレイクリック
+- **配布・更新・管理**：段階的ロールアウト・差分更新・更新チャネル、NSIS 更新停止不具合（#16277）、再現可能ビルド（#13612）、管理者ポリシー（ADMX 等）
+- **認証・通信・状態**：秘密情報保存（公式キーリングなし、v3 で Stronghold 廃止予定）、プロキシ PAC 解釈・認証、`window-state` の不具合（#3289, #3521, #3474, #3350）
+- **IME 不具合**：Windows（#16391, #15436）、macOS（#15924）、Linux（#11412, wry #1724）
 
-## 21. 確認できなかったこと
+## 21. 未確認事項
 
-- Azure Artifact Signing で組織が所在できる国について、Microsoft の各ページで見解が分かれている。クイックスタートには日本が含まれている一方、コード署名のオプションには米国、カナダ、EU、英国のみが記載されている。いずれも、日本国内の個人は対象外であるという点で一致している。
-- 改正個人情報保護法がクラッシュレポートおよびテレメトリにどのように適用されるか。
-- 寄付金がCRA上の商業活動に該当するか否か（ガイダンスと引用された前文の記載内容が一致していない）。
-- macOSでLiquid Glassの採用が必須かどうか。
-- macOS 26にアプリ全体のテキストサイズ設定があるか、およびWKWebViewがそれに準拠しているか。
-- 日本語のスペルチェックが可能なWebViewはどれか。
-- JIS X 8341-2 の現行版。
-- オフラインでの競合に対する Notion の公式な挙動。
-- デスクトップのクラッシュ率に関する公開ベンチマーク。
-- anthropics の issue #92196 と #94205 の本文（検索の要約でしか読めていない）。
+- Azure Artifact Signing の対象国に関する Microsoft 文書間の食い違い（クイックスタートには日本があるがコード署名オプションには米・加・EU・英のみ。日本在住の個人が対象外である点は一致）
+- 改正個人情報保護法のクラッシュレポート・テレメトリへの適用範囲
+- EU CRA における寄付の商業活動該当性（ガイダンス本文と引用前文の不整合）
+- macOS での Liquid Glass 採用必須化の有無、および macOS 26 のシステム全体文字サイズ設定と WKWebView の追従有無
+- 日本語スペルチェックが動作する WebView の有無、JIS X 8341-2 の現行版、オフライン競合時の Notion 公式仕様、デスクトップアプリの公開クラッシュ率ベンチマーク
+- anthropics の issue #92196・#94205 の本文（検索要約まで確認）

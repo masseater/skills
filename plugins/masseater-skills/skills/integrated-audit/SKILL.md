@@ -1,27 +1,29 @@
 ---
 name: integrated-audit
-description: Review the project's threads, the owner's messages, red mains, the daily audit report and the recently merged pull requests as a whole on Opus, to find wrong conclusions, partial fixes, conflicts between threads and problems that happened more than once. Use when the Opus integrated audit scheduled task fires or the owner asks for an integrated audit.
+description: プロジェクトの各スレッド、持ち主の発言、赤い main、日次監査の報告、直近マージされた PR を Opus で全体として見直し、誤った結論、片手落ちの修正、スレッド間の競合、2 回以上繰り返された問題を見つける。Opus 統合監査の定期タスク発火時、または持ち主から統合監査を求められたときに使う。
 ---
 
 # integrated-audit
 
-## Why this skill exists and the state it aims for
+通常のスレッドは安価なモデルで自分の担当タスクだけを見て動くため、もっともらしい誤結論や 1 か所だけの不揃いな修正、他スレッドとの競合に気づけない。また同じ原因の問題が別スレッドで再発しても「2 度目・3 度目である」という事実は持ち主の記憶にしか残らず、再発防止を頼まれた AI も失敗した既存の対策の隣に別の仕組みを継ぎ足して複雑化させる。放置スレッドの催促やリポジトリ単体の日次検査とは別に、より強いモデルで作業全体の質と再発を俯瞰して正す状態を保つ。
 
-This skill exists because the threads run on a cheaper model and each sees only its own task. A thread can reach a wrong conclusion that sounds right, fix one place so that it now behaves differently from its siblings, or collide with another thread, and no single thread has the view to notice. A thread that hits a problem fixes that occurrence and ends, and the next thread meets the same problem fresh: that it is the second or third time exists only in the owner's memory, so the owner ends up saying the same correction again. An agent asked to prevent recurrence also tends to add a new mechanism next to the one that already failed, so mechanisms multiply while the problem stays. The idle thread check pushes stalled threads and the daily audit checks the repositories, so neither judges the quality of the work itself.
+## 実行前ガードと読む範囲
 
-The state this skill aims for is that the work done across threads is judged as one whole by a stronger model: wrong conclusions are caught, partial fixes are completed everywhere, and conflicting work is reconciled, without repeating what the idle thread check and the daily audit already cover. A problem that has happened twice does not happen a third time, and the owner does not repeat a correction. A measure that failed to hold is changed in place and is never joined by a second one.
+- **モデル切り替えと重複防止**：現在のモデルが `claude-opus-5-5` でなければ最初に `switch_model` で切り替える（Sonnet スレッド群の仕事を強いモデルで見直すための監査であるため）。次にスレッド一覧を取り、タイトルに `統合監査` を含む未解決・未完了の別スレッドが動いていれば何もせずこのスレッドを解決して終える。
+- **直近 24 時間で読む対象**：`日次監査` スレッドの最新報告、持ち主の全リポジトリでマージされた PR（`masseater.dev` を最優先）、プロジェクトチャットと全スレッドの持ち主の発言、`main` の赤に関するスレッドと PR の 4 種だけを読む（進捗報告の通読、止まったスレッドの催促、日次検査の再実行はノイズになるため行わない）。
 
-## Rules
+## 全体俯瞰と再発対策の決め方
 
-- If the current model is not claude-opus-5-5, switch to it first with `switch_model`. The owner asked for this audit to run on Opus while the threads run on Sonnet, and the review is only worth its cost on the stronger model.
-- Before anything else, list the project's threads. If another thread whose title contains `統合監査` is neither resolved nor finished, the previous run is still going: do nothing, resolve this thread and stop.
-- Read only these, for the last 24 hours: the latest report of the thread titled `日次監査`, the pull requests merged across all of the owner's repositories (masseater.dev first), the owner's messages in the project chat and in every thread, and the threads and pull requests about a red main. Do not read progress reports for their own sake; they say what a thread did, not what repeated. Pushing stalled threads and repeating the daily checks are the work of the idle thread check and the daily audit, so repeating them only adds noise.
-- Take the view from above every thread and pull request. The ideal state is the one the hub describes: its target state, its principles and the completed stack. Do not define a second one. Judge where the current state differs from it, and propose a change for each difference. Propose rebuilding the whole current state from scratch when that is the right fix, with the grounds: the threads see only their own task and keep adding to what exists, so only this view can see that the foundation itself is wrong, and patching it leaves the difference in place.
-- From those, look at the work as a whole: whether Sonnet's work fixed the root cause, was verified, and followed the rules and skills; conclusions that are wrong; a fix that makes only the fixed place behave differently from the rest; a convention check added as a repository's own test, script or workflow step, or a criterion left to judgment that a machine could decide, either of which belongs in msch by the procedure in [move-criteria-to-msch](../repo-conventions/usecases/move-criteria-to-msch.md); inconsistency, duplication or conflict between threads; and the health of main.
-- A recurrence is the same cause appearing twice or more, or a point on which the owner corrected or repeated an earlier instruction. Group by cause, not by symptom: two red mains with different error messages from the same kind of change are one recurrence. A problem that happened once is not a finding of this kind: its owning thread fixed it, and a measure for a one-off adds machinery for something that may never return.
-- For each recurrence, first look for a measure that already exists for it: a rule in a skill, a check in msch, a hook, a standing rule in the project memory. If one exists, it failed to hold, so find out why (it was not read when the work happened, it is a judgment where a check could decide, it looks at the wrong place) and change that measure. Do not add a second one beside it, because two measures for one problem drift apart.
-- When none exists, choose the first layer that works: remove the cause in the tool itself; otherwise a deterministic check inside a verify that already runs (an msch rule, a test, a hook); otherwise a rule in the skill that is read at the moment of the work, with its reason. A check cannot be skipped by a model and a rule can.
-- Do not propose a new scheduled task, routine or periodic check as a measure. When something breaks, fixing the thing is the measure; machinery built to notice the breakage costs more than it saves.
-- Write no code. Turn each thing to fix into a concrete instruction for its owning thread and send it, with what you found, to the coordinator through `message_coordinator` in Japanese under 2000 characters. For a recurrence, the instruction says that the pull request body must state the problem and where it repeated, because the simplification run later judges the measure from that. Never message another thread directly. Ask for a new thread for work that has no owner.
-- Post the same text in this thread. If nothing is wrong, one line is enough. If a source could not be read, start the text with that source and the reason, because a silent gap looks the same as a clean audit.
-- Resolve this thread when done, so the next run's guard does not see a stale run.
+個々のスレッド・PR の上から全体を俯瞰し、ハブが定める理想状態（到達状態・原則・完成形スタック）との差分を判定する（独自の理想像を別に作らない）。スレッドは目の前のタスクへ継ぎ足し続けるため、土台自体がずれているときは局所パッチではなく根拠を添えてゼロからの全面再構築を提案する。
+
+| 点検する観点 | 判定と提案の基準 |
+| --- | --- |
+| **個別作業の質と横断整合** | Sonnet の修正が根本原因を捉えて検証・規約を満たしているか、誤結論や修正箇所だけ挙動が浮く片手落ちがないか、スレッド間の矛盾・重複・競合や `main` の健全性に問題がないかを見る |
+| **機械判定への移行漏れ** | リポジトリ独自のテスト・スクリプト・ワークフローとして規約検査が足されていたり、機械判定できる基準が判断任せになっていたりすれば、[move-criteria-to-msch](../repo-conventions/usecases/move-criteria-to-msch.md) に従った `msch` 移行を依頼する |
+| **再発（2 回以上の同一原因・持ち主の再指摘）** | 症状ではなく原因で束ねる（同じ種類の変更から別エラーで `main` が 2 回赤くなれば 1 件の再発とし、1 回きりの問題は担当スレッドが直したため対象外とする）。既存の対策（スキル規則・`msch`・フック・メモリ）があれば横へ 2 つ目を足さず、効かなかった理由（未読・判断任せ・対象ずれ）を特定してその対策自体を直す。未対策なら **(1) ツール自体から原因を消す → (2) 既存 `verify` 内の決定論的検査（`msch`・テスト・フック） → (3) 作業時点で読まれるスキルへの理由つき規則追加** の順で選び、新しい定期タスクや監視ルーチンは決して提案しない |
+
+## 依頼の送付と完了処理
+
+コードは一切書かない。直すべき事項を担当スレッド向けの具体的な指示に変え、検出根拠とともに 2,000 字以内の日本語で `message_coordinator` に送る（再発案件は後の簡素化監査が判定できるよう、PR 本文に「問題と繰り返された箇所」を書くよう指示に含める。他スレッドへ直接は送らず、担当者不在の作業は新規スレッド作成を頼む）。
+
+同じ文面をこのスレッドにも投稿し（問題なしなら 1 行、読めなかった情報源があれば無言の抜けを防ぐため冒頭にその対象と理由を書く）、このスレッドを解決して終える。
