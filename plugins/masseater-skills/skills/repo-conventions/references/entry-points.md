@@ -8,12 +8,12 @@
 
 ## 規則
 
-| 規則 | 守らせる検査 |
-| --- | --- |
-| CLI は effect/cli の `Command`・`Flag`・`Argument` で宣言し、型の付いた入力を関数に渡す。`process.argv` や `Stdio` の `args` を手で読まない | `msch-lint/declared-arguments` |
-| 環境変数は Effect の `Config` で読む。`process.env` を読まない | `node/no-process-env` |
-| `bin/<name>.ts` は import と起動の呼び出しだけにし、関数とクラスは `src/` のスライスに置く | `msch-lint/wiring-only-commands` |
-| `bin/**` だけを対象に lint を緩めない。許すのは起動に要る top-level await だけ | msch のプリセット |
+| 規則                                                                                                                                                                   | 守らせる検査                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| CLI は effect/cli の `Command`・`Flag`・`Argument` で宣言し、型の付いた入力を関数に渡す。`process.argv` や `Stdio` の `args` を手で読まない                            | `msch-lint/declared-arguments`                                                                                             |
+| 環境変数は Effect の `Config` で読む。`process.env` を読まない                                                                                                         | `node/no-process-env`                                                                                                      |
+| `bin/<name>.ts` は import と起動の呼び出しだけにし、関数とクラスは `src/` のスライスに置く                                                                             | `msch-lint/wiring-only-commands`                                                                                           |
+| `bin/**` だけを対象に lint を緩めない。許すのは起動に要る top-level await だけ                                                                                         | msch のプリセット                                                                                                          |
 | `exports` のサブパス、`bin`、サブコマンド、フラグは、タスク・ワークフロー・フック・スキル・コードのどれかが使っている間だけ置く。README とテストは呼び出し元に数えない | 非公開パッケージは `msch` の `uncalled-export`・`uncalled-command`・`uncalled-flag`、公開パッケージは日次の `msch callers` |
 
 数の上限は置かない。呼び出し元のある名前は何個あってもよく、呼び出し元のない名前は 1 個でも消す。

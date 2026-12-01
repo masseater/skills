@@ -12,8 +12,6 @@ claude.ai では、Project ごとにメモリと履歴を分離しており、�
 
 ## ユースケース
 
-状況に合う手順を読むこと。
-
 - [`setup-project`](usecases/setup-project.md)。新しい Project の Instructions を部品から生成し、最初の project-overview メモを書く。
 - [`memory-tidy`](usecases/memory-tidy.md)。持ち主の決まりとその理由を落とさずに、MEMORY.md とリンク先のノートを統合・整理する。
 - [`weekly-review`](usecases/weekly-review.md)。前の週（月曜〜日曜、JST）の作業を洗い出し、watashi の週次の記録として portal の /weeks に残す。

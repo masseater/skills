@@ -12,8 +12,6 @@ argument-hint: "[運用の種類と追加の指示]"
 
 ## ユースケース
 
-状況に合う手順を読むこと。
-
 - [`push-idle-threads`](usecases/push-idle-threads.md)。未解決のまま停止しているすべてのスレッドを特定し、続行または完了させるよう促し、完了したスレッドが解決済みであることを確認する。
 - [`take-external-requests`](usecases/take-external-requests.md)。プロジェクトの外から send_to_claude でキューに積まれた持ち主の依頼を取り出し、コーディネーターへ一字一句変えずに渡す。
 - [`integrated-audit`](usecases/integrated-audit.md)。すべてのスレッド、持ち主の発言、赤い main、日次監査の報告、直近の PR を Opus で全体として見直し、誤った結論、片手落ちの修正、スレッド間の競合、2 回以上起きた問題を見つける。
