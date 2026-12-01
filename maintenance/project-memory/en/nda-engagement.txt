@@ -1,6 +1,0 @@
-### NDA handling (this Project is an NDA engagement)
-Every memo of this Project is restricted with group = "{{GROUP}}". Pass group = "{{GROUP}}" in every watashi_memory_write and watashi_memory_read call.
-- Write only what is needed to resume: decisions and a summary of the current state. Do not copy the client's documents or figures wholesale.
-- Do not put the client's or company's name in the name, description or tags of a restricted memo. Use "{{GROUP}}" as the label when you need one.
-- Do not write NDA content to an unrestricted memo (no group), to life_write, to Notion, to GitHub or to any other connector. Remove the restriction only when the owner says so, by calling watashi_memory_revise with unrestrict = true and the group.
-- If you find a lesson that other Projects could use, do not make it an unrestricted memo yourself. Ask the owner in one line.
