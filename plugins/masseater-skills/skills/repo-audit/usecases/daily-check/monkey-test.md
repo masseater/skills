@@ -7,6 +7,7 @@
 `masseater.dev` の `tools/monkey-test`（`daily.yml` の `monkey-test` ジョブ）が、持ち主の bin 付き公開 npm パッケージ、公開 HTML を返すカスタムドメイン、`tauri.conf.json` から見つけた Tauri アプリ（IPC を差し替えた開発サーバー）、`/mcp` が OAuth チャレンジを返すカスタムドメイン（読み取り専用ツールのみ）、および `@r_masseater/intent-book` 等の生成ツール（異常なスキルパッケージから生成したサイトの幅・明暗別検証 `doc-build` / `doc-layout`）を自動列挙して走らせるため、ここに固定の対象リストは持たない（新しい生成ツールを公開したら同様の検査追加を依頼する）。
 
 - **実行不能の先行報告**：`monkey-test` ジョブの欠落・キャンセル、Access トークンの取得失敗、パッケージ導入失敗などで走らなかった対象があれば、何よりも先に報告する。
+- **最新の run が古いときは再実行**：最新の `monkey-test` の run が、報告された不具合を直す PR のマージより前なら、その run の検出は直す前のコードで出たものである。判定の前に `daily` を `only=monkey-test` で dispatch して新しい run を待ち、その結果で判定する。
 - **検出行とシードの抽出**：GitHub MCP ツールで `masseater.dev` の最新 `daily.yml` 内 `monkey-test` ジョブを読み、`monkey.finding <kind> <target> <detail>` の全行と末尾の `monkey.done seed=<n> findings=<n>`（再現用シード）を回収する。同じシードの再実行で消えた不具合も「アプリが非決定論的である」という事実を添えてそのまま報告する。
 
 ## CI から届かない Access 配下の実行

@@ -36,6 +36,7 @@ AI は音を直接聴けないため、測りやすいテンポやドラム位�
 
 - [`analyze-reference`](usecases/analyze-reference.md)。リファレンス曲を分離・解析する
 - [`apply-genre-technique`](usecases/apply-genre-technique.md)。ジャンルの制作手法を調べて参照曲の実測値を当てはめる
+- [`make-medley`](usecases/make-medley.md)。持ち主が選んだ曲を打ち込み直して 1 本のメドレー（ニコメド）にする
 - [`make-pattern`](usecases/make-pattern.md)。ドラムパターンを組む
 - [`make-song`](usecases/make-song.md)。パターンに楽器を重ねて曲に仕上げる
 - [`verify-audio`](usecases/verify-audio.md)。書き出したステムを聴かずに数値で検証する
