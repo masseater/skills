@@ -29,6 +29,7 @@ masseater の全リポジトリは同じルールを共有しているため、�
 | スキルの配置と承認 | 複数リポジトリ共通は [masseater/skills](github:masseater/skills)、単一リポジトリ専用はリポジトリ内フォルダに置き、ルート `vite.config.ts` の `skills` で宣言する。pnpm の `Packages awaiting approval` はルート `pnpm-workspace.yaml` の `permissions` で `skills: true/false` を明示する（旧 `.intent/hooks` が残る環境のみ `vp exec intent` を使う。保守手順や再生成スクリプトはリポジトリの `maintenance/` に置く） |
 
 - ワークスペースはアプリ・ライブラリ・ツール・インフラに分け、全コードを `src/` 配下の FSD レイヤーに置く（[`fsd`](references/fsd.md) も読むこと）。ルートには読むツールが要求する設定以外を置かず、不要な `bin/` や `run.tasks`、原本と写しを同期するだけのタスクは消す。
+- ワークスペースはドメインで分ける。1 つのドメインの本体・プロトコル・画面は 1 つのパッケージにまとめ、サブパスで分ける（例：`media-notes` に Rust の本体と `protocol` と `ui`）。技術的な種類（ui・protocol・test など）でまとめてよいのは、どのドメインにも属さない汎用部品（Button などの UI 部品、テスト補助）だけで、`-kit` のような仕組みの名前は付けない。種類で切ると、1 つの機能を変えるたびに複数のパッケージを触り、当事者の違う約束事が 1 つにまとまるからである。ファイルの単位で同じことを決めているのが FSD の Rule 4-4 である。(owner, 2026-12-01)
 - `fallow` が見つけた類似関数は判定ファイル（verdict）で除外せず、全呼び出し元に合う 1 つの API に統合する。
 - import と再エクスポートは拡張子と `index.ts` まで明記する（`./model/build.ts`、`./ui/index.ts`、`#/features/build-site/index.ts`。素の Node ESM と `nodenext` でそのまま解決させるため）。
 - 名前の一覧（ファイル・スキル・パッケージ・サーバー・設定値）は手書きで列挙せず、ディレクトリ走査・メタデータ・実行時の問い合わせから導く。人間が読む一覧（README 等）も同じ導出で生成し、ずれを検査で落とす。
