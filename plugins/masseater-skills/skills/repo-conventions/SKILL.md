@@ -59,6 +59,8 @@ PR ごとの CI・レビュー・事前デプロイは行わず、手元で `vp 
 - [`oxlint-plugin-decision`](references/oxlint-plugin-decision.md)。`vp check` で判定ルールを使うときの決まり
 - [`ci`](references/ci.md)。GitHub Actions ワークフローの追加・変更規則
 - [`model-calls`](references/model-calls.md)。モデル呼び出しコードの規則
+- [`tooling`](references/tooling.md)。設定を足すとき、検査や CLI を作るとき、新しいパッケージやライセンスを決めるときに読む。
+- [`cloud-session`](references/cloud-session.md)。クラウドのコンテナで verify を回すとき、環境のセットアップスクリプトを触るとき、外から Claude のセッションを動かすときに読む。
 - [`vulnerabilities`](references/vulnerabilities.md)。ZAP アラートと `audit` 指摘の扱い
 - [`instrumentation`](references/instrumentation.md)。Workers トレース・テスト OTLP・CI 計測・Web Vitals の計装規則
 - [`vite-plus`](references/vite-plus.md)。`vp`の使い方、差分テスト、タスク設計、およびタスクキャッシュの境界。
@@ -77,6 +79,7 @@ PR ごとの CI・レビュー・事前デプロイは行わず、手元で `vp 
 - [`simplify-repo`](usecases/simplify-repo.md)。リポジトリ全体を検査し、不要なコード、設定、構造、およびドキュメントを削除する。
 - [`check-project`](usecases/check-project.md)。プロジェクトの設計項目が満たされているかを、本番環境・ビルド出力・コードの実物で判定する。
 - [`sweep-repeated-corrections`](usecases/sweep-repeated-corrections.md)。検査をすり抜ける全リポジトリの指摘を洗い出して直し、検査へ落とす
+- [`file-upstream-issue`](usecases/file-upstream-issue.md)。上流のリポジトリに issue を出すときに、下書きを持ち主へ渡す
 - [`land-parallel-prs`](usecases/land-parallel-prs.md)。同一リポジトリへの並列 PR を競合解消のやり直しなしに `main` へ入れる
 - [`move-workers-to-japan`](usecases/move-workers-to-japan.md)。Cloudflare Workers の実行と外部通信を日本リージョンに寄せる
 - [`move-versions-to-catalog`](usecases/move-versions-to-catalog.md)。`msch` 更新で増えた catalog 未登録依存と旧 `prepublishOnly` を同じ PR で直す

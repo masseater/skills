@@ -68,3 +68,13 @@ Cloudflare はリクエスト数・CPU 時間・読み書き行数・稼働秒�
 | Workers Logpush          | リクエスト数                                            | 月 1,000 万件（超過 0.05 ドル / 100 万件）                                                                                                                                                                                                                                                                                                                                    |
 | Workers Analytics Engine | 書き込みデータポイント数・読み取りクエリ数              | 月 1,000 万データポイント（超過 0.25 ドル / 100 万件）・月 100 万クエリ（超過 1.00 ドル / 100 万件。`2026-11-19` 時点では未課金）                                                                                                                                                                                                                                             |
 | Workers AI               | ニューロン                                              | 無料枠は UTC 日次 10,000 ニューロン、超過 0.011 ドル / 1,000 ニューロン（`2026-11-23` の 48,614 ニューロン＝0.42 ドル、`2026-11-27` の 18,794 ニューロン＝0.097 ドルは日次計算と一致した一方、`2026-11-12`〜`2026-11-17` は期間単一プール約 300,000 ニューロンのように見えたため、どちらの挙動も前提にせず Billable Usage で確かめる）。AI Gateway キャッシュヒット応答は無料 |
+
+## 請求の読み方と既知の例外
+
+- **請求期間**：請求期間は毎月 21 日に始まる（`GET /accounts/{id}/billing/spend-policies` の `current_state.billing_period_start`）。無料枠の使用率は 21 日起点で数える。日次監査が 1 日から合算して Workers の CPU を 77% と誤読したが、実際は 17% だった。そのせいで、スレッドが稼働中のアプリを止めかけた。Worker を止める提案の前に、期間の起点と、誰がそれをデプロイしているかを確かめる。（2026-11-28 時点）
+- **上限を付けられない既知の例外**：`alchemy-state-store` は CPU の約 3 分の 1 を使う。デプロイのたびに全リソースを読むためである。Alchemy の StateStore には `limits` を設定する手段がないので、上流が用意するまでそのままにする。
+- **ゲートウェイの上限の単位**：AI Gateway の `spend_limits` はドルで指定する。11 を渡すと 1 日 11 ドルになったので、上限は `DAILY_SPEND_DOLLARS = 0.11` のように単位が名前に出る定数で書く。ゲートウェイを変えたら、実際のゲートウェイを読んで `spend_limits` を確かめる。作りたてのゲートウェイは、上限に達すると 429 を返す（2026-11-28 に確認）。
+- **ニューロンは UTC 日ごと**：Workers AI のニューロンは、請求期間で 1 つのプールではなく、UTC の日ごとに 10,000 を超えた分が課金される。`requestSource` が `rest api` の呼び出しはゲートウェイを迂回しており、`aig binding` がゲートウェイ経由である。
+- **Containers**：Containers は spend policy の対象外である。無料の月 25 GiB-時間は、ホスト型 plamo-translate が起き続けて 2026-11-15 に使い切った。持ち主はそのサービスを削除すると決めた。使用量は GraphQL の `containersUsageAdaptiveGroups` と `containersMetricsAdaptiveGroups` を `applicationId` ごとに読む。
+- **Rate Limiting**：Workers の Rate Limiting バインディングは近似で、1 分間に 600 回では 429 が 1 件も出ず、24 秒間に 3,000 回で 1,852 回が 429 になった。洪水の歯止めにだけ使う。
+- **請求の読み方**：請求は MCP ポータルの Cloudflare 読み取り用トークンで GET して読む。`/subscriptions` が契約中のプラン、`/billing/history` が請求書、引数なしの `/billable-usage` が今の請求期間の日ごと・指標ごとの使用量と費用（FOCUS 形式で行数が多いので、サンドボックスで集計する）である。このトークンでは `/billable/usage` の POST は 405 になる。Worker ごとの内訳は GraphQL の `workersInvocationsAdaptive` を読む。

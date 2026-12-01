@@ -33,3 +33,5 @@ npm に公開したパッケージは、持ち主の管理外にあるリポジ�
 - このほか、`published-readme` が英語の README、`published-tests` がテスト、`published-skills` がエージェント向けスキル、`package-scope` が `@r_masseater` スコープへの限定、`pack-publint` が厳格な publint、`install-size` がインストールサイズ上限と任意ピア依存への誘導、`node-version` が `engines.node` の宣言をそれぞれ検査する。
 
 実行時にモジュールが何をするかまでは msch で判定できない。リポジトリ内のファイルを読む処理、固有の名前を持った定数、持ち主のインフラへの依存、パッケージ境界の凝集度がこれに当たり、`rust-version` の両端を試す検査もまだない。これらはレビューで見つけること。
+
+- **CLI の Node プラットフォーム**：`@effect/platform-node` は undici と redis を引き込み、約 70 MB になる。CLI では `@effect/platform-node-shared` の index から `NodeChildProcessSpawner`、`NodeFileSystem`、`NodePath`、`NodeStdio` を組んで使い、tsconfig の `allowedUnstableApis` に足す。
