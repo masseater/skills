@@ -398,7 +398,9 @@ async function main(): Promise<void> {
   state.roots = swept;
   for (const unitsOfRoot of planned.roots) {
     if (overBudget()) {
-      state.skipped.push(`not compared before the budget ended: ${namesOf(unitsOfRoot).join(" + ")}`);
+      state.skipped.push(
+        `not compared before the budget ended: ${namesOf(unitsOfRoot).join(" + ")}`,
+      );
       continue;
     }
     const result = sweepRoot(work, unitsOfRoot, clones);

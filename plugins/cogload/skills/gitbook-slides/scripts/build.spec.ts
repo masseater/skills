@@ -29,7 +29,9 @@ describe("readDeck", () => {
         "b.html": '<section><p>B</p><aside class="notes"><p>say B</p></aside></section>',
       }),
     );
-    expect(read.slides.map(({ title, group, className, notes }) => ({ title, group, className, notes }))).toEqual([
+    expect(
+      read.slides.map(({ title, group, className, notes }) => ({ title, group, className, notes })),
+    ).toEqual([
       { title: "Cover", group: null, className: "cover", notes: "" },
       { title: "Body", group: "Part", className: "", notes: "<p>say B</p>" },
     ]);
@@ -48,17 +50,28 @@ describe("readDeck", () => {
   });
 
   it("refuses an image outside the deck folder", () => {
-    const dir = deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": '<section><img src="../../../../etc/logo.png"></section>' });
+    const dir = deck({
+      "SUMMARY.md": "* [One](one.html)\n",
+      "one.html": '<section><img src="../../../../etc/logo.png"></section>',
+    });
     expect(() => readDeck(dir)).toThrow("outside the document folder");
   });
 
   it("refuses a link whose scheme can run script", () => {
-    const dir = deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": '<section><a href="javascript:alert(1)">x</a></section>' });
+    const dir = deck({
+      "SUMMARY.md": "* [One](one.html)\n",
+      "one.html": '<section><a href="javascript:alert(1)">x</a></section>',
+    });
     expect(() => readDeck(dir)).toThrow("only http, https, mailto, tel and image data links");
   });
 
   it("keeps an https link as it is", () => {
-    const read = readDeck(deck({ "SUMMARY.md": "* [One](one.html)\n", "one.html": '<section><a href="https://example.com/">x</a></section>' }));
+    const read = readDeck(
+      deck({
+        "SUMMARY.md": "* [One](one.html)\n",
+        "one.html": '<section><a href="https://example.com/">x</a></section>',
+      }),
+    );
     expect(read.slides[0]?.body).toContain('href="https://example.com/"');
   });
 
@@ -78,7 +91,16 @@ describe("render", () => {
     const html = render({
       title: "Deck",
       css: ".slide{}",
-      slides: [{ title: "A", group: "G", source: "a.html", className: "cover", body: "<h1>A</h1>", notes: "<p>n</p>" }],
+      slides: [
+        {
+          title: "A",
+          group: "G",
+          source: "a.html",
+          className: "cover",
+          body: "<h1>A</h1>",
+          notes: "<p>n</p>",
+        },
+      ],
     });
     expect(html).toContain('<section class="slide cover" id="slide-1" data-title="A"');
     expect(html).toContain('<div class="note"><p>n</p></div>');
@@ -92,8 +114,22 @@ describe("script", () => {
       title: "Deck",
       css: "",
       slides: [
-        { title: "A", group: null, source: "a.html", className: "", body: "", notes: "<p>one &amp; two</p><p>three</p>" },
-        { title: "B", group: null, source: "b.html", className: "", body: "", notes: "<p>four</p>" },
+        {
+          title: "A",
+          group: null,
+          source: "a.html",
+          className: "",
+          body: "",
+          notes: "<p>one &amp; two</p><p>three</p>",
+        },
+        {
+          title: "B",
+          group: null,
+          source: "b.html",
+          className: "",
+          body: "",
+          notes: "<p>four</p>",
+        },
       ],
     });
     expect(text).toBe("# Deck\n\n## 1. A\n\none & two\n\nthree\n\n## 2. B\n\nfour\n");

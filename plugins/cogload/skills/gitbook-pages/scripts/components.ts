@@ -7,7 +7,11 @@ type Attrs = Record<string, string | number | boolean | null | undefined>;
 const VOID = new Set(["br", "hr", "img", "meta", "link", "input"]);
 
 export function escape(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 export function raw(html: string): Html {
@@ -55,8 +59,16 @@ function Icon(name: "panel" | "chevron"): Html {
   };
   return h(
     "svg",
-    { class: `icon icon-${name}`, viewBox: "0 0 24 24", width: 18, height: 18, "aria-hidden": "true" },
-    raw(`<path d="${paths[name]}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>`),
+    {
+      class: `icon icon-${name}`,
+      viewBox: "0 0 24 24",
+      width: 18,
+      height: 18,
+      "aria-hidden": "true",
+    },
+    raw(
+      `<path d="${paths[name]}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>`,
+    ),
   );
 }
 
@@ -76,7 +88,11 @@ export function InlineContent({ nodes, ctx }: { nodes: Inline[]; ctx: Context })
           case "del":
             return h("del", null, InlineContent({ nodes: node.children, ctx })).html;
           case "link":
-            return h("a", { href: ctx.resolve(node.href) }, InlineContent({ nodes: node.children, ctx })).html;
+            return h(
+              "a",
+              { href: ctx.resolve(node.href) },
+              InlineContent({ nodes: node.children, ctx }),
+            ).html;
           case "image":
             return h("img", { src: ctx.resolve(node.src), alt: node.alt, loading: "lazy" }).html;
           case "break":
@@ -101,7 +117,8 @@ export function Callout({ kind, children }: { kind: CalloutKind; children: Child
 }
 
 export function CodeBlock({ lang, code }: { lang: string; code: string }): Html {
-  if (lang === "mermaid") return h("div", { class: "figure" }, h("pre", { class: "mermaid" }, code));
+  if (lang === "mermaid")
+    return h("div", { class: "figure" }, h("pre", { class: "mermaid" }, code));
   return h(
     "div",
     { class: "code" },
@@ -110,7 +127,13 @@ export function CodeBlock({ lang, code }: { lang: string; code: string }): Html 
   );
 }
 
-export function Table({ block, ctx }: { block: Extract<Block, { type: "table" }>; ctx: Context }): Html {
+export function Table({
+  block,
+  ctx,
+}: {
+  block: Extract<Block, { type: "table" }>;
+  ctx: Context;
+}): Html {
   const style = (index: number) => {
     const align = block.align[index];
     return align === null || align === undefined ? null : `text-align:${align}`;
@@ -121,17 +144,41 @@ export function Table({ block, ctx }: { block: Extract<Block, { type: "table" }>
     h(
       "table",
       null,
-      h("thead", null, h("tr", null, block.head.map((cell, i) => h("th", { style: style(i) }, Text({ text: cell, ctx }))))),
+      h(
+        "thead",
+        null,
+        h(
+          "tr",
+          null,
+          block.head.map((cell, i) => h("th", { style: style(i) }, Text({ text: cell, ctx }))),
+        ),
+      ),
       h(
         "tbody",
         null,
-        block.rows.map((row) => h("tr", null, block.head.map((_, i) => h("td", { style: style(i) }, Text({ text: row[i] ?? "", ctx }))))),
+        block.rows.map((row) =>
+          h(
+            "tr",
+            null,
+            block.head.map((_, i) =>
+              h("td", { style: style(i) }, Text({ text: row[i] ?? "", ctx })),
+            ),
+          ),
+        ),
       ),
     ),
   );
 }
 
-export function Blocks({ blocks, ctx, toc }: { blocks: Block[]; ctx: Context; toc?: TocEntry[] }): Html {
+export function Blocks({
+  blocks,
+  ctx,
+  toc,
+}: {
+  blocks: Block[];
+  ctx: Context;
+  toc?: TocEntry[];
+}): Html {
   return raw(
     blocks
       .map((block) => {
@@ -152,8 +199,11 @@ export function Blocks({ blocks, ctx, toc }: { blocks: Block[]; ctx: Context; to
             const start = block.ordered && block.start !== 1 ? block.start : null;
             const items = block.items.map((item) => {
               const [first, ...rest] = item;
-              const tight = first?.type === "paragraph" && rest.every((child) => child.type !== "paragraph");
-              const body = tight ? [Text({ text: first.text, ctx }), Blocks({ blocks: rest, ctx, toc })] : Blocks({ blocks: item, ctx, toc });
+              const tight =
+                first?.type === "paragraph" && rest.every((child) => child.type !== "paragraph");
+              const body = tight
+                ? [Text({ text: first.text, ctx }), Blocks({ blocks: rest, ctx, toc })]
+                : Blocks({ blocks: item, ctx, toc });
               return h("li", null, body);
             });
             return h(tag, { start }, items).html;
@@ -161,7 +211,10 @@ export function Blocks({ blocks, ctx, toc }: { blocks: Block[]; ctx: Context; to
           case "quote":
             return h("blockquote", null, Blocks({ blocks: block.children, ctx, toc })).html;
           case "callout":
-            return Callout({ kind: block.kind, children: Blocks({ blocks: block.children, ctx, toc }) }).html;
+            return Callout({
+              kind: block.kind,
+              children: Blocks({ blocks: block.children, ctx, toc }),
+            }).html;
           case "table":
             return Table({ block, ctx }).html;
           case "hr":
@@ -180,7 +233,11 @@ function NavList({ items, current }: { items: NavItem[]; current: string }): Htm
       h(
         "li",
         null,
-        h("a", { href: item.file, "aria-current": item.file === current ? "page" : null }, item.title),
+        h(
+          "a",
+          { href: item.file, "aria-current": item.file === current ? "page" : null },
+          item.title,
+        ),
         item.children.length === 0 ? null : NavList({ items: item.children, current }),
       ),
     ),
@@ -192,7 +249,12 @@ export function Sidebar({ groups, current }: { groups: NavGroup[]; current: stri
     "nav",
     { class: "sidebar", id: "sidebar", "aria-label": "ページ一覧" },
     groups.map((group) =>
-      h("section", { class: "nav-group" }, group.title === null ? null : h("h2", null, group.title), NavList({ items: group.items, current })),
+      h(
+        "section",
+        { class: "nav-group" },
+        group.title === null ? null : h("h2", null, group.title),
+        NavList({ items: group.items, current }),
+      ),
     ),
   );
 }
@@ -211,18 +273,36 @@ export function Toc({ entries, compact }: { entries: TocEntry[]; compact: boolea
   const list = h(
     "ul",
     null,
-    entries.map((entry) => h("li", { class: `toc-l${entry.level}` }, h("a", { href: `#${entry.id}` }, entry.text))),
+    entries.map((entry) =>
+      h("li", { class: `toc-l${entry.level}` }, h("a", { href: `#${entry.id}` }, entry.text)),
+    ),
   );
-  if (compact) return h("details", { class: "toc-compact" }, h("summary", null, "このページ"), list);
-  return h("nav", { class: "toc", "aria-label": "このページ" }, h("p", { class: "toc-label" }, "このページ"), list);
+  if (compact)
+    return h("details", { class: "toc-compact" }, h("summary", null, "このページ"), list);
+  return h(
+    "nav",
+    { class: "toc", "aria-label": "このページ" },
+    h("p", { class: "toc-label" }, "このページ"),
+    list,
+  );
 }
 
 export function Pager({ prev, next }: { prev: Link | null; next: Link | null }): Html {
   const card = (link: Link | null, label: string, rel: string) =>
     link === null
       ? h("span", { class: "pager-gap" })
-      : h("a", { class: `pager-${rel}`, href: link.file, rel }, h("span", { class: "pager-label" }, label), h("span", { class: "pager-title" }, link.title));
-  return h("nav", { class: "pager", "aria-label": "前後のページ" }, card(prev, "前へ", "prev"), card(next, "次へ", "next"));
+      : h(
+          "a",
+          { class: `pager-${rel}`, href: link.file, rel },
+          h("span", { class: "pager-label" }, label),
+          h("span", { class: "pager-title" }, link.title),
+        );
+  return h(
+    "nav",
+    { class: "pager", "aria-label": "前後のページ" },
+    card(prev, "前へ", "prev"),
+    card(next, "次へ", "next"),
+  );
 }
 
 export type PageProps = {
@@ -242,7 +322,8 @@ export type PageProps = {
 };
 
 export function Page(props: PageProps): Html {
-  const title = props.current === "index.html" ? props.docTitle : `${props.pageTitle} | ${props.docTitle}`;
+  const title =
+    props.current === "index.html" ? props.docTitle : `${props.pageTitle} | ${props.docTitle}`;
   const head = [
     h("title", null, title),
     h("meta", { name: "claude:viewport-fit-sides", content: "cover" }),
@@ -258,7 +339,13 @@ export function Page(props: PageProps): Html {
       { class: "topbar" },
       h(
         "button",
-        { type: "button", class: "sidebar-toggle", "aria-controls": "sidebar", "aria-expanded": "true", "aria-label": "サイドバー" },
+        {
+          type: "button",
+          class: "sidebar-toggle",
+          "aria-controls": "sidebar",
+          "aria-expanded": "true",
+          "aria-label": "サイドバー",
+        },
         Icon("panel"),
       ),
       h("a", { class: "doc-title", href: "index.html" }, props.docTitle),
@@ -290,7 +377,16 @@ export function Page(props: PageProps): Html {
       h(
         "html",
         { lang: "ja" },
-        h("head", null, h("meta", { charset: "utf-8" }), h("meta", { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }), head),
+        h(
+          "head",
+          null,
+          h("meta", { charset: "utf-8" }),
+          h("meta", {
+            name: "viewport",
+            content: "width=device-width, initial-scale=1, viewport-fit=cover",
+          }),
+          head,
+        ),
         h("body", null, content),
       ),
     )}`,

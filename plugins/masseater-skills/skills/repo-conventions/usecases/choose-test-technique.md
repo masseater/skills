@@ -15,14 +15,14 @@
 
 該当する行のリンク先も読むこと。
 
-| リスクと盲点 | 選ぶ手法 | コスト・実行場所 | 詳細 |
-| --- | --- | --- | --- |
-| 仕様の入力クラスや境界条件の抜け | ブラックボックス設計（等価分割・境界値・決定表） | 低・常時 `verify` | [`design`](../references/test-design.md) |
-| 一度も通らない分岐・ループ・エラー経路 | ホワイトボックス補完（カバレッジで未到達行を特定） | 低・常時 `verify` | [`design`](../references/test-design.md) |
-| 往復変換・冪等性・順序・不変条件・参照実装との一致 | プロパティベーステスト | 中・シード固定で `verify`（探索・日次は別シード） | [`property-based`](../references/test-property-based.md) |
-| 外部入力（CLI・HTTP・MCP・フォーム）への巨大値・壊れた形式・連打 | モンキーテスト | 低〜中・固有の誤用は `verify`、公開入口全般は日次実行 | [`monkey-test`](../references/test-monkey-test.md) |
-| テストは通るがアサーションが薄い、AI が書いたテストの妥当性 | ミューテーションテスト | 高（実行時間 × ミュータント数）・変更差分のみ手動実行（`verify` 外） | [`mutation`](../references/test-mutation.md) |
-| 再試行・割り込み・DO / Workflow / Queue をまたぐイベント順序の破綻 | モデル検査 → モデルベーステスト | 高・実装前にモデル検査し、反例とトレース再生を `verify` へ落とす | [`formal-methods`](../references/test-formal-methods.md) |
-| 金額・サイズ・権限など 1 回の誤りも許されない純粋関数 | プロパティテスト ＋ 定理証明 | 最高・チェッカーを終了コード判定で実行 | [`formal-methods`](../references/test-formal-methods.md) |
-| 構造化出力や画面・生成画像・文書の描画結果の意図しない変化 | インラインスナップショット / ビジュアルテスト | 中・常時 `verify`（共有ブラウザテストワークスペース） | [`ui-and-e2e`](../references/test-ui-and-e2e.md) |
-| 複数部品をまたぐ主要な利用者フローの断絶 | E2E テスト | 高（遅く壊れやすい）・主要フローを 1 回ずつ通すのみ | [`ui-and-e2e`](../references/test-ui-and-e2e.md) |
+| リスクと盲点                                                       | 選ぶ手法                                           | コスト・実行場所                                                     | 詳細                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| 仕様の入力クラスや境界条件の抜け                                   | ブラックボックス設計（等価分割・境界値・決定表）   | 低・常時 `verify`                                                    | [`design`](../references/test-design.md)                 |
+| 一度も通らない分岐・ループ・エラー経路                             | ホワイトボックス補完（カバレッジで未到達行を特定） | 低・常時 `verify`                                                    | [`design`](../references/test-design.md)                 |
+| 往復変換・冪等性・順序・不変条件・参照実装との一致                 | プロパティベーステスト                             | 中・シード固定で `verify`（探索・日次は別シード）                    | [`property-based`](../references/test-property-based.md) |
+| 外部入力（CLI・HTTP・MCP・フォーム）への巨大値・壊れた形式・連打   | モンキーテスト                                     | 低〜中・固有の誤用は `verify`、公開入口全般は日次実行                | [`monkey-test`](../references/test-monkey-test.md)       |
+| テストは通るがアサーションが薄い、AI が書いたテストの妥当性        | ミューテーションテスト                             | 高（実行時間 × ミュータント数）・変更差分のみ手動実行（`verify` 外） | [`mutation`](../references/test-mutation.md)             |
+| 再試行・割り込み・DO / Workflow / Queue をまたぐイベント順序の破綻 | モデル検査 → モデルベーステスト                    | 高・実装前にモデル検査し、反例とトレース再生を `verify` へ落とす     | [`formal-methods`](../references/test-formal-methods.md) |
+| 金額・サイズ・権限など 1 回の誤りも許されない純粋関数              | プロパティテスト ＋ 定理証明                       | 最高・チェッカーを終了コード判定で実行                               | [`formal-methods`](../references/test-formal-methods.md) |
+| 構造化出力や画面・生成画像・文書の描画結果の意図しない変化         | インラインスナップショット / ビジュアルテスト      | 中・常時 `verify`（共有ブラウザテストワークスペース）                | [`ui-and-e2e`](../references/test-ui-and-e2e.md)         |
+| 複数部品をまたぐ主要な利用者フローの断絶                           | E2E テスト                                         | 高（遅く壊れやすい）・主要フローを 1 回ずつ通すのみ                  | [`ui-and-e2e`](../references/test-ui-and-e2e.md)         |

@@ -14,17 +14,17 @@ Stop フックは、masseater のリポジトリで差分が残っていると�
 
 <!-- skills:generated -->
 
-| 呼び出し | 使う場面 | 本体のスキル |
-| --- | --- | --- |
-| `/masseater-skills:build-ui [作る画面・調整したい要素]` | アプリの画面を作る・直す・レビューするときに読む。 |  |
-| `/masseater-skills:masseater-style [作業の内容]` | masseater のリポジトリで作業するときの入口。 |  |
-| `/masseater-skills:measure-everything [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 何かを構築または修正する前に、どのように測定するかを決定する。 |  |
-| `/masseater-skills:music [作りたい曲やパートの内容]` | 曲やパートを作るとき、既存曲をリファレンスとして分析する（ステム分離、MIDI 化、作曲者の癖、音色）とき、作ったものが意図どおりか音を聴かずに確かめるとき、クラウドから SSH で LUNA（UA の DAW）へつなぐとき、ニコニコ動画の新着メドレーを med-db に取り込むときに使う。 |  |
-| `/masseater-skills:project-memory [Project 名、整理の指示、または週の月曜の日付 YYYY-MM-DD]` | claude.ai Project のメモリと記録を扱うときに使う。 |  |
-| `/masseater-skills:project-operations [運用の種類と追加の指示]` | claude.ai Project のスレッドと定期タスクを運用するときに使う。 |  |
-| `/masseater-skills:repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組み（スキル・検査・定期タスク・フック・ワークフロー）を監査するときに使う。 |  |
-| `/masseater-skills:repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する決まり。 |  |
-| `/masseater-skills:skill-authoring` | Agent Skills のスキル（`SKILL.md` と配下のファイル）を作る・直す・減量するときに読む。 |  |
-| `/masseater-skills:writing [書きたい文書の種類と主題]` | 人間が読む文章を書く・推敲するときと、人間に判断を仰ぐときに読む。 |  |
+| 呼び出し                                                                                        | 使う場面                                                                                                                                                                                                                                                               | 本体のスキル |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `/masseater-skills:build-ui [作る画面・調整したい要素]`                                         | アプリの画面を作る・直す・レビューするときに読む。                                                                                                                                                                                                                     |              |
+| `/masseater-skills:masseater-style [作業の内容]`                                                | masseater のリポジトリで作業するときの入口。                                                                                                                                                                                                                           |              |
+| `/masseater-skills:measure-everything [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 何かを構築または修正する前に、どのように測定するかを決定する。                                                                                                                                                                                                         |              |
+| `/masseater-skills:music [作りたい曲やパートの内容]`                                            | 曲やパートを作るとき、既存曲をリファレンスとして分析する（ステム分離、MIDI 化、作曲者の癖、音色）とき、作ったものが意図どおりか音を聴かずに確かめるとき、クラウドから SSH で LUNA（UA の DAW）へつなぐとき、ニコニコ動画の新着メドレーを med-db に取り込むときに使う。 |              |
+| `/masseater-skills:project-memory [Project 名、整理の指示、または週の月曜の日付 YYYY-MM-DD]`    | claude.ai Project のメモリと記録を扱うときに使う。                                                                                                                                                                                                                     |              |
+| `/masseater-skills:project-operations [運用の種類と追加の指示]`                                 | claude.ai Project のスレッドと定期タスクを運用するときに使う。                                                                                                                                                                                                         |              |
+| `/masseater-skills:repo-audit [チェック名。例: monkey-test]`                                    | masseater の全リポジトリと、それを支える仕組み（スキル・検査・定期タスク・フック・ワークフロー）を監査するときに使う。                                                                                                                                                 |              |
+| `/masseater-skills:repo-conventions [行う作業と対象リポジトリ]`                                 | masseater のリポジトリに共通する決まり。                                                                                                                                                                                                                               |              |
+| `/masseater-skills:skill-authoring`                                                             | Agent Skills のスキル（`SKILL.md` と配下のファイル）を作る・直す・減量するときに読む。                                                                                                                                                                                 |              |
+| `/masseater-skills:writing [書きたい文書の種類と主題]`                                          | 人間が読む文章を書く・推敲するときと、人間に判断を仰ぐときに読む。                                                                                                                                                                                                     |              |
 
 <!-- /skills:generated -->

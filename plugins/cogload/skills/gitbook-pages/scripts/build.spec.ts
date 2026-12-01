@@ -94,7 +94,10 @@ describe("build", () => {
   });
 
   it("refuses an image outside the document folder instead of publishing the file", () => {
-    const source = write({ "SUMMARY.md": "* [A](a.md)\n", "a.md": "![x](../../../../etc/hostname)\n" });
+    const source = write({
+      "SUMMARY.md": "* [A](a.md)\n",
+      "a.md": "![x](../../../../etc/hostname)\n",
+    });
     expect(() => build(source)).toThrow("outside the document folder");
   });
 
@@ -105,9 +108,11 @@ describe("build", () => {
 
   it("reads nesting from indentation", () => {
     const summary = parseSummary("# T\n\n* [A](a.md)\n  * [B](b.md)\n* [C](c.md)\n");
-    expect(summary.groups[0]?.entries.map((entry) => [entry.title, entry.children.length])).toEqual([
-      ["A", 1],
-      ["C", 0],
-    ]);
+    expect(summary.groups[0]?.entries.map((entry) => [entry.title, entry.children.length])).toEqual(
+      [
+        ["A", 1],
+        ["C", 0],
+      ],
+    );
   });
 });

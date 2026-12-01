@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decide, GATEWAY_HEADER, REASON } from "./gateway-guard.ts";
 
-const url = "https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/black-forest-labs/flux-2-klein-9b";
+const url =
+  "https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/black-forest-labs/flux-2-klein-9b";
 
 const denied = {
   hookSpecificOutput: {
@@ -27,7 +28,8 @@ describe("decide: real REST calls without cf-aig-gateway-id are denied", () => {
   });
 
   it("denies a curl whose account id is a shell variable", () => {
-    const command = 'curl -X POST "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/run/@cf/m"';
+    const command =
+      'curl -X POST "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/run/@cf/m"';
     expect(bash(command)).toEqual(denied);
   });
 
@@ -45,7 +47,12 @@ describe("decide: real REST calls without cf-aig-gateway-id are denied", () => {
 describe("decide: everything else is let through", () => {
   it("lets a call with the gateway header through", () => {
     expect(bash(`curl -H '${GATEWAY_HEADER}: default' ${url}`)).toBeUndefined();
-    expect(write("/work/run.ts", `await fetch("${url}", { headers: { "${GATEWAY_HEADER}": "default" } })`)).toBeUndefined();
+    expect(
+      write(
+        "/work/run.ts",
+        `await fetch("${url}", { headers: { "${GATEWAY_HEADER}": "default" } })`,
+      ),
+    ).toBeUndefined();
   });
 
   it("lets a search for the endpoint through", () => {

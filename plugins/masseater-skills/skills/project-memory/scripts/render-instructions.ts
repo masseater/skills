@@ -16,7 +16,8 @@ export type Setup = {
 const ASSETS = path.resolve(import.meta.dirname, "..", "assets");
 const GROUP_PATTERN = /^grp-[0-9a-f]{12}$/;
 const GROUP_BYTES = 6;
-const USAGE = "usage: render-instructions.ts --project <name> --type task|research|activity [--nda [--group grp-<12 hex>]]";
+const USAGE =
+  "usage: render-instructions.ts --project <name> --type task|research|activity [--nda [--group grp-<12 hex>]]";
 
 export function newGroup(): string {
   return `grp-${randomBytes(GROUP_BYTES).toString("hex")}`;
@@ -28,13 +29,16 @@ function asset(name: string): string {
 
 function checkedProject(project: string): string {
   if (project.trim() === "" || /["\n\r]/.test(project)) {
-    throw new Error("the project name must be the claude.ai Project name: not empty, with no double quote and no line break");
+    throw new Error(
+      "the project name must be the claude.ai Project name: not empty, with no double quote and no line break",
+    );
   }
   return project;
 }
 
 function checkedGroup(group: string): string {
-  if (!GROUP_PATTERN.test(group)) throw new Error(`the group must look like grp-<12 hex digits>, got ${group}`);
+  if (!GROUP_PATTERN.test(group))
+    throw new Error(`the group must look like grp-<12 hex digits>, got ${group}`);
   return group;
 }
 
@@ -76,7 +80,9 @@ function main(argv: string[]): void {
   if (values.project === undefined || values.type === undefined) throw new Error(USAGE);
   if (values.group !== undefined && !values.nda) throw new Error("--group needs --nda");
   const group = groupOf(values.nda, values.group);
-  process.stdout.write(renderInstructions({ project: values.project, type: typeOf(values.type), group }));
+  process.stdout.write(
+    renderInstructions({ project: values.project, type: typeOf(values.type), group }),
+  );
   if (group !== null) process.stderr.write(`group=${group}\n`);
 }
 

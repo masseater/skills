@@ -1,6 +1,6 @@
 {
   "name": "cogload",
   "private": true,
-  "type": "module",
-  "description": "人間の認知負荷を下げる"
+  "description": "人間の認知負荷を下げる",
+  "type": "module"
 }

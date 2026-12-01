@@ -44,8 +44,11 @@ export function parseChecklist(text: string): Checklist | undefined {
     .filter((line) => line !== "");
   const title = lines[0];
   if (title === undefined) return undefined;
-  const steps = lines.slice(1).map((line) => ({ mark: line.slice(0, 1), text: line.slice(1).trim() }));
-  const current = steps.find((step) => step.mark === "✱") ?? steps.find((step) => step.mark === "○");
+  const steps = lines
+    .slice(1)
+    .map((line) => ({ mark: line.slice(0, 1), text: line.slice(1).trim() }));
+  const current =
+    steps.find((step) => step.mark === "✱") ?? steps.find((step) => step.mark === "○");
   return { title, now: current?.text };
 }
 
@@ -72,8 +75,17 @@ function reportText(raw: string): string | undefined {
     const entry: unknown = JSON.parse(raw);
     const content = (entry as { message?: { content?: unknown } }).message?.content;
     if (!Array.isArray(content)) return undefined;
-    for (const part of content.reverse() as readonly { type?: string; name?: string; input?: { text?: unknown } }[]) {
-      if (part.type === "tool_use" && part.name === REPORT_TOOL && typeof part.input?.text === "string") return part.input.text;
+    for (const part of content.reverse() as readonly {
+      type?: string;
+      name?: string;
+      input?: { text?: unknown };
+    }[]) {
+      if (
+        part.type === "tool_use" &&
+        part.name === REPORT_TOOL &&
+        typeof part.input?.text === "string"
+      )
+        return part.input.text;
     }
   } catch {
     return undefined;
@@ -87,7 +99,9 @@ function newTaskId(graph: Graph, threadId: string): string {
 }
 
 function defaultGoal(graph: Graph): string {
-  return graph.goals.some((goal) => goal.id === DEFAULT_GOAL) ? DEFAULT_GOAL : (graph.goals[0]?.id ?? DEFAULT_GOAL);
+  return graph.goals.some((goal) => goal.id === DEFAULT_GOAL)
+    ? DEFAULT_GOAL
+    : (graph.goals[0]?.id ?? DEFAULT_GOAL);
 }
 
 function withTask(graph: Graph, taskId: string, change: (task: GraphTask) => GraphTask): Graph {
@@ -100,10 +114,15 @@ function drop<T extends object, K extends keyof T>(value: T, ...keys: readonly K
   return copy;
 }
 
-export function applyChecklist(graph: Graph, input: { threadId: string; checklist: Checklist; at: string }): Graph {
+export function applyChecklist(
+  graph: Graph,
+  input: { threadId: string; checklist: Checklist; at: string },
+): Graph {
   const { threadId, checklist, at } = input;
   const stamped = { ...graph, generatedAt: at };
-  const task = graph.tasks.find((candidate) => candidate.threads.some((thread) => thread.id === threadId));
+  const task = graph.tasks.find((candidate) =>
+    candidate.threads.some((thread) => thread.id === threadId),
+  );
   if (task === undefined) {
     const created: GraphTask = {
       id: newTaskId(graph, threadId),
@@ -120,7 +139,9 @@ export function applyChecklist(graph: Graph, input: { threadId: string; checklis
   }
   if (task.status === "sched") return stamped;
   return withTask(stamped, task.id, (current) => {
-    const threads = current.threads.map((thread) => (thread.id === threadId ? drop(thread, "resolvedAt") : thread));
+    const threads = current.threads.map((thread) =>
+      thread.id === threadId ? drop(thread, "resolvedAt") : thread,
+    );
     const reopened = ["done", "todo", "stall"].includes(current.status);
     const status = reopened ? "run" : current.status;
     const single = threads.length === 1 && status === "run" && checklist.now !== undefined;
@@ -138,18 +159,34 @@ export function applyChecklist(graph: Graph, input: { threadId: string; checklis
 }
 
 export function isResolved(graph: Graph, threadId: string): boolean {
-  const task = graph.tasks.find((candidate) => candidate.threads.some((thread) => thread.id === threadId));
+  const task = graph.tasks.find((candidate) =>
+    candidate.threads.some((thread) => thread.id === threadId),
+  );
   return task?.threads.find((thread) => thread.id === threadId)?.resolvedAt !== undefined;
 }
 
-export function applyResolved(graph: Graph, input: { threadId: string; result: string; at: string }): Graph | undefined {
+export function applyResolved(
+  graph: Graph,
+  input: { threadId: string; result: string; at: string },
+): Graph | undefined {
   const { threadId, result, at } = input;
-  const task = graph.tasks.find((candidate) => candidate.threads.some((thread) => thread.id === threadId));
-  if (task === undefined || task.status === "sched" || isResolved(graph, threadId)) return undefined;
+  const task = graph.tasks.find((candidate) =>
+    candidate.threads.some((thread) => thread.id === threadId),
+  );
+  if (task === undefined || task.status === "sched" || isResolved(graph, threadId))
+    return undefined;
   return withTask({ ...graph, generatedAt: at }, task.id, (current) => {
-    const threads = current.threads.map((thread) => (thread.id === threadId ? { ...thread, resolvedAt: at } : thread));
+    const threads = current.threads.map((thread) =>
+      thread.id === threadId ? { ...thread, resolvedAt: at } : thread,
+    );
     const finished = threads.every((thread) => thread.resolvedAt !== undefined);
     if (!finished || current.status === "done") return { ...current, threads };
-    return { ...drop(current, "now", "ask", "since"), threads, status: "done", result, updatedAt: at };
+    return {
+      ...drop(current, "now", "ask", "since"),
+      threads,
+      status: "done",
+      result,
+      updatedAt: at,
+    };
   });
 }

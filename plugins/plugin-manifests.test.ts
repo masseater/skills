@@ -1,5 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, type Dirent } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  type Dirent,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -15,11 +24,17 @@ const root = path.resolve(import.meta.dirname, "..");
 const marketplace: Marketplace = JSON.parse(
   readFileSync(path.join(root, ".claude-plugin/marketplace.json"), "utf8"),
 );
-const localPlugins = marketplace.plugins.filter((p): p is LocalEntry => typeof p.source === "string");
-const tracked = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
-  cwd: root,
-  encoding: "utf8",
-})
+const localPlugins = marketplace.plugins.filter(
+  (p): p is LocalEntry => typeof p.source === "string",
+);
+const tracked = execFileSync(
+  "git",
+  ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+  {
+    cwd: root,
+    encoding: "utf8",
+  },
+)
   .split("\0")
   .filter((f) => f !== "" && existsSync(path.join(root, f)));
 
@@ -62,7 +77,8 @@ describe("marketplace", () => {
     );
     const unexpected = warnings.filter(
       (warning) =>
-        !warning.startsWith("description: No marketplace description") && !warning.includes("No version specified"),
+        !warning.startsWith("description: No marketplace description") &&
+        !warning.includes("No version specified"),
     );
     expect(unexpected, result.output).toEqual([]);
   });
@@ -80,7 +96,13 @@ describe("marketplace", () => {
     });
 
     it("installs from the marketplace", () => {
-      const result = claude(["plugin", "install", `${name}@${marketplace.name}`, "--scope", "user"]);
+      const result = claude([
+        "plugin",
+        "install",
+        `${name}@${marketplace.name}`,
+        "--scope",
+        "user",
+      ]);
       expect(result.status, result.output).toBe(0);
     });
   });
@@ -89,12 +111,22 @@ describe("marketplace", () => {
 describe.each(localPlugins)("$name contents", ({ name, source }) => {
   it("loads every skill and every agent in the plugin", () => {
     const pluginRoot = path.join(root, source);
-    const installed = claude(["plugin", "install", `${name}@${marketplace.name}`, "--scope", "user"]);
+    const installed = claude([
+      "plugin",
+      "install",
+      `${name}@${marketplace.name}`,
+      "--scope",
+      "user",
+    ]);
     expect(installed.status, installed.output).toBe(0);
     const details = claude(["plugin", "details", `${name}@${marketplace.name}`]);
     expect(details.status, details.output).toBe(0);
 
-    const namesIn = (directory: string, isEntry: (entry: Dirent) => boolean, strip: (entry: string) => string) => {
+    const namesIn = (
+      directory: string,
+      isEntry: (entry: Dirent) => boolean,
+      strip: (entry: string) => string,
+    ) => {
       const dir = path.join(pluginRoot, directory);
       return (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : [])
         .filter(isEntry)
@@ -103,12 +135,22 @@ describe.each(localPlugins)("$name contents", ({ name, source }) => {
     const skills = [
       ...namesIn(
         "skills",
-        (entry) => entry.isDirectory() && existsSync(path.join(pluginRoot, "skills", entry.name, "SKILL.md")),
+        (entry) =>
+          entry.isDirectory() &&
+          existsSync(path.join(pluginRoot, "skills", entry.name, "SKILL.md")),
         (entry) => entry,
       ),
-      ...namesIn("commands", (entry) => entry.name.endsWith(".md"), (entry) => entry.slice(0, -".md".length)),
+      ...namesIn(
+        "commands",
+        (entry) => entry.name.endsWith(".md"),
+        (entry) => entry.slice(0, -".md".length),
+      ),
     ].sort();
-    const agents = namesIn("agents", (entry) => entry.name.endsWith(".md"), (entry) => entry.slice(0, -".md".length)).sort();
+    const agents = namesIn(
+      "agents",
+      (entry) => entry.name.endsWith(".md"),
+      (entry) => entry.slice(0, -".md".length),
+    ).sort();
 
     expect(listed(details.output, "Skills"), details.output).toEqual(skills);
     expect(listed(details.output, "Agents"), details.output).toEqual(agents);

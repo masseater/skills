@@ -9,9 +9,11 @@ Linux x64 と macOS arm64 ではセッション開始フックが固定バージ
 ## スキル
 
 <!-- skills:generated -->
-| 呼び出し | 使う場面 | 本体のスキル |
-| --- | --- | --- |
-| `/plamo-ja:display-mode [on\|off\|reset\|status]` | 日本語表示モードを切り替える。 |  |
-| `/plamo-ja:do-display [on\|off\|reset\|status]` | 日本語表示モードを切り替える。 | `plamo-ja:display-mode` |
-| `/plamo-ja:translate <input.md> [--out <output.md>]` | 英語で書いた文書をローカルの PLaMo 3 Translate で日本語に訳す。 |  |
+
+| 呼び出し                                             | 使う場面                                                        | 本体のスキル            |
+| ---------------------------------------------------- | --------------------------------------------------------------- | ----------------------- |
+| `/plamo-ja:display-mode [on\|off\|reset\|status]`    | 日本語表示モードを切り替える。                                  |                         |
+| `/plamo-ja:do-display [on\|off\|reset\|status]`      | 日本語表示モードを切り替える。                                  | `plamo-ja:display-mode` |
+| `/plamo-ja:translate <input.md> [--out <output.md>]` | 英語で書いた文書をローカルの PLaMo 3 Translate で日本語に訳す。 |                         |
+
 <!-- /skills:generated -->

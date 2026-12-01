@@ -11,7 +11,7 @@
 ```tsx
 import { DirectEdit } from "made-refine";
 
-<DirectEdit />
+<DirectEdit />;
 ```
 
 ## アーティファクトでの公開

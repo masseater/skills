@@ -2,16 +2,16 @@
 
 2026-11-28 時点の調査結果である。分離・MIDI 化・音色埋め込みのモデルは月単位で入れ替わるため、使う前に新しいモデルが出ていないか調べ、出ていれば [`analyze-reference`](../usecases/analyze-reference.md) の校正手順で比較してから切り替える。
 
-| 工程 | 使うもの | ライセンス | 動かす場所 |
-| --- | --- | --- | --- |
-| 分離（4 ステム） | BS-RoFormer の ONNX（[`silverdaw/bs-roformer-rhythm-onnx`](https://huggingface.co/silverdaw/bs-roformer-rhythm-onnx)、重みは ZFTurbo の MUSDB18-HQ の 4 ステム） | エクスポートは MIT、重みは学習元の条件を確認 | onnxruntime-node。STFT はグラフ外のため自前で掛ける |
-| 分離（ドラム） | htdemucs の ONNX（[`separate-drums`](separate-drums.md)） | MIT | onnxruntime-node |
-| 分離（ギター、ピアノ） | [demucs](https://github.com/facebookresearch/demucs) の `htdemucs_6s` を other に適用 | MIT | PC の Python |
-| MIDI 化 | [MuScriptor](https://arxiv.org/abs/2607.08168)（Kyutai と Mirelo、2026-07） | コードは MIT、重みは CC-BY-NC 4.0 | PC の Python（PyPI にはないため GitHub から導入） |
-| ダウンビート | Beat This! の ONNX（[`musetric/beat-this-onnx`](https://huggingface.co/musetric/beat-this-onnx)） | MIT | onnxruntime-node。メルスペクトログラムはグラフ外のため自前で作る |
-| 歌の音高 | RMVPE の ONNX（[`Scicom-intl/rmvpe-onnx`](https://huggingface.co/Scicom-intl/rmvpe-onnx)） | MIT | onnxruntime-node |
-| 歌の音符の区切り | GAME の ONNX（[`aaatmy/game-large-onnx`](https://huggingface.co/aaatmy/game-large-onnx)） | CC BY-NC-SA 4.0 | onnxruntime-node |
-| 音色の埋め込み | [LAION-CLAP](https://huggingface.co/lukewys/laion_clap) の `music_audioset_epoch_15_esc_90.14.pt` | CC0 1.0 | PC の Python（`laion-clap`） |
+| 工程                   | 使うもの                                                                                                                                                         | ライセンス                                   | 動かす場所                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
+| 分離（4 ステム）       | BS-RoFormer の ONNX（[`silverdaw/bs-roformer-rhythm-onnx`](https://huggingface.co/silverdaw/bs-roformer-rhythm-onnx)、重みは ZFTurbo の MUSDB18-HQ の 4 ステム） | エクスポートは MIT、重みは学習元の条件を確認 | onnxruntime-node。STFT はグラフ外のため自前で掛ける              |
+| 分離（ドラム）         | htdemucs の ONNX（[`separate-drums`](separate-drums.md)）                                                                                                        | MIT                                          | onnxruntime-node                                                 |
+| 分離（ギター、ピアノ） | [demucs](https://github.com/facebookresearch/demucs) の `htdemucs_6s` を other に適用                                                                            | MIT                                          | PC の Python                                                     |
+| MIDI 化                | [MuScriptor](https://arxiv.org/abs/2607.08168)（Kyutai と Mirelo、2026-07）                                                                                      | コードは MIT、重みは CC-BY-NC 4.0            | PC の Python（PyPI にはないため GitHub から導入）                |
+| ダウンビート           | Beat This! の ONNX（[`musetric/beat-this-onnx`](https://huggingface.co/musetric/beat-this-onnx)）                                                                | MIT                                          | onnxruntime-node。メルスペクトログラムはグラフ外のため自前で作る |
+| 歌の音高               | RMVPE の ONNX（[`Scicom-intl/rmvpe-onnx`](https://huggingface.co/Scicom-intl/rmvpe-onnx)）                                                                       | MIT                                          | onnxruntime-node                                                 |
+| 歌の音符の区切り       | GAME の ONNX（[`aaatmy/game-large-onnx`](https://huggingface.co/aaatmy/game-large-onnx)）                                                                        | CC BY-NC-SA 4.0                              | onnxruntime-node                                                 |
+| 音色の埋め込み         | [LAION-CLAP](https://huggingface.co/lukewys/laion_clap) の `music_audioset_epoch_15_esc_90.14.pt`                                                                | CC0 1.0                                      | PC の Python（`laion-clap`）                                     |
 
 - MuScriptor と GAME の重みは非商用限定のためリファレンス分析にのみ使い、商用公開する曲そのものの制作工程（自分の演奏録音を MIDI 化して曲に入れるなど）には使わないこと。
 - MuScriptor のモデルサイズは PC の GPU 有無で決める。`nvidia-smi` で GPU が見つかれば large（約 1.3B）、見つからなければ CPU で medium（約 300M）を選ぶ。
