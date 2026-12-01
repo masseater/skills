@@ -1,26 +1,25 @@
 ---
 name: similar-code
-description: Find similar functions in all masseater repositories, inside one repository and across repositories, with fallow similar-code, and return each pair as a consolidation request. Use when running the similar code check of the daily audit or when the owner asks whether code is duplicated.
+description: fallow similar-code を使って masseater の全リポジトリからリポジトリ内・リポジトリ横断の類似関数を見つけ、共通化の依頼として返す。日次監査の類似コード検査や、持ち主からコード重複の有無を聞かれたときに使う。
 ---
 
 # similar-code
 
-## Why this skill exists and the state it aims for
+完全一致のコピーは `verify` で弾けるが、少しずつ違う類似関数は機械ゲートでは拒否できず、判定ファイル（verdict）で「意図的」と印を付ければ欠けた抽象化が隠蔽される。またリポジトリごとのゲートは自分のリポジトリしか見ないため、リポジトリ分割の境界を誤って同じ処理が両側に生まれても誰にも見えないうえ、`fallow similar-code` は 1 回の実行あたり 1 ルート・約 1,400 関数で打ち切られるため単純実行では大半が未比較のまま終わる。
 
-This skill exists because copied code is rejected by verify, but similar code cannot be: two functions may look alike without being identical, so no gate can reject them. Similar code means an abstraction is missing, and a verdict file that calls a pair intentional hides the missing abstraction. The gate of a repository also sees only that repository: when code lives in several repositories, the same missing abstraction can sit in two of them and nothing reports it, so a split drawn in the wrong place stays unnoticed until the copies have drifted apart. `fallow similar-code` analyzes one root per run and caps a run at about 1,400 functions, so one run over everything covers only a fraction of the code without saying so, and a run per repository cannot compare repositories.
+同一リポジトリ内・複数リポジトリ間のすべての類似関数ペアが 1 つの共通抽象化へ統合されるか統合依頼が出されており、途中終了した走査が決して「問題なし」と誤報告されず、どこにも判定ファイルが残っていない状態を保つ。
 
-The state this skill aims for is that every pair of similar functions, in one repository or in different ones, is either merged into one abstraction or has a request to merge it, that a run which did not finish is reported as unfinished and never as clean, and that no verdict file exists anywhere.
+## 走査と統合依頼の規則
 
-## Rules
+このスキル自身はコードを書き換えず、統合依頼を作って返す（日次監査が担当スレッドへの振り分けと報告を行う）。各リポジトリ側に個別の類似コード検査ステップや `fallow-similar-code` 依存は持たせない。
 
-- Check out every repository as a real directory under one parent, at the latest `main`. Symlinked repositories are silently skipped by fallow, so a link gives an empty result that looks clean. List the repositories the way the daily check does: the owner's non-archived, non-fork repositories that point at the repo conventions, private ones included.
-- Run `usecases/sweep.md`. It shards the run until every part is compared in full, because a part that hit a limit would hide pairs.
-- When the result says `complete: false`, or `finished: false` because the run was killed, start the report with the unfinished parts (`failedPhases`, `unresolved`, `skipped`) and say that the rest is not a clean result. Never report a partial run as clean.
-- Every pair belongs here, whether both sides are in one repository or in two. Repositories are not swept one at a time, so no repository needs its own similar-code step or `fallow-similar-code` dependency for this.
-- For each pair, read both functions, name the missing abstraction, and say where it belongs and what API fits both callers. A pair at similarity 1 is a copy: one side is deleted and imports the other. Do not propose a verdict and do not call a similarity intentional. List every `similar-code-verdicts.json` found in a repository as a file to delete once its pairs are merged, and end each instruction with a rerun that no longer lists the pair. If where the abstraction belongs is unclear, report the pair to the coordinator with the facts and draw no conclusion.
-- Change nothing. Return the pairs as concrete consolidation requests for the owner; the daily audit routes them to the owning threads and writes the report.
-- Public output (a public repository, a pull request on one, a commit message, a public CI log) refers to a private repository by its repository ID and never by name, and the run never happens in public CI, because its logs and artifacts would expose private code. A report to the coordinator may use names.
+- **チェックアウト条件**：持ち主の非アーカイブ・非フォーク全リポジトリ（共通規約スキルを指すもの、非公開を含む）を、単一の親ディレクトリ直下に最新 `main` の実体ディレクトリとして並べる（シンボリックリンクは `fallow` が黙って飛ばし、空の結果が正常に見えるため厳禁）。
+- **分割走査と未完時の明示**：[`sweep`](usecases/sweep.md) を実行して上限に当たらない粒度まで分割比較する。結果が `complete: false` または強制終了による `finished: false` のときは、未完箇所（`failedPhases`・`unresolved`・`skipped`）を報告冒頭に明記し、残りを決して「問題なし」と報告しない。
+- **ペアごとの統合案作成**：同一リポジトリ内・リポジトリ横断を問わず全ペアの双方の関数を読み、欠けている抽象化の名前・置き場所・両呼び出し元に合う API を具体化する（類似度 1 の完全コピーは片方を消してもう片方を import する）。「意図的な重複」や判定ファイルの追加は一切提案せず、既存の `similar-code-verdicts.json` が見つかれば全ペア統合後に削除対象として挙げ、再走査でペアが消える確認まで依頼に含める。置き場所が判断できないペアは結論を出さず事実だけをコーディネーターへ送る。
+- **非公開リポジトリ名の保護**：非公開コードの露出を防ぐため公開 CI 上では決して実行せず、公開リポジトリ・PR・コミット・公開ログでは非公開リポジトリを名前でなくリポジトリ ID で指す（コーディネーターへの報告のみ名前を使ってよい）。
 
 ## ユースケース
 
-- [`sweep`](usecases/sweep.md). Run fallow similar-code over every checked-out repository and return the pairs.
+選んだ手順も読むこと。
+
+- [`sweep`](usecases/sweep.md)。チェックアウト済みの全リポジトリに `fallow similar-code` を走らせて類似ペアを取得する

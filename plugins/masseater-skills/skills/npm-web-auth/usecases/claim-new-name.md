@@ -1,8 +1,8 @@
-# 新しい名前を確保する
+# 未公開のパッケージ名を仮版で確保する
 
-新しい名前は、パッケージが存在するまで Trusted Publisher を登録できず、OIDC で最初の版も出せない。そこで 0.0.0 の仮の版を手元から出して名前を押さえ、そのあと [`register-trusted-publisher`](register-trusted-publisher.md) で登録する。
+未公開名はレジストリ上にパッケージが存在するまで Trusted Publisher を登録できず OIDC 初回公開も通らないため、先に `0.0.0` の仮版を出して名前を確保する。
 
-1. 名前の数を数え、承認が名前ごとに 1 件であると持ち主に伝える。ログインしていなければ [`log-in`](log-in.md) を行う。
-2. `node scripts/npm-web.ts claim <package-dir>...` を `run_in_background` で動かす。全ディレクトリを 1 回のコマンドに渡す。引数は `package.json` を持つディレクトリで、仮の版には `name`、`license`、`repository`、`homepage`、`bugs` だけが入る。
-3. 全名前の `APPROVAL <url> <対象>` の行が続けて出て、最後に `APPROVALS <件数>` が出る。その全行を 1 通のメッセージですぐ持ち主に渡す。承認された順に `DONE claim <名前>` が出る。全部公開されてから、レジストリに見えるようになった名前に `VISIBLE` が出る。見えるまで 1 分ほどかかる。
-4. 全部 `VISIBLE` になってから、Trusted Publisher を登録する。
+1. 確保する件数（＝必要な承認回数）を持ち主に伝え、未ログインなら [`log-in`](log-in.md) を先に済ませる。
+2. 全パッケージのディレクトリを 1 回で渡し、`node scripts/npm-web.ts claim <package-dir>...` を `run_in_background` で起動する（`name`・`license`・`repository`・`homepage`・`bugs` のみを含む仮版が作られる）。
+3. `APPROVALS <件数>` が出たら全 `APPROVAL <url> <対象>` 行を 1 通で渡し、全件が `DONE` を経て `VISIBLE`（反映まで約 1 分）になるのを待つ。
+4. 全件の `VISIBLE` を確認してから [`register-trusted-publisher`](register-trusted-publisher.md) へ進む。

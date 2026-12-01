@@ -1,5 +1,5 @@
 # oxlint-plugin-decision
 
-- `decision-rules.ts` に `defineDecisionRule` で記述したリントルールを文章で書き、`vite.config.ts` で有効化する。回答は `node_modules/.cache/oxlint-plugin-decision` にキャッシュされる。
-- ユーザーの指示なしに、ルールが使用するモデルを変更しない。
-- 確実に判定できるもののみを違反として報告する。ミスは受理し、それを検知するために閾値を下げない。
+- 文章で書く lint ルールは `decision-rules.ts` に `defineDecisionRule` で定義し、`vite.config.ts` で有効にする。判定結果は `node_modules/.cache/oxlint-plugin-decision` にキャッシュされる。
+- 持ち主の指示なしに、ルールが使うモデルを変えないこと。
+- 確信を持てるものだけを違反として報告する。取りこぼしは許容し、拾うために閾値を下げないこと。

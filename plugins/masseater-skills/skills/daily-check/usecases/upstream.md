@@ -1,25 +1,21 @@
-# upstream
+# 上流逸脱の撤退条件と再実装元リリースを判定する
 
-An upstream deviation (an override, a patch, a package extension, a Cargo patch) is temporary by definition, and the day it stops being needed no one is looking: the patch stays, drifts from upstream, and breaks a later upgrade. A reimplementation is made from one version of its upstream, and the upstream keeps moving: it gains features and fixes, and one day it may cover what the reimplementation was made for. The thread that touches either sees only its own task, so no one reads the upstream's changes. When an exit condition is met, one thread must remove the deviation; when an upstream releases, the release must be read once and decided.
+一時的な上流逸脱（override・パッチ・`packageExtensions`・Cargo パッチ）は不要になった瞬間に誰も見ておらず放置され、自前の再実装も元にした上流が進化して再実装理由自体を満たすようになっても個別スレッドは気づかない。撤退条件を満たした逸脱は撤去し、再実装元の上流に新リリースが出たらこの監査の場で 1 度だけ読んで方針を決める。
 
-- Read the latest run of `daily.yml` in masseater.dev and ecosystems and its root `daily` job through the GitHub MCP tools. The job runs `msch-exits` and `msch-upstream` where npm, crates.io and GitHub lookups work; cloud sessions get 403 from the GitHub API directly.
-- The job passes even when an exit condition is met or an upstream released, so that the failure wake of `daily.yml` stays for broken jobs and this audit is the only path for both. Read the log of the job, not its result.
+GitHub MCP ツールで `masseater.dev` と `ecosystems` の最新 `daily.yml` 内ルート `daily` ジョブの**ログ**を読む（クラウドセッションから GitHub API を直接叩くと 403 になるため `msch-exits` と `msch-upstream` は CI 側で走っており、`daily.yml` の失敗通知をジョブ破損専用に残すため該当があってもジョブ自体は成功終了する。どちらの節でも `could not be checked` の行があれば独立した検出事項として報告する）。
 
-## Exit conditions
+## 撤退条件を満たした逸脱（`msch-exits`）
 
-- Collect each line of the form `<file>:<line> <section> <key>: the exit condition ... is met`.
-- For every met entry, name one owner for a single pull request that removes the entry and its patch file and passes verify. If verify still needs the deviation, the pull request replaces the condition with the next event.
+`<file>:<line> <section> <key>: the exit condition ... is met` の全行を拾い、満たされた項目ごとに「設定行とパッチファイルを消して `verify` を通す 1 本の PR（まだ逸脱が必要で `verify` が落ちるなら撤退条件を次の事象へ更新）」の担当スレッドを 1 つ指定する。
 
-## Upstream releases
+## 再実装元の上流リリース（`msch-upstream`）
 
-- Collect each line of the form `<file>:<line> upstream <source> after <version>: ...`. Each is one decision, made now, by this run. The workspace's `AGENTS.md` and README say what it follows and what it deliberately leaves out; read them first.
-- Read what changed between `reviewed` and the latest release from the release notes, the changelog and the diff. Do not decide from memory of the upstream.
-- Judge each change against why the workspace exists:
-  - `adopted` when the change belongs to what the workspace follows. The implementing thread ports it and re-records the fixtures.
-  - `skipped` when the change is outside what the workspace follows or contradicts a decision the owner made, such as a rule the workspace leaves out on purpose. Say which.
-  - `changed` when the upstream now does what the reimplementation was made for, or the reason it was made has ended. The way of following changes, for example replacing the reimplementation with the upstream or owning a copy.
-- A `changed` verdict that replaces or removes the reimplementation is implemented like the others, with the facts that support it in the reason. No verdict waits for the owner's go.
-- Send each decision to the coordinator through `message_coordinator`, with the workspace, the versions read, the verdict and a one-line reason. The implementing thread writes `reviewed` (the latest version read, never above it), `verdict` and `reason` into the `upstream` record of the workspace's `package.json`, bumps the version, and ports an adopted change in the same pull request.
-- Add no recurring check for this.
+`<file>:<line> upstream <source> after <version>: ...` の全行を拾い、まず対象ワークスペースの `AGENTS.md` と `README.md`（追従範囲と意図的に省いている機能）を読んだうえで、記憶に頼らず `reviewed` から最新リリースまでのリリースノート・changelog・diff を読んで次の 3 区分からその場で判定する（どの判定も持ち主の事前許可は待たず、新たな定期確認も足さない）。
 
-A line that says `could not be checked` is a finding of its own, in either section.
+| 判定（`verdict`） | 選ぶ条件 | 実装スレッドが行う処理 |
+| --- | --- | --- |
+| **`adopted`** | ワークスペースが追従する範囲の変更である | 変更を移植してフィクスチャを取り直し、同じ PR で `package.json` の `upstream`（`reviewed` は実際に読んだ最新版以下・`verdict`・`reason`）更新とバージョン更新を行う |
+| **`skipped`** | 追従範囲外、または持ち主の決定（意図的に省いた規則等）と反する | 該当する理由を明記し、同じ PR で `upstream` 記録とバージョンを更新する |
+| **`changed`** | 上流が再実装の目的を満たすようになった、または再実装理由自体が消えた | 根拠となる事実を `reason` に添え、上流への置き換えやコピー保有への転換など追従方法自体の変更を実装する |
+
+判定ごとに「対象ワークスペース・読んだバージョン範囲・`verdict`・1 行の理由」を `message_coordinator` で送る。

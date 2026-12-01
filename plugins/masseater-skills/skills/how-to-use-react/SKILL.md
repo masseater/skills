@@ -1,6 +1,6 @@
 ---
 name: how-to-use-react
-description: React 19.3のコンポーネント、ローダー、およびサーバー処理の記述、修正、レビュー時に参照する。ステートの配置場所、非同期処理の構成方法、並行UI APIの使用箇所、およびpropsの形式を決定する。
+description: React 19.3 のコンポーネント、ローダー、サーバー処理を書く・直す・レビューするときに読む。状態の置き場所、非同期処理の組み方、並行 UI の API の使いどころ、props の形を決める。
 metadata:
   derived-from: >-
     https://github.com/vercel-labs/agent-skills/tree/063bee94c3f4df8453406c830b0a7df0f2860278/skills/react-best-practices
@@ -15,78 +15,34 @@ metadata:
 
 # how-to-use-react
 
-原文は masseater のリポジトリ向けに改変されている。原文と矛盾する箇所については、改変版が優先される。
+React では同じ画面を `useState`・`useEffect`・タイマーデバウンス・直列 `await` など何通りにも書け、データが少なく通信が速いうちはどれも一見動く。しかしデータ量や通信遅延、連続操作が重なった途端にウォーターフォール待ちや入力詰まり、状態の巻き戻りが表面化し、後から全面書き換えになる。
 
-- Effect AtomとTanStack Query間でステートを分割
-- 非同期ウォーターフォールを排除
-- React Compiler を使用するリポジトリでは、`useMemo`、`useCallback`、`memo` を記述しないこと。
-- 原文から Next.js、SWR、Redux、または `better-all` を採用しないこと。
+masseater の標準スタック（React 19.3・Effect Atom・TanStack Query / Start・FSD）の上で、どの状態も迷わず一意な置き場所に収まり、非同期処理と重い描画が利用者の操作や外枠表示を止めない状態を保つ。原典の Next.js・SWR・Redux・`better-all`・`useActionState` キュー・自作デバウンスは採らず、食い違う箇所はこのスキルの規則を優先する（API 仕様の確認先は `react.dev` とする）。
 
-## なぜこのスキルが必要なのか、および実現すべき状態
+## 状態の置き場所と派生計算
 
-React では同一の画面を多様な方法で記述でき、どの方法も最初は動作するため、このスキルが必要となる。データが増加し、通信が遅くなり、操作が重複すると差異が現れるため、記述時点では誤った方法を選んだことに気づかない。
-
-このスキルで実現すべき状態は、画面がブロックしたりユーザーを待たせたりせず、またどこにステートを配置すべきか迷うことがない状態である。
-
-## 配置先
-
-| やりたいこと | 使用するもの | 使用しないもの |
+| 扱いたい対象 | 使う手段 | 使わない手段 |
 | --- | --- | --- |
-| 一時的な画面状態、フォーム値、ツリー全体で共有される値 | Effect Atom (`Atom.make`, `useAtom`, `useAtomValue`) | `useState`, `useReducer`, `createContext`, `useContext` (msch の lint ルール `msch-lint/ui-state-in-atoms` が拒否) |
-| サーバーデータ | TanStack Query (FSDの `api` セグメント内の `queryOptions`) | `use(promise)` によるフェッチ、`useEffect` と `fetch` の組み合わせ、サーバーレスポンスをAtomに格納する |
-| Mutation pending およびエラー | TanStack Query の `useMutation` | 自作の保留フラグ、`useActionState`、`useFormStatus` |
-| 順序が仕様の一部であるミューテーション | 同一の `scope.id` を持つ `useMutation` | 自作のキュー、操作シーケンスを停止させるボタンの無効化 |
-| 楽観的更新 | `useOptimistic` | 自作のロールバック状態 |
-| 非緊急の更新および重い導出 | `useTransition` / `startTransition` / `useDeferredValue` | タイマーのデバウンス |
-| ref | 関数のプロップ | `forwardRef`、文字列参照 |
-| 状態を非表示にしたまま保持すること | `<Activity mode="hidden">` | 条件付きアンマウントで状態を破棄すること |
-| トランジションアニメーション | `<ViewTransition>` | |
-| Effect で最新のプロップを使用すること | `useEffectEvent` | その関数を依存配列に追加して再サブスクライブし、ハンドラを参照に格納すること |
+| 画面の一時状態・フォーム値・ツリー横断の共有値 | Effect Atom（`model` セグメントの `Atom.make`、`useAtom`、`useAtomValue`） | `useState`、`useReducer`、`createContext` / `useContext`（`msch-lint/ui-state-in-atoms` が拒否）、Redux |
+| サーバーデータとルート読み込み | TanStack Query（`api` セグメントの `queryOptions`）と TanStack Start のローダー | `use(promise)` 取得、`useEffect` + `fetch`、サーバー応答の Atom 保存、SWR、Next.js 固有 API（`next/dynamic`・`after()`・リクエスト横断 `cache()`） |
+| props / state から導出できる値・prop 変化時の初期化 | レンダー中の直接計算、初期化は子要素への `key` 付与、親への通知はイベントハンドラー内でのコールバック呼び出し | 派生値同期やマウント時 1 回処理のための `useEffect`（初期処理はイベントハンドラーかローダーへ移す） |
+| 重い一覧と入力欄の分離（一貫性の緩和） | 現在の入力値は Effect Atom へ即時書き込み、重い一覧へ渡す値だけを `useDeferredValue` で遅らせる（反映待ちは `useTransition` の pending で表示） | `setTimeout` + `useRef`、`useDebounced*`、トランジション対応を含む一切のタイマーデバウンス |
+| 非表示中も入力・スクロールを残す画面（タブ・サイドバー等） | `<Activity mode={open ? "visible" : "hidden"}>`（`hidden` の間は Effect がクリーンアップされる） | 条件付きアンマウントで状態を捨てる形 |
+| React 管理外の外部同期（DOM・計測・外部ウィジェット・データ取得以外の購読） | クリーンアップ関数を返す `useEffect`（購読の張り直しが不要な最新値の参照は `useEffectEvent` へ切り出し、その戻り値関数は依存配列に入れない） | ハンドラーを依存配列に足して再購読させる形、`useRef` への退避 |
 
-## メモ化
+- **メモ化**：React Compiler が有効なリポジトリでは `useMemo`・`useCallback`・`memo` を書かない。Compiler が無効なリポジトリでは `react-perf` ルールの指摘箇所と計測で遅いと判明した箇所にだけ書く。
 
-- React Compiler が有効なリポジトリでは、`useMemo`、`useCallback`、`memo` を記述しないこと
-- Compiler が無効なリポジトリでは、`react-perf` ルールが指す箇所にのみ `useCallback` または `useMemo` を記述すること
-- それ以外の場合は、計測結果が遅いことが示された後にのみ追加すること
+## 非同期境界・Action・遷移 UX
 
-## 非同期ウォーターフォール
+ウォーターフォール回避の分岐・認証グラフ・Suspense 境界・トランジション理論の詳細は [`async-and-transitions`](references/async-and-transitions.md) も読むこと。他の性能施策より先に非同期ウォーターフォールを潰す。
 
-また、[`async`](references/async.md) も参照すること。React の他のパフォーマンストピックよりも先にこのセクションを適用すること。
+- **並列起動の原則**：直前の結果を使わない処理は `Effect.all` / `Effect.forEach` に `{ concurrency: "unbounded" }` を渡して同時起動し（部分依存は `Effect.flatMap` でつないだ枝を同じ `Effect.all` に並べる）、Effect 外の Promise には `Promise.all` を使う。順序自体が仕様のときだけ `{ concurrency: 1 }` を明記する。
+- **ミューテーションと連打対応**：変更処理・pending・エラーは TanStack Query の `useMutation` で扱い、送信中にボタンを `disabled` で塞いで連続操作を止めない。順序を守る更新は同じ `scope.id` を付けた `useMutation` で直列実行し、即時反映には `useOptimistic` を使う（自作の保留フラグ・ロールバック状態・`useActionState`・`useFormStatus` は使わない）。
+- **遷移アニメーション**：状態更新やルート遷移の視覚変化には `<ViewTransition>` を、`startTransition`・`useDeferredValue`・`<Suspense>` と組み合わせて使う。
 
-- `Effect.all` または `Effect.forEach` に `{ concurrency: "unbounded" }` を渡すことで、直前の結果を使用しない操作を同時に開始すること。
-- 順序が仕様の一部である場合は、`{ concurrency: 1 }` と記述すること。省略しないこと。
-- Effect 外の Promise には `Promise.all` を使用すること。
-- Promise が何らかの要素にのみ依存している場合は、依存側を `Effect.flatMap` でビルドし、独立した側と共に一つの `Effect.all` に配置すること。
+## コンポーネント境界・props・命名
 
-```ts
-const loaded = Effect.all(
-  {
-    config: fetchConfig,
-    profile: fetchUser.pipe(Effect.flatMap((user) => fetchProfile(user.id))),
-  },
-  { concurrency: "unbounded" },
-);
-```
+props 設計と合成パターンの詳細は [`component-apis`](references/component-apis.md) も読むこと。
 
-## 元の要素の一部が採用されていない場合
-
-| 元の | 代わりに |
-| --- | --- |
-| Next.js (`next/dynamic`、`after()`、リクエストをまたいだ React の `cache()` の使用) | TanStack Start のローダー |
-| SWR | TanStack Query |
-| `better-all` | `Effect.all` |
-| Redux Action / Reducer / Selector | Effect Atom と TanStack Query、FSD の `model` / `api` / `ui` |
-
-判断に迷う API シェイプについては、react.dev の関連リファレンスを参照すること。上記の表で使用しないよう指定されているフックがあるため、元のサンプルをコピーしないこと。
-
-## 参考文献
-
-以下もすべて読んでください。
-
-- [`effects-and-data`](references/effects-and-data.md)。Effect で記述できる内容と、データが配置される場所
-- [`design-theory`](references/design-theory.md)。遷移と Suspense の設計に関する前提
-- [`action-queue`](references/action-queue.md)。インタラクションをブロックしないミューテーション
-- [`deferred-consistency`](references/deferred-consistency.md)。重いリストと入力を分離すること
-- [`concurrent-ux`](references/concurrent-ux.md). `<Activity>`, `<ViewTransition>`, `useEffectEvent`
-- [`component-apis`](references/component-apis.md). The shape of props
-- [`naming`](references/naming.md)。名前とファイル
+- **props と ref**：`ref` は通常の関数 prop として受け取り（`forwardRef`・文字列 ref は使わない）、基礎部品は対応する HTML 要素の属性（`ComponentPropsWithoutRef<"button">` 等）をそのまま透過させる。モード切り替えを真偽値フラグの掛け合わせにせず、判別共用体か別コンポーネントに分ける。
+- **命名とファイル配置**：コンポーネントは PascalCase、フックは `use` 始まりとし、イベント prop は `on*`、内部ハンドラーは `handle*` に揃える。1 コンポーネント 1 ファイルを原則とし、同一ファイル内の補助部品が増えたら分割する（レンダー関数の中で別コンポーネントを定義しない）。

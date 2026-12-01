@@ -1,32 +1,30 @@
 ---
 name: simplify-mechanisms
-description: Review the skills, repository checks, scheduled tasks, hooks and workflows as a whole, including the measures added recently, and find those that can be deleted, merged or made much simpler without losing what they prevent. Use when the daily simplification scheduled task fires or the owner asks to simplify the mechanisms.
+description: 直近追加された対策を含め、スキル・リポジトリ検査・定期タスク・フック・ワークフローを全体として見直し、防いでいる問題を損なわずに削除・統合・大幅簡素化できる仕組みを見つける。日次の仕組み簡素化タスク発火時、または持ち主から簡素化を求められたときに使う。
 ---
 
 # simplify-mechanisms
 
-## Why this skill exists and the state it aims for
+問題が起きるたびに規則・検査・定期タスクを足す一方で削る仕組みがなければ、同じ規則を守る 2 つの仕組みが食い違い、対象が消えた検査や機械強制後に残ったスキル文が積み上がって、長大化したスキルほどモデルに守られなくなる。個別のスレッドは全体を持たないため、問題を防ぐはずの仕組み自体が新たな問題源に変わる。
 
-This skill exists because every problem is answered by adding something: a rule, a check, a task. Nothing is asked to remove. Each addition is judged alone and looks cheap, but the sum is not: two mechanisms cover the same rule and drift apart, a check guards something that no longer exists, a sentence in a skill stays after a check started to enforce it, and a skill grows until a model that reads all of it follows each part less. No thread owns the whole, so no thread is placed to notice, and the mechanisms that were added to prevent problems become a source of them.
+再発対策として足されたものも含め、すべての仕組みが現存する問題のために最も単純な形で 1 つだけ存在し、同じ問題を二重に覆っていない状態を保つ。
 
-The state this skill aims for is that every mechanism exists for a problem it still prevents, no problem is covered twice, and each is covered in the simplest form that does the job. The measures added after a recurrence are held to the same standard as every other mechanism.
+## 対象範囲と点検順序
 
-## Rules
+最初にプロジェクトのスレッド一覧を確認し、タイトルが `仕組みのシンプル化` の未解決・未完了スレッドがほかに動いていれば何もせずこのスレッドを解決して終える。
 
-- Before anything else, list the project's threads. If another thread titled `仕組みのシンプル化` is neither resolved nor finished, the previous run is still going: resolve this thread and stop.
-- The scope is what makes the system work: skills, msch checks and their configuration, scheduled-task definitions, hooks, CI workflows, tools and scripts, across the owner's repositories. An application's own code and the project memory are out of scope; they have their own upkeep.
-- Read each mechanism as it stands on main, not as a diff. Take everything added since the previous run first, because it has been judged least, then the mechanisms in the order of their last change, oldest first. A mechanism nobody has touched for the longest time is the most likely to have lost its reason, and the order needs no record of earlier runs.
-- Decide from facts, not from how the mechanism reads: whether anything still uses the entry (search the owner's repositories), whether another mechanism already covers the same rule (a sentence in a skill that a check enforces is the clearest case), whether the thing it guards still exists, how often it fires and how often that was wrong, and what it costs, in CI time or in lines read by every session.
-- The absence of a recurrence is not a reason to remove a measure. A measure that works looks like nothing happening, so the reason must be that its cause is gone, that something else covers it, that it fires wrongly, that it costs more than the recurrence it prevents, or that a simpler form does the same job.
-- Behavior stays. For each mechanism you would delete or merge, name the problem it prevents and the mechanism that still prevents it after the change. When you cannot name both, leave it alone.
-- Add nothing. A gap you notice is reported to the coordinator as one line with its evidence and is not filled by this run; adding is done after a recurrence, not by this run, and a run that both adds and removes cannot be judged.
-- Report every finding the run reaches, the largest reduction first, with no cap per run. Each finding becomes its own pull request through the merge queue, and a red main is bisected and fixed fast, so a cap only lets the debt pile up.
-- The scope includes structural consolidation, not only small deletions: merging whole skills, splitting or restructuring a skill that has grown, folding several mechanisms into one. Propose it as one finding with the whole target structure.
-- Write no code, and do not wait for the owner's go: the owner decided that improving their own tools proceeds without asking. For each finding, send the coordinator one message through `message_coordinator`, in Japanese and under 2000 characters: the mechanism and its path, the facts that show it is unneeded, exactly what to delete or merge into what, and the mechanism that keeps preventing the problem. The coordinator starts the implementation thread.
-- Never message another thread directly.
+- **対象範囲**：持ち主の全リポジトリにまたがる「仕組み」（スキル、`msch` の検査と設定、定期タスク定義、フック、CI ワークフロー、ツール・スクリプト）を対象とし、アプリの製品コードとプロジェクトメモリは対象外とする。小さな削除だけでなく、**複数スキルの統合、肥大化したスキルの分割・再構成、複数機構の一本化**も 1 件の提案として扱う。
+- **読む順序**：差分ではなく現在の `main` の実物を読む。最も精査されていない「前回実行以降の追加分」を最優先で見直し、続けて最終変更が古い順（放置期間が長く存在理由が消えている可能性が高い順）に点検する。
 
-## Finished state
+## 削除・統合の判定基準
 
-- Every finding of the run was sent to the coordinator with the facts behind it.
-- This thread holds one line: what was found, or that nothing could be simplified without losing a protection. If a source could not be read, the line starts with that source and the reason.
-- The thread is resolved.
+文面の印象ではなく事実（全リポジトリでの参照有無、他機構による重複カバー、保護対象の実在、発火頻度と誤検知率、CI 時間や毎セッション読まれる行数のコスト）で判定する。コードは一切書かず、この実行で新たな仕組みを足すこともしない（見つけた抜けは証拠を添えて 1 行でコーディネーターへ報告するだけに留める）。
+
+- **再発ゼロだけでは消さない**：正しく効いている対策は何も起きていないように見えるため、「原因自体が消えた」「別の仕組みが覆っている（検査で強制済みのスキル文など）」「誤発火している」「防ぐ再発よりコストが高い」「より単純な形で同じ効果を出せる」のいずれかを事実で示す。
+- **防御の維持を明示する**：削除・統合する仕組みごとに「防いでいた問題」と「変更後もそれを防ぎ続ける仕組み」の両方を名指しする（両方言えないものは残す）。
+
+## 報告と完了処理
+
+1 回の実行あたりの件数上限は設けず、削減効果の大きい順に見つかった全件を出す（各案件は個別の PR としてマージキューを通り、万一 `main` が赤くなっても即座に切り分けて直せるため）。自分のツールの改善に持ち主の事前許可は不要なため、案件ごとに 2,000 字以内の日本語で「対象のパス・不要と示す事実・削除または統合の具体内容・引き続き問題を防ぐ仕組み」を `message_coordinator` へ送る（他スレッドへ直接は送らない）。
+
+全件の送付後、このスレッドに結果（見つけた内容、または防御を落とさず簡素化できる箇所がなかった旨。読めなかった情報源があれば冒頭にその対象と理由）を 1 行残し、スレッドを解決して終える。

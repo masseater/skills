@@ -1,29 +1,34 @@
 ---
 name: push-idle-threads
-description: Find every idle unresolved thread of the project, push it to continue or to finish, and make sure finished threads resolve themselves. Use when the scheduled idle-thread check (every 2 hours) runs.
+description: プロジェクト内の未解決で止まっているスレッドをすべて見つけ、続行または完了を促して、終わったスレッドを確実に解決済みにする。2 時間ごとの放置スレッド確認タスクで使う。
 ---
 
 # push-idle-threads
 
-## Why this skill exists and the state it aims for
+スレッドはメッセージ・PR イベント・予定リマインダーのいずれかが届いたときしか起きないため、購読もリマインダーも置かずにターンを終えたスレッドは二度と動かず、催促を無視して沈黙したスレッドもそのままだと止まり続ける。逆に作業が終わっているのに未解決のまま残ったスレッドは `review_ready` や `done` の表示を保ち続け、持ち主が中身を開いて確認する手間を生む。
 
-This skill exists because a thread session wakes only when an event reaches it, such as a message, a pull request event or a scheduled reminder. A thread that ends its turn while work remains, with nothing subscribed and nothing scheduled, never wakes again, and nobody sees it stop. A thread that ignores a nudge and stays silent is the same loss, and nudging it again does not help. A thread whose work has ended but that was never resolved is the same loss from the other side: it keeps the review-ready, working or done label, and the owner has to read it to learn that nothing is left. The owner does not read progress, so a stalled or an unresolved finished thread costs the owner time only when the result fails to arrive or the list cannot be trusted.
+すべての未解決スレッドが「作業中」「持ち主の判断待ち」「起床イベント待ち」のどれか 1 つにあり、残作業のないスレッドが漏れなく解決済みになっている状態を保つ。
 
-The state this skill aims for is that every unresolved thread is in exactly one of three conditions: working, waiting on the owner, or waiting on an event that will wake it. A thread with nothing left is resolved.
+## 起動条件と走査範囲
 
-## Rules
+起動経路は `masseater.dev` の `apps/holon-mcp/src/shared/config/schedules.ts` で 2 時間ごとに起動される定期タスクだけとする（ポーリング、別スケジュール、外部依頼キュー経由の起動は足さない。複数実行が重なったら後から起動した側は先行実行中とだけ残して終える）。
 
-- The only trigger is the scheduled task `push-idle-threads`, which holon starts every 2 hours from its code definition (`apps/holon-mcp/src/shared/config/schedules.ts` in masseater.dev). Do not poll, do not add another scheduled task or routine for this check, and do not route it through the external request queue. If several runs overlap, the later one only reports that another pass is running and ends.
-- Look at every unresolved thread, not the first page. `list_threads` returns the most recently started threads first, so follow `next_cursor` until it is absent, with the largest page size, and read each row's `resolved` field: a row with `resolved: true` is finished and skipped, whatever its `state`. An unresolved thread in any state counts, including `done`, `review_ready`, `blocked`, `failed` and `stopped`.- An intake thread, such as "外部からの依頼を受け取る", is finished the moment it has forwarded its request, whatever its `last_activity_at`. The first pass that sees one tells it to resolve itself at once, without waiting for the 2-hour idle threshold, and never takes it over.
-- A thread is idle when it is unresolved, its `last_activity_at` is older than 2 hours (the interval between passes) or its `state` is `done`, and it is not waiting on the owner. A `working` thread with recent activity is not idle.
-- Read the thread's last messages (`read_thread`, newest first, a few) before judging it, and put it in one of these conditions:
-  - Waiting on the owner: its last message asks the owner for a decision, a visual check or an action, or its status is `blocked` or `need_input`. Leave it alone and do not send the owner a reminder.
-  - Waiting on an event that will wake it: a subscribed pull request, a scheduled reminder or a stacked pull request that is still open. Leave it alone when the wait holds.
-  - Finished: the work is done, a pull request merged, a result was delivered, or it is a relay thread such as "外部からの依頼を受け取る" that handed its request on. Tell it to resolve itself.
-  - Stalled: work remains and nothing wakes it. Tell it to continue, and to make something wake it.
-- Push each idle thread once per pass with one instruction that names the condition it was judged in: why it looks idle, then either continue the work or resolve itself. When the thread waits for an event, it says which one and makes sure something wakes it (a pull request subscription, a scheduled reminder, or a stacked pull request instead of waiting for another pull request).
-- Send the push with `message_thread`. When the harness refuses it because this thread's work does not depend on the target, send one `message_coordinator` message listing every thread id with its condition and its instruction, and the coordinator forwards each through `message_thread` in the same turn.
-- Resolve only your own thread. Do not resolve another thread's work yourself and do not close its pull requests; a finished thread resolves itself, and the next pass confirms that it did.
-- One nudge is all a thread gets. A thread whose newest message is still the nudge of an earlier pass, and that is still unresolved, is taken over by a fresh thread, not nudged again. Send one `message_coordinator` message per such thread with its id and title, what its last messages show is left to do, and the sentence that the coordinator should start a fresh thread with the old thread id as context. The fresh thread reads the old thread, finishes what is left, and sends the old thread one `message_thread` message that says the work was taken over and that it should resolve itself and do nothing else. The old thread's work is then the fresh thread's, so do not nudge the old one again. A thread that is taken over for the same work a second time is a finding for the owner: say so in the same message.
-- Report the pass to the coordinator only when it has something to act on: threads it must forward, or threads to take over. Do not report the pass to the owner, and when nothing is idle, end the run by resolving your own thread without a message.
-- Resolve your own thread when the pass is done.
+- **全件走査**：`list_threads` を最大ページサイズで呼び、`next_cursor` がなくなるまで全ページを辿る。`resolved: true` は `state` によらず完了済みとして飛ばし、`resolved: false` は `done`・`review_ready`・`blocked`・`failed`・`stopped` を含む全状態を対象にする。
+- **放置の判定**：未解決で持ち主待ちでなく、`last_activity_at` が 2 時間超または `state` が `done` のスレッドを放置とみなす（直近動いている `working` は対象外）。ただし「外部からの依頼を受け取る」のような中継スレッドは転送を終えた時点で完了扱いのため、2 時間の経過を待たず初回検出時に即座に自己解決を促し、引き継ぎは絶対に行わない。
+
+## 4 状態の分類と対処
+
+各放置スレッドの最新メッセージ数件を `read_thread`（新しい順）で読み、次の 4 状態に分けて 1 パスにつき 1 回だけ対処する。別スレッドの解決操作や PR クローズを代行してはならず、必ず本人に自己解決させて次回パスで確認する。
+
+| 状態 | 見分け方 | 行う対処 |
+| --- | --- | --- |
+| **持ち主待ち** | 最新メッセージが持ち主へ判断・目視確認・操作を求めている、または `blocked` / `need_input` | 何もしない（持ち主への催促も送らない） |
+| **イベント待ち** | 購読済み PR、予定リマインダー、未マージのスタック下位 PR の発火を待っている | 待機条件が有効ならそのまま見守る（起床手段が抜けていれば設定させる） |
+| **完了済み** | 作業完了・PR マージ済み・結果報告済み、または転送済みの中継スレッド | 判定理由を添えて自己解決するよう促す |
+| **停滞** | 残作業があるのに起こすイベントが何もない | 判定理由を添え、起床手段（PR 購読・リマインダー・待機せず上に積むスタック PR）を設定して続行するよう促す |
+
+## 送信経路と無応答スレッドの引き継ぎ
+
+- **送信方法**：`message_thread` で送る。依存関係がないとしてハーネスに拒否された場合は、対象スレッド ID・判定状態・指示文の一覧を 1 通の `message_coordinator` にまとめて送り、同じターンでコーディネーターから転送してもらう。
+- **1 回限りの催促と引き継ぎ**：前回パスの催促が最新メッセージのまま未解決で残っているスレッドには 2 度目の催促を送らず、新規スレッドへ引き継ぐ。スレッドごとに 1 通の `message_coordinator` で「ID とタイトル・直近メッセージから分かる残作業・旧スレッド ID を文脈に渡して新スレッドを起こす依頼」を送る（新スレッドは旧スレッドを読んで残作業を終え、旧スレッドへ「引き継ぎ済みのため何もせず自己解決せよ」と 1 通送る。同じ作業が 2 度目の引き継ぎになった場合は同じメッセージ内で持ち主向けの検出事項として明記する）。
+- **完了処理**：転送または引き継ぎの依頼があるときだけコーディネーターへ送り、持ち主へは報告しない（放置スレッドが 0 件なら何も投稿せず自分のスレッドだけを解決して終える）。

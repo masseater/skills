@@ -1,11 +1,12 @@
 # npm レジストリの挙動
 
-2026-11 に npm 11.20 で確かめた。公式の説明は [npm trust](https://docs.npmjs.com/cli/v11/commands/npm-trust) と [Trusted publishers](https://docs.npmjs.com/trusted-publishers) にある。
+公式仕様は [npm trust](https://docs.npmjs.com/cli/v11/commands/npm-trust)、[Trusted publishers](https://docs.npmjs.com/trusted-publishers)、[deprecate](https://docs.npmjs.com/deprecating-and-undeprecating-packages-or-package-versions/)、[2FA](https://docs.npmjs.com/about-two-factor-authentication/)、[Staged publishing](https://docs.npmjs.com/staged-publishing) を参照する。以下は公式文書に記載のない npm 11.20 での実測挙動である。
 
-- 書き込みに `authType: "web"` を付けないと、401 の本文に `authUrl` と `doneUrl` が入らない。`npmCommand` を付けないと、「Upgrade your client」という EOTP になり、リンクが出ない。
-- `doneUrl` は承認前は 202、承認後はワンタイムトークンと共に 200、リンクが切れたあとは 404 を返す。5xx は一時的なので、ポーリングを続ける。503 で止まるとリンクを無駄にする。
-- リンクは書き込みごとに別である。承認のあとに同じ接続で OTP なしの書き込みが通ることもある（Trusted Publisher の登録は 2026-11-27 に 22 件が 1 回の承認で通った）。deprecate で通るかは、`DONE ... (no approval needed)` が出たかで確かめる。
-- 承認で得たトークンは 1 回の書き込みにしか使えない。成功したら直ちに捨てる。捨てないと次の書き込みが EOTP で失敗し、リンクも出ない。承認の直後は 429 が返ることがあるので、1.5 秒空ける。
-- `POST /-/package/<name>/trust` の本文は `[{ "type": "github", "claims": { "repository": "<owner/repo>", "workflow_ref": { "file": "<file>" }, "environment": "<env>" }, "permissions": ["createPackage"] }]` である。`permissions` は必須である。
-- 公開した直後は、`?write=true` を付けても 1 分ほど 404 が返る。新しい名前を押さえると、npm が staged publishing のプレースホルダー `0.0.0-stage` を先に出すことがある。
-- ステージド・パブリッシングは、バージョンを一度に承認する web の画面を持つ（[Staged publishing](https://docs.npmjs.com/staged-publishing)）。OIDC から deprecate できるかは文書に書かれていない。
+| 項目 | レジストリの挙動 | 扱い |
+| --- | --- | --- |
+| 承認リンクの発行条件 | 書き込み時に `authType: "web"` がないと 401 本文に `authUrl`・`doneUrl` が入らず、`npmCommand` を省くと `Upgrade your client`（EOTP）になる | 両方を必ず指定する |
+| `doneUrl` の応答コード | 承認前は `202`、承認後はワンタイムトークン付き `200`、失効後は `404` を返す | `5xx` は一時エラーのためポーリングを止めず継続する |
+| ワンタイムトークンと連続書き込み | トークンは 1 回の書き込みで失効し、使い回すと EOTP になって次の承認リンクも出ない。承認直後は `429` が返ることがある | 成功直後にトークンを破棄し、書き込み間は 1.5 秒空ける |
+| 同一接続での承認省略 | 1 件目の承認後、同じ接続で後続の書き込みが OTP なしで通ることがある（`trust` では 22 件が 1 回の承認で通過） | 1 件目の成功後に残りを OTP なしで試し、通れば `DONE ... (no approval needed)` として残りのリンクを使わない |
+| `trust` のリクエスト形式 | `POST /-/package/<name>/trust` に `[{ "type": "github", "claims": { "repository": "<owner/repo>", "workflow_ref": { "file": "<file>" }, "environment": "<env>" }, "permissions": ["createPackage"] }]` を送る | `permissions` を省略しない |
+| 初回確保後の反映遅延 | 公開直後は `?write=true` でも約 1 分間 `404` が返り、staged publishing の `0.0.0-stage` が先に見える場合がある | `VISIBLE` が出るまで待ってから `trust` を呼ぶ |

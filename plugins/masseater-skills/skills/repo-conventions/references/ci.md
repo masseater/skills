@@ -1,9 +1,22 @@
-# CI
+# GitHub Actions ワークフローの規則
 
-- ワークフローのステップについては、masseater/ecosystems の `actions/` にある複合アクションを `masseater/ecosystems/actions/<名前>@<sha>` として参照すること。ステップが各リポジトリにコピーされる場合、すべての修正は各リポジトリの書き換えを意味する。renovate は sha を bump する。
-- main への push で動く job は、後の push が同じ仕事をやり直すので、最新のコミットの分だけ動けばよい。こうした job には job の `concurrency` に `cancel-in-progress: true` を付け、新しい push が古い run を取り消すようにする。（キューがまとめて入れた PR 群に対して verify とデプロイが 1 回ずつで済む。ワークフロー全体の `concurrency` に付けることは msch の `workflow-cancel` が検出する。）デプロイとリリースの job は途中で止めると半端な状態が残るので `cancel-in-progress` を付けず、待っている古い run だけを新しい run に置き換えさせる。
-- リポジトリ固有のツール（go、weaver、apt の依存関係など）をそのリポジトリの `.github/actions/setup` に配置し、ジョブからは `$/.github/actions/setup` として呼び出すこと。fu4 は `$/` を受け付けるので、これに linter の設定は要らない。
-- credentials アクションは、credentials.masseater.dev から Cloudflare と Claude のトークンを受け取る。これらを GitHub Secrets に配置しないこと。
-- ボットがブランチにプッシュするワークフロー（autofix, update-branches）は、ブローカーが発行した GitHub App トークンでプッシュする。`GITHUB_TOKEN` でプッシュした場合、`pull_request` の `up-to-date` が承認待ちを停止し（action_required）、PR はマージされないままとなる。ブローカーはワークフローのファイル名で権限を付与するため、ボットのワークフローを追加する際は、masseater.dev の `credential-grants.ts` にある `WORKFLOW_GITHUB_GRANTS` にも追加すること。
-- マージキューの本体は masseater.dev の credentials Worker（`infra/repositories`）にある。GitHub のマージキューは、組織が所有するリポジトリでのみ動作するためだ。`update-branches.yml` は OIDC で Worker の `/queue/wake` に合図を送るだけで、Worker は 2 分ごとの cron でも全リポジトリを処理する。ドラフト以外のすべてのプルリクエストがキューに入る。自動マージをオンにしないこと。キューはユーザーがオンにした自動マージをオフにし、ボットのものはそのままにする。プルリクエストは、GitHub がマージ可能（`CLEAN`、`UNSTABLE`、または `HAS_HOOKS`：競合がなく、必要なチェックがすべてパスされている状態）であると報告し、かつその配下にオープンなプルリクエストが存在しない時点で準備完了となる。他方のプルリクエストが自分のヘッドコミットを含むか、自分のベースが他方のブランチであるとき、他方は自分より下にある。デフォルトブランチ向けのプルリクエストにチェック中のものが残っている間は、準備完了のものが最初に揃ってから最大 3 分待ち、待機中のものを同じ回でまとめる。準備完了のプルリクエストが 2 本以上あれば、開かれた順にプルリクエストごとのスクワッシュコミットをバッチ用ブランチ `queue/batch` に積み、バッチのプルリクエストで `up-to-date` を通してから、デフォルトブランチを fast-forward で 1 回だけ進める。デフォルトブランチへの直接 push は `up-to-date` が通った SHA でないとルールセットが拒否するので、先にバッチのプルリクエストで検査する。進めたあと各プルリクエストのブランチを自分のスクワッシュコミットに付け替えるので、GitHub は 1 本ずつ Merged にし、履歴は 1 プルリクエストが 1 コミットの直線になる。バッチを組めない、検査が落ちた、デフォルトブランチが動いた、メンバーの head が変わったときは、バッチのプルリクエストを閉じて 1 本ずつのスクワッシュマージに戻る。準備完了が 1 本だけのときも 1 本ずつのスクワッシュマージである。マージ後に一覧を読み直し、ベースブランチがマージ済みになったプルリクエストのベースをデフォルトブランチに付け替え、準備完了になったものをマージする。何もマージされなくなるまで繰り返す。ブランチを最新の状態に更新しないため、リポジトリのルールセットで最新のブランチを必須としてはならない（`strictRequiredStatusChecksPolicy: false`）。競合または必要なチェックの失敗が発生した場合、ヘッドコミットごとに 1 回だけコメントし、それ以外は何もしない。デフォルトブランチで `verify` が赤の間は、ボットが開いたプルリクエストだけが待つ。まとめて入れたプルリクエストは Worker が直近 20 件まで覚え、main の verify の失敗の依頼に添える。キューの使用方法については、SKILL.md の「PR とマージ」を参照すること。
-- `up-to-date.yml` に `concurrency` を記述してはならない。必要なチェックの結果としてキャンセルされた実行が残ると、GitHub はそれをチェックの結果として扱い、プルリクエストはチェックが 緑のままブロックされたままになり、キューは永遠に待機し続ける (masseater.dev #1435)。
+## アクション参照と認証
+
+- **共有アクションと固有セットアップ**：共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションを `masseater/ecosystems/actions/<名前>@<sha>` で参照する（SHA は Renovate が更新する）。リポジトリ固有のツール（Go、weaver、apt パッケージ等）は `.github/actions/setup` に置き、ジョブから `$/.github/actions/setup` で呼ぶ（`fu4` が `$/` を解釈するため追加設定は不要）。
+- **クレデンシャルブローカー**：Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credentials.masseater.dev` から `credentials` アクションで受け取る。ボットがブランチへ push するワークフロー（`autofix`、`update-branches`）もブローカー発行の GitHub App トークンを使う（`GITHUB_TOKEN` を使うと `pull_request` の `up-to-date` が `action_required` で止まるため。新規追加時は `masseater.dev` の `credential-grants.ts` 内 `WORKFLOW_GITHUB_GRANTS` にもファイル名を登録する）。
+
+## `concurrency` の使い分け
+
+| 対象 | `concurrency` の設定 | 理由 |
+| --- | --- | --- |
+| `main` への push で動く検証ジョブ | ジョブ単位で `cancel-in-progress: true` を付ける（ワークフロー全体への指定は `msch` の `workflow-cancel` が拒否） | キューがまとめた PR 群に対し最新コミットの 1 回だけ走らせれば足りるため |
+| デプロイ・リリースのジョブ | `cancel-in-progress` は付けず、待機中の古い実行だけを置き換える | 実行途中で止めると中途半端な配備状態が残るため |
+| `up-to-date.yml` | `concurrency` 自体を一切書かない | 必須チェックの実行がキャンセルされると GitHub が未通過扱いのまま固定し、PR が永久にブロックされるため（`masseater.dev` #1435） |
+
+## 自前マージキュー（`update-branches`）の仕組み
+
+GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）で自前のマージキューを動かしている。`update-branches.yml` は OIDC で `/queue/wake` に合図を送るだけであり、Worker 側でも 2 分ごとの cron で全リポジトリを走査する（使い方は [`SKILL.md`](../SKILL.md) の「PR・マージキュー・破損時の対応」に従う）。
+
+- **対象と準備完了条件**：ドラフト以外の全 PR が対象となる（人間が付けた自動マージはキューが解除し、ボット設定分は維持する）。競合がなく必須チェック通過済み（`CLEAN` / `UNSTABLE` / `HAS_HOOKS`）で、かつ自分より下の未マージ PR（自分のベースになっているブランチや、自分の head が含んでいる別 PR）がない時点で準備完了となる（デフォルトブランチで `verify` が赤の間はボット PR のみ待機する）。
+- **バッチマージとフォールバック**：チェック中の PR が残っている間は最初の準備完了から最大 3 分待って合流させ、2 本以上揃えば開かれた順に `queue/batch` ブランチへスクワッシュコミットを積む。バッチ PR で `up-to-date` を通してからデフォルトブランチを 1 回だけ fast-forward し、各 PR ブランチを対応コミットへ付け替えて直線履歴のまま Merged にする（バッチ不可・検査失敗・ブランチ変動時は閉じて 1 本ずつのスクワッシュマージへ戻す）。マージ後は子 PR のベースをデフォルトブランチへ付け替えて連鎖的に処理し、一括マージした直近 20 件の PR を記憶して `main` の `verify` 失敗時の修正依頼に添える。
+- **ルールセット条件と失敗通知**：ブランチの事前更新を強制しないため、ルールセットでは `strictRequiredStatusChecksPolicy: false` とする。競合や必須チェック失敗時は head コミットごとに 1 回だけコメントを残して放置する。

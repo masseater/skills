@@ -1,28 +1,34 @@
 ---
 name: fix-red-main
-description: Bring the main branch of the repository named in the CI failure request back to a green verify after the CI failure notice arrives, with one fix per failure. Use when a request says that a repository's main verify failed.
+description: CI 失敗通知を受け取ったあと、指定リポジトリの main ブランチを 1 つの失敗につき 1 つの修正で verify が通る緑の状態へ戻す。リポジトリの main の verify が失敗したという依頼が来たときに使う。
 ---
 
 # fix-red-main
 
-## Why this skill exists and the state it aims for
+`main` が赤くなると後続のマージがすべて詰まるうえ、複数のスレッドや自動ワークフローが互いの動きを見ずに同じ失敗へ反応したりリバートで場をしのいだりすると、同じ箇所への変更が重なって `main` を二度壊し、監視タイマーを足せば空振りスレッドが増殖する。
 
-This skill exists because a red main blocks every merge behind it, and until now several actors fixed the same failure at once: a library update thread, a bot pull request from the autofix workflow, and a revert attempt. Two fixes for one failure collide, and a revert or downgrade only hides the cause until the next update brings it back. A timer that looks for red main every hour was added to catch what these missed, and it started a new thread every hour whether or not anything had failed.
+失敗した `verify` 実行から資格情報ブローカーと依頼キューを経て起動する一本道だけが存在し、赤い `main` ごとにただ 1 つの担当スレッドが就き、失敗 1 件につき原因を直す 1 本の PR だけで `main` が緑に戻る状態を保つ。
 
-The same collision happened again on 2026-11-29: three threads fixed the same import in one app, and two pull requests that each fixed a duplicated constant landed together and broke main a second time, because each thread saw the red main and none looked at the others.
+## 重複とスタックの確認（`red-main/`）
 
-The state this skill aims for is one path. The failed verify run on main tells the credential broker, the broker queues a request, and the request starts this skill. There is no timer. Each red main has exactly one owner, the one thread that fixes it, and for each failure exactly one pull request fixes the cause, and main returns to green.
+起動の契機は失敗実行 URL を伴う `<repository> の main の verify が失敗した` という依頼のみとする（ポーリング・定期タスクの追加・マージ前 `verify` の新設は行わない）。
 
-## Rules
+失敗ジョブのログを読んだら、編集に入る前に **オープン中の PR（新しい順・変更ファイルつき）・直近 2 時間の赤 `main` スレッド（`since` つき `list_threads`）・失敗実行後に `main` へ入ったコミット** を突き合わせる。修正ブランチ名はすべて `red-main/<run id>-<short slug>` とする。
 
-- The only trigger is the request that says `<repository> の main の verify が失敗した` with the failed run URL. Do not poll for red main and do not add a scheduled task for it.
-- Read the failed run, its failing jobs and their logs. The `verify` workflow runs on pushes to main and on a daily schedule. Pull request branches have no verify of their own, so never read them and never add a check that runs verify before a merge.
-- A red main has exactly one owner. Before editing anything, find out whether another thread or pull request already owns this failure, with these three reads: the open pull requests of the repository, newest first, with the files each one touches; the project's threads that started in the last 2 hours with a red-main title or request (`list_threads` with `since`); and the commits that landed on main after the failed run. Compare by the failing job and message, by the file and symbol that break, and by the files the open pull requests touch. If a pull request or thread owns it, send it the run URL and the failing job through `message_coordinator`, and stop: do not open a second fix, do not start a new thread, and do not push to its branch. A failure that is already being fixed by a pull request younger than 60 minutes needs nothing more. Two requests that arrive at once for the same failure are decided by the older run URL: the thread of the older request owns it and the other stops.
-- Name the branch of every fix `red-main/<run id>-<short slug>`, so that the open fixes are one list: the open pull requests whose head branch starts with `red-main/`. When that list is not empty and the failure is a different one from the open pull request's, branch from that pull request's head and open your fix on top of it, with its branch as the base, instead of branching from main. A fix made from main cannot see the other one, so both add or remove the same line, as the duplicated constant did on 2026-11-29. A fix on top of it starts from the other one's files, so the line the other one already added is in front of you and is not added twice. The queue lands the lower pull request first and then moves yours onto main.
-- After opening the pull request, read the list again. When another `red-main/` pull request was opened before yours while you worked, change your base to its branch and rebase onto it; the older one is the lower one. Do the same when your pull request touches the same files as an open `red-main/` pull request that fixes a different failure.
-- Before pushing the fix, read main again. When a commit that landed after you started already touches the same files or removes the failure, drop your fix and report that main was fixed by that pull request. Two fixes for one failure, even two correct ones, can break main together when each adds or removes the same line.
-- The queue lands waiting pull requests together, so one red verify can come from any of them. When the request lists the pull requests the queue landed just before, find the failing one by bisecting that commit list. If an earlier fix already cleared that batch, so that the failing job passes at the listed commits or the failure comes from a later commit, do not bisect the listed batch: bisect from the last commit whose verify run on main was green to the failed run's commit instead. Bisect by this procedure: check out the middle commit, run the failing job's check, and halve the range until one commit is left. Fix that one commit's cause and leave the others alone. Do not revert the whole batch.
-- Fix the cause. Never fix by reverting the commit, downgrading a dependency, turning a lint rule off, skipping a test, or adding an export or workaround that only silences a check. Design the proper API when a rule shows a bad abstraction.
-- Open one pull request for the failure, and let the merge queue take it. If the pull request that should fix it is stuck (a conflict, a failed check, left the queue), remove the cause of the stall, and do not close a pull request that another thread opened. Tell its thread through `message_coordinator`.
-- If you cannot fix it because it needs a permission, an outside change or an owner decision, send what blocks it and the one step the owner has to take to the coordinator through `message_coordinator`.
-- End with one line per repository in the thread: green, being fixed by an existing pull request, fixed by a new pull request, or could not fix, each with the run URL and the pull request URL. If the run or its logs could not be read, start the line with what could not be read and why. Then resolve the thread.
+| 先行する動き | 取る行動 |
+| --- | --- |
+| 同じ失敗を担当する PR・スレッドがすでにある（同時着弾した新しい実行 URL 側を含む） | 二重の PR 作成・スレッド起動・相手ブランチへの push は行わず、`message_coordinator` で実行 URL と失敗ジョブを送って終了する（作成 60 分未満の PR が修正中なら追加対応不要） |
+| 別の失敗を直す `red-main/` のオープン PR がある | `main` から別々に切ると互いの変更が衝突するため、既存 `red-main/` PR のヘッドからブランチを切って上に重ねる（PR 作成直後に先行 `red-main/` PR や同一ファイル変更 PR が見つかった場合もそこをベースにリベースする） |
+| オープン中の `red-main/` PR がない | `main` から `red-main/<run id>-<short slug>` を切る |
+
+## 原因の特定と 1 失敗 1 修正
+
+マージキューが直前に入れた PR 一覧が依頼に載っていればそのコミット列を二分探索し、先行修正で解消済みまたはさらに後のコミットが原因なら「最後に `verify` が緑だったコミット〜失敗コミット」を二分探索して原因の 1 コミットを特定する。
+
+バッチ全体のリバート・依存のダウングレード・lint 無効化・テストスキップ・検査を黙らせるだけの export 追加や回避策は禁止し、特定した 1 コミットの根本原因だけを直す（不適切な抽象化が原因なら API を設計し直す）。
+
+## 着地と完了報告
+
+- **push 直前の `main` 再確認**：作業開始後に `main` へ入ったコミットがすでに同じファイルを触っているか失敗を解消していたら、重複修正による再破損を防ぐため自分の修正を破棄し、先行 PR で直った旨を報告する。
+- **マージキューへの投入と詰まり解消**：1 本の PR を開いてマージキューに委ねる。既存の修正 PR が競合・検査失敗・キュー離脱で詰まっているときはクローズせず原因を取り除くか `message_coordinator` で担当スレッドへ伝え、権限不足・外部待ち・持ち主判断待ちで自力修正できない場合は阻害要因と持ち主に取ってほしい 1 手だけを送る。
+- **1 行報告と解決**：リポジトリごと 1 行で結果（緑に復旧・既存 PR で修正中・新規 PR で修正・修正不能のいずれかと実行 URL・PR URL、読めなかった実行やログがあれば先頭に対象と理由）をこのスレッドに書いて解決する。

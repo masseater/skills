@@ -1,12 +1,10 @@
-# スキルの作成
+# スキルを新規作成する
 
-1. スキル CLI から `skills init <name>` で `SKILL.md` を作成する
-2. スキルが必要な理由と実現すべき状態から導出して本文を記述する
-3. `skills-ref validate <dir>` を渡す
-4. スキルが使用される状況を description に記述し、参照先のファイルが存在することを確認する
-5. 内容が構造的なものであればテストケースを記述する。主観的なものであれば記述しない
-6. リポジトリの手順に従って PR を開く
+複数リポジトリで共有するスキルは [masseater/skills](github:masseater/skills/plugins/masseater-skills/skills) に置く（プラグイン `masseater-skills` として配布される）。単一リポジトリ固有のスキルはそのリポジトリ内に置く。
 
-複数のリポジトリで共通して使用されるスキルは [masseater/skills](github:masseater/skills/plugins/masseater-skills/skills) の `plugins/masseater-skills/skills/` に入る。そこに配置されたスキルは Claude Code プラグイン `masseater-skills` にも含まれる。
+1. `vp dlx skills init <name>` で雛形を作り、`description` に何をするスキルかと使う場面を見分けるきっかけを書く。
+2. 冒頭の 2 軸（放っておくと何がなぜ壊れるかの仕組み・従い続けた先の到達状態）を定め、そこから `SKILL.md` と下位ファイル（`usecases/`・`references/`）を導いて書く。
+3. 構造的・機械的に判定できる内容は msch の検査やテストケースに落とし、主観的な判断基準にはテストを書かない。
+4. `vp exec skills-ref validate <dir>` と `vp exec msch` を通し、参照先ファイルの実在と自動更新されたプラグイン `README.md` のスキル一覧を確かめてコミットに含め、リポジトリの手順で PR を出す。
 
-返信にはスキルの概要、主な設計上の決定事項、検証結果を記述する。
+持ち主への返答には、スキルの要約、主な設計判断、検証結果の 3 点を書く。

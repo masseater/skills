@@ -1,3 +1,3 @@
-# Find similar functions in all repositories
+# 全リポジトリの類似関数を見つける
 
-Find similar functions in all repositories, inside one repository and across repositories, with the skill the hub names for it, and return each pair as a finding like the other checks'. No repository sweeps its own similar code separately.
+類似コード検出用のスキルを使い、全リポジトリを対象に同一リポジトリ内・リポジトリ横断の両方で類似関数ペアを見つけ、他の検査と同じ形式で統合依頼として返す（各リポジトリが個別に自分の類似コード走査を行うことはしない）。

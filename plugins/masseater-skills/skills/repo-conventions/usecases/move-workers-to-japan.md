@@ -1,21 +1,22 @@
 # Workers の処理を日本に寄せる
 
-Workers には選べるリージョンがない。ここでの各ステップは処理を日本へ寄せるもので、どれも日本で動くことを保証しない。ステップごとに確かめること。
+Workers にはリージョンを直接固定する設定がない。ここに示す各ステップは処理を日本へ寄せるための手段であり、いずれも日本で動くことを保証するものではないため、ステップごとに実測して確かめること。
 
 ## ステップを選ぶ
 
-条件に当てはまるステップだけを行う。
+条件に当てはまるステップだけを行う（法令や契約でデータの日本国内保存が義務付けられている場合は Durable Object では保証できないため、日本リージョンを指定できる外部データベースを使う）。
 
-- 日本の API やデータベースとの往復を短くしたいなら、A を行う。
-- Durable Object の状態を日本の利用者の近くに置きたいなら、B を行う。
-- cron やキューのハンドラが日本のサービスを呼んで、拒否やタイムアウトが起きているなら、B と C を行う。
-- 相手のサーバーが日本の IP アドレスからの通信しか受け付けないなら、D を行う。A から C では解決しない。分からないときは、先に A から C を行い、`403` が残るかを見る。
-- D1 や R2 のデータを日本へ寄せたいなら、E を行う。
-- 法令や契約でデータを日本に保存することが求められているなら、Durable Object では保証できない。日本のリージョンを選べる外部のデータベースを使う。
+| 目的・起きている症状 | 行うステップ |
+| --- | --- |
+| 日本にある API やデータベースとの往復遅延を縮めたい | A |
+| Durable Object の状態を日本の利用者の近くに置きたい | B |
+| cron やキューのハンドラから日本のサービスを呼ぶと拒否やタイムアウトが起きる | B と C |
+| 接続先が日本の IP しか受け付けない（未切り分けなら先に A〜C を試して `403` が残るか確かめる） | D |
+| D1 や R2 のデータを日本へ移したい | E |
 
 ## A. Worker を日本で動かす
 
-`alchemy.run.ts` で Worker または `Website.Vite` の props に `placement` を足し、スタック全体をデプロイする。段階的なロールアウト（バージョンだけを出す方式）では `placement` は反映されない。
+`alchemy.run.ts` で Worker または `Website.Vite` の props に `placement` を足し、スタック全体をデプロイする。段階的ロールアウト（バージョンだけを出す方式）では `placement` が反映されない。
 
 ```ts
 const worker =
@@ -26,15 +27,15 @@ const worker =
   });
 ```
 
-- `region` は `{クラウド}:{リージョン}` の形である。`aws:ap-northeast-1` のほか、`gcp:asia-northeast1` や `azure:japaneast` でもよい。
-- 相手がクラウドの外にあるなら、`placement: { host: "db.example.jp:5432" }`（TCP）か `placement: { hostname: "api.example.jp" }`（HTTP）を使う。Cloudflare が遅延を測って近い場所を選ぶ。どちらも実験的な機能である。
-- `placement` が効くのは fetch ハンドラだけである。`scheduled`、`queue`、RPC メソッド、名前付きエントリポイント、静的アセットは、どこで動いてもおかしくない。
+- `region` は `{クラウド}:{リージョン}` の形式で書く。`aws:ap-northeast-1` のほか、`gcp:asia-northeast1` や `azure:japaneast` も指定できる。
+- 接続先がクラウド外にある場合は、`placement: { host: "db.example.jp:5432" }`（TCP）または `placement: { hostname: "api.example.jp" }`（HTTP）を使う。Cloudflare が遅延を測って近い場所を選ぶ実験的機能である。
+- `placement` が効くのは `fetch` ハンドラに限られる。`scheduled`、`queue`、RPC メソッド、名前付きエントリポイント、静的アセットはどこで動いてもおかしくない。
 
-`curl -sI <Worker の URL> | grep -i cf-placement` で確かめる。`remote-NRT` など日本のコードなら成功である。`local-XXX` はリクエストを受けた場所で動いたことを、ヘッダがないことは設定が反映されていないことを表す。このヘッダは Cloudflare が廃止する可能性がある。`request.cf?.colo` を返す確認用のルートも足し、本番に残すなら認証の内側に置く。
+反映されたかは `curl -sI <Worker の URL> | grep -i cf-placement` で確かめる。`remote-NRT` など日本の空港コードが出れば成功であり、`local-XXX` はリクエストを受けた拠点でそのまま動いたこと、ヘッダーが出ない場合は設定が未反映であることを示す。なお、このヘッダーは将来 Cloudflare が廃止する可能性があるため、`request.cf?.colo` を返す確認用ルートも用意し、本番に残すなら認証の内側に置く。
 
 ## B. Durable Object を日本に置く
 
-`locationHint: "apac-ne"` は、`alchemy.run.ts` ではなく、Durable Object を取り出す `get()` に渡す。
+`locationHint: "apac-ne"` は `alchemy.run.ts` ではなく、Durable Object を取得する `get()` に渡す。
 
 ```ts
 const stub = env.MY_OBJECT.get(env.MY_OBJECT.idFromName("my-object#0"), {
@@ -46,14 +47,14 @@ const stub = env.MY_OBJECT.get(env.MY_OBJECT.idFromName("my-object#0"), {
 const stub = objects.getByName("my-object#0", { locationHint: "apac-ne" });
 ```
 
-`apac-ne` は北東アジア、`apac-se` は東南アジア、`apac` はアジア太平洋全体である。日本向けは `apac-ne` を使う。
+`apac-ne` は北東アジア、`apac-se` は東南アジア、`apac` はアジア太平洋全体を指す。日本向けには `apac-ne` を使う。
 
-- ヒントが効くのは、その名前の Durable Object が初めて作られるときだけである。既存の名前に足しても動かない。新しい名前で作る。
-- 名前の末尾に `#0` のような世代番号を付ける。Durable Object は動かないので、日本以外に作られたものは新しい名前で作り直すしかない。
-- ヒントは保証ではない。2026-11 の計測では、`apac-ne` を指定したものが東京と大阪のほか、ソウル（`ICN`）にも作られた。
-- 日本に限定する jurisdiction はない。[jurisdiction](https://developers.cloudflare.com/durable-objects/reference/data-location/) は `eu`、`us`、`fedramp` だけである。
+- ヒントが効くのは、その名前の Durable Object が初めて作られるときだけである。既存の名前にあとから足しても場所は変わらないため、新しい名前で作る。
+- 名前の末尾には `#0` のような世代番号を付けておく。Durable Object は一度作られた場所から移動しないため、日本以外に作られた場合は新しい名前で作り直すしかない。
+- ヒントはあくまで努力目標であり保証ではない。2026-11 の計測では、`apac-ne` を指定しても東京・大阪以外にソウル（`ICN`）へ作られる例があった。
+- 日本に限定する jurisdiction は存在しない。選べる [jurisdiction](https://developers.cloudflare.com/durable-objects/reference/data-location/) は `eu`、`us`、`fedramp` のみである。
 
-Durable Object の中から `/cdn-cgi/trace` を取得し、`colo=` を見て確かめる。`NRT`、`KIX`、`ITM`、`FUK`、`OKA` が日本である。Durable Object は動かないので、値は一度だけ取得して Durable Object の storage に保存する。
+配置先は Durable Object の中から `/cdn-cgi/trace` を取得し、`colo=` を見て確かめる。`NRT`、`KIX`、`ITM`、`FUK`、`OKA` なら日本である。一度作られた Durable Object の場所は変わらないため、初回だけ取得して storage に保存しておけばよい。
 
 ```ts
 const trace = await (await fetch("https://www.cloudflare.com/cdn-cgi/trace")).text();
@@ -62,7 +63,7 @@ const colo = /^colo=(\w+)$/m.exec(trace)?.[1];
 
 ## C. cron とキューの通信を日本から出す
 
-日本に作った Durable Object が、cron やキューのハンドラに代わって外部へ送る。Durable Object は自分の `colo` を確かめ、日本でなければ `421` で断る。呼ぶ側は次の世代を作って送り直す。断った時点では何も送っていないので、送り直しても二重に送らない。
+日本に作られた Durable Object に、cron やキューのハンドラに代わって外部へリクエストを送らせる。Durable Object は自分の `colo` を確かめ、日本でなければ `421` で断る。呼び出し側は次の世代番号で作り直して送り直す。断った時点では外部へ何も送っていないため、再送しても二重送信にはならない。
 
 1. `src/egress-gate.ts` を作る。
 
@@ -89,19 +90,19 @@ const colo = /^colo=(\w+)$/m.exec(trace)?.[1];
    }
    ```
 
-2. Worker のエントリファイルから export する。Durable Object のクラスはエントリから export したものしか使えない。
+2. Worker のエントリファイルから export する。Durable Object クラスはエントリから export したものしか使えない。
 
    ```ts
    export { EgressGate } from "./egress-gate.ts";
    ```
 
-3. `alchemy.run.ts` の `env` に binding を足す。migration は Alchemy が作る。`Env` の型を手で書いているなら、`EGRESS_GATE: DurableObjectNamespace<EgressGate>` も足す。
+3. `alchemy.run.ts` の `env` にバインディングを足す。マイグレーションは Alchemy が自動生成する。`Env` 型を手書きしている場合は `EGRESS_GATE: DurableObjectNamespace<EgressGate>` も足す。
 
    ```ts
    EGRESS_GATE: Workers.DurableObject("EgressGate", { className: "EgressGate" }),
    ```
 
-4. `src/fetch-from-japan.ts` を作る。Durable Object の名前は、相手のホスト名と世代番号をつないだものにする。
+4. `src/fetch-from-japan.ts` を作る。Durable Object の名前は接続先ホスト名と世代番号をつないだものにする。
 
    ```ts
    import { MISPLACED } from "./egress-gate.ts";
@@ -120,56 +121,56 @@ const colo = /^colo=(\w+)$/m.exec(trace)?.[1];
    }
    ```
 
-5. cron とキューのハンドラにある外部への `fetch` を、すべて `fetchFromJapan(env, new Request(url))` に置き換える。Effect の `HttpClient` を使っているなら、呼び出し箇所は変えず、`FetchHttpClient.Fetch` を `(input, init) => fetchFromJapan(env, new Request(input, init))` に差し替えたレイヤーを渡す。
+5. cron とキューのハンドラにある外部向け `fetch` を、すべて `fetchFromJapan(env, new Request(url))` に置き換える。Effect の `HttpClient` を使っている場合は呼び出し箇所を変えず、`FetchHttpClient.Fetch` を `(input, init) => fetchFromJapan(env, new Request(input, init))` に差し替えた Layer を渡す。
 
-6. デプロイし、cron を待つか、同じ処理を呼ぶルートを叩いて、Worker のログから `egress_misplaced` を検索する。
-   - `egress_misplaced` がなく、応答が正常なら、完了である。
-   - `egress_misplaced` のあとに正常な応答があるなら、0 世代目が日本以外に作られ、あとの世代で成功している。想定どおりである。
-   - `no Durable Object in Japan` のエラーが出たなら、5 世代すべてが日本以外に作られた。`GENERATIONS` を増やすか、名前の接頭辞を変えて作り直す。
-   - 送信は正常なのに相手が `403` を返すなら、送信元 IP の国で拒否されている可能性が高い。D を行う。
+6. デプロイして cron の発火を待つか同じ処理を呼ぶルートを叩き、Worker のログから `egress_misplaced` を探す。
+   - `egress_misplaced` が出ず応答も正常なら完了である。
+   - `egress_misplaced` のあとに正常な応答が出ていれば、0 世代目が日本以外に作られたものの後続の世代で日本に当たっており、想定どおり動いている。
+   - `no Durable Object in Japan` が出た場合は、5 世代とも日本以外に作られている。`GENERATIONS` を増やすか名前の接頭辞を変えてやり直す。
+   - 送信自体は通っているのに相手先が `403` を返すなら、送信元 IP の国判定で弾かれている可能性が高いため、D へ進む。
 
-運用の決まり。
+運用上の決まりは次のとおりである。
 
-- 日本かどうかは `colo=` で判定し、`loc=` は使わない。日本で動いていても `loc=US` になる。
-- 通信が 1 つの Durable Object に集中しないよう、名前に相手のホスト名を入れて相手ごとに分ける。
-- 日本に置けた世代をモジュールスコープの `Map` に覚えて、次はそこから始める。毎回 0 世代目から試すと、無駄な往復が増える。
-- 外部への通信 1 回が Durable Object のリクエスト 1 回になり、fetch の間は 128 MB 分の時間が課金される。2026-11-27 時点の[料金](https://developers.cloudflare.com/durable-objects/platform/pricing/)は、月に 100 万リクエストと 40 万 GB-s までが含まれ、超えると 100 万リクエストあたり 0.15 ドル、100 万 GB-s あたり 12.50 ドルである。作る前に月あたりの呼び出し回数を見積もる。
+- 日本かどうかの判定には必ず `colo=` を使い、`loc=` は使わない。日本のデータセンターで動いていても `loc=US` になることがある。
+- 通信が 1 つの Durable Object に集中しないよう、名前に接続先ホスト名を含めて相手先ごとに分ける。
+- 日本に当たった世代番号をモジュールスコープの `Map` に覚えさせ、次回はそこから試す。毎回 0 世代目から順に叩くと無駄な往復が増える。
+- 外部通信 1 回につき Durable Object のリクエスト 1 回と、fetch 完了までの 128 MB 換算の実行時間が課金される。2026-11-27 時点の[料金](https://developers.cloudflare.com/durable-objects/platform/pricing/)では月 100 万リクエスト・40 万 GB-s までが基本枠に含まれ、超過分は 100 万リクエストあたり 0.15 ドル、100 万 GB-s あたり 12.50 ドルかかる。導入前に月間の呼び出し回数を見積もっておく。
 
 ## D. 送信元 IP を日本にする
 
-Workers と Durable Object が外部へ送る通信は、Cloudflare が共有する IP アドレスから出る（[仕組み](https://blog.cloudflare.com/cloudflare-servers-dont-own-ips-anymore/)）。その IP の国は、動いたデータセンターの国と一致しない。2026-11 の計測では、東京と大阪のデータセンターから出た通信も `loc=US` と判定された。相手が日本以外の IP を拒否しているなら、A から C を行っても通らない。
+Workers や Durable Object から外部へ出る通信には Cloudflare の共有 IP アドレスが使われる（[仕組みの解説](https://blog.cloudflare.com/cloudflare-servers-dont-own-ips-anymore/)）。その IP に紐づく国は、処理が走ったデータセンターの国とは一致しない。2026-11 の計測でも、東京や大阪のデータセンターから出た通信が `loc=US` と判定された。接続先が日本以外の IP を弾いている場合、A〜C だけでは通らない。
 
-C の Durable Object の中から `/cdn-cgi/trace` を取得し、`ip=` と `loc=` を見て確かめる。相手が使う IP 位置情報のデータベースは Cloudflare のものと違うことがあるので、`ip=` の値を一般の IP 位置情報サービスでも調べる。
+C の Durable Object 内から `/cdn-cgi/trace` を叩き、`ip=` と `loc=` を見て確かめる。相手先が使っている IP 位置情報データベースは Cloudflare 側と異なる場合があるため、`ip=` の値を外部の一般的な IP 位置情報サービスでも照会する。
 
-送信元 IP の固定は、コードだけでは実現できない。
+送信元 IP を日本に揃えることは、コードの変更だけではできない。
 
-- [Dedicated CDN Egress IPs](https://developers.cloudflare.com/smart-shield/configuration/dedicated-egress-ips/) は、Worker の `fetch()` を専用の IP から出す。`connect()` は対象外である。日本の IP を割り当ててもらえるかは Cloudflare に問い合わせる。Enterprise の追加契約が要る。
-- [Regional Services](https://developers.cloudflare.com/data-localization/regional-services/) は、自分のドメインへのリクエストを、Japan や ISMAP など指定した地域でだけ処理する。外部への通信の IP まで日本にするなら、上の専用 IP も要る。Enterprise の [Data Localization Suite](https://developers.cloudflare.com/data-localization/) が要る。
-- AWS の東京リージョンなど、日本のクラウドに置いた固定 IP の中継は、プランを問わず使える。Worker から外部への通信をそこ経由にし、第三者が使えないよう認証を付ける。
+- [Dedicated CDN Egress IPs](https://developers.cloudflare.com/smart-shield/configuration/dedicated-egress-ips/) を使うと、Worker の `fetch()` を専用 IP から出せる（`connect()` は対象外）。日本の IP を割り当てられるかは Cloudflare への問い合わせと Enterprise の追加契約が要る。
+- [Regional Services](https://developers.cloudflare.com/data-localization/regional-services/) を使うと、自分のドメインへの着信リクエストを Japan や ISMAP などの指定地域内だけで処理できるが、外部へ出ていく通信の IP まで日本にするには上の専用 IP も併せて要る。Enterprise の [Data Localization Suite](https://developers.cloudflare.com/data-localization/) が必要になる。
+- AWS 東京リージョンなど日本のクラウド上に置いた固定 IP の中継サーバーなら、Cloudflare のプランを問わず使える。Worker から外部への通信をその中継経由にし、第三者に踏み台にされないよう必ず認証を掛ける。
 
-Enterprise 契約がなければ、中継を使う。
+Enterprise 契約がなければ中継サーバーを使う。
 
 ## E. D1 と R2 のデータを日本へ移す
 
-D1 の `primaryLocationHint` と R2 の `locationHint` は作成時に決まり、あとから変えられない。日本（D1 は `apac`、R2 も `apac`）に新しく作り、データを写してから古い方を消す。
+D1 の `primaryLocationHint` と R2 の `locationHint` は作成時にしか効かず、あとから変更できない。日本向けの設定（D1・R2 ともに `apac`）で新しいリソースを別名で作り、データを写し終えてから古い方を消す。
 
-1. 新しい D1 または R2 を、旧と別の名前で作る。旧は残したまま宣言する。
-2. 旧から新へ写す。D1 は行をテーブルごとに写す。R2 は Super Slurper（R2 から R2 への移行）を使う。
-3. 移し元の主キー（R2 はキー、サイズ、etag）の集合が、移し先に全部含まれることを確かめる。**件数の一致では確かめない。** 移し先は写している間も書き込みを受けるので、件数が合っていても移し元の行が欠けていることがある。移し先に増えた分は問題にしない。確かめた結果を、旧を消す PR の本文に書く。
-4. 旧の宣言を外す PR を出す。外した deploy で旧が消える。R2 は写し終えたことを確かめてから空にして消す処理を、消す deploy の間だけ残す。
-5. 次の PR で、写す処理とプロバイダー（状態に行が残っている資源の削除に要る）を外す。資源を消す deploy とプロバイダーを外す deploy は、別にする。同じ deploy で外すと、消す側の状態行を処理できず `MissingProviderError` で落ちる。
+1. 新しい D1 または R2 を旧リソースとは別の名前で追加し、旧リソースも残したまま両方宣言する。
+2. 旧から新へデータを写す。D1 はテーブルごとに行をコピーし、R2 は Super Slurper（R2 間移行）を使う。
+3. 移し元の主キー（R2 ならキー・サイズ・etag）の集合が、移し先に漏れなく含まれていることを確かめる。**件数の一致だけで確認を済ませてはならない。** コピー中も移し先には書き込みが入るため、総件数が同じでも移し元の行が欠けていることがある。移し先側で行が増えている分は問題ない。確認結果は旧リソースを消す PR の本文に記録する。
+4. 旧リソースの宣言を外す PR を出し、デプロイで旧リソースを削除する。R2 の場合は、コピー完了を確かめてからバケットを空にして消す処理を、この削除デプロイの間だけ残す。
+5. 次の PR で、データ移行用の処理とプロバイダー（ステートに残っている旧リソースの削除に必要）を外す。リソースを消すデプロイとプロバイダーを外すデプロイを 1 回にまとめると、削除対象のステート行を処理できず `MissingProviderError` で落ちるため、必ず 2 回の PR に分ける。
 
-Super Slurper を使うときの注意は次のとおり。
+Super Slurper を使うときの注意点は次のとおりである。
 
-- 鍵は、アカウント API トークンの access key id をトークン ID、secret を値の SHA-256 にする。渡すのは `accessKeyId` と `secretAccessKey` だけで、ほかのプロパティを足すと `BadRequest` になる。
-- アプリの deploy 用トークンはアカウント API トークンを作れない。移し替え用のトークンはアカウントのスタックで一つだけ作り、アプリのスタックは参照で受け取る。
-- 作った直後のトークンは、使えるようになるまで数分かかる。直後に呼ぶと `SuperSlurperPreconnectivityFailed` になるので、この失敗だけを間を置いてやり直す。
+- 認証情報の `accessKeyId` にはアカウント API トークンのトークン ID、`secretAccessKey` にはトークン値の SHA-256 ハッシュを渡す。渡すプロパティはこの 2 つだけにし、余計なキーを足すと `BadRequest` になる。
+- アプリのデプロイ用トークンにはアカウント API トークンを作る権限がないため、移行用トークンはアカウントのスタック側で 1 つだけ作り、アプリのスタックからは参照で受け取る。
+- 発行直後のトークンは有効になるまで数分かかる。すぐ呼ぶと `SuperSlurperPreconnectivityFailed` になるため、このエラーに限って少し待ってから再試行する。
 
 ## やってはいけないこと
 
-- `loc=` で、日本で動いているかを判定する。
-- 既存の Durable Object の名前に `locationHint` を足して、場所が変わったと考える。
-- `placement` を設定しただけで、cron やキューも日本で動くと考える。
-- 日本以外に作られた Durable Object から、そのまま外部に送り、日本から送ったことにする。
-- 中継を認証なしで公開する。
-- D1 や R2 の移行で、件数が合ったことを理由に旧を消す。
+- `loc=` の値を見て日本で動いているか判定すること。
+- 既存の Durable Object 名のまま `locationHint` だけ足して、場所が移ったと思い込むこと。
+- `placement` を付けただけで、cron やキューも日本で動くと考えること。
+- 日本以外に作られた Durable Object からそのまま外部へリクエストを送り、日本発の通信として扱うこと。
+- 中継サーバーを認証なしで公開すること。
+- D1 や R2 の移行で、件数が一致したことだけを根拠に旧リソースを消すこと。
