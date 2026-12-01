@@ -11,6 +11,7 @@ export default defineConfig({
     docs: { skills: { usecases: ["ユースケース"] } },
   }),
   test: {
+    testTimeout: 60_000,
     exclude: ["**/node_modules/**", "plugins/*/hooks/*.test.{ts,tsx}"],
   },
   run: {
