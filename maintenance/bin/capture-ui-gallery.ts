@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 const checkout = path.resolve(process.argv[2] ?? "");
-const outDir = path.resolve(import.meta.dirname, "..", "..", "plugins", "masseater-skills", "skills", "choose-ui-component", "assets");
+const outDir = path.resolve(import.meta.dirname, "..", "..", "plugins", "masseater-skills", "skills", "build-ui", "assets");
 const PORT = 5199;
 const NEEDED = ["@tailwindcss/vite", "@vitejs/plugin-react", "@masseater.dev/ui"];
 
@@ -17,7 +17,7 @@ const page_ = (frames: readonly string[]): string => `<!doctype html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>choose-ui-component</title>
+<title>build-ui</title>
 <style>
 body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1040px; padding: 24px; }
 h2 { font-size: 14px; margin: 32px 0 8px; }
@@ -49,7 +49,7 @@ const hostOf = (): string => {
 const host = hostOf();
 const staged = path.join(host, ".gallery");
 rmSync(staged, { recursive: true, force: true });
-cpSync(path.join(import.meta.dirname, "..", "choose-ui-component", "gallery"), staged, { recursive: true });
+cpSync(path.join(import.meta.dirname, "..", "build-ui", "gallery"), staged, { recursive: true });
 mkdirSync(outDir, { recursive: true });
 
 const server = spawn(

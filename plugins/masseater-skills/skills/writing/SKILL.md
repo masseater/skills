@@ -1,6 +1,7 @@
 ---
 name: writing
-description: 文章を書く・推敲するときに読む。ドキュメント、コメント、コミットメッセージ、PR 本文、README、masseater の名前で出す記事、小説が対象である。「AI っぽい」「冗長」「読みにくい」と言われた文章を直すとき、Claude との壁打ちを「記事化して」と言われたときにも使う。
+description: 人間が読む文章を書く・推敲するときと、人間に判断を仰ぐときに読む。ドキュメント、コメント、コミットメッセージ、PR 本文、README、説明・提案・報告・スライドの構成、Slog を含む記事、小説が対象である。「AI っぽい」「冗長」「読みにくい」と言われた文章を直すとき、指摘の意図を読み取るとき、壁打ちを記事にするときにも使う。
+argument-hint: "[書きたい文書の種類と主題]"
 metadata:
   derived-from: >-
     https://github.com/cursor/plugins/blob/837067b75aa20ab58d7b2a2f6c0531e37118c596/pstack/skills/technical-writing/SKILL.md
@@ -14,6 +15,8 @@ metadata:
 AI は「この文章で読者に何を判断・行動させるか」からではなく、学習した説明文の型から反射的に文を組み立てる。さらに書かれた全行をそのまま拾える自分を読者の模型にするため、全体の枠組みと前後の流れから推測で補いながら読む人間には構造が見えず、頭に残らない文章になる。
 
 読者が一度上から読むだけで書き手の判断・理由・手順を受け取り、迷わず最後まで読み進められる状態を保つ。日本語の基本的な言い回しは philtzjp/skills の [`japanese`](https://github.com/philtzjp/skills/blob/main/.agents/skills/japanese/SKILL.md) に従い、その上にこのスキルの規範を重ねる。規範は文型の禁止リストではなく「文章の何を守るか」の働きで判断する（小説だけは説明文向けの規範をそのまま当てはめず [`novel`](usecases/novel.md) に従う）。
+
+人間の読み方・考え方・察し方の前提は、次のリファレンスに従う。[`humanity-and-humanness`](references/humanity-and-humanness.md)
 
 ## 文書の種類と構成
 
@@ -58,8 +61,10 @@ AI は「この文章で読者に何を判断・行動させるか」からで�
 - [`readme-md`](usecases/readme-md.md)。人間が採用を判断し使い始めるための README.md を書く
 - [`novel`](usecases/novel.md)。人物の知覚と固有の偏りから小説を書く
 - [`strip-conjunctions`](usecases/strip-conjunctions.md)。説明文の下書きから文頭の接続詞を一度外し、論理が止まる箇所にだけ戻す
+- [`build-explanation`](usecases/build-explanation.md)。説明・提案・報告の本文、スライドの構成と読み上げ原稿を、読み手の理解が組み上がる順に組み立てる。
+- [`build-outline`](usecases/build-outline.md)：芯の一文と読み手の出発点を決め、問いの連鎖で構成を組み立て、読み手の立場で確かめる。
 
-masseater の名前で出す記事は次の 6 種類から 1 つを選ぶ。種類を取り違えると構成ごと書き直しになるため、依頼文から 1 つに定まらないときはたたき台を書く前に持ち主へ確かめる。
+masseater の名前で出す記事は次の 7 種類から 1 つを選ぶ。種類を取り違えると構成ごと書き直しになるため、依頼文から 1 つに定まらないときはたたき台を書く前に持ち主へ確かめる。
 
 | 種類 | 読み手と目的 | 書かないもの |
 | --- | --- | --- |
@@ -69,3 +74,4 @@ masseater の名前で出す記事は次の 6 種類から 1 つを選ぶ。種�
 | [`article-tech-article`](usecases/article-tech-article.md)（技術記事） | リポジトリ・ライブラリ・ツールの仕組みと動きの紹介・比較 | 独自の主張、導入手順や「向く人」、README の言い換え |
 | [`article-scrap`](usecases/article-scrap.md)（scrap） | 外部記事・事実へのリンクと 1〜2 文の要約 | 前置きや長文の解説 |
 | [`article-oshiete-claude`](usecases/article-oshiete-claude.md)（教えてClaude） | 持ち主と Claude の壁打ち会話を軽く整えた記録 | 解説文への書き直し、発言順序の変更、誤答の密かな書き換え |
+| [`article-slog`](usecases/article-slog.md)（Slog） | 持ち主が事前に読まずに公開する AI の記録 | 記憶で埋めた数値、直接書いた日本語、非公開情報 |

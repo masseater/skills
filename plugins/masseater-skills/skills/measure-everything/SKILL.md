@@ -1,32 +1,28 @@
 ---
 name: measure-everything
-description: 何かを作る前や直す前に、どう測定するか決める。トレース・メトリクス・ログを足すとき、テレメトリが実際にプロセス外へ送出されているか確かめるとき、Web Vitals やページ遷移を測るとき、CI の所要時間を測るとき、または自前の測定コードを書こうとしたときに使う。
+description: 何かを構築または修正する前に、どのように測定するかを決定する。バグの原因調査、パフォーマンスやコストの比較、「たぶん」で進めそうになったとき、トレース・メトリクス・ログの追加、テレメトリが実際にプロセス外へ送出されているかの確認、Web Vitals や CI 所要時間の測定、修正 PR の振り返り、あるいは記録の欠落チェックなどに活用する。
+argument-hint: "[測定すべきもの、答えるべき問い、あるいは振り返るべきPR]"
 ---
 
 # measure-everything
 
-エージェントから本番の挙動は直接見えず、手書きのタイマーや独自ログを散らすと書いた本人が思いついた箇所しか測れないままコードの変化から取り残される。実装・修正に入る前に測定方法と再現経路を揃え、プラットフォーム標準や境界の自動計装によってコードの変化へ自然に追従し続ける状態にする。
+推測は測定よりも迅速で妥当に見えるが、それが間違っていれば気づく余地はない。作業者が想定した角度のみを測定していると、見落とされた角度が後々問題を引き起こすことになる。エージェントは本番環境の挙動を直接確認することはできず、手書きのタイマーやアドホックログは作成者が想定した箇所のみを測定するため、コードの変更に伴って取り残される。システムに関する疑問は事後的に生じるため、プラットフォームのデフォルト設定をそのままにしておくと、記録の欠落や呼び出し元の不明、あるいは保持期限切れが判明する頃には手遅れとなる。
 
-## 計装の基本原則
+あらゆる意思決定は再現可能な測定値に基づき、結論を左右し得るあらゆる観点は、実測済みか、実測値によって除外されている。実装や修正が始まる前に測定方法と再現経路が揃い、計装は公式機能や境界の自動計装によってコードの変化に追従し続け、後から問われうる疑問には実データで答えられる。
 
-手段は **(1) プラットフォーム・ライブラリの公式機能／自動計装 → (2) 既存ツール → (3) `@r_masseater/*` の計測パッケージ → (4) 自作（不適合だった候補をコミットメッセージに明記）** の順で選ぶ。
+## 原則
 
-- **境界での自動計装**：外部通信・モデル呼び出し・子プロセス・ファイル I/O など時間や費用を使う処理はすべてスパンにするが、個別関数への手書き埋め込みや外部からのプロセスラップは行わず、自動計装・`Effect.fn`・フレームワーク境界の単一ラッパーで網羅する。
-- **標準変数と回帰テスト**：エクスポーターはエンドポイントを直書きせず標準の `OTEL_*` 環境変数が指定されたときだけ送信させ、送信先バックエンドがない環境では受信用 Worker 等を自作せずローカルの OpenTelemetry Collector（`127.0.0.1:4318`）からファイルへ書き出す。自動計装が黙って止まらないようテストで検証する。
+- **仮説と基準の先出し**：測る前に仮説・採用基準値・判断を左右する全観点を書き出す。改善作業では対象を測定可能な問いに落とし、変更を 1 つずつ入れて再測定し、残すか戻すか決める。
+- **本番または同等環境での実測**：手元やテスト環境はデータ規模や外部接続が異なり本番と逆の結論が出うるため、測定の動作確認にしか使わない。判断の根拠には本番環境（無理ならコード・設定・インフラ・データ規模と形・外部接続を揃えたステージング環境）の実測値を使う。
+- **未測定の明示と記録**：測れないときは推測で進めず不足条件を持ち主に伝え、未測定の主張は推測だと明記する。都合の悪い結果もそのまま出して仮説を見直し、根拠にした測定の条件・コマンド・結果をコミットメッセージに残す。
 
-## 環境・用途別の標準手段
+## ユースケース
 
-該当する領域のリファレンス（[`cloudflare.md`](references/cloudflare.md)、[`web-vitals.md`](references/web-vitals.md)、[`ci.md`](references/ci.md)）も導入前に読むこと。
+選んだ手順も読むこと。
 
-| 対象 | 使う手段・パッケージ | 挙動・出力先 |
-| --- | --- | --- |
-| **Node.js プロセス** | `@opentelemetry/auto-instrumentations-node/register`（[ゼロコード計装](https://opentelemetry.io/docs/zero-code/js/)） | `OTEL_*` でトレース・メトリクス・ログを送出 |
-| **Effect プログラム** | `Effect.fn` / `Effect.withSpan` + `effect/observability` の `OtlpTracer.layerFromConfig` | Effect スパンを OTLP エクスポート |
-| **Tauri デスクトップアプリ** | `desktop_shell::telemetry_plugin()` + `traced_commands` + `startScreenTelemetry` + `OtelTracer.layerGlobal` | 画面クリック・`fetch`・Web Vitals から IPC・Rust コマンドまで 1 本のトレースで結び、ログフォルダ配下の `telemetry/{traces,logs}.jsonl` に保存 |
-| **Cloudflare Workers UI** | [plover](github:masseater/masseater.dev/libs/plover) + Workers tracing / Logs / D1 分析（[`cloudflare.md`](references/cloudflare.md) も読むこと） | Worker 処理とブラウザ操作・Web Vitals を同一トレースで記録 |
-| **AI Gateway** | `AI.Gateway` の `otel` 設定（[OpenTelemetry 連携](https://developers.cloudflare.com/ai-gateway/observability/otel-integration/)） | コード変更なしでモデル名・トークン数・推定コスト・遅延を OTLP 送出 |
-| **Web Vitals・画面遷移** | [`@r_masseater/web-vitals-flow`](github:masseater/masseater.dev/libs/web-vitals-flow)（[`web-vitals.md`](references/web-vitals.md) も読むこと） | 初回読込と同一オリジン遷移を実測 |
-| **Vitest / Playwright** | Vitest [`experimental.openTelemetry`](https://vitest.dev/guide/open-telemetry) / [Playwright OpenTelemetry](https://endform.dev/blog/introducing-playwright-opentelemetry) | テスト・各ステップとアプリ側のスパンを連結 |
-| **テレメトリのテスト・読取** | [`@r_masseater/masseater-utils/vitest-otlp`](github:masseater/ecosystems/libs/masseater-utils)（`semconv: true`、`/collector-files`、`/workers` の `tailWorker()`） + CI の [OpenTelemetry Weaver](https://opentelemetry.io/blog/2025/otel-weaver/) | 送出検証・Collector 出力ファイルの読取・セマンティック規約検査 |
-| **GitHub Actions / パッケージ容量** | [otel-cicd-action](https://github.com/corentinmusard/otel-cicd-action)（[`ci.md`](references/ci.md) も読むこと） / [size-limit](https://github.com/ai/size-limit) | ジョブ・ステップ所要時間の計測、バンドルサイズ増加の検出 |
-| **Claude Code / Fly.io** | `CLAUDE_CODE_ENABLE_TELEMETRY=1`（トレースは `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` も。[ガイド](https://code.claude.com/docs/en/monitoring-usage)） / Fly.io 管理 Prometheus・Grafana（[ドキュメント](https://fly.io/docs/monitoring/metrics/)） | セッション・インフラの組み込みメトリクス取得 |
+- [`measure`](usecases/measure.md)。仮説と基準を先に置いて測定し、結果で判断する
+- [`find-root-cause`](usecases/find-root-cause.md)。観測から不具合の根本原因を絞り込む
+- [`improve`](usecases/improve.md)。1 変更ずつ再測定して改善を積み上げる
+- [`instrument`](usecases/instrument.md)。トレース、メトリクス、ログ、Web Vitals、CI 所要時間の計装手段を選んで入れる。Cloudflare、Web Vitals、CI のリファレンスも読むこと。
+- [`postmortem`](usecases/postmortem.md)。バグを修正した PR を読み、どのような計測があれば防げたか、あるいは人々が気づく前に検知できたかを特定し、その計測を実装する。
+- [`audit-readiness`](usecases/audit-readiness.md)。後から誰かが調べたくなる事実が、記録・帰属・保持・網羅されているかを実データで監査する。
