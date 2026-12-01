@@ -7,7 +7,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start-style.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/session-start-style.ts"
+            ],
             "timeout": 10
           }
         ]
@@ -19,7 +21,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/stop-style-check.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/stop-style-check.ts"
+            ],
             "timeout": 20
           }
         ]
@@ -32,18 +36,22 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"
+            ],
             "timeout": 45
           }
         ]
       },
       {
-        "matcher": "^(Bash|Write|Edit)$",
+        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$",
         "hooks": [
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/gateway-guard.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"
+            ],
             "timeout": 10
           }
         ]
@@ -56,7 +64,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"
+            ],
             "timeout": 20
           }
         ]

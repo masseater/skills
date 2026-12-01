@@ -247,7 +247,17 @@ importers:
         specifier: 0.1.4
         version: 0.1.4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
 
-  plugins/masseater-skills: {}
+  plugins/masseater-skills:
+    dependencies:
+      block-no-verify:
+        specifier: 1.4.6
+        version: 1.4.6
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
+      shell-quote:
+        specifier: 1.12.0
+        version: 1.12.0
 
   plugins/oneshot-prompts: {}
 
@@ -1316,6 +1326,10 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
+  '@polyhook/sdk@0.1.11':
+    resolution: {integrity: sha512-Tb8NJ6oYxEwWAlsC0R/PFDIxMjYyXsZQOwSjoMD0eEPppyf1BtNfcZO1oSXxM2eQsEynlpOXr6cDku9B7KUSSQ==}
+    engines: {node: '>=18'}
+
   '@r_masseater/fu4-linux-x64-gnu@0.3.6':
     resolution: {integrity: sha512-lHT8Hthtfmj7bGOvUG09V+IcROzR1DrObMAZxNPawTXvvzhH80PpSjBp6YAQ0B8y3L/rxc66ow22NXbhIpOImg==}
     engines: {node: '>=26.13.1'}
@@ -2352,6 +2366,11 @@ packages:
   baseline-browser-mapping@2.11.35:
     resolution: {integrity: sha512-GNk8KX52CHqeNKGk8+7tZnQab/2k1t/BgrUHPKNdijzpEhF1saPQZHVKb6m5loSAxB39gyrTYw34Qf9CQ3u1qQ==}
     engines: {node: '>=6.0.0'}
+    hasBin: true
+
+  block-no-verify@1.4.6:
+    resolution: {integrity: sha512-COlTk2wOEzHYiE0Rl0PfTOk4q+CaBJbCh9MlCyfdbyLcaXkRXjN5eleghmfP9Kdw6XgQWbb4BdW3sCkVpdRorw==}
+    engines: {node: '>=18'}
     hasBin: true
 
   bole@5.0.29:
@@ -3892,6 +3911,10 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
+  shell-quote@1.12.0:
+    resolution: {integrity: sha512-PcByqNyT/38F2kDNi006HAMRJaULuBzq/FOsw3qdZvX/GA9W/jamDaRskgHjubHiftXK5sIFxLNkvrXUwcof6Q==}
+    engines: {node: '>= 0.4'}
+
   side-channel-list@1.0.1:
     resolution: {integrity: sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==}
     engines: {node: '>= 0.4'}
@@ -5371,6 +5394,8 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
+  '@polyhook/sdk@0.1.11': {}
+
   '@r_masseater/fu4-linux-x64-gnu@0.3.6':
     optional: true
 
@@ -5411,7 +5436,7 @@ snapshots:
   '@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
-      '@r_masseater/masseater-utils': 0.1.4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
+      '@r_masseater/masseater-utils': 0.1.5(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       effect: 4.1.7
       vite-plus: 1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)
     optionalDependencies:
@@ -6271,6 +6296,11 @@ snapshots:
   balanced-match@4.0.4: {}
 
   baseline-browser-mapping@2.11.35: {}
+
+  block-no-verify@1.4.6:
+    dependencies:
+      '@polyhook/sdk': 0.1.11
+      shell-quote: 1.12.0
 
   bole@5.0.29:
     dependencies:
@@ -8136,6 +8166,8 @@ snapshots:
       shebang-regex: 3.0.0
 
   shebang-regex@3.0.0: {}
+
+  shell-quote@1.12.0: {}
 
   side-channel-list@1.0.1:
     dependencies:
