@@ -57,6 +57,7 @@ PR ごとの CI・レビュー・事前デプロイは行わず、手元で `vp 
 - [`fsd`](references/fsd.md)。Feature-Sliced Design のスライス分割、非 UI コードの層対応、手書き列挙の禁止
 - [`cloudflare`](references/cloudflare.md)。Cloudflare 配備リポジトリの規則（全リソースの日本リージョン固定を含む）
 - [`published-packages`](references/published-packages.md)。公開 npm パッケージの単体動作・境界・依存の基準
+- [`entry-points`](references/entry-points.md)。exports・bin・サブコマンド・フラグを足すときと、入口の書き方の規則
 - [`oxlint-plugin-decision`](references/oxlint-plugin-decision.md)。`vp check` で判定ルールを使うときの決まり
 - [`ci`](references/ci.md)。GitHub Actions ワークフローの追加・変更規則
 - [`model-calls`](references/model-calls.md)。モデル呼び出しコードの規則
