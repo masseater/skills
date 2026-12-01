@@ -52,8 +52,6 @@ PR ごとの CI・レビュー・事前デプロイは行わず、手元で `vp 
 
 ## リファレンス
 
-該当するリポジトリでは以下も読むこと。
-
 - [`fsd`](references/fsd.md)。Feature-Sliced Design のスライス分割、非 UI コードの層対応、手書き列挙の禁止
 - [`cloudflare`](references/cloudflare.md)。Cloudflare 配備リポジトリの規則（全リソースの日本リージョン固定を含む）
 - [`published-packages`](references/published-packages.md)。公開 npm パッケージの単体動作・境界・依存の基準
@@ -69,8 +67,6 @@ PR ごとの CI・レビュー・事前デプロイは行わず、手元で `vp 
 - [`project-criteria`](references/project-criteria.md)、[`simplify-reviewer`](references/simplify-reviewer.md)。プロジェクト設計の点検基準と、簡素化のレビューアー。
 
 ## ユースケース
-
-選んだ手順も読むこと。
 
 - [`publish-npm-package`](usecases/publish-npm-package.md)。パッケージを npm に公開する
 - [`npm-web-auth`](usecases/npm-web-auth.md)。クラウドのセッションから npm への書き込み（新しい名前の確保、Trusted Publisher の登録、deprecate）を、持ち主の 2FA 承認リンクで通す。

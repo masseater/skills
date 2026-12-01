@@ -22,8 +22,6 @@ metadata:
 
 ## ユースケース
 
-状況に合う手順を読むこと。
-
 - [`write-react`](usecases/write-react.md)。React のコンポーネント、ローダー、およびサーバーコードを記述、修正、またはレビューする。
 - [`choose-ui-component`](usecases/choose-ui-component.md)。フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠などの要素を作る前に、場面の一覧から共有部品を選ぶ。
 - [`tweak-visually`](usecases/tweak-visually.md)。React アプリの余白・角丸・影・色・文字を、持ち主がブラウザ上で要素を直接動かして決められるようにする。

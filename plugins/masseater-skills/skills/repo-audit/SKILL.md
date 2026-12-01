@@ -12,8 +12,6 @@ argument-hint: "[チェック名。例: monkey-test]"
 
 ## ユースケース
 
-状況に合う手順を読むこと。
-
 - [`daily-check`](usecases/daily-check.md)。持ち主の全リポジトリを、各リポジトリの検査では見つからない問題について点検し、検出結果を担当スレッドへ振り分ける。個別の検査は `usecases/daily-check/` にあり、チェック名が渡されたらその 1 つだけを行う。
 - [`simplify-mechanisms`](usecases/simplify-mechanisms.md)。スキル・検査・定期タスク・フック・ワークフローの全体から、防いでいる問題を損なわずに削除・統合・簡素化できるものを見つける。
 - [`ci-duration`](usecases/daily-check/ci-duration.md)。GitHub Actions の実測から恒常的に遅くなった CI を見つけ、支配的なステップを特定する

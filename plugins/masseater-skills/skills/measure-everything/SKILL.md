@@ -18,8 +18,6 @@ argument-hint: "[測定すべきもの、答えるべき問い、あるいは振
 
 ## ユースケース
 
-選んだ手順も読むこと。
-
 - [`measure`](usecases/measure.md)。仮説と基準を先に置いて測定し、結果で判断する
 - [`find-root-cause`](usecases/find-root-cause.md)。観測から不具合の根本原因を絞り込む
 - [`improve`](usecases/improve.md)。1 変更ずつ再測定して改善を積み上げる

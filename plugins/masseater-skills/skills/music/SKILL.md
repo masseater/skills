@@ -23,8 +23,6 @@ AI は音を直接聴けないため、測りやすいテンポやドラム位�
 
 ## リファレンス
 
-必要に応じて次も読むこと。
-
 | 資料 | 扱う内容 |
 | --- | --- |
 | [`reference-tools`](references/reference-tools.md) | リファレンス分析に使うモデル・ライセンス・実行環境 |
@@ -35,8 +33,6 @@ AI は音を直接聴けないため、測りやすいテンポやドラム位�
 | [`uk-garage-drums`](references/uk-garage-drums.md) | UK ガレージのドラム実測値 |
 
 ## ユースケース
-
-選んだ手順も読むこと。
 
 - [`analyze-reference`](usecases/analyze-reference.md)。リファレンス曲を分離・解析する
 - [`apply-genre-technique`](usecases/apply-genre-technique.md)。ジャンルの制作手法を調べて参照曲の実測値を当てはめる

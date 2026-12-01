@@ -55,8 +55,6 @@ AI は「この文章で読者に何を判断・行動させるか」からで�
 
 ## ユースケース
 
-選んだ手順も読むこと。
-
 - [`ai-context`](usecases/ai-context.md)。SKILL.md・AGENTS.md・CLAUDE.md など AI と人間の双方が読む指示文書を書く
 - [`readme-md`](usecases/readme-md.md)。人間が採用を判断し使い始めるための README.md を書く
 - [`novel`](usecases/novel.md)。人物の知覚と固有の偏りから小説を書く
