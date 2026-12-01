@@ -1,6 +1,6 @@
 ---
 name: push-idle-threads
-description: Find every idle unresolved thread of the project, push it to continue or to finish, and make sure finished threads resolve themselves. Use when the scheduled idle-thread check (every 30 minutes) runs.
+description: Find every idle unresolved thread of the project, push it to continue or to finish, and make sure finished threads resolve themselves. Use when the scheduled idle-thread check (every 2 hours) runs.
 ---
 
 # push-idle-threads
@@ -13,9 +13,9 @@ The state this skill aims for is that every unresolved thread is in exactly one 
 
 ## Rules
 
-- The only trigger is the scheduled task `push-idle-threads`, which holon starts every 30 minutes from its code definition (`apps/holon-mcp/src/shared/config/schedules.ts` in masseater.dev). Do not poll, do not add another scheduled task or routine for this check, and do not route it through the external request queue. If several runs overlap, the later one only reports that another pass is running and ends.
-- Look at every unresolved thread, not the first page. `list_threads` returns the most recently started threads first, so follow `next_cursor` until it is absent, with the largest page size, and read each row's `resolved` field: a row with `resolved: true` is finished and skipped, whatever its `state`. An unresolved thread in any state counts, including `done`, `review_ready`, `blocked`, `failed` and `stopped`.- An intake thread, such as "外部からの依頼を受け取る", is finished the moment it has forwarded its request, whatever its `last_activity_at`. The first pass that sees one tells it to resolve itself at once, without waiting for 30 minutes of silence, and never takes it over.
-- A thread is idle when it is unresolved, its `last_activity_at` is older than 30 minutes (the interval between passes) or its `state` is `done`, and it is not waiting on the owner. A `working` thread with recent activity is not idle.
+- The only trigger is the scheduled task `push-idle-threads`, which holon starts every 2 hours from its code definition (`apps/holon-mcp/src/shared/config/schedules.ts` in masseater.dev). Do not poll, do not add another scheduled task or routine for this check, and do not route it through the external request queue. If several runs overlap, the later one only reports that another pass is running and ends.
+- Look at every unresolved thread, not the first page. `list_threads` returns the most recently started threads first, so follow `next_cursor` until it is absent, with the largest page size, and read each row's `resolved` field: a row with `resolved: true` is finished and skipped, whatever its `state`. An unresolved thread in any state counts, including `done`, `review_ready`, `blocked`, `failed` and `stopped`.- An intake thread, such as "外部からの依頼を受け取る", is finished the moment it has forwarded its request, whatever its `last_activity_at`. The first pass that sees one tells it to resolve itself at once, without waiting for the 2-hour idle threshold, and never takes it over.
+- A thread is idle when it is unresolved, its `last_activity_at` is older than 2 hours (the interval between passes) or its `state` is `done`, and it is not waiting on the owner. A `working` thread with recent activity is not idle.
 - Read the thread's last messages (`read_thread`, newest first, a few) before judging it, and put it in one of these conditions:
   - Waiting on the owner: its last message asks the owner for a decision, a visual check or an action, or its status is `blocked` or `need_input`. Leave it alone and do not send the owner a reminder.
   - Waiting on an event that will wake it: a subscribed pull request, a scheduled reminder or a stacked pull request that is still open. Leave it alone when the wait holds.
