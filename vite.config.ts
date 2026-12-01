@@ -8,10 +8,7 @@ export default defineConfig({
   commitlint: { extends: [fileURLToPath(import.meta.resolve("@commitlint/config-conventional"))] },
   h56m: secretsOf({ paths: [String.raw`(^|/)render-instructions\.spec\.ts$`] }),
   y8: markdownOf({
-    docs: {
-      agents: { skillNames: { index: "masseater-style" } },
-      skills: { usecases: ["ユースケース"], skillNames: { index: "masseater-style" } },
-    },
+    docs: { skills: { usecases: ["ユースケース"] } },
   }),
   test: {
     exclude: ["**/node_modules/**", "plugins/*/hooks/*.test.{ts,tsx}"],
