@@ -9,7 +9,9 @@ export function isExternalLink(href: string): boolean {
 
 export function assertSafeLink(href: string, source: string): void {
   if (SCHEME.test(href) && !SAFE_LINK.test(href)) {
-    throw new Error(`${source} links ${href}; only http, https, mailto, tel and image data links are allowed`);
+    throw new Error(
+      `${source} links ${href}; only http, https, mailto, tel and image data links are allowed`,
+    );
   }
 }
 

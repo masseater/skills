@@ -5,7 +5,8 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { readDeck, render } from "./build.ts";
 
-const USAGE = "usage: preview.ts <deck-dir> <png>\n  writes every slide of the deck as one tiled PNG";
+const USAGE =
+  "usage: preview.ts <deck-dir> <png>\n  writes every slide of the deck as one tiled PNG";
 const COLUMNS = 3;
 const TILE = 480;
 
@@ -27,13 +28,19 @@ async function main(): Promise<void> {
     await page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" });
     await page.emulateMedia({ media: "print" });
     const shots: string[] = [];
-    for (const slide of await page.locator(".slide").all()) shots.push((await slide.screenshot()).toString("base64"));
+    for (const slide of await page.locator(".slide").all())
+      shots.push((await slide.screenshot()).toString("base64"));
     const tiles = deck.slides
-      .map((slide, index) => `<figure><img src="data:image/png;base64,${shots[index]}"><figcaption>${index + 1}. ${slide.title.replaceAll("<", "&lt;")}</figcaption></figure>`)
+      .map(
+        (slide, index) =>
+          `<figure><img src="data:image/png;base64,${shots[index]}"><figcaption>${index + 1}. ${slide.title.replaceAll("<", "&lt;")}</figcaption></figure>`,
+      )
       .join("");
     await page.emulateMedia({ media: "screen" });
     await page.setViewportSize({ width: COLUMNS * (TILE + 24) + 24, height: 400 });
-    await page.setContent(`<style>body{margin:0;padding:24px;background:#e9ebe8;font:16px system-ui,sans-serif;color:#1d2424}main{display:grid;grid-template-columns:repeat(${COLUMNS},${TILE}px);gap:24px}figure{margin:0}img{display:block;width:${TILE}px;border:1px solid #cfd4cf}figcaption{margin-top:8px}</style><main>${tiles}</main>`);
+    await page.setContent(
+      `<style>body{margin:0;padding:24px;background:#e9ebe8;font:16px system-ui,sans-serif;color:#1d2424}main{display:grid;grid-template-columns:repeat(${COLUMNS},${TILE}px);gap:24px}figure{margin:0}img{display:block;width:${TILE}px;border:1px solid #cfd4cf}figcaption{margin-top:8px}</style><main>${tiles}</main>`,
+    );
     await page.screenshot({ path: path.resolve(out), fullPage: true });
   } finally {
     await browser.close();

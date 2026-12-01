@@ -37,7 +37,10 @@ const makesRequest = (text: string): boolean => SHELL_CLIENT.test(text) || CODE_
 export function decide(call: ToolCall): { hookSpecificOutput: Record<string, string> } | undefined {
   const text = textOf(call);
   if (
-    !REST_ENDPOINT.test(text) || text.includes(GATEWAY_HEADER) || !makesRequest(text) || isSkippedFile(call)
+    !REST_ENDPOINT.test(text) ||
+    text.includes(GATEWAY_HEADER) ||
+    !makesRequest(text) ||
+    isSkippedFile(call)
   ) {
     return undefined;
   }

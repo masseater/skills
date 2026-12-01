@@ -1,11 +1,11 @@
 {
   "name": "masseater",
   "private": true,
-  "type": "module",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"
   },
+  "type": "module",
   "scripts": {
     "prepare": "vp config --no-agent"
   },

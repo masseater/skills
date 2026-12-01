@@ -1,53 +1,53 @@
-import type { HookContext } from './context'
+import type { HookContext } from "./context";
 
 export type ChoiceQuestion = {
-  type: 'choice'
-  instructions: string
-  criteria: Record<string, string>
-}
+  type: "choice";
+  instructions: string;
+  criteria: Record<string, string>;
+};
 
-export type ChoiceAnswer = { choice: string; probabilities?: Record<string, number> }
+export type ChoiceAnswer = { choice: string; probabilities?: Record<string, number> };
 
-export type Decided = { answers: Record<string, ChoiceAnswer>; ms: number; chars: number }
+export type Decided = { answers: Record<string, ChoiceAnswer>; ms: number; chars: number };
 
-export type Gateway = { account: string; token: string; gateway: string }
+export type Gateway = { account: string; token: string; gateway: string };
 
-const MODEL = '@cf/cloudflare/clef-flash'
-const MAX_QUESTIONS = 64
+const MODEL = "@cf/cloudflare/clef-flash";
+const MAX_QUESTIONS = 64;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parseJson(text: string): unknown {
   try {
-    return JSON.parse(text)
+    return JSON.parse(text);
   } catch {
-    return undefined
+    return undefined;
   }
 }
 
 export function answersOf(text: string): Record<string, ChoiceAnswer> | null {
-  const body = parseJson(text)
-  const result = isRecord(body) ? body.result : undefined
-  const answers = isRecord(result) ? result.answers : undefined
+  const body = parseJson(text);
+  const result = isRecord(body) ? body.result : undefined;
+  const answers = isRecord(result) ? result.answers : undefined;
   if (!isRecord(answers)) {
-    return null
+    return null;
   }
-  const out: Record<string, ChoiceAnswer> = {}
+  const out: Record<string, ChoiceAnswer> = {};
   for (const [id, answer] of Object.entries(answers)) {
-    if (isRecord(answer) && typeof answer.choice === 'string') {
+    if (isRecord(answer) && typeof answer.choice === "string") {
       const probabilities = isRecord(answer.probabilities)
         ? (answer.probabilities as Record<string, number>)
-        : undefined
-      out[id] = { choice: answer.choice, probabilities }
+        : undefined;
+      out[id] = { choice: answer.choice, probabilities };
     }
   }
-  return out
+  return out;
 }
 
 function filled(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
 export async function decide(
@@ -57,59 +57,75 @@ export async function decide(
   questions: Record<string, ChoiceQuestion>,
 ): Promise<Decided | null> {
   if (gateway === null) {
-    return null
+    return null;
   }
 
-  const startedAt = await $.clock.now()
-  const entries = Object.entries(questions)
-  const answers: Record<string, ChoiceAnswer> = {}
-  let chars = 0
+  const startedAt = await $.clock.now();
+  const entries = Object.entries(questions);
+  const answers: Record<string, ChoiceAnswer> = {};
+  let chars = 0;
 
   for (let from = 0; from < entries.length; from += MAX_QUESTIONS) {
     const body = JSON.stringify({
-      model: 'clef-flash',
+      model: "clef-flash",
       state: { snippets },
       questions: Object.fromEntries(entries.slice(from, from + MAX_QUESTIONS)),
-    })
-    chars += body.length
-    let part: Record<string, ChoiceAnswer> | null = null
+    });
+    chars += body.length;
+    let part: Record<string, ChoiceAnswer> | null = null;
     try {
       const response = await $.http.fetch(
         `https://api.cloudflare.com/client/v4/accounts/${gateway.account}/ai/run/${MODEL}`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
             authorization: `Bearer ${gateway.token}`,
-            'content-type': 'application/json',
-            'cf-aig-gateway-id': gateway.gateway,
-            'cf-aig-metadata': JSON.stringify({ tool: 'cogload' }),
+            "content-type": "application/json",
+            "cf-aig-gateway-id": gateway.gateway,
+            "cf-aig-metadata": JSON.stringify({ tool: "cogload" }),
           },
           body,
         },
-      )
-      part = response.ok ? answersOf(response.text) : null
+      );
+      part = response.ok ? answersOf(response.text) : null;
     } catch {
-      part = null
+      part = null;
     }
     if (part === null) {
-      return null
+      return null;
     }
-    Object.assign(answers, part)
+    Object.assign(answers, part);
   }
 
-  return { answers, ms: (await $.clock.now()) - startedAt, chars }
+  return { answers, ms: (await $.clock.now()) - startedAt, chars };
 }
 
-export async function gatewayFrom($: { env: Pick<HookContext['env'], 'get'> }, options: Readonly<Record<string, unknown>>): Promise<Gateway | null> {
-  const account = filled(options.cloudflare_account_id) ?? filled((await $.env.get('CLOUDFLARE_ACCOUNT_ID')) ?? (await $.env.get('CF_PERSONAL_ACCOUNT_ID')))
-  const token = filled(options.cloudflare_api_token) ?? filled((await $.env.get('CLOUDFLARE_API_TOKEN')) ?? (await $.env.get('CF_PERSONAL_API_TOKEN')))
+export async function gatewayFrom(
+  $: { env: Pick<HookContext["env"], "get"> },
+  options: Readonly<Record<string, unknown>>,
+): Promise<Gateway | null> {
+  const account =
+    filled(options.cloudflare_account_id) ??
+    filled(
+      (await $.env.get("CLOUDFLARE_ACCOUNT_ID")) ?? (await $.env.get("CF_PERSONAL_ACCOUNT_ID")),
+    );
+  const token =
+    filled(options.cloudflare_api_token) ??
+    filled((await $.env.get("CLOUDFLARE_API_TOKEN")) ?? (await $.env.get("CF_PERSONAL_API_TOKEN")));
   if (account === null || token === null) {
-    return null
+    return null;
   }
 
-  return { account, token, gateway: filled(options.cloudflare_ai_gateway) ?? filled(await $.env.get('CLOUDFLARE_AI_GATEWAY')) ?? 'default' }
+  return {
+    account,
+    token,
+    gateway:
+      filled(options.cloudflare_ai_gateway) ??
+      filled(await $.env.get("CLOUDFLARE_AI_GATEWAY")) ??
+      "default",
+  };
 }
 
 export function choiceOf(instructions: string, criteria: Record<string, string>): ChoiceQuestion {
-  return { type: 'choice', instructions, criteria }
+  return { type: "choice", instructions, criteria };
 }

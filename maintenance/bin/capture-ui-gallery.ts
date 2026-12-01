@@ -1,11 +1,28 @@
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 const checkout = path.resolve(process.argv[2] ?? "");
-const outDir = path.resolve(import.meta.dirname, "..", "..", "plugins", "masseater-skills", "skills", "build-ui", "assets");
+const outDir = path.resolve(
+  import.meta.dirname,
+  "..",
+  "..",
+  "plugins",
+  "masseater-skills",
+  "skills",
+  "build-ui",
+  "assets",
+);
 const PORT = 5199;
 const NEEDED = ["@tailwindcss/vite", "@vitejs/plugin-react", "@masseater.dev/ui"];
 
@@ -54,7 +71,15 @@ mkdirSync(outDir, { recursive: true });
 
 const server = spawn(
   path.join(checkout, "node_modules", ".bin", "vp"),
-  ["dev", "--config", ".gallery/vite.config.ts", ".gallery", "--port", String(PORT), "--strictPort"],
+  [
+    "dev",
+    "--config",
+    ".gallery/vite.config.ts",
+    ".gallery",
+    "--port",
+    String(PORT),
+    "--strictPort",
+  ],
   { cwd: host, env: { ...process.env, MASSEATER_DEV: checkout }, stdio: "inherit" },
 );
 

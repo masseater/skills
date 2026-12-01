@@ -5,14 +5,17 @@ import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  chunksOf,
   contextOf,
   describedUnder,
   divergedNames,
   entryOf,
   evaluate,
   frontmatterOf,
+  indexOf,
   markersMatch,
   rankOf,
+  scoresOf,
   tokensOf,
 } from "./skill-reach.ts";
 import type { ReachCase } from "./skill-reach.ts";
@@ -55,6 +58,33 @@ describe("rankOf", () => {
     expect(
       rankOf("ドメインでまとめる", ["音楽の制作", "ワークスペースはドメインで分ける"]),
     ).toEqual([2, 1]);
+  });
+});
+
+describe("scoresOf", () => {
+  it("scores the document that shares rare words with the query highest", () => {
+    const index = indexOf(["音楽の制作", "ワークスペースはドメインで分ける"]);
+    const [music, layout] = scoresOf(index, "ドメインで整理する");
+    expect(layout).toBeGreaterThan(music ?? 0);
+  });
+});
+
+describe("chunksOf", () => {
+  it("makes one chunk per rule line with its skill and heading, skipping short and repeated lines", () => {
+    const workspace = workspaceOf();
+    skill(
+      workspace,
+      "repo",
+      "layout",
+      "d",
+      "## 配置\n- ワークスペースはドメインで分ける。\n- 短い",
+    );
+    skill(workspace, "repo", "layout-copy", "d", "## 配置\n- ワークスペースはドメインで分ける。");
+    const entries = ["layout"].map((name) => entryOf(name, workspace, ["repo"]));
+    const chunks = chunksOf(entries);
+    expect(chunks.map((chunk) => chunk.skill)).toEqual(["layout"]);
+    expect(chunks[0]?.text).toContain("配置");
+    expect(chunks[0]?.text).toContain("ドメインで分ける");
   });
 });
 

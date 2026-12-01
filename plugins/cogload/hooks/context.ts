@@ -1,5 +1,5 @@
-import type { Hook, On } from 'claude-code'
+import type { Hook, On } from "claude-code";
 
-export type { On }
+export type { On };
 
-export type HookContext = Parameters<Hook<'classic.MessageDisplay'>>[0]
+export type HookContext = Parameters<Hook<"classic.MessageDisplay">>[0];

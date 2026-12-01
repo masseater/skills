@@ -28,7 +28,10 @@ function isBlank(line: string): boolean {
 }
 
 function splitRow(line: string): string[] {
-  const trimmed = line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
+  const trimmed = line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/(?<!\\)\|$/, "");
   return trimmed.split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll("\\|", "|"));
 }
 
@@ -74,7 +77,11 @@ function parseList(lines: string[], from: number): { block: Block; next: number 
   while (i < lines.length) {
     const line = lines[i] ?? "";
     const match = ITEM.exec(line);
-    if (match !== null && (match[1]?.length ?? 0) === base && /\d/.test(match[2] ?? "") === ordered) {
+    if (
+      match !== null &&
+      (match[1]?.length ?? 0) === base &&
+      /\d/.test(match[2] ?? "") === ordered
+    ) {
       const width = line.length - (match[3]?.length ?? 0);
       items.push([" ".repeat(width) + (match[3] ?? "")]);
       i += 1;
@@ -86,7 +93,9 @@ function parseList(lines: string[], from: number): { block: Block; next: number 
       const sibling = ITEM.exec(following);
       const continues =
         indentOf(following) > base ||
-        (sibling !== null && indentOf(following) === base && /\d/.test(sibling[2] ?? "") === ordered);
+        (sibling !== null &&
+          indentOf(following) === base &&
+          /\d/.test(sibling[2] ?? "") === ordered);
       if (!continues) break;
       items.at(-1)?.push("");
       i += 1;
@@ -206,16 +215,35 @@ export type Inline =
 const INLINE_RULES: { pattern: RegExp; make: (match: RegExpExecArray) => Inline }[] = [
   { pattern: /\\([\\`*_{}[\]()#+\-.!|~<>])/, make: (m) => ({ type: "text", text: m[1] ?? "" }) },
   { pattern: /(`+)([\s\S]+?)\1/, make: (m) => ({ type: "code", text: (m[2] ?? "").trim() }) },
-  { pattern: /!\[([^\]]*)\]\(([^)\s]+)\)/, make: (m) => ({ type: "image", alt: m[1] ?? "", src: m[2] ?? "" }) },
+  {
+    pattern: /!\[([^\]]*)\]\(([^)\s]+)\)/,
+    make: (m) => ({ type: "image", alt: m[1] ?? "", src: m[2] ?? "" }),
+  },
   {
     pattern: /\[((?:[^[\]]|\[[^\]]*\])+)\]\(([^)\s]+)\)/,
     make: (m) => ({ type: "link", href: m[2] ?? "", children: parseInline(m[1] ?? "") }),
   },
-  { pattern: /<(https?:\/\/[^>\s]+)>/, make: (m) => ({ type: "link", href: m[1] ?? "", children: [{ type: "text", text: m[1] ?? "" }] }) },
-  { pattern: /\*\*([\s\S]+?)\*\*/, make: (m) => ({ type: "strong", children: parseInline(m[1] ?? "") }) },
+  {
+    pattern: /<(https?:\/\/[^>\s]+)>/,
+    make: (m) => ({
+      type: "link",
+      href: m[1] ?? "",
+      children: [{ type: "text", text: m[1] ?? "" }],
+    }),
+  },
+  {
+    pattern: /\*\*([\s\S]+?)\*\*/,
+    make: (m) => ({ type: "strong", children: parseInline(m[1] ?? "") }),
+  },
   { pattern: /~~([\s\S]+?)~~/, make: (m) => ({ type: "del", children: parseInline(m[1] ?? "") }) },
-  { pattern: /\*([^*\s][^*]*?)\*/, make: (m) => ({ type: "em", children: parseInline(m[1] ?? "") }) },
-  { pattern: /(?<![\p{L}\p{N}])_([^_\s][^_]*?)_(?![\p{L}\p{N}])/u, make: (m) => ({ type: "em", children: parseInline(m[1] ?? "") }) },
+  {
+    pattern: /\*([^*\s][^*]*?)\*/,
+    make: (m) => ({ type: "em", children: parseInline(m[1] ?? "") }),
+  },
+  {
+    pattern: /(?<![\p{L}\p{N}])_([^_\s][^_]*?)_(?![\p{L}\p{N}])/u,
+    make: (m) => ({ type: "em", children: parseInline(m[1] ?? "") }),
+  },
   { pattern: /\n/, make: () => ({ type: "break" }) },
 ];
 
@@ -223,7 +251,9 @@ export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
   let rest = text;
   while (rest !== "") {
-    let best: { index: number; match: RegExpExecArray; make: (match: RegExpExecArray) => Inline } | undefined;
+    let best:
+      | { index: number; match: RegExpExecArray; make: (match: RegExpExecArray) => Inline }
+      | undefined;
     for (const rule of INLINE_RULES) {
       const match = rule.pattern.exec(rest);
       if (match !== null && (best === undefined || match.index < best.index)) {

@@ -2,19 +2,29 @@ import { describe, expect, it } from "vite-plus/test";
 import { assertSafeLink, isExternalLink, resolveInside } from "./links.ts";
 
 describe("assertSafeLink", () => {
-  it.each(["javascript:alert(1)", "JavaScript:alert(1)", "vbscript:x", "data:text/html;base64,AAAA", "file:///etc/passwd"])(
-    "refuses %s",
-    (href) => {
-      expect(() => assertSafeLink(href, "a.md")).toThrow("only http, https, mailto, tel and image data links");
-    },
-  );
+  it.each([
+    "javascript:alert(1)",
+    "JavaScript:alert(1)",
+    "vbscript:x",
+    "data:text/html;base64,AAAA",
+    "file:///etc/passwd",
+  ])("refuses %s", (href) => {
+    expect(() => assertSafeLink(href, "a.md")).toThrow(
+      "only http, https, mailto, tel and image data links",
+    );
+  });
 
-  it.each(["https://example.com", "mailto:a@example.com", "tel:+810000", "data:image/png;base64,AAAA", "img/a.png", "#part", "/a"])(
-    "keeps %s",
-    (href) => {
-      expect(() => assertSafeLink(href, "a.md")).not.toThrow();
-    },
-  );
+  it.each([
+    "https://example.com",
+    "mailto:a@example.com",
+    "tel:+810000",
+    "data:image/png;base64,AAAA",
+    "img/a.png",
+    "#part",
+    "/a",
+  ])("keeps %s", (href) => {
+    expect(() => assertSafeLink(href, "a.md")).not.toThrow();
+  });
 });
 
 describe("isExternalLink", () => {

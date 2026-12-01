@@ -1,12 +1,21 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { Blocks, type Context, type Link, type NavGroup, type NavItem, Page, type TocEntry } from "./components.ts";
+import {
+  Blocks,
+  type Context,
+  type Link,
+  type NavGroup,
+  type NavItem,
+  Page,
+  type TocEntry,
+} from "./components.ts";
 import { assertSafeLink, isExternalLink, resolveInside } from "./links.ts";
 import { parseMarkdown, plainText } from "./markdown.ts";
 import { FONTS, SCRIPT, STYLE } from "./theme.ts";
 
-const USAGE = "usage: build.ts <source-dir> <out-dir>\n  <source-dir> holds SUMMARY.md and the pages it links";
+const USAGE =
+  "usage: build.ts <source-dir> <out-dir>\n  <source-dir> holds SUMMARY.md and the pages it links";
 
 type Entry = { title: string; source: string; children: Entry[] };
 type Summary = { title: string; groups: { title: string | null; entries: Entry[] }[] };
@@ -16,7 +25,9 @@ function decodePath(encoded: string): string {
   try {
     return decodeURI(encoded);
   } catch {
-    throw new Error(`${encoded} is not a valid link: it has a % that is not followed by two hex digits`);
+    throw new Error(
+      `${encoded} is not a valid link: it has a % that is not followed by two hex digits`,
+    );
   }
 }
 
@@ -36,7 +47,11 @@ export function parseSummary(text: string): Summary {
     const item = LINK_ITEM.exec(line);
     if (item === null) continue;
     const indent = item[1]?.length ?? 0;
-    const entry: Entry = { title: plainText(item[2] ?? ""), source: decodePath(item[3] ?? ""), children: [] };
+    const entry: Entry = {
+      title: plainText(item[2] ?? ""),
+      source: decodePath(item[3] ?? ""),
+      children: [],
+    };
     while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) stack.pop();
     const parent = stack.at(-1);
     if (parent !== undefined) parent.entry.children.push(entry);
@@ -46,7 +61,8 @@ export function parseSummary(text: string): Summary {
     }
     stack.push({ indent, entry });
   }
-  if (summary.groups.every((group) => group.entries.length === 0)) throw new Error("SUMMARY.md links no pages");
+  if (summary.groups.every((group) => group.entries.length === 0))
+    throw new Error("SUMMARY.md links no pages");
   return summary;
 }
 
@@ -72,7 +88,8 @@ export function placeEntries(summary: Summary): Placed[] {
       walk(entry.children, group, [...trail, entry.title]);
     }
   };
-  for (const group of summary.groups) walk(group.entries, group.title, group.title === null ? [] : [group.title]);
+  for (const group of summary.groups)
+    walk(group.entries, group.title, group.title === null ? [] : [group.title]);
   return out;
 }
 
@@ -107,24 +124,31 @@ export function build(sourceDir: string): Built {
   if (!existsSync(summaryPath)) throw new Error(`${summaryPath} does not exist`);
   const summary = parseSummary(readFileSync(summaryPath, "utf8"));
   const pages = flatten(summary);
-  const bySource = new Map(pages.map((page) => [path.posix.normalize(page.entry.source), page.file]));
+  const bySource = new Map(
+    pages.map((page) => [path.posix.normalize(page.entry.source), page.file]),
+  );
   const navOf = (entries: Entry[]): NavItem[] =>
     entries.map((entry) => ({
       title: entry.title,
       file: bySource.get(path.posix.normalize(entry.source)) ?? "",
       children: navOf(entry.children),
     }));
-  const groups: NavGroup[] = summary.groups.map((group) => ({ title: group.title, items: navOf(group.entries) }));
+  const groups: NavGroup[] = summary.groups.map((group) => ({
+    title: group.title,
+    items: navOf(group.entries),
+  }));
   const files = new Map<string, string>();
   const assets = new Map<string, string>();
 
   pages.forEach((page, index) => {
     const sourcePath = path.join(sourceDir, page.entry.source);
-    if (!existsSync(sourcePath)) throw new Error(`SUMMARY.md links ${page.entry.source}, which does not exist`);
+    if (!existsSync(sourcePath))
+      throw new Error(`SUMMARY.md links ${page.entry.source}, which does not exist`);
     const here = path.posix.dirname(page.entry.source);
     const blocks = parseMarkdown(readFileSync(sourcePath, "utf8"));
     const first = blocks[0];
-    const pageTitle = first?.type === "heading" && first.level === 1 ? plainText(first.text) : page.entry.title;
+    const pageTitle =
+      first?.type === "heading" && first.level === 1 ? plainText(first.text) : page.entry.title;
     const body = first?.type === "heading" && first.level === 1 ? blocks.slice(1) : blocks;
     const ctx: Context = {
       slug: slugger(),
@@ -139,13 +163,15 @@ export function build(sourceDir: string): Built {
           return published;
         }
         const file = bySource.get(path.posix.normalize(path.posix.join(here, decodePath(target))));
-        if (file === undefined) throw new Error(`${page.entry.source} links ${target}, which SUMMARY.md does not list`);
+        if (file === undefined)
+          throw new Error(`${page.entry.source} links ${target}, which SUMMARY.md does not list`);
         return hash === undefined ? file : `${file}#${hash}`;
       },
     };
     const toc: TocEntry[] = [];
     const html = Blocks({ blocks: body, ctx, toc });
-    const neighbour = (other: Flat | undefined): Link | null => (other === undefined ? null : { title: other.entry.title, file: other.file });
+    const neighbour = (other: Flat | undefined): Link | null =>
+      other === undefined ? null : { title: other.entry.title, file: other.file };
     files.set(
       page.file,
       Page({
@@ -183,7 +209,9 @@ function main(): void {
     if (!existsSync(from)) throw new Error(`${from} is linked but does not exist`);
     copyFileSync(from, path.join(outDir, name));
   }
-  const extra = [...built.files.keys(), ...built.assets.keys()].filter((name) => name !== "index.html");
+  const extra = [...built.files.keys(), ...built.assets.keys()].filter(
+    (name) => name !== "index.html",
+  );
   const publish = {
     file_path: path.join(outDir, "index.html"),
     files: Object.fromEntries(extra.map((name) => [name, path.join(outDir, name)])),

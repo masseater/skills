@@ -114,7 +114,10 @@ describe("warmTargets", () => {
     const big = unit("r", [...files(20, "libs/a"), ...files(20, "libs/b"), "top.ts"]);
     const parts = warmTargets(big, countByFiles).map(unitName);
     expect(parts).toEqual(["r/libs/a", "r/libs/b", "r (top files)"]);
-    const flat = unit("r", files(40, "x").map((f) => f.slice(2)));
+    const flat = unit(
+      "r",
+      files(40, "x").map((f) => f.slice(2)),
+    );
     expect(warmTargets(flat, countByFiles)).toEqual([flat]);
   });
 });

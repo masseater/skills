@@ -4,23 +4,23 @@
 
 ## 部品と型
 
-| 型 | 部品 |
-| --- | --- |
-| フロー（主役の数字つき） | `flow` |
-| 分岐つきのフロー | `fork` |
-| サイクル | `cycle` |
-| 漏斗 | `funnel`（`charts.typ`） |
-| タイムライン | `timeline` |
-| 構成図 | `sysmap` |
-| ツリー | `tree` |
-| 入れ子の箱 | `nested` |
-| 2 軸の位置づけ図 | `quadrant` |
-| 注記付きの絵 | `annotated` |
-| 折れ線 | `trend`（`charts.typ`） |
-| 棒グラフ、基準線つきの棒 | `bars` |
-| 積み上げ棒 | `stacked`（`charts.typ`） |
-| サンキー図 | `sankey`（`charts.typ`） |
-| 同じ記号の列 | `isotype` |
+| 型                       | 部品                      |
+| ------------------------ | ------------------------- |
+| フロー（主役の数字つき） | `flow`                    |
+| 分岐つきのフロー         | `fork`                    |
+| サイクル                 | `cycle`                   |
+| 漏斗                     | `funnel`（`charts.typ`）  |
+| タイムライン             | `timeline`                |
+| 構成図                   | `sysmap`                  |
+| ツリー                   | `tree`                    |
+| 入れ子の箱               | `nested`                  |
+| 2 軸の位置づけ図         | `quadrant`                |
+| 注記付きの絵             | `annotated`               |
+| 折れ線                   | `trend`（`charts.typ`）   |
+| 棒グラフ、基準線つきの棒 | `bars`                    |
+| 積み上げ棒               | `stacked`（`charts.typ`） |
+| サンキー図               | `sankey`（`charts.typ`）  |
+| 同じ記号の列             | `isotype`                 |
 
 16 種の型のうち部品が合わない図（絵そのものを描く図や、既存部品の組み合わせにない構図）だけは、[SKILL.md](../SKILL.md) の手順どおり HTML とインライン SVG で手書きする。その際、tako 側に部品として足せないかもあわせて検討する。
 
