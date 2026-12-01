@@ -1,0 +1,16 @@
+# 持ち主の Windows PC をクラウドから操作する
+
+持ち主は PC の作業を Claude に任せる前提で環境を整えている。手作業の依頼、前面ウィンドウの奪取、無断の経路切り替えは、持ち主の作業を直接止めるため、繰り返し不快とされた。
+
+1. 接続は `ssh win` だけで行い、Remote Control は使わない。つなぎ方は [`connect-to-luna`](../../music/usecases/connect-to-luna.md) の手順 1 に従う。
+2. 設定の編集、アプリの操作、トークンの発行は Claude が自分で行う。「〜を足してください」と持ち主の作業にしない。
+3. 前面ウィンドウとフォーカスは、ゲーム中でも変えない。UI Automation、PostMessage、CDP、API で操作する。Chromium はボタンを押すとそのウィンドウを前面に出すため、URL は背面の既存タブのアドレスバーに入れ、新しいタブを開くボタンは押さない。PC 側のフックは、msedge の起動、URL 付きの `Start-Process`、デスクトップエージェントのフォーカスと起動の呼び出しを拒否する。
+4. 決めた経路が失敗したら、別の経路に切り替えず、失敗の原因を直す。持ち主が許していない経路（フォルダアクセスの要求、`device_bash`、computer use、PC 上のファイルの読み取り）は、使う前に持ち主へ聞く。
+5. 複数行の PowerShell は、UTF-16LE を base64 にして `pwsh -EncodedCommand` で渡す。標準入力は、エラーなしで何も実行されないことがある。
+6. クラウドから取得できない YouTube は、`ssh win` で yt-dlp を動かして `scp` で持ってくる。Windows の Claude Code は `winget upgrade --id Anthropic.ClaudeCode --silent` で更新する。
+
+## App Sandbox の VM
+
+- VM の画面、入力、SSH は API で扱い、持ち主のマウスとキーボードには触れない。`ssh -L` で `127.0.0.1:51152` を転送し、Bearer トークンは `C:\ProgramData\AppSandbox\host.json` の `token` を使う。起動のたびに変わる。
+- Steam のログインが要る作業は、VM `sts2-dev` のブランチ `dev` だけで行う。ログイン済みの VM からブランチを 2 つ以上起動せず、ログインを持つ VM のスナップショットを取らず、ゲストのパスワードを管理者権限でリセットしない。ゲストの Steam はオフラインに固定する。オンラインにすると、ホストにある持ち主のゲームと取り合うためである。
+- 何台も要る作業は `agent-base` から複製し、終わったら消す。

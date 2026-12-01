@@ -20,6 +20,8 @@ masseater が「これが欲しい」と言うだけで、手作業なしに作�
 
 - [`find-before-build`](references/find-before-build.md)。新しい処理・ヘルパー・ラッパー・ツール・外部 API クライアントを書き始める前に、ランタイム、ワークスペース、公開パッケージから既存のものを探して使う。
 - [`debug-like-a-human`](references/debug-like-a-human.md)。ログインや Access の背後を、持ち主と同じ認証経路を通って自分で確かめる。
+- [`reporting`](references/reporting.md)。持ち主へチャットで報告・確認を書くとき、判断カードを出すとき、課金される生成や手作業を頼むときに、書き方と出す順を決める。
+- [`naming`](references/naming.md)。プロダクトや概念に新しい名前を付けるとき。
 - [`human-judgment-line`](references/human-judgment-line.md)。質問や判断カードを出す前、AI で確かめにくい部分に気づいたとき、持ち主の判断に残す範囲を合意済みの一覧で定める。
 
 ## 6 つの原則

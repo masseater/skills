@@ -12,3 +12,6 @@
 - **リリースノートの精読**：更新された全パッケージについて、記憶に頼らず直近の最新版までのリリースノートと changelog を読む（利用中の pnpm・Node.js・TypeScript・Effect・oxlint・Vite+・Alchemy・`@tanstack/*` は必ず網羅し、他ライブラリも可能な限り読む。Effect・Alchemy・oxc は `raw.githubusercontent.com`、pnpm は `unpkg`、Vite+ と TypeScript は Web 取得エージェントから読む）。
 - **新機能への移行と機械強制**：導入済みバージョンの機能で実装をより効率的・簡潔に書ける箇所を探して書き換え、既存コードの移行と機械的な強制（lint・型等）までセットで行う。
 - **完了報告**：マージ・リリースまで終えた PR と、理由があって開いたまま残した PR（理由つき）を報告し、全 PR の処理または理由記録が済んだ時点で完了とする。
+- **公開直後の自作パッケージに上げる**：カタログと `minimumReleaseAgeExclude` に `新 || 旧` の形で両方の版を書いて `vp install` し、旧版を外してもう一度 `vp install` する。ミラーが古い etag で 304 を返すと、公開直後の版が「No matching version」になる。その場合は `~/.cache/pnpm/v12/metadata/<registry>/` の該当パッケージのファイルを消す。
+- **Renovate の PR**：Renovate の PR は `verify` なしでマージし、壊れたら main で直す。(owner, 2026-11-17)
+- **版を下げない**：版を下げず、`version-downgrade` の検査に例外も足さない。上流の食い違いで install が止まったら、原因を直す。(owner, 2026-11-29)
