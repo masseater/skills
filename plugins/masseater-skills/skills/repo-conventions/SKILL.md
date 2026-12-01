@@ -1,13 +1,14 @@
 ---
 name: repo-conventions
-description: masseater のリポジトリに共通する決まり。AGENTS.md がこのスキルを指しているリポジトリで作業を始めるときに読む。
+description: masseater のリポジトリに共通する決まり。AGENTS.md がこのスキルを指しているリポジトリで作業を始めるとき、Vite+ の `vp` を使うとき、Cloudflare に載せるものを設計するとき、テスト手法を選ぶとき、npm へ書き込むとき、依存更新や赤い main に対応するとき、リポジトリの簡素化やプロジェクト設計の点検を求められたときに読む。
+argument-hint: "[行う作業と対象リポジトリ]"
 ---
 
 # repo-conventions
 
 masseater の全リポジトリは同じルールを共有しているため、各リポジトリの `AGENTS.md` に規則を書き写すと改定のたびに古い写しが取り残される。共通の決まりはここに集約し、各リポジトリの `AGENTS.md` / `CLAUDE.md`（このスキルより優先）にはそのリポジトリ固有の事柄だけを残す。
 
-機械的に検査できる規約は大半を `msch` と lint が強制・自動修正している。ここを読む前にまず `vp exec msch` と `vp lint` を走らせて出力に従い、`vp run verify` が通った時点で作業完了とする。ここの規則を機械判定できるようになったら [`move-criteria-to-msch`](usecases/move-criteria-to-msch.md) で `msch` へ移し、ここからは消す。対話セッションの開始時は引数なしで `/loop`（`.claude/loop.md`）を起動する。
+コマンドは `vp` から実行し、その使い方の運用規則に従う。機械的に検査できる規約は大半を `msch` と lint が強制・自動修正している。ここを読む前にまず `vp exec msch` と `vp lint` を走らせて出力に従い、`vp run verify` が通った時点で作業完了とする。ここの規則を機械判定できるようになったら [`move-criteria-to-msch`](usecases/move-criteria-to-msch.md) で `msch` へ移し、ここからは消す。対話セッションの開始時は引数なしで `/loop`（`.claude/loop.md`）を起動する。
 
 ## 手段の選び方と検査の扱い
 
@@ -61,14 +62,29 @@ PR ごとの CI・レビュー・事前デプロイは行わず、手元で `vp 
 - [`model-calls`](references/model-calls.md)。モデル呼び出しコードの規則
 - [`vulnerabilities`](references/vulnerabilities.md)。ZAP アラートと `audit` 指摘の扱い
 - [`instrumentation`](references/instrumentation.md)。Workers トレース・テスト OTLP・CI 計測・Web Vitals の計装規則
+- [`vite-plus`](references/vite-plus.md)。`vp`の使い方、差分テスト、タスク設計、およびタスクキャッシュの境界。
+- [`cloudflare-caution`](references/cloudflare-caution.md)。請求が膨らむ設計と、安く済む構成の選び方（Workers、Durable Objects、D1、R2、Queues、AI など）。設計するとき、バインディングを足すとき、データの配信方法を決めるとき、ループや再試行を書くときに読む。
+- [`test-stack`](references/test-stack.md)、[`test-design`](references/test-design.md)、[`test-property-based`](references/test-property-based.md)、[`test-monkey-test`](references/test-monkey-test.md)、[`test-mutation`](references/test-mutation.md)、[`test-formal-methods`](references/test-formal-methods.md)、[`test-ui-and-e2e`](references/test-ui-and-e2e.md)。テスト手法ごとの詳細。手法は choose-test-technique から選ぶ。
+- [`npm-registry-facts`](references/npm-registry-facts.md)。npmレジストリの非公開仕様。
+- [`project-criteria`](references/project-criteria.md)、[`simplify-reviewer`](references/simplify-reviewer.md)。プロジェクト設計の点検基準と、簡素化のレビューアー。
 
 ## ユースケース
 
 選んだ手順も読むこと。
 
 - [`publish-npm-package`](usecases/publish-npm-package.md)。パッケージを npm に公開する
+- [`npm-web-auth`](usecases/npm-web-auth.md)。クラウドのセッションから npm への書き込み（新しい名前の確保、Trusted Publisher の登録、deprecate）を、持ち主の 2FA 承認リンクで通す。
+- [`choose-test-technique`](usecases/choose-test-technique.md)。変更ごとの最大のリスクを最小のコストで暴くテスト手法を選ぶ。
+- [`update-dependencies`](usecases/update-dependencies.md)。依存関係の更新PRおよび放置されたPR をリリースまで引き継ぎ、導入されたバージョンの新機能に合わせてコードを書き直す。
+- [`fix-red-main`](usecases/fix-red-main.md)。CI から main の verify が失敗したと依頼が届いたとき、失敗 1 件につき原因を直す 1 本の PR で main を緑に戻す。
+- [`simplify-repo`](usecases/simplify-repo.md)。リポジトリ全体を検査し、不要なコード、設定、構造、およびドキュメントを削除する。
+- [`check-project`](usecases/check-project.md)。プロジェクトの設計項目が満たされているかを、本番環境・ビルド出力・コードの実物で判定する。
 - [`sweep-repeated-corrections`](usecases/sweep-repeated-corrections.md)。検査をすり抜ける全リポジトリの指摘を洗い出して直し、検査へ落とす
 - [`land-parallel-prs`](usecases/land-parallel-prs.md)。同一リポジトリへの並列 PR を競合解消のやり直しなしに `main` へ入れる
 - [`move-workers-to-japan`](usecases/move-workers-to-japan.md)。Cloudflare Workers の実行と外部通信を日本リージョンに寄せる
 - [`move-versions-to-catalog`](usecases/move-versions-to-catalog.md)。`msch` 更新で増えた catalog 未登録依存と旧 `prepublishOnly` を同じ PR で直す
 - [`move-criteria-to-msch`](usecases/move-criteria-to-msch.md)。判断任せやリポジトリ固有の規約テストを `msch` のルールへ移し、元の記述を消す
+- [`log-in`](usecases/npm-log-in.md)。セッショントークンを取得する
+- [`claim-new-name`](usecases/npm-claim-new-name.md)。未公開のパッケージ名を仮版で確保する
+- [`register-trusted-publisher`](usecases/npm-register-trusted-publisher.md)。Trusted Publisher を一括登録する
+- [`deprecate-versions`](usecases/npm-deprecate-versions.md)。指定版またはパッケージ全体を deprecate する

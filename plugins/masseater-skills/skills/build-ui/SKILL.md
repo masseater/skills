@@ -1,0 +1,31 @@
+---
+name: build-ui
+description: アプリの画面を作る・直す・レビューするときに読む。React 19.3 のコンポーネント・ローダー・サーバー処理、共有 UI 部品の選定、余白や色などの見た目の調整、デスクトップアプリの OS 適合と日本語入力を扱う。
+argument-hint: "[作る画面・調整したい要素]"
+metadata:
+  derived-from: >-
+    https://github.com/vercel-labs/agent-skills/tree/063bee94c3f4df8453406c830b0a7df0f2860278/skills/react-best-practices
+    https://github.com/adhhamdev/modern-react-guidance/tree/569e90f516aa5248afef0614ece3fb9ab36087be
+    https://speakerdeck.com/uhyo/react-no-sekkeiron
+    https://zenn.dev/uhyo/articles/async-react-action-queue
+    https://zenn.dev/uhyo/articles/async-react-debounce
+    https://zenn.dev/uhyo/articles/async-react-debounce-2
+    https://imply.io/blog/an-opinionated-guide-to-component-apis
+    https://gist.github.com/rafaelrozon/9fd6bc9efbce3e70311b364f87b89241/a2c1ee76bd90722161dd9ffe3b17b1dddf669b72
+---
+
+# build-ui
+
+同じ画面にはさまざまな書き方があり、データ量が少なくネットワーク速度が速い限り、どれも機能する。しかし、データ量やレイテンシ、高速な処理が積み重なると、手作業で構築した要素や状態配置の差異が入力詰まりとして現れ、状態のロールバックが発生し、アプリごとに見た目にばらつきが生じ、リロードやブラウザのコンテキストメニューといったウェブ上の習慣も残る。見た目の細かな調整を言葉や推測によるCSSで行ったり来たりすることは、手戻りを増やし、持ち主に数値を言葉に変換することを強いることになる。
+
+どの状態にも一意な置き場所があり、同じ役割の要素は 1 つの共有部品で書かれ、利用者の操作と外枠の表示が重い処理に止められず、持ち主は見た目を言葉で説明せず直接触って決められる。デスクトップアプリは出荷先の各 OS のネイティブな作法どおりに振る舞い、利用者は作業を失ったり待たされたりしない。
+
+## ユースケース
+
+状況に合う手順を読むこと。
+
+- [`write-react`](usecases/write-react.md)。React のコンポーネント、ローダー、およびサーバーコードを記述、修正、またはレビューする。
+- [`choose-ui-component`](usecases/choose-ui-component.md)。フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠などの要素を作る前に、場面の一覧から共有部品を選ぶ。
+- [`tweak-visually`](usecases/tweak-visually.md)。React アプリの余白・角丸・影・色・文字を、持ち主がブラウザ上で要素を直接動かして決められるようにする。
+- [`desktop-app-quality`](usecases/desktop-app-quality.md)。デスクトップアプリを設計・開発・レビューする。
+- [`tweak-an-element`](usecases/tweak-an-element.md)。編集画面つきアーティファクトを公開し、確定値をソースへ反映する
