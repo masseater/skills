@@ -600,6 +600,39 @@ const fiberJoin = (self) => {
 	}, impl);
 };
 /** @internal */
+const fiberJoinAll = (self) => suspend(() => {
+	const fibers = Array.from(self);
+	if (fibers.length === 0) return succeed(empty());
+	return callbackNoSignal((resume) => {
+		const out = new Array(fibers.length);
+		const observers = empty();
+		const removeObservers = () => {
+			for (let i = 0; i < observers.length; i++) fibers[i].removeObserver(observers[i]);
+		};
+		let done = 0;
+		let failed = false;
+		for (let i = 0; i < fibers.length; i++) {
+			if (failed) break;
+			const observer = (exit) => {
+				done++;
+				if (exit._tag === "Failure") {
+					failed = true;
+					removeObservers();
+					return resume(exit);
+				}
+				out[i] = exit.value;
+				if (done === fibers.length) resume(succeed(out));
+			};
+			observers.push(observer);
+			fibers[i].addObserver(observer);
+		}
+		return sync(() => {
+			failed = true;
+			removeObservers();
+		});
+	}, fibers);
+});
+/** @internal */
 const fiberInterrupt = (self) => withFiber((fiber) => fiberInterruptAs(self, fiber.id));
 /** @internal */
 const fiberInterruptAs = /*#__PURE__*/ dual((args) => hasProperty(args[0], FiberTypeId), (self, fiberId, annotations) => withFiber((parent) => {
@@ -618,6 +651,16 @@ const fiberInterruptAll = (fibers) => withFiber((parent) => {
 	}
 	return asVoid(fiberAwaitAll(fiberArr));
 });
+/** @internal */
+const fiberInterruptAllAs = /*#__PURE__*/ dual(2, (fibers, fiberId) => withFiber((parent) => {
+	const annotations = fiberStackAnnotations(parent);
+	const fiberArr = empty();
+	for (const fiber of fibers) {
+		fiber.interruptUnsafe(fiberId, annotations);
+		fiberArr.push(fiber);
+	}
+	return asVoid(fiberAwaitAll(fiberArr));
+}));
 /** @internal */
 const succeed = exitSucceed;
 /** @internal */
@@ -2202,6 +2245,18 @@ const runFiber = (context, effect, options) => {
 /** @internal */
 const runForkWith = (context) => (effect, options) => runFiber(options?.scheduler ? addUnsafe(context, SchedulerKey, options.scheduler) : context, effect, options);
 /** @internal */
+const fiberRunIn = /*#__PURE__*/ dual(2, (self, scope) => {
+	if (self._exit) return self;
+	else if (scope.state._tag === "Closed") {
+		self.interruptUnsafe(self.id);
+		return self;
+	}
+	scopeRemoveFinalizerUnsafe(scope, self);
+	scopeAddFinalizerUnsafe(scope, self, fiberScopeFinalizer(self));
+	self.addObserver(() => scopeRemoveFinalizerUnsafe(scope, self));
+	return self;
+});
+/** @internal */
 const runFork = (effect, options) => runFiber(options?.scheduler ? makeUnsafe(/* @__PURE__ */ new Map([[SchedulerKey, options.scheduler]])) : empty$1(), effect, options);
 /** @internal */
 const runCallbackWith = (context) => {
@@ -2755,4 +2810,4 @@ const reportCauseUnsafe = (fiber, cause, defectsOnly) => {
 	};
 	reporters.forEach((reporter) => reporter.report(opts));
 };
-export { AsyncFiberError, AsyncFiberErrorTypeId, ClockRef, ConsoleRef, CurrentLoggers, Do, ExceededCapacityError, ExceededCapacityErrorTypeId, FiberImpl, FiberTypeId, IllegalArgumentError, IllegalArgumentErrorTypeId, Interrupt, LogLevelOrder, LogToStderr, LoggerTypeId, ScopeCloseableTypeId, ScopeTypeId, TimeoutError, TimeoutErrorTypeId, UnknownError, UnknownErrorTypeId, abortSignal, acquireDisposable, acquireRelease, acquireUseRelease, addFinalizer, all, andThen, annotateCurrentSpan, annotateLogsScoped, annotateSpans, as, asSome, asVoid, awaitAllChildren, bind, bindTo, cached, cachedInvalidateWithTTL, cachedWithTTL, callback, callbackNoSignal, catchCause, catchCauseFilter, catchCauseIf, catchDefect, catchEager, catchFilter, catchIf, catchNoSuchElement, catchReason, catchReasons, catchTag, catchTags, catch_, causeAnnotations, causeElectDefects, causeFilterInterruptors, causeInterrupt, causeInterruptors, causeMap, causePretty, causePrettyError, causePrettyErrors, causeSquash, clockWith, context, contextWith, currentParentSpan, currentSpan, currentTimeMillis, defaultLogger, delay, die, effectIsExit, endSpan, endSpanUnsafe, ensuring, eventually, exit, exitAsVoidAll, exitFilterCause, exitHasInterrupts, exitInterrupt, exitIsFailure, exitIsSuccess, exitMap, exitMapBoth, exitMapError, exitVoid, fail, failCause, failCauseSync, failSync, fiber, fiberAwait, fiberAwaitAll, fiberEnterUninterruptibleUnsafe, fiberId, fiberInterrupt, fiberInterruptAll, fiberInterruptAs, fiberJoin, filter, filterDisablePropagation, filterMap, filterMapEffect, filterMapOrElse, filterMapOrFail, filterOrElse, filterOrFail, findDefect, findDie, findError, findErrorOption, findFail, findFirst, findFirstFilter, findInterrupt, findRecoverableError, firstSuccessOf, flatMap, flatMapEager, flatten, flip, fn, fnUntraced, fnUntracedEager, forEach, forever, forkChild, forkDetach, forkIn, forkScoped, forkUnsafe, formatLabel, formatLogSpan, fromNullishOr, fromOption, fromResult, gen, getCurrentFiber, hasDies, hasFails, hasInterrupts, hasInterruptsOnly, head, ignore, ignoreCause, ignoreCauseLogger, interrupt, interruptChildrenPatch, interruptible, interruptibleMask, isAsyncFiberError, isExceededCapacityError, isFailure, isIllegalArgumentError, isLogLevelGreaterThan, isSuccess, isTimeoutError, isUnknownError, iterateConcurrent, iterateEager, let_ as let, linkSpans, logLevelToOrder, logWithLevel, loggerMake, makeInterruptReason, makeSpan, makeSpanScoped, makeSpanUnsafe, map, mapBoth, mapBothEager, mapEager, mapError, mapErrorEager, match, matchCause, matchCauseEager, matchCauseEffect, matchCauseEffectEager, matchEager, matchEffect, never, noopSpan, onError, onErrorFilter, onErrorIf, onExit, onExitFilter, onExitIf, onExitPrimitive, onExitUnsafe, onInterrupt, option, orDie, orElseSucceed, partition, promise, provideContext, provideScope, provideService, provideServiceEffect, race, raceAll, raceAllFirst, raceFirst, reasonAnnotations, reduce, replicate, replicateEffect, reportCauseUnsafe, resolveConcurrency, result, runCallback, runCallbackWith, runFork, runForkWith, runPromise, runPromiseExit, runPromiseExitWith, runPromiseWith, runSync, runSyncExit, runSyncExitWith, runSyncWith, sandbox, scope, scopeAddFinalizerExit, scopeAddFinalizerUnsafe, scopeClose, scopeCloseUnsafe, scopeForkUnsafe, scopeMakeUnsafe, scopeRemoveFinalizerUnsafe, scopeTag, scoped, scopedWith, service, serviceOption, serviceOptional, setContext, sleep, spanAnnotations, spanLinks, succeed, succeedNone, succeedSome, suspend, sync, tap, tapCause, tapCauseFilter, tapCauseIf, tapDefect, tapError, tapErrorTag, timed, timeout, timeoutOption, timeoutOrElse, tracer, tracerLogger, transposeOption, try_ as try, tryPromise, undefined_ as undefined, uninterruptible, uninterruptibleMask, unwrapReason, updateContext, updateService, updateServiceScoped, useSpan, validate, void_ as void, when, whileLoop, withErrorReporting, withFiberId, withParentSpan, withSpan, withSpanScoped, withTracer, withTracerEnabled, withTracerTiming, yieldNow, yieldNowWith, zip, zipWith };
+export { AsyncFiberError, AsyncFiberErrorTypeId, ClockRef, ConsoleRef, CurrentLoggers, Do, ExceededCapacityError, ExceededCapacityErrorTypeId, FiberImpl, FiberTypeId, IllegalArgumentError, IllegalArgumentErrorTypeId, Interrupt, LogLevelOrder, LogToStderr, LoggerTypeId, ScopeCloseableTypeId, ScopeTypeId, TimeoutError, TimeoutErrorTypeId, UnknownError, UnknownErrorTypeId, abortSignal, acquireDisposable, acquireRelease, acquireUseRelease, addFinalizer, all, andThen, annotateCurrentSpan, annotateLogsScoped, annotateSpans, as, asSome, asVoid, awaitAllChildren, bind, bindTo, cached, cachedInvalidateWithTTL, cachedWithTTL, callback, callbackNoSignal, catchCause, catchCauseFilter, catchCauseIf, catchDefect, catchEager, catchFilter, catchIf, catchNoSuchElement, catchReason, catchReasons, catchTag, catchTags, catch_, causeAnnotations, causeElectDefects, causeFilterInterruptors, causeInterrupt, causeInterruptors, causeMap, causePretty, causePrettyError, causePrettyErrors, causeSquash, clockWith, context, contextWith, currentParentSpan, currentSpan, currentTimeMillis, defaultLogger, delay, die, effectIsExit, endSpan, endSpanUnsafe, ensuring, eventually, exit, exitAsVoidAll, exitFilterCause, exitHasInterrupts, exitInterrupt, exitIsFailure, exitIsSuccess, exitMap, exitMapBoth, exitMapError, exitVoid, fail, failCause, failCauseSync, failSync, fiber, fiberAwait, fiberAwaitAll, fiberEnterUninterruptibleUnsafe, fiberId, fiberInterrupt, fiberInterruptAll, fiberInterruptAllAs, fiberInterruptAs, fiberJoin, fiberJoinAll, fiberRunIn, filter, filterDisablePropagation, filterMap, filterMapEffect, filterMapOrElse, filterMapOrFail, filterOrElse, filterOrFail, findDefect, findDie, findError, findErrorOption, findFail, findFirst, findFirstFilter, findInterrupt, findRecoverableError, firstSuccessOf, flatMap, flatMapEager, flatten, flip, fn, fnUntraced, fnUntracedEager, forEach, forever, forkChild, forkDetach, forkIn, forkScoped, forkUnsafe, formatLabel, formatLogSpan, fromNullishOr, fromOption, fromResult, gen, getCurrentFiber, hasDies, hasFails, hasInterrupts, hasInterruptsOnly, head, ignore, ignoreCause, ignoreCauseLogger, interrupt, interruptChildrenPatch, interruptible, interruptibleMask, isAsyncFiberError, isExceededCapacityError, isFailure, isIllegalArgumentError, isLogLevelGreaterThan, isSuccess, isTimeoutError, isUnknownError, iterateConcurrent, iterateEager, let_ as let, linkSpans, logLevelToOrder, logWithLevel, loggerMake, makeInterruptReason, makeSpan, makeSpanScoped, makeSpanUnsafe, map, mapBoth, mapBothEager, mapEager, mapError, mapErrorEager, match, matchCause, matchCauseEager, matchCauseEffect, matchCauseEffectEager, matchEager, matchEffect, never, noopSpan, onError, onErrorFilter, onErrorIf, onExit, onExitFilter, onExitIf, onExitPrimitive, onExitUnsafe, onInterrupt, option, orDie, orElseSucceed, partition, promise, provideContext, provideScope, provideService, provideServiceEffect, race, raceAll, raceAllFirst, raceFirst, reasonAnnotations, reduce, replicate, replicateEffect, reportCauseUnsafe, resolveConcurrency, result, runCallback, runCallbackWith, runFork, runForkWith, runPromise, runPromiseExit, runPromiseExitWith, runPromiseWith, runSync, runSyncExit, runSyncExitWith, runSyncWith, sandbox, scope, scopeAddFinalizerExit, scopeAddFinalizerUnsafe, scopeClose, scopeCloseUnsafe, scopeForkUnsafe, scopeMakeUnsafe, scopeRemoveFinalizerUnsafe, scopeTag, scoped, scopedWith, service, serviceOption, serviceOptional, setContext, sleep, spanAnnotations, spanLinks, succeed, succeedNone, succeedSome, suspend, sync, tap, tapCause, tapCauseFilter, tapCauseIf, tapDefect, tapError, tapErrorTag, timed, timeout, timeoutOption, timeoutOrElse, tracer, tracerLogger, transposeOption, try_ as try, tryPromise, undefined_ as undefined, uninterruptible, uninterruptibleMask, unwrapReason, updateContext, updateService, updateServiceScoped, useSpan, validate, void_ as void, when, whileLoop, withErrorReporting, withFiberId, withParentSpan, withSpan, withSpanScoped, withTracer, withTracerEnabled, withTracerTiming, yieldNow, yieldNowWith, zip, zipWith };
