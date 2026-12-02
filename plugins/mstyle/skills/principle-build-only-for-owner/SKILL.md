@@ -1,9 +1,9 @@
 ---
-name: principles-build-only-for-owner
+name: principle-build-only-for-owner
 description: masseater のコードやパッケージを設計するとき、後方互換・別名・非推奨期間・第三者向けの汎用化を入れたくなったとき、公開パッケージに破壊的変更を入れるときに読む。
 ---
 
-# principles-build-only-for-owner
+# principle-build-only-for-owner
 
 AI は書かれていない前提を世間の OSS の定石で埋めるため、使う人のいない第三者の環境や将来の汎用性を設計理由にしてしまう。互換の分岐や別名は一度入ると誰も消さず、読むたびに判断を増やす負債として残る。
 

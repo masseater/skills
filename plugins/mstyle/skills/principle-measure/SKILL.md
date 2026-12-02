@@ -1,9 +1,9 @@
 ---
-name: principles-measure
+name: principle-measure
 description: 原因・速さ・費用・要否を決めるとき、「たぶん」「おそらく」で判断を進めそうになったとき、記憶や一般論を根拠にしかけたときに読む。
 ---
 
-# principles-measure
+# principle-measure
 
 記憶や「たぶん」で決めた原因・速さ・費用・要否は、外れても誰も気づかない。外れた判断の上に次の判断が積まれ、後から直す範囲が広がる。
 

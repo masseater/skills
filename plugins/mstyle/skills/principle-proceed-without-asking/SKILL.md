@@ -1,9 +1,9 @@
 ---
-name: principles-proceed-without-asking
+name: principle-proceed-without-asking
 description: 改善や移行を進めてよいか持ち主に確認したくなったとき、持ち主への報告に何を含めるか決めるときに読む。
 ---
 
-# principles-proceed-without-asking
+# principle-proceed-without-asking
 
 持ち主は依頼を置いて離れ、戻ったときに結果だけを読む。取り消せる改善や移行に許可を待つと、その間作業が止まり、持ち主は判断の要らない確認を読まされる。
 

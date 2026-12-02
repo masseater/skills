@@ -1,9 +1,9 @@
 ---
-name: principles-do-everything-at-once
+name: principle-do-everything-at-once
 description: 作業の範囲を決めるとき、1 回の実行あたりの指摘数・変更数に上限を置きたくなったとき、安全のために段階的な小出しや一部だけの対応を選びかけたときに読む。
 ---
 
-# principles-do-everything-at-once
+# principle-do-everything-at-once
 
 AI は安全のために変更を小さく留め、指摘数や変更数に上限を置き、残りを次回へ回しがちである。masseater のリポジトリでは持ち主が唯一の保守者で、守るべき互換性もなく、不具合は即座に検知して直せるため、小出しは残りを負債として溜めるだけになる。
 
