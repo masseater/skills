@@ -1,4 +1,4 @@
-# mstyle (human-judgment-line)
+# principle-proceed-without-asking (human-judgment-line)
 
 ## 項目を追加する
 

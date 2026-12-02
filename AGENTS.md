@@ -36,7 +36,7 @@ The `mstyle` plugin sorts its skills into four kinds. Put new content in the kin
 | Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the references that every task needs | a SessionStart hook tells the agent to read it at the start of every session, after `/clear` and after compaction |
 | Principles | one `principle-<name>` skill per principle | one judgment that applies across every domain, the reason for it, and the situations it covers in its `description` | the model picks one from its `description` when a situation matches; the entry point says they exist without listing them |
 | Domain skills | one skill per domain, with procedures in `usecases/` and details in `references/` | the standards of one domain and the procedures (playbooks) of its tasks | the model picks one from its `description` |
-| Owner entries | `do-<name>` skills with `disable-model-invocation: true` | the request the owner would type, and a pointer to the domain skill and use case that do it | only when the owner types the slash command |
+| Owner entries | `do-<name>` skills with `disable-model-invocation: true` | an entry whose typing a hook acts on, and a pointer to the domain skill and use case that do it; a one-line request is typed by the owner, never made a skill | only when the owner types the slash command |
 
 A judgment that applies to every domain is a principle, not a rule inside a domain skill. A procedure is a use case of the domain skill it belongs to, not a principle.
 

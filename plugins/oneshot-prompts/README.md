@@ -1,6 +1,6 @@
 # oneshot-prompts
 
-指示の細かさ（4 段階）と用途から選べるワンショットプロンプトの置き場と、モデル別の隔離実行結果を収めたプラグインである。`/plugin install oneshot-prompts@masseater` で導入し、`/oneshot-prompts:search ECサイト` で探して `/oneshot-prompts:do-execute <id>` で試せる。
+指示の細かさ（4 段階）と用途から選べるワンショットプロンプトの置き場と、モデル別の隔離実行結果を収めたプラグインである。`/plugin install oneshot-prompts@masseater` で導入し、`/oneshot-prompts:search ECサイト` で探し、id を添えて「このプロンプトを流して」と頼めば試せる。
 
 ## プロンプトの 4 段階
 
@@ -17,11 +17,10 @@
 
 <!-- skills:generated -->
 
-| 呼び出し                                              | 使う場面                                                                   | 本体のスキル                 |
-| ----------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------- |
-| `/oneshot-prompts:do-execute <id> [モデル]`           | 置き場のプロンプトを、選んだモデルで 1 回流して結果を見る。                | `oneshot-prompts:run-prompt` |
-| `/oneshot-prompts:run-prompt <id> [モデル]`           | 置き場のプロンプトを、選んだモデルで claude -p に 1 回流して結果を見る。   |                              |
-| `/oneshot-prompts:search [--level 1-4] [keywords...]` | ワンショットプロンプトの置き場から、用途に合うプロンプトを探して提示する。 |                              |
+| 呼び出し | 使う場面 | 本体のスキル |
+| --- | --- | --- |
+| `/oneshot-prompts:run-prompt <id> [モデル]` | 置き場のプロンプトを、選んだモデルで claude -p に 1 回流して結果を見る。 |  |
+| `/oneshot-prompts:search [--level 1-4] [keywords...]` | ワンショットプロンプトの置き場から、用途に合うプロンプトを探して提示する。 |  |
 
 <!-- /skills:generated -->
 
