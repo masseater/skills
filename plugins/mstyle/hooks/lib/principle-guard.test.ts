@@ -34,13 +34,13 @@ describe("touchesPrinciple", () => {
     ).toBe(true);
   });
 
-  it("catches the principles of a library in path-scoped rules", () => {
-    const rule = "/home/user/ecosystems/libs/msch/.claude/rules/principle.md";
+  it("catches the principles of a library at its root", () => {
+    const rule = "/home/user/ecosystems/libs/msch/PRINCIPLE.md";
     expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: rule } })).toBe(true);
-    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "libs/msch/.claude/rules/principle.md" } })).toBe(true);
-    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `rm libs/msch/.claude/rules/principle.md` } })).toBe(true);
+    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "libs/msch/PRINCIPLE.md" } })).toBe(true);
+    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `rm libs/msch/PRINCIPLE.md` } })).toBe(true);
     expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${rule}` } })).toBe(false);
-    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "/r/.claude/rules/testing.md" } })).toBe(false);
+    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "/r/libs/msch/README.md" } })).toBe(false);
   });
 
   it("leaves other skills alone", () => {
