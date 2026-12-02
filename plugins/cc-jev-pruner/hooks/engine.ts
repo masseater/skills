@@ -36,15 +36,31 @@ export const envValue = Effect.fn("envValue")(function* envValue(name: string) {
   return yield* Effect.promise(() => engine.env(name));
 });
 
+const shown = (show: () => void): Effect.Effect<void> =>
+  Effect.ignore(Effect.try({ try: show, catch: String }));
+
 export const log = Effect.fn("log")(function* log(text: string) {
   const engine = yield* Engine;
-  engine.log(text);
+  yield* shown(() => {
+    engine.log(text);
+  });
+});
+
+export const toast = Effect.fn("toast")(function* toast(text: string, timeoutMs: number) {
+  const engine = yield* Engine;
+  yield* shown(() => {
+    engine.toast(text, timeoutMs);
+  });
 });
 
 export const notify = Effect.fn("notify")(function* notify(text: string, timeoutMs: number) {
   const engine = yield* Engine;
-  engine.log(text);
-  engine.toast(text, timeoutMs);
+  yield* shown(() => {
+    engine.log(text);
+  });
+  yield* shown(() => {
+    engine.toast(text, timeoutMs);
+  });
 });
 
 export const sessionMessages = Effect.fn("sessionMessages")(function* sessionMessages() {

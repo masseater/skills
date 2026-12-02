@@ -1,6 +1,7 @@
 import { jsonText } from "./backend.ts";
 import type { InformationCategory } from "./bash-retention.ts";
-import { Engine, log } from "./engine.ts";
+import { log, toast } from "./engine.ts";
+import type { Engine } from "./engine.ts";
 import type { TrimResult } from "./output-types.ts";
 import { Array as Arr, Effect, Option, Ref, Schema, String as Str, pipe } from "./vendor/effect.js";
 
@@ -132,15 +133,14 @@ export const logDiagnostics = (ending: Ending): Effect.Effect<void, never, Engin
 
 export const report = (result: TrimResult): Effect.Effect<void, never, Engine> =>
   Effect.gen(function* reported() {
-    const engine = yield* Engine;
     const after = String(Str.length(result.output));
     const scores = pipe(
       result.scores,
       Arr.map((score) => score.toFixed(DECIMALS)),
       Arr.join(","),
     );
-    engine.log(
+    yield* log(
       `bash output: kept ${String(result.kept)}/${String(result.chunks)} chunks (${String(result.charsBefore)}→${after} chars) scores=${scores}`,
     );
-    engine.toast(`trimmed Bash output ${String(result.charsBefore)}→${after} chars`, TOAST_MS);
+    yield* toast(`trimmed Bash output ${String(result.charsBefore)}→${after} chars`, TOAST_MS);
   });

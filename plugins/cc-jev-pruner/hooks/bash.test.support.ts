@@ -65,6 +65,7 @@ export interface Run {
   readonly reads: readonly string[];
   readonly logs: readonly string[];
   readonly messageReads: number;
+  readonly events: readonly string[];
 }
 
 const Questions = Schema.Struct({ questions: Schema.Record(Schema.String, Schema.Unknown) });
@@ -104,6 +105,7 @@ interface Recorded {
   readonly reads: MutableRef.MutableRef<readonly string[]>;
   readonly logs: MutableRef.MutableRef<readonly string[]>;
   readonly messageReads: MutableRef.MutableRef<number>;
+  readonly events: MutableRef.MutableRef<readonly string[]>;
 }
 
 const appended = <Value>(ref: MutableRef.MutableRef<readonly Value[]>, value: Value): void => {
@@ -116,6 +118,7 @@ const recorded = (): Recorded => ({
   reads: MutableRef.make<readonly string[]>([]),
   logs: MutableRef.make<readonly string[]>([]),
   messageReads: MutableRef.make(NONE),
+  events: MutableRef.make<readonly string[]>([]),
 });
 
 const missing = (): Promise<never> => Promise.reject(new Error("not available in tests"));
@@ -126,6 +129,7 @@ const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
   fetch: (_url, init) => {
     const body = bodyOf(init);
     appended(record.bodies, body);
+    appended(record.events, "fetch");
     return (setup.respond ?? answering(setup.score ?? (() => DEFAULT_SCORE)))(body);
   },
   sessionId: () => Promise.resolve("s"),
@@ -143,6 +147,7 @@ const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
   },
   write: (path, text) => {
     appended(record.writes, [path, text] as const);
+    appended(record.events, `write ${path}`);
     return (setup.write ?? (() => Promise.resolve()))(path);
   },
   log: (text) => {
@@ -188,6 +193,7 @@ export const hooked = (setup: Setup = {}): Effect.Effect<Run> => {
       reads: MutableRef.get(record.reads),
       logs: MutableRef.get(record.logs),
       messageReads: MutableRef.get(record.messageReads),
+      events: MutableRef.get(record.events),
     })),
   );
 };
@@ -209,3 +215,31 @@ export const stdoutOf = (run: Run): string =>
 
 export const runPlain = <Value>(effect: Effect.Effect<Value>): Promise<Value> =>
   Effect.runPromise(effect);
+
+const DECISION_PREFIX = "fast-jev-output decision ";
+
+export const decisionsOf = (run: Run): readonly Readonly<Record<string, unknown>>[] =>
+  pipe(
+    run.logs,
+    Arr.filter((line) => Str.startsWith(DECISION_PREFIX)(line)),
+    Arr.map((line) => jsonParsed(Str.slice(Str.length(DECISION_PREFIX))(line))),
+    Arr.getSomes,
+    Arr.filter((value) => Predicate.isObject(value)),
+    Arr.map((value) => Rec.fromEntries(Rec.toEntries(value))),
+  );
+
+export const lastDecision = (run: Run): Readonly<Record<string, unknown>> =>
+  Option.getOrElse(Arr.last(decisionsOf(run)), () => ({}));
+
+export const persisted = (path: string, stdout: string): Readonly<Record<string, unknown>> => ({
+  persistedOutputPath: path,
+  stdout,
+});
+
+export const resultOf = (run: Run): Readonly<Record<string, unknown>> =>
+  pipe(
+    Option.fromUndefinedOr(run.trimmed.answer.result),
+    Option.filter((value) => Predicate.isObject(value)),
+    Option.map((value) => Rec.fromEntries(Rec.toEntries(value))),
+    Option.getOrElse(() => ({})),
+  );
