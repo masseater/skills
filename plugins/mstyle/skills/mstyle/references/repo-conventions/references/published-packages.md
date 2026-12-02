@@ -6,7 +6,7 @@ npm に公開したパッケージは、持ち主の管理外にあるリポジ�
 
 このリポジトリとは別のリポジトリへインストールしたつもりでパッケージを点検し、次のどれかに当てはまれば却下する。
 
-自分のディレクトリの外へ手を伸ばしている場合。外のファイルを import する、相対パスやカレントディレクトリ基準でリポジトリのファイルを読む、自分の位置から親を辿ってリポジトリルートを探す、`libs/` や `apps/` などのワークスペース構成を前提にする、といった実装がこれに当たる。必要なものはすべて自分のファイル、宣言済みの依存関係、呼び出し側から渡される引数の 3 つだけで賄う。
+自分のディレクトリの外へ手を伸ばしている場合。外のファイルを import する実装や、相対パスやカレントディレクトリを基準にリポジトリのファイルを読む実装がこれに当たる。自分の位置から親を辿ってリポジトリのルートを探す実装と、`libs/` や `apps/` などのワークスペース構成を前提にする実装も同じである。必要なものはすべて自分のファイル、宣言済みの依存関係、呼び出し側から渡される引数の 3 つだけで賄う。
 
 このリポジトリ固有の名前を埋め込んでいる場合。呼び出し側から渡すべき箇所に、持ち主名、リポジトリ名、ドメイン、アカウント ID、非公開リポジトリ名が定数として書かれているものが当たる。1 つのリポジトリにしか当てはまらない値はオプション引数にし、全利用者に共通するときだけ既定値を持たせる。
 
@@ -18,7 +18,7 @@ npm に公開したパッケージは、持ち主の管理外にあるリポジ�
 
 リポジトリの外で動作を確かめていない場合。テストがないか、tarball からまっさらな利用側環境へインストールして試していないものが当たる。
 
-初見の利用者に伝わらない場合。README が英語で書かれていない、何をするパッケージか・どう使い始めるか・どこに公開されているかが抜けている、あるいは `description` に機能と使いどころが書かれていないものが当たる。`vp pm search maintainer:r_masseater` の検索結果に出るのは `description` だけである。
+初見の利用者に伝わらない場合。README が英語でないものと、パッケージの役割・使い始め方・公開先の抜けたものが当たる。`description` に機能と使いどころの書かれていないものも当たる。`vp pm search maintainer:r_masseater` の検索結果に出るのは `description` だけである。
 
 外に公開する必要がない場合。このリポジトリの中でしか使わないパッケージは非公開のままにし、外から使う理由があるものだけを公開する。
 
@@ -38,14 +38,24 @@ npm に公開したパッケージは、持ち主の管理外にあるリポジ�
 
 ## msch が検査するもの
 
-`msch-publish compat` は、対象パッケージとその依存ワークスペースをビルド・パックし、まっさらな利用側環境へ tarball からインストールしたうえで、公開している全 export の import と全 bin の起動を試す。これを宣言範囲の下限（最古の Node.js とピア依存マイナー）と上限（最新）の両方で実行し、解決できないモジュールや未公開サブパスがあれば落とす。`verify` ワークフローで動き、公開直前にもう一度動く。
+`msch-publish compat` は、対象パッケージとその依存ワークスペースをビルドしてパックし、まっさらな利用側の環境へ tarball からインストールする。そのうえで、公開している全 export の import と全 bin の起動を試す。これを宣言範囲の下限（最古の Node.js とピア依存マイナー）と上限（最新）の両方で実行し、解決できないモジュールや未公開サブパスがあれば落とす。`verify` ワークフローで動き、公開直前にもう一度動く。
 
 `msch-publish` は、`workspace:` 依存の現在バージョンが npm に出ていないパッケージの公開を拒む。
 
-このほか、`published-readme` が英語の README、`published-tests` がテスト、`published-skills` がエージェント向けスキル、`package-scope` が `@r_masseater` スコープへの限定、`pack-publint` が厳格な publint、`install-size` がインストールサイズ上限と任意ピア依存への誘導、`node-version` が `engines.node` の宣言をそれぞれ検査する。
+このほかの検査は次の表のとおりである。
+
+| 検査 | 見るもの |
+| --- | --- |
+| `published-readme` | 英語の README |
+| `published-tests` | テスト |
+| `published-skills` | エージェント向けスキル |
+| `package-scope` | `@r_masseater` スコープへの限定 |
+| `pack-publint` | 厳格な publint |
+| `install-size` | インストールサイズの上限と、任意のピア依存への誘導 |
+| `node-version` | `engines.node` の宣言 |
 
 実行時にモジュールが何をするかまでは msch で判定できない。リポジトリ内のファイルを読む処理、固有の名前を持った定数、持ち主のインフラへの依存、パッケージ境界の凝集度がこれに当たり、`rust-version` の両端を試す検査もまだない。これらはレビューで見つけること。
 
 ### CLI の Node プラットフォーム
 
-`@effect/platform-node` は undici と redis を引き込み、約 70 MB になる。CLI では `@effect/platform-node-shared` の index から `NodeChildProcessSpawner`、`NodeFileSystem`、`NodePath`、`NodeStdio` を組んで使い、tsconfig の `allowedUnstableApis` に足す。
+`@effect/platform-node` は undici と redis を引き込み、約 70 MB になる。CLI では `@effect/platform-node-shared` の index から `NodeChildProcessSpawner`・`NodeFileSystem`・`NodePath`・`NodeStdio` を組んで使う。これらは tsconfig の `allowedUnstableApis` に足す。

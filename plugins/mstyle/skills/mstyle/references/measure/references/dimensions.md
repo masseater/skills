@@ -1,6 +1,6 @@
 # 測定する観点
 
-以下は 2026-11-28 時点の確認値である。上限値は変わりうるため、数値を根拠にする前にリンク先の公式ページを読み直すこと。
+以下は 2026-11-28 時点の確認値である。上限値は変わりうるので、根拠として使う前にリンク先の公式ページで確かめ直す。
 
 行う判断に対応する行の観点をすべて取り上げ、それぞれ実測するか、影響しないこととその根拠になる測定値を記録する。
 
@@ -19,7 +19,7 @@
 
 合計時間だけでなく内訳を測る。
 
-CI：`work-metrics ci --repo <owner/name> --days <n> --out <dir>` で、待ち時間（queued）・ジョブ・ステップ・composite action・vp タスクごとの時間を集計できる。
+CI は `work-metrics ci --repo <owner/name> --days <n> --out <dir>` で集計できる。待ち時間（queued）と、ジョブ・ステップ・composite action・vp タスクごとの時間が出る。
 
 ローカルのコマンド：`lap <name> -- <command>` で実行し、`work-metrics spans --dir ~/.cache/lap/<run>` で読む。
 
@@ -33,9 +33,9 @@ PR 作成からマージまで：`work-metrics pull-requests` で、キュー待
 
 ## メモリ
 
-コマンド実行中のマシン全体のピーク使用量を測る。`lap` や CI のセットアップアクションが起動する Collector により、5 秒ごとの `system.memory.usage` がトレース横の `metrics.jsonl` に記録されるため、`@r_masseater/masseater-utils/vitest-otlp/collector-files` の `metricsInFile` で読む。
+コマンド実行中のマシン全体のピーク使用量を測る。`lap` や CI のセットアップアクションが起動する Collector が、5 秒ごとの `system.memory.usage` をトレース横の `metrics.jsonl` に記録する。これを `@r_masseater/masseater-utils/vitest-otlp/collector-files` の `metricsInFile` で読む。
 
-クラウドセッションのメモリは約 16 GB であり、大幅に超えるタスクは VM ごと止められることがある（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
+クラウドセッションのメモリは約 16 GB であり、それを数 GB 超えるタスクは VM ごと止められることがある（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
 
 公開リポジトリ向け GitHub ホスト型ランナーは 4 vCPU・16 GB RAM・14 GB SSD で、プライベートリポジトリ向けはこれより小さい（[ランナーの表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
 
@@ -55,7 +55,7 @@ GitHub ホスト型ランナーの SSD は 14 GB である（[ランナーの表
 
 容量は何が追い出されるかを決め、ヒット率は何を節約できるかを決めるため、容量とヒット率は分けて測る。
 
-Actions のキャッシュ：`gh cache list --json key,ref,sizeInBytes,lastAccessedAt`、または `GET /repos/{owner}/{repo}/actions/cache/usage` の `active_caches_size_in_bytes`（反映に約 5 分の遅れあり）で測る（[REST API](https://docs.github.com/en/rest/actions/cache)）。
+Actions のキャッシュは `gh cache list --json key,ref,sizeInBytes,lastAccessedAt` で測る。`GET /repos/{owner}/{repo}/actions/cache/usage` の `active_caches_size_in_bytes` でも測れるが、反映が約 5 分遅れる（[REST API](https://docs.github.com/en/rest/actions/cache)）。
 
 Vite Task のキャッシュ：`vp run --last-details` でタスクごとのヒット・ミスと変化した入力を確認する。
 
@@ -81,7 +81,7 @@ Paid プランの Worker は 1 リクエストあたり最大 10,000 件のサ�
 
 Cloudflare：`work-metrics cloudflare --days <n>` でリソース・メーター別の使用量を出す。
 
-モデル：AI Gateway の OpenTelemetry エクスポートから呼び出しごとのトークン数と推定コストを取り、Claude Code セッションが出す `claude_code.cost.usage` は `work-metrics claude --dir <dir>` でセッション別のトークン数・コスト・ツール失敗数に集計する。
+モデルは、AI Gateway の OpenTelemetry エクスポートから呼び出しごとのトークン数と推定コストを取る。Claude Code セッションが出す `claude_code.cost.usage` は、`work-metrics claude --dir <dir>` でセッション別のトークン数・コスト・ツール失敗数に集計する。
 
 従量課金を増やす機能は Workers Paid プランの込み枠内に収め、1 日 0.10 ドルを超える場合は持ち主の承認を取る。
 
