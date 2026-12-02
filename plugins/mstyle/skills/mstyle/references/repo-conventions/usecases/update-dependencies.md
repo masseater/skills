@@ -14,7 +14,7 @@
 
 ### リリースノートの精読
 
-更新された全パッケージについて、記憶に頼らず直近の最新版までのリリースノートと changelog を読む（利用中の pnpm・Node.js・TypeScript・Effect・oxlint・Vite+・Alchemy・`@tanstack/*` は必ず網羅し、他ライブラリも可能な限り読む。Effect・Alchemy・oxc は `raw.githubusercontent.com`、pnpm は `unpkg`、Vite+ と TypeScript は Web 取得エージェントから読む）。
+更新された全パッケージについて、記憶に頼らず最新バージョンまでのリリースノートと changelog を読む。利用中の pnpm・Node.js・TypeScript・Effect・oxlint・Vite+・Alchemy・`@tanstack/*` は必ず網羅し、他のライブラリもできる限り読む。Effect・Alchemy・oxc は `raw.githubusercontent.com` から、pnpm は `unpkg` から、Vite+ と TypeScript は Web 取得エージェントで読む。
 
 ### 新機能への移行と機械強制
 
@@ -34,8 +34,8 @@ Renovate の PR は `verify` なしでマージし、壊れたら main で直す
 
 ### Renovate の PR は 1 日 1 本
 
-Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめる。設定は `masseater/ecosystems` の `libs/msch/renovate.json` の preset にあり、待ち合わせが要る組（msch、fallow、`@effect/tsgo` と tsrs）だけが別の PR になる。merge queue のあるリポジトリでは Renovate 自身は自動マージせず、queue が入れる。赤い main の原因がこの PR なら、版を戻さずに main で直す。
+Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめる。設定は `masseater/ecosystems` の `libs/msch/renovate.json` の preset にあり、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけが別の PR になる。merge queue のあるリポジトリでは Renovate 自身は自動マージせず、queue が入れる。赤い main の原因がこの PR なら、バージョンを戻さずに main で直す。
 
 ### 版を下げない
 
-版を下げず、`version-downgrade` の検査に例外も足さない。上流の食い違いで install が止まったら、原因を直す。(owner, 2026-11-29)
+バージョンを下げず、`version-downgrade` の検査に例外も足さない。上流の食い違いで install が止まったら、原因を直す。(owner, 2026-11-29)
