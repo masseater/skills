@@ -1,8 +1,10 @@
 const STOPWORDS = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "do", "for", "from", "how", "if", "in", "into",
   "is", "it", "its", "of", "on", "or", "that", "the", "this", "to", "use", "used", "using", "when",
-  "with", "you", "your", "not", "can", "will", "should", "what", "which", "md", "ts", "js", "json",
+  "with", "you", "your", "not", "can", "will", "should", "what", "which", "md", "ts", "js", "json", "skill", "skills",
 ]);
+
+const JAPANESE_STOPWORDS = new Set(["スキ", "キル"]);
 
 const JAPANESE = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]+/gu;
 const HIRAGANA_ONLY = /^[\p{Script=Hiragana}ー]+$/u;
@@ -25,7 +27,7 @@ function japaneseTokens(text: string): string[] {
     }
     for (let index = 0; index + 1 < chars.length; index += 1) {
       const bigram = `${chars[index]}${chars[index + 1]}`;
-      if (!HIRAGANA_ONLY.test(bigram)) tokens.push(bigram);
+      if (!HIRAGANA_ONLY.test(bigram) && !JAPANESE_STOPWORDS.has(bigram)) tokens.push(bigram);
     }
   }
   return tokens;

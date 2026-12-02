@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 export interface SessionView {
   readonly listed: readonly string[];
   readonly used: ReadonlySet<string>;
+  readonly described: ReadonlySet<string>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -39,6 +40,7 @@ function collectUsed(content: unknown, used: Set<string>): void {
 export function readSession(text: string): SessionView {
   const listed = new Set<string>();
   const used = new Set<string>();
+  const described = new Set<string>();
   for (const line of text.split("\n")) {
     if (!line.includes("skill") && !line.includes("Skill") && !line.includes("command-name")) {
       continue;
@@ -53,17 +55,23 @@ export function readSession(text: string): SessionView {
     const attachment = entry["attachment"];
     if (isRecord(attachment) && attachment["type"] === "skill_listing") {
       for (const name of namesOf(attachment["names"])) listed.add(name);
+      const content = attachment["content"];
+      if (typeof content === "string") {
+        for (const match of content.matchAll(/^- (\S+?)(?: \([^)]*\))?: \S/gm)) {
+          described.add(match[1] ?? "");
+        }
+      }
     }
     const message = entry["message"];
     if (isRecord(message)) collectUsed(message["content"], used);
   }
-  return { listed: [...listed], used };
+  return { listed: [...listed], used, described };
 }
 
 export function readSessionFile(file: string): SessionView {
   try {
     return readSession(readFileSync(file, "utf8"));
   } catch {
-    return { listed: [], used: new Set() };
+    return { listed: [], used: new Set(), described: new Set() };
   }
 }

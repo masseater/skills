@@ -14,7 +14,7 @@ export const POLICIES: Readonly<Record<Trigger, Policy>> = {
   tool: { limit: 1, minimum: 25, ratio: 1 },
 };
 
-const DESCRIPTION_CHARS = 160;
+const DESCRIPTION_CHARS = 120;
 const QUERY_CHARS = 4000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -74,12 +74,10 @@ function shorten(description: string): string {
   return flat.length <= DESCRIPTION_CHARS ? flat : `${flat.slice(0, DESCRIPTION_CHARS)}…`;
 }
 
-export function contextOf(hits: readonly Hit<Listed>[]): string {
-  const lines = hits.map((hit) => `- \`${hit.item.listed}\`: ${shorten(hit.item.description)}`);
+export function contextOf(hits: readonly Hit<Listed>[], described: ReadonlySet<string>): string {
   const names = hits.map((hit) => hit.item.listed).join(", ");
-  return [
-    `skill-radar: ${names}`,
-    "今の作業に関係しそうなスキルをローカル検索で見つけた。合うものだけ Skill ツールで読むこと。",
-    ...lines,
-  ].join("\n");
+  const lines = hits
+    .filter((hit) => !described.has(hit.item.listed))
+    .map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`);
+  return [`skill-radar（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines].join("\n");
 }

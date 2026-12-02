@@ -51,10 +51,16 @@ describe("pick", () => {
 });
 
 describe("contextOf", () => {
-  it("lists the listed name and a shortened description", () => {
-    const text = contextOf([{ item: listed("db", "x".repeat(200)), score: 1 }]);
-    expect(text.split("\n")[0]).toBe("skill-radar: db");
-    expect(text).toContain("- `db`: ");
-    expect(text).toContain("…");
+  it("names every hit and describes only the ones the listing left without a description", () => {
+    const text = contextOf(
+      [
+        { item: listed("db", "x".repeat(200)), score: 2 },
+        { item: listed("github", "PR"), score: 1 },
+      ],
+      new Set(["github"]),
+    );
+    const lines = text.split("\n");
+    expect(lines[0]).toMatch(/^skill-radar（.*）: db, github$/);
+    expect(lines.slice(1)).toEqual([`- db: ${"x".repeat(120)}…`]);
   });
 });

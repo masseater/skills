@@ -33,7 +33,7 @@ function main(): void {
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: record["hook_event_name"],
-        additionalContext: contextOf(hits),
+        additionalContext: contextOf(hits, view.described),
       },
     }),
   );
