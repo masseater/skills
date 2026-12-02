@@ -2,5 +2,11 @@
   "name": "art-workflow",
   "private": true,
   "description": "アート作品の設計を、参考から核の概念を抜き出し、複数案を探り、確定し、参照用の図を作り、チェックする流れで進める。画像は ChatGPT で生成する",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.4.0",
+    "effect": "4.2.0",
+    "playwright": "1.63.0"
+  }
 }
