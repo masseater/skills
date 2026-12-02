@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { setGlobalProxyFromEnv } from "node:http";
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -149,6 +150,8 @@ const main = async (): Promise<void> => {
   dropSent(session, spool);
   writeCursor(session, { offset: cursor.offset + consumed, sequence: cursor.sequence + 1 });
 };
+
+setGlobalProxyFromEnv();
 
 try {
   await main();
