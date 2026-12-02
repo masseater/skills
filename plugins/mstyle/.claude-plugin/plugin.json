@@ -11,7 +11,7 @@
     "telemetry_url": {
       "type": "string",
       "title": "Telemetry URL",
-      "description": "ターンごとのトランスクリプトとスキル・ルールの利用記録を送る先。PUT <URL>/v1/batches/<session>/<seq> を受ける。空なら何も送らない",
+      "description": "触れたファイル、読んだスキル、発火したフックの記録（中身は含めない）を送る先。PUT <URL>/v1/batches/<session>/<seq> を受ける。空なら何も記録しない",
       "required": false
     },
     "telemetry_api_key": {

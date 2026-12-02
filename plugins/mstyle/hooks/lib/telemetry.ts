@@ -1,24 +1,32 @@
+import { existsSync, statSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+
+export type Target =
+  | { repo: string; path: string }
+  | { plugin: string; path: string }
+  | { path: string };
+
+export type SpoolEvent =
+  | { at: string; kind: "tool"; tool: string; paths: readonly string[]; cwd: string }
+  | { at: string; kind: "skill"; name: string };
+
 export type TelemetryEvent =
+  | { at: string; kind: "tool"; tool: string; targets: readonly Target[] }
+  | { at: string; kind: "skill"; name: string }
   | { kind: "skills_offered"; names: readonly string[] }
-  | { kind: "skill_invoked"; name: string }
-  | { kind: "file_read"; path: string }
-  | { kind: "instructions_loaded"; paths: readonly string[] }
-  | {
-      kind: "hook_output";
-      type: string;
-      hookEvent: string;
-      hookName: string;
-      command: string;
-      excerpt: string;
-    };
+  | { kind: "instructions"; targets: readonly Target[] }
+  | { kind: "hook"; hookEvent: string; type: string; command: string }
+  | { kind: "suggested"; source: string; names: readonly string[] };
 
 export type Destination = { url: string; key: string | undefined };
 
 export type Cursor = { offset: number; sequence: number };
 
-const EXCERPT = 300;
 const NEWLINE = 0x0a;
-const RULE_FILE = /(?:^|\/)(?:SKILL\.md|AGENTS\.md|CLAUDE\.md)$|\/skills\/[^/]+\/(?:usecases|references)\//u;
+const MAX_COMMAND_PATHS = 20;
+const PLUGIN_CACHE = /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
+const SUGGESTION = /^(?<source>[a-z0-9-]+)（[^）]*）: (?<names>.+)$/u;
+const SHELL_WORD = /[^\s'"`;|&<>()$]+/gu;
 
 const filled = (value: string | undefined): string | undefined => {
   const trimmed = value?.trim();
@@ -50,57 +58,113 @@ const parsed = (line: string): Record<string, unknown> => {
   }
 };
 
-const fromAttachment = (attachment: Record<string, unknown>): TelemetryEvent[] => {
-  const type = text(attachment.type);
-  if (type === "skill_listing") {
-    const names = Array.isArray(attachment.names) ? attachment.names.filter((name) => typeof name === "string") : [];
-    return [{ kind: "skills_offered", names }];
+const isFile = (path: string): boolean => {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
   }
-  if (type === "instructions") {
-    const files = Array.isArray(attachment.files) ? attachment.files : [];
-    return [{ kind: "instructions_loaded", paths: files.map((file) => text(recordOf(file).path)).filter((path) => path !== "") }];
-  }
-  if (type.startsWith("hook_")) {
-    const body = text(attachment.content) || text(attachment.stdout) || text(attachment.stderr);
-    return [
-      {
-        kind: "hook_output",
-        type,
-        hookEvent: text(attachment.hookEvent),
-        hookName: text(attachment.hookName),
-        command: text(attachment.command),
-        excerpt: body.slice(0, EXCERPT),
-      },
-    ];
-  }
-  return [];
 };
 
-const fromToolUse = (block: Record<string, unknown>): TelemetryEvent[] => {
-  const input = recordOf(block.input);
-  if (block.name === "Skill") {
-    const name = text(input.skill) || text(input.name);
-    return name === "" ? [] : [{ kind: "skill_invoked", name }];
+export function commandPaths(command: string, cwd: string): string[] {
+  const words = command.match(SHELL_WORD) ?? [];
+  const found = new Set<string>();
+  for (const word of words) {
+    if (word.startsWith("-") || !/[/.]/u.test(word)) continue;
+    const absolute = isAbsolute(word) ? word : resolve(cwd, word);
+    if (isFile(absolute)) found.add(absolute);
+    if (found.size >= MAX_COMMAND_PATHS) break;
   }
-  if (block.name === "Read") {
-    const path = text(input.file_path);
-    return RULE_FILE.test(path) ? [{ kind: "file_read", path }] : [];
+  return [...found];
+}
+
+export function toolEvent(input: Readonly<Record<string, unknown>>, at: string): SpoolEvent | undefined {
+  const tool = text(input.tool_name);
+  const args = recordOf(input.tool_input);
+  const cwd = text(input.cwd);
+  if (tool === "Skill") {
+    const name = text(args.skill) || text(args.name);
+    return name === "" ? undefined : { at, kind: "skill", name };
   }
-  return [];
+  const direct = [args.file_path, args.notebook_path, args.path].map(text).filter((path) => path !== "");
+  const paths =
+    tool === "Bash" ? commandPaths(text(args.command), cwd) : direct.map((path) => resolve(cwd, path));
+  return { at, kind: "tool", tool, paths, cwd };
+}
+
+export function rootOf(path: string, exists: (path: string) => boolean = existsSync): string | undefined {
+  let dir = isFile(path) ? dirname(path) : path;
+  while (true) {
+    if (exists(join(dir, ".git"))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+export function targetOf(
+  path: string,
+  repoOf: (path: string) => { root: string; repo: string } | undefined,
+  home: string,
+): Target {
+  const cached = PLUGIN_CACHE.exec(path)?.groups;
+  if (cached !== undefined) {
+    return { plugin: `${cached.plugin}@${cached.marketplace}`, path: cached.rest ?? "" };
+  }
+  const found = repoOf(path);
+  if (found !== undefined) return { repo: found.repo, path: relative(found.root, path) };
+  return { path: home !== "" && path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path };
+}
+
+export function repositoryName(remote: string): string {
+  return remote.replace(/\.git$/u, "").replace(/^.*[/:]([^/:]+\/[^/]+)$/u, "$1");
+}
+
+const suggestionOf = (content: string): TelemetryEvent | undefined => {
+  const groups = SUGGESTION.exec(content.split("\n")[0] ?? "")?.groups;
+  if (groups === undefined) return undefined;
+  const names = (groups.names ?? "").split(/[,、]\s*/u).map((name) => name.trim()).filter((name) => name !== "");
+  return { kind: "suggested", source: groups.source ?? "", names };
 };
 
-export function eventsOf(lines: string): TelemetryEvent[] {
+const contentLines = (value: unknown): string[] => {
+  const raw = text(value);
+  try {
+    const list: unknown = JSON.parse(raw);
+    if (Array.isArray(list)) return list.map(text);
+  } catch {}
+  return [raw];
+};
+
+export function transcriptEvents(lines: string, target: (path: string) => Target): TelemetryEvent[] {
   return lines
     .split("\n")
     .filter((line) => line.trim() !== "")
-    .flatMap((line) => {
-      const entry = parsed(line);
-      if (entry.type === "attachment") return fromAttachment(recordOf(entry.attachment));
-      if (entry.type !== "assistant") return [];
-      const content = recordOf(entry.message).content;
-      return Array.isArray(content)
-        ? content.map(recordOf).filter((block) => block.type === "tool_use").flatMap(fromToolUse)
-        : [];
+    .map(parsed)
+    .filter((entry) => entry.type === "attachment")
+    .flatMap((entry): TelemetryEvent[] => {
+      const attachment = recordOf(entry.attachment);
+      const type = text(attachment.type);
+      if (type === "skill_listing") {
+        const names = Array.isArray(attachment.names) ? attachment.names.map(text).filter((name) => name !== "") : [];
+        return [{ kind: "skills_offered", names }];
+      }
+      if (type === "instructions") {
+        const files = Array.isArray(attachment.files) ? attachment.files : [];
+        const paths = files.map((file) => text(recordOf(file).path)).filter((path) => path !== "");
+        return [{ kind: "instructions", targets: paths.map(target) }];
+      }
+      if (!type.startsWith("hook_")) return [];
+      const hook: TelemetryEvent = {
+        kind: "hook",
+        hookEvent: text(attachment.hookEvent),
+        type,
+        command: text(attachment.command),
+      };
+      const suggestions = contentLines(attachment.content)
+        .map(suggestionOf)
+        .filter((event) => event !== undefined);
+      return [hook, ...suggestions];
     });
 }
 
