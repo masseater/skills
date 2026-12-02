@@ -4,9 +4,9 @@ import { Digest } from "effect/crypto";
 
 import { jsonText } from "#/hooks/backend.ts";
 import { choose } from "#/hooks/choose.ts";
-import type { Answers } from "#/jevgrep/cache.ts";
 import type { Evaluator } from "#/jevgrep/evaluator.ts";
 import { makeReader } from "#/jevgrep/filesystem.ts";
+import type { Answers } from "#/jevgrep/provider-reply.ts";
 import type { EvaluationRequest } from "#/jevgrep/requests.ts";
 import { Parsing } from "#/jevgrep/source.test.support.ts";
 

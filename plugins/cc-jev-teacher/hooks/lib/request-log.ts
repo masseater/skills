@@ -1,6 +1,6 @@
+import { estimateTokens } from "@r_masseater/masseater-utils/plugin-kit";
 import { DateTime, Effect, FileSystem, Option, Path, Schema } from "effect";
 
-import { estimateTokens } from "./tokens.ts";
 
 export const REQUEST_LOG_DIR = ".claude/cc-jev-teacher";
 const REQUEST_LOG = "requests.jsonl";

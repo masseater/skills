@@ -2,8 +2,9 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
 import { Array as Arr, Effect, FileSystem, Option, Order, Path, pipe } from "effect";
 
+import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
+
 import { findSkills, matchListing, skillRoots } from "./catalog.ts";
-import { frontmatterOf } from "./frontmatter.ts";
 
 const written = Effect.fn("written")(function* written(file: string, text: string) {
   const fs = yield* FileSystem.FileSystem;

@@ -13,8 +13,9 @@ import {
 import { systemOneRequest } from "#/hooks/backend.ts";
 import type { JevBackend, SystemOneRequest } from "#/hooks/backend.ts";
 import { choose } from "#/hooks/choose.ts";
-import type { Answers, Cache } from "#/jevgrep/cache.ts";
+import type { Cache } from "#/jevgrep/cache.ts";
 import { EvaluationFailed, failure } from "#/jevgrep/evaluation-failed.ts";
+import type { Answers } from "#/jevgrep/provider-reply.ts";
 import { answersIn, providerMessage, retryAfterMs } from "#/jevgrep/provider-reply.ts";
 import type { EvaluationRequest } from "#/jevgrep/requests.ts";
 
@@ -139,7 +140,7 @@ const sendOnce = Effect.fn("sendOnce")(function* sendOnce(
   );
 });
 
-interface Plan {
+export interface Plan {
   readonly navigation: boolean;
   readonly multiple: boolean;
   readonly limit: number;

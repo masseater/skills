@@ -17,7 +17,7 @@ const ONE = 1;
 const HALF = 2;
 const MAX_STATE_BYTES = 80_000;
 
-type Group = Arr.NonEmptyReadonlyArray<SourceUnit>;
+export type Group = Arr.NonEmptyReadonlyArray<SourceUnit>;
 
 export interface Run {
   readonly selection: Selection;

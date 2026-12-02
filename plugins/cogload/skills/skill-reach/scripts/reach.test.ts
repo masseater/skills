@@ -30,7 +30,7 @@ const entry = (listed: string, description: string): Entry => ({
 
 describe("frontmatterOf", () => {
   it("joins folded descriptions and drops quotes", () => {
-    const fields = frontmatterOf(
+    const { fields } = frontmatterOf(
       '---\nname: a\ndescription: >\n  one\n  two\nmetadata: "x"\n---\nbody',
     );
     expect([fields["description"], fields["metadata"]]).toStrictEqual(["one two", "x"]);

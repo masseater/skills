@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 
-import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { installedPlugins, readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
 import {
   Array as Arr,
   Config,
@@ -18,7 +18,6 @@ import { HttpClient, HttpClientRequest } from "effect/http";
 
 import { batchEvents } from "./lib/batch-events.ts";
 import { emptyString, nowIso, quietly } from "./lib/hook-input.ts";
-import { installedPlugins } from "./lib/installed-plugins.ts";
 import { targetIn } from "./lib/repositories.ts";
 import type { Repositories } from "./lib/repositories.ts";
 import { cursorPath, dropSent, readSpool, writeCursor } from "./lib/spool.ts";
@@ -105,7 +104,11 @@ const bodyOf = Effect.fn("bodyOf")(function* bodyOf(batch: Batch) {
   const target = yield* targetIn(batch.repositories, cwdOf(batch.input));
   const sentAt = yield* nowIso;
   const known = yield* Ref.get(batch.repositories);
-  const plugins = yield* installedPlugins(homedir());
+  const installed = yield* installedPlugins(homedir());
+  const plugins = pipe(
+    installed,
+    Arr.map(({ id, version, sha }) => ({ id, version, sha })),
+  );
   const repositories = pipe(
     Rec.values(known),
     Arr.map(({ repo, head }) => ({ repo, head })),

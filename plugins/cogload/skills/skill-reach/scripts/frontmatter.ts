@@ -1,10 +1,7 @@
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Option, Predicate, Record as Rec, Schema, String as Str, pipe } from "effect";
+import { parse } from "yaml";
 
-const FRONTMATTER = /^---\r?\n(?<block>[\s\S]*?)\r?\n---/u;
-const FIELD = /^(?<key>[A-Za-z_-]+):\s*(?<value>.*)$/u;
-const BLOCK_SCALAR = /^[>|][-+]?$/u;
-const CONTINUATION = /^\s+\S/u;
-const QUOTES = /^["']|["']$/gu;
+const FRONTMATTER = /^---\r?\n(?<block>[\s\S]*?)\r?\n---\r?\n?/u;
 const SPACES = /\s+/gu;
 const HEADING = /^#{1,6}\s+(?<title>.*)$/u;
 
@@ -25,60 +22,35 @@ export const headingOf = (line: string): Option.Option<string> =>
     Option.map((groups) => groupIn(groups, "title")),
   );
 
-interface Parsing {
-  readonly key: Option.Option<string>;
+export interface Frontmatter {
   readonly fields: Groups;
+  readonly body: string;
 }
 
-const continued = (state: Parsing, key: string, line: string): Parsing => {
-  const before = groupIn(state.fields, key);
-  return { ...state, fields: { ...state.fields, [key]: `${before} ${Str.trim(line)}` } };
-};
+const isScalar = (value: unknown): value is string | number | boolean =>
+  Predicate.isString(value) || Predicate.isNumber(value) || Predicate.isBoolean(value);
 
-const appended = (state: Parsing, line: string): Parsing =>
+const parsedYaml = Option.liftThrowable((block: string): unknown => parse(block));
+const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
+
+const fieldsIn = (block: string): Groups =>
   pipe(
-    state.key,
-    Option.filter(() => CONTINUATION.test(line)),
-    Option.match({
-      onNone: () => state,
-      onSome: (key) => continued(state, key, line),
-    }),
-  );
-
-const fieldValue = (raw: string): string => {
-  if (BLOCK_SCALAR.test(raw)) {
-    return "";
-  }
-  return raw;
-};
-
-const parsedLine = (state: Parsing, line: string): Parsing =>
-  Option.match(groupsOf(FIELD, line), {
-    onNone: () => appended(state, line),
-    onSome: (groups) => {
-      const key = groupIn(groups, "key");
-      return {
-        key: Option.some(key),
-        fields: { ...state.fields, [key]: fieldValue(groupIn(groups, "value")) },
-      };
-    },
-  });
-
-const cleaned = (value: string): string =>
-  pipe(value, Str.replaceAll(QUOTES, ""), Str.replaceAll(SPACES, " "), Str.trim);
-
-const fieldsIn = (block: string): Groups => {
-  const start: Parsing = { key: Option.none(), fields: {} };
-  const [done] = pipe(
-    Str.split("\n")(block),
-    Arr.mapAccum(start, (state, line) => [parsedLine(state, line), line]),
-  );
-  return pipe(done.fields, Rec.map(cleaned));
-};
-
-export const frontmatterOf = (text: string): Groups =>
-  pipe(
-    groupsOf(FRONTMATTER, text),
-    Option.map((groups) => fieldsIn(groupIn(groups, "block"))),
+    parsedYaml(block),
+    Option.flatMap(decodeFields),
+    Option.map(Rec.filter(isScalar)),
+    Option.map(Rec.map((value) => Str.trim(Str.replaceAll(SPACES, " ")(String(value))))),
     Option.getOrElse((): Groups => ({})),
   );
+
+export const frontmatterOf = (text: string): Frontmatter =>
+  Option.match(Option.fromNullishOr(FRONTMATTER.exec(text)), {
+    onNone: (): Frontmatter => ({ fields: {}, body: text }),
+    onSome: ([whole]): Frontmatter => ({
+      fields: pipe(
+        groupsOf(FRONTMATTER, whole),
+        Option.map((groups) => fieldsIn(groupIn(groups, "block"))),
+        Option.getOrElse((): Groups => ({})),
+      ),
+      body: Str.slice(whole.length)(text),
+    }),
+  });

@@ -1,6 +1,6 @@
+import type { Message, ToolResult, ToolUse } from "@r_masseater/masseater-utils/plugin-kit";
 import { Array as Arr, Effect, FileSystem, Option, Schema, String as Str, pipe } from "effect";
 
-import type { Message, ToolResult, ToolUse } from "./compaction-types.ts";
 import {
   blocksOf,
   contentOf,

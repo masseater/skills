@@ -1,4 +1,6 @@
 import type { CompactOptions } from "./compaction-options.ts";
+import { numberOption } from "./options.ts";
+import type { Options } from "./options.ts";
 import {
   Array as Arr,
   Option,
@@ -23,15 +25,6 @@ export interface HookConfig {
 }
 
 const HOOK_DEFAULTS = { compactAtPercent: 60, minReductionRatio: 0.25 };
-
-export type Options = Readonly<Record<string, unknown>>;
-
-const numberOption = (options: Options, key: string): Option.Option<number> =>
-  pipe(
-    Rec.get(options, key),
-    Option.filter((value) => Predicate.isNumber(value)),
-    Option.filter((value) => Number.isFinite(value)),
-  );
 
 const textOption = (options: Options, key: string): Option.Option<string> =>
   pipe(

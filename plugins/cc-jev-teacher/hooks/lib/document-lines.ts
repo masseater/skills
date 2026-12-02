@@ -2,7 +2,7 @@ import { noul } from "@typesafe-ai/sdk";
 import type { NoulQuestion } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
-import type { JevState } from "./backend.ts";
+import type { JevState } from "@r_masseater/masseater-utils/plugin-kit";
 import { noulsOf, questionsOf, yesKeysOf } from "./jev.ts";
 import type { Checks, Jev, Noul } from "./jev.ts";
 

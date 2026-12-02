@@ -12,6 +12,7 @@ import {
 } from "effect";
 
 import { choose } from "#/hooks/choose.ts";
+import type { Answers } from "#/jevgrep/provider-reply.ts";
 import type { Tally } from "#/jevgrep/types.ts";
 
 const SCHEMA_VERSION = 1;
@@ -21,8 +22,6 @@ const TTL_MS = DAY_MS * TTL_DAYS;
 const MAX_ENTRY_BYTES = 1_048_576;
 const NONE = 0;
 const ONE = 1;
-
-export type Answers = Readonly<Record<string, number>>;
 
 export interface Cache {
   readonly get: (key: string) => Effect.Effect<Option.Option<Answers>>;

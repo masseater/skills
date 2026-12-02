@@ -1,6 +1,8 @@
 import type { SessionMessage } from "claude-code";
 
 import { resultsOf } from "./compaction-types.ts";
+import { numberOption } from "./options.ts";
+import type { Options } from "./options.ts";
 import { MIN_OUTPUT_TOKENS } from "./output-classify.ts";
 import {
   Array as Arr,
@@ -40,15 +42,8 @@ const DEFAULTS: BashConfig = {
   persistedMaxChars: 8000,
 };
 
-type Options = Readonly<Record<string, unknown>>;
-
 const numberOf = (options: Options, key: keyof BashConfig): number =>
-  pipe(
-    Rec.get(options, key),
-    Option.filter((value) => Predicate.isNumber(value)),
-    Option.filter((value) => Number.isFinite(value)),
-    Option.getOrElse(() => Number(DEFAULTS[key])),
-  );
+  Option.getOrElse(numberOption(options, key), () => Number(DEFAULTS[key]));
 
 const booleanOf = (options: Options, key: "diagnostics" | "persistedOutputs"): boolean =>
   pipe(

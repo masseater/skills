@@ -1,12 +1,13 @@
 import type { SessionMessage } from "claude-code";
 
 import { backendOf } from "./backend.ts";
-import type { HookConfig, Options } from "./compaction-config.ts";
+import type { HookConfig } from "./compaction-config.ts";
 import { FALLBACK, TOAST_MS, logDecisions, outcomeOf } from "./compaction-session.ts";
 import type { CompactOutcome } from "./compaction-session.ts";
 import { compact } from "./compaction.ts";
 import { Engine, notify } from "./engine.ts";
 import { askerOf } from "./jev.ts";
+import type { Options } from "./options.ts";
 import { makeTally, writeRequestLog } from "./request-log.ts";
 import { Cause, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 

@@ -3,10 +3,10 @@ import { Digest } from "effect/crypto";
 
 import { jsonText } from "#/hooks/backend.ts";
 import { choose } from "#/hooks/choose.ts";
-import type { Answers } from "#/jevgrep/cache.ts";
 import type { EvaluationFailed } from "#/jevgrep/evaluation-failed.ts";
 import { MAX_CONCURRENT, attempts, guarded } from "#/jevgrep/evaluator-attempts.ts";
 import type { EvaluatorConfig, State } from "#/jevgrep/evaluator-attempts.ts";
+import type { Answers } from "#/jevgrep/provider-reply.ts";
 import { validCached } from "#/jevgrep/provider-reply.ts";
 import type { EvaluationRequest } from "#/jevgrep/requests.ts";
 import type { Tally } from "#/jevgrep/types.ts";

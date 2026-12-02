@@ -124,7 +124,7 @@ export const entryOf = Effect.fn("entryOf")(function* entryOf(
     return unread;
   }
   const text = yield* fs.readFileString(path.join(directory.value, SKILL_FILE));
-  return { ...unread, ...describedBy(frontmatterOf(text)) } satisfies Entry;
+  return { ...unread, ...describedBy(frontmatterOf(text).fields) } satisfies Entry;
 });
 
 type Walk = Effect.Effect<

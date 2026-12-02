@@ -1,26 +1,17 @@
-import { readHookInput, runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
-import {
-  Array as Arr,
-  Console,
-  Duration,
-  Effect,
-  Option,
-  Record as Rec,
-  Ref,
-  Schema,
-  pipe,
-} from "effect";
+import { runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
+import { Array as Arr, Console, Duration, Effect, Option, Ref, Schema, pipe } from "effect";
 import type { Stdio } from "effect";
 import { Digest } from "effect/crypto";
 
 import { serverCommand, settingsIn } from "./lib/config.ts";
 import type { Settings } from "./lib/config.ts";
-import { ToolInput, emit, isActive, openStore } from "./lib/hook.ts";
+import { emit, isActive, toolCall } from "./lib/hook.ts";
+import type { ToolCall as Call } from "./lib/hook.ts";
 import { renderLines, splitLines, translatableUnits } from "./lib/render.ts";
 import { ensureServer } from "./lib/server.ts";
 import { markIssued, rewriteMode, setRewriteMode, wasIssued } from "./lib/store.ts";
-import type { RewriteMode, Store } from "./lib/store.ts";
-import { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./lib/tool-input.ts";
+import type { RewriteMode } from "./lib/store.ts";
+import { fieldTexts, translateToolInput } from "./lib/tool-input.ts";
 import { batchTranslator } from "./lib/translator.ts";
 import type { OnFailure } from "./lib/translator.ts";
 
@@ -38,14 +29,6 @@ const UNREACHABLE =
 const PROMPTLESS_TOOLS = new Set(["AskUserQuestion"]);
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
-
-type Input = typeof ToolInput.Type;
-
-interface Call {
-  readonly input: Input;
-  readonly paths: readonly string[];
-  readonly store: Store;
-}
 
 interface Translated {
   readonly value: unknown;
@@ -171,15 +154,13 @@ const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* transla
 
 runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
   Effect.gen(function* translateToolInputHook() {
-    const input = yield* readHookInput(ToolInput);
-    const paths = Rec.get(TRANSLATED_FIELDS, input.tool_name);
-    if (Option.isNone(paths)) {
+    const call = yield* toolCall();
+    if (Option.isNone(call)) {
       return;
     }
-    const store = yield* openStore(Option.none());
-    if (!(yield* isActive(store, input.session_id))) {
+    if (!(yield* isActive(call.value.store, call.value.input.session_id))) {
       return;
     }
-    yield* translatedWhenNeeded({ input, paths: paths.value, store });
+    yield* translatedWhenNeeded(call.value);
   }),
 );

@@ -63,9 +63,6 @@ export const updated = (
   change: (progress: Progress) => Progress,
 ): Effect.Effect<void> => Ref.update(retrieval.progress, change);
 
-export const stopped = (retrieval: Retrieval): Effect.Effect<boolean> =>
-  Effect.map(progressOf(retrieval), (progress) => progress.stopped);
-
 export interface Noted {
   readonly kind: string;
   readonly count: number;

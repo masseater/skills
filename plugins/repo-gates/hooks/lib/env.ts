@@ -88,25 +88,32 @@ export const readHookInput = <Codec extends Schema.Top>(
     return yield* Schema.decodeEffect(Schema.fromJsonString(schema))(text);
   });
 
+/** @internal */
+export const commandIn = Effect.fn("commandIn")(function* commandIn(
+  cwd: string,
+  command: string,
+  args: readonly string[],
+) {
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const handle = yield* spawner.spawn(ChildProcess.make(command, args, { cwd }));
+  const [stdout, stderr, exitCode] = yield* Effect.all(
+    [
+      handle.stdout.pipe(Stream.decodeText, Stream.mkString),
+      handle.stderr.pipe(Stream.decodeText, Stream.mkString),
+      handle.exitCode,
+    ],
+    { concurrency: "unbounded" },
+  );
+  return { succeeded: exitCode === EXIT_SUCCESS, stdout, output: `${stdout}${stderr}` };
+}, Effect.scoped);
+
 const spawnCommand = (
   command: string,
   args: readonly string[],
 ): Effect.Effect<CommandResult, never, ChildProcessSpawner.ChildProcessSpawner> =>
-  Effect.gen(function* run() {
-    const dir = yield* projectDir.pipe(Effect.orDie);
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const handle = yield* spawner.spawn(ChildProcess.make(command, args, { cwd: dir }));
-    const [stdout, stderr, exitCode] = yield* Effect.all(
-      [
-        handle.stdout.pipe(Stream.decodeText, Stream.mkString),
-        handle.stderr.pipe(Stream.decodeText, Stream.mkString),
-        handle.exitCode,
-      ],
-      { concurrency: "unbounded" },
-    );
-    return { succeeded: exitCode === EXIT_SUCCESS, stdout, output: `${stdout}${stderr}` };
-  }).pipe(
-    Effect.scoped,
+  projectDir.pipe(
+    Effect.orDie,
+    Effect.flatMap((dir) => commandIn(dir, command, args)),
     Effect.catchTag("PlatformError", (failure) =>
       Effect.succeed({ succeeded: false, stdout: "", output: failure.message }),
     ),

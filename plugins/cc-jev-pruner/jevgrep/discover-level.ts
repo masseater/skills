@@ -18,7 +18,7 @@ interface Place {
   readonly depth: number;
 }
 
-interface Level {
+export interface Level {
   readonly retrieval: Retrieval;
   readonly anchor: Option.Option<RelationAnchor>;
 }

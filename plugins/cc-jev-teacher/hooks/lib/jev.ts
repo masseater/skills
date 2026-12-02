@@ -1,3 +1,5 @@
+import { stateFor } from "@r_masseater/masseater-utils/plugin-kit";
+import type { JevBackend, JevState } from "@r_masseater/masseater-utils/plugin-kit";
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import type { NoulQuestion, Questions, SystemOneResult } from "@typesafe-ai/sdk";
 import type { FileSystem } from "effect";
@@ -13,8 +15,7 @@ import {
   pipe,
 } from "effect";
 
-import { configBackend, stateFor } from "./backend.ts";
-import type { JevBackend, JevState } from "./backend.ts";
+import { configBackend } from "./backend.ts";
 import { logRequest } from "./request-log.ts";
 
 export const THRESHOLD = 0.7;

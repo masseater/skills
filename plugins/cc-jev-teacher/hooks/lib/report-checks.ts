@@ -55,7 +55,7 @@ export const reportQuestions = {
   aiJapanese: aiJapanese.question,
 };
 
-type Question = keyof typeof reportQuestions;
+export type Question = keyof typeof reportQuestions;
 
 export type Hit = (key: Question) => boolean;
 

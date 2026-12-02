@@ -1,10 +1,8 @@
+import { collectToolCalls, fitState } from "@r_masseater/masseater-utils/plugin-kit";
+import type { HistoryEntry, HistoryTooLarge, Message } from "@r_masseater/masseater-utils/plugin-kit";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { collectToolCalls } from "./lib/compaction-calls.ts";
-import { fitState } from "./lib/compaction-state.ts";
-import type { HistoryTooLarge } from "./lib/compaction-state.ts";
-import type { HistoryEntry, Message } from "./lib/compaction-types.ts";
 import { StopInput, teacherHook } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import type { Checks } from "./lib/jev.ts";

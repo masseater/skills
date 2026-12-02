@@ -98,7 +98,7 @@ export const logDecisions = (result: CompactResult): Effect.Effect<void, never, 
   return Effect.asVoid(Effect.all(lines, { concurrency: 1 }));
 };
 
-interface Compacting {
+export interface Compacting {
   readonly messages: readonly SessionMessage[];
   readonly config: HookConfig;
   readonly result: CompactResult;

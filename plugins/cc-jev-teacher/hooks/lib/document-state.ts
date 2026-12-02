@@ -55,7 +55,11 @@ interface Mentioning {
 const mentionOf = (path: Path.Path, mentioning: Mentioning, entry: string): readonly string[] => {
   const bare = Str.replace(TRAILING_SLASH, "")(entry);
   const fromDocument = path.relative(mentioning.from, path.join(mentioning.root, bare));
-  if (fromDocument !== bare && Str.includes(fromDocument)(mentioning.document)) {
+  const relative =
+    Str.isNonEmpty(fromDocument) &&
+    fromDocument !== bare &&
+    Str.includes(fromDocument)(mentioning.document);
+  if (relative) {
     return [`${entry} (${fromDocument}${Str.slice(bare.length)(entry)} from the document)`];
   }
   const named =

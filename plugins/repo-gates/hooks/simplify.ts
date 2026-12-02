@@ -1,8 +1,7 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
-import { Effect, FileSystem, Path, Stream, String as Str } from "effect";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { Effect, FileSystem, Path, String as Str } from "effect";
 
-import { blockWhen, projectRoot, runHookWith } from "./lib/env.ts";
+import { blockWhen, commandIn, projectRoot, runHookWith } from "./lib/env.ts";
 
 const WORKTREES = "/.claude/worktrees/";
 const NO_COMMITS = "0";
@@ -10,18 +9,9 @@ const NO_COMMITS = "0";
 type Worktree = Readonly<{ root: string; sha: string; name: string; directory: string }>;
 
 const run = Effect.fn("run")(function* run(cwd: string, command: string, args: readonly string[]) {
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const handle = yield* spawner.spawn(ChildProcess.make(command, args, { cwd }));
-  const [stdout, stderr] = yield* Effect.all(
-    [
-      handle.stdout.pipe(Stream.decodeText, Stream.mkString),
-      handle.stderr.pipe(Stream.decodeText, Stream.mkString),
-      handle.exitCode,
-    ],
-    { concurrency: "unbounded" },
-  );
-  return { stdout: Str.trim(stdout), output: `${stdout}${stderr}` };
-}, Effect.scoped);
+  const result = yield* commandIn(cwd, command, args);
+  return { stdout: Str.trim(result.stdout), output: result.output };
+});
 
 const openWorktree = Effect.fn("openWorktree")(function* openWorktree(root: string) {
   const path = yield* Path.Path;

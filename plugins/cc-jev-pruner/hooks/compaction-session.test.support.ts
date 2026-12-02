@@ -22,7 +22,7 @@ export const message = (
   ...extra,
 });
 
-interface Calling {
+export interface Calling {
   readonly tool: string;
   readonly input: Readonly<Record<string, unknown>>;
   readonly text: string;

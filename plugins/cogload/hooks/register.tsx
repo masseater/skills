@@ -18,7 +18,7 @@ import { stopBlock } from "./stop.ts";
 import type { StopEvent } from "./stop.ts";
 import { FULL_BUTTON, PANE, currentReport, lineOf } from "./surface.ts";
 import { fieldsOf } from "./tool-input.ts";
-import { Effect, Function as Fn, Layer, Option, Predicate } from "./vendor/effect.js";
+import { Effect, Function as Fn, Option, Predicate } from "./vendor/effect.js";
 
 const report = atom({ plugin: "cogload", key: "report" } as const, EMPTY_REPORT);
 const skills = atom({ plugin: "cogload", key: "skills" } as const, []);
@@ -69,10 +69,7 @@ const engineOf = (host: EngineInterface): EngineShape => ({
 const run = <Value,>(
   host: EngineInterface,
   effect: Effect.Effect<Value, never, Engine>,
-): Promise<Value> => {
-  const layer = Layer.succeed(Engine, engineOf(host));
-  return Effect.runPromise(Effect.provide(effect, layer));
-};
+): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, engineOf(host)));
 
 type Options = Readonly<Record<string, unknown>>;
 

@@ -97,7 +97,7 @@ const stderrAfter = (before: Before, trace: Trace): Option.Option<number> => {
   return before.hookStderrCharsBefore;
 };
 
-interface Ending {
+export interface Ending {
   readonly before: Before;
   readonly trace: Trace;
   readonly requests: number;

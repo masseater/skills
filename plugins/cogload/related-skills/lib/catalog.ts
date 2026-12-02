@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 
+import { installedPlugins } from "@r_masseater/masseater-utils/plugin-kit";
 import {
   Array as Arr,
   Effect,
@@ -13,7 +14,7 @@ import {
   pipe,
 } from "effect";
 
-import { frontmatterOf } from "./frontmatter.ts";
+import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
 
 export interface Skill {
   readonly name: string;
@@ -81,15 +82,22 @@ const firstVisit = Effect.fn("firstVisit")(function* firstVisit(seen: Seen, dir:
   return true;
 });
 
-const childDirectories = Effect.fn("childDirectories")(function* childDirectories(dir: string) {
+const childrenOf = Effect.fn("childrenOf")(function* childrenOf(
+  dir: string,
+  keep: (entry: string) => boolean,
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fs.readDirectory(dir).pipe(Effect.orElseSucceed((): string[] => []));
-  const children = pipe(
+  return pipe(
     entries,
-    Arr.filter((entry) => !SKIP.has(entry)),
+    Arr.filter(keep),
     Arr.map((entry) => path.join(dir, entry)),
   );
+});
+
+const childDirectories = Effect.fn("childDirectories")(function* childDirectories(dir: string) {
+  const children = yield* childrenOf(dir, (entry) => !SKIP.has(entry));
   return yield* Effect.filter(children, isDirectory, { concurrency: 1 });
 });
 
@@ -131,38 +139,18 @@ const walk = (
     return Arr.flatten(found);
   });
 
-const Installs = Schema.Array(Schema.Struct({ installPath: Schema.String }));
-const InstalledPlugins = Schema.Struct({
-  plugins: Schema.Record(Schema.String, Installs),
-}).pipe(Schema.fromJsonString);
-const decodeInstalled = Schema.decodeUnknownEffect(InstalledPlugins);
-
 const pluginRoots = Effect.fn("pluginRoots")(function* pluginRoots(home: string) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const file = path.join(home, ".claude", "plugins", "installed_plugins.json");
-  return yield* fs.readFileString(file).pipe(
-    Effect.flatMap(decodeInstalled),
-    Effect.map((installed) =>
-      pipe(
-        Rec.values(installed.plugins),
-        Arr.flatten,
-        Arr.map((entry) => path.join(entry.installPath, "skills")),
-      ),
-    ),
-    Effect.orElseSucceed((): readonly string[] => []),
+  const installed = yield* installedPlugins(home);
+  return pipe(
+    installed,
+    Arr.map((plugin) => path.join(plugin.installPath, "skills")),
   );
 });
 
 const projectRoots = Effect.fn("projectRoots")(function* projectRoots(dir: string) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const entries = yield* fs.readDirectory(dir).pipe(Effect.orElseSucceed((): string[] => []));
-  const children = pipe(
-    entries,
-    Arr.filter((entry) => !Str.startsWith(".")(entry)),
-    Arr.map((entry) => path.join(dir, entry)),
-  );
+  const children = yield* childrenOf(dir, (entry) => !Str.startsWith(".")(entry));
   return pipe(
     [dir, ...children],
     Arr.map((candidate) => path.join(candidate, ".claude", "skills")),

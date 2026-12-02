@@ -6,7 +6,7 @@ import { resolveHookConfig } from "./compaction-config.ts";
 import { compactSession, shouldCompact } from "./compaction-hook.ts";
 import { Engine, log } from "./engine.ts";
 import type { EngineShape } from "./engine.ts";
-import { Effect, Layer, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";
+import { Effect, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";
 
 type EnvRead = () => Promise<string | undefined>;
 
@@ -46,10 +46,7 @@ const engineOf = (host: EngineInterface): EngineShape => {
 const run = <Value>(
   host: EngineInterface,
   effect: Effect.Effect<Value, never, Engine>,
-): Promise<Value> => {
-  const layer = Layer.succeed(Engine, engineOf(host));
-  return Effect.runPromise(Effect.provide(effect, layer));
-};
+): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, engineOf(host)));
 
 const registerCompaction = (on: On, options: Readonly<Record<string, unknown>>): void => {
   const config = resolveHookConfig(options);

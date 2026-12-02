@@ -75,11 +75,6 @@ export const linesIn = (text: SourceText, range: Range): string =>
     Arr.join("\n"),
   );
 
-export const spanOfLines = (text: SourceText, range: Range): ByteSpan => ({
-  start: lineStart(text, range.startLine),
-  end: lineEnd(text, range.endLine),
-});
-
 export interface Cut {
   readonly at: number;
   readonly floor: number;

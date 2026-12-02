@@ -23,12 +23,12 @@ export interface TypeScriptUnits {
   readonly syntax: boolean;
 }
 
-interface Diagnostic {
+export interface Diagnostic {
   readonly code: number;
   readonly pos: number;
 }
 
-interface Reading {
+export interface Reading {
   readonly file: SourceFile;
   readonly source: string;
 }

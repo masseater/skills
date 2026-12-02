@@ -31,7 +31,7 @@ type Outcome =
   | { readonly kind: "split"; readonly parts: readonly Batch<NavigationItem>[] }
   | { readonly kind: "skipped" };
 
-interface Scoring {
+export interface Scoring {
   readonly retrieval: Retrieval;
   readonly anchor: Option.Option<RelationAnchor>;
 }

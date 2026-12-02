@@ -2,10 +2,15 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
     "plugins/*/hooks/*.{ts,tsx}",
+    "plugins/*/jevgrep/server.ts",
     "plugins/*/related-skills/*.ts",
     "plugins/*/skills/**/scripts/*.ts",
   ],
-  "ignoreDependencies": ["claude-code"],
+  "ignoreDependencies": [
+    "claude-code",
+    // The dead-cliche-writing skill runs its dead-cliche bin from SKILL.md.
+    "textlint-rule-ux-writing-dead-cliche",
+  ],
   "typeAware": {
     "enabled": true,
     "require": "complete",

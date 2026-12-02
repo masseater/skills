@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 import { Array as Arr, Context, Effect, Layer, Option, String as Str, pipe } from "effect";
 import { Language, Parser } from "web-tree-sitter";
@@ -56,8 +56,13 @@ export class Parsers extends Context.Service<Parsers, ParsersShape>()(
   "cc-jev-pruner/jevgrep/tree/Parsers",
 ) {}
 
-const wasmOf = (language: LanguageName): string =>
-  createRequire(import.meta.url).resolve(`tree-sitter-${language}/tree-sitter-${language}.wasm`);
+const WASM: Readonly<Record<LanguageName, () => string>> = {
+  python: () => fileURLToPath(import.meta.resolve("tree-sitter-python/tree-sitter-python.wasm")),
+  go: () => fileURLToPath(import.meta.resolve("tree-sitter-go/tree-sitter-go.wasm")),
+  rust: () => fileURLToPath(import.meta.resolve("tree-sitter-rust/tree-sitter-rust.wasm")),
+};
+
+const wasmOf = (language: LanguageName): string => WASM[language]();
 
 const loader = Effect.fn("loader")(function* loader(language: LanguageName) {
   return yield* Effect.cached(Effect.promise(() => Language.load(wasmOf(language))));

@@ -1,11 +1,11 @@
-import { readHookInput, runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
-import { Effect, Option, Record as Rec } from "effect";
+import { runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, Option } from "effect";
 import { Digest } from "effect/crypto";
 
-import { ToolInput, isActive, openStore } from "./lib/hook.ts";
+import { isActive, toolCall } from "./lib/hook.ts";
 import { rewriteMode, setRewriteMode, wasIssued } from "./lib/store.ts";
 import type { Store } from "./lib/store.ts";
-import { TRANSLATED_FIELDS, fieldTexts } from "./lib/tool-input.ts";
+import { fieldTexts } from "./lib/tool-input.ts";
 
 const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
   store: Store,
@@ -21,16 +21,15 @@ const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
 
 runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
   Effect.gen(function* recordToolInput() {
-    const input = yield* readHookInput(ToolInput);
-    const paths = Rec.get(TRANSLATED_FIELDS, input.tool_name);
-    if (Option.isNone(paths)) {
+    const call = yield* toolCall();
+    if (Option.isNone(call)) {
       return;
     }
-    const store = yield* openStore(Option.none());
+    const { input, paths, store } = call.value;
     const sessionId = input.session_id;
     const unknown = yield* modeUnknown(store, sessionId);
     const issued = yield* Effect.when(
-      wasIssued(store, sessionId, fieldTexts(input.tool_input, paths.value)),
+      wasIssued(store, sessionId, fieldTexts(input.tool_input, paths)),
       Effect.succeed(unknown),
     );
     yield* Effect.when(
