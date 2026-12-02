@@ -7,12 +7,12 @@ import {
   FileSystem,
   Layer,
   Option,
-  Path,
   Ref,
   Schema,
   pipe,
 } from "effect";
-import type { PlatformError } from "effect";
+import type { PlatformError ,
+  Path} from "effect";
 import { Digest } from "effect/crypto";
 import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
 import type { HttpClientRequest } from "effect/http";
@@ -143,8 +143,7 @@ const setup = Effect.fn("setup")(function* setup(
     readonly string[],
     PlatformError.PlatformError | Schema.SchemaError,
     FileSystem.FileSystem | Path.Path
-  > =>
-    batch(sources).pipe(Effect.provideService(HttpClient.HttpClient, client));
+  > => batch(sources).pipe(Effect.provideService(HttpClient.HttpClient, client));
   return { store, server, translate };
 });
 

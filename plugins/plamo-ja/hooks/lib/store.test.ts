@@ -35,6 +35,8 @@ const OLD = Duration.days(OLD_DAYS);
 const GREETING = ["こんにちは"];
 const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 
+type AppendFailure = Effect.Error<ReturnType<typeof appendHistory>>;
+
 const freshStore = Effect.gen(function* freshStore() {
   const fs = yield* FileSystem.FileSystem;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "plamo-ja-" });
@@ -45,7 +47,7 @@ const appendedTimes = (
   store: Store,
   times: number,
   pair: TranslationPair,
-): Effect.Effect<void, unknown, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<void, AppendFailure, FileSystem.FileSystem | Path.Path> =>
   Effect.forEach(
     Arr.makeBy(times, () => pair),
     (one) => appendHistory(store, "s", [one]),

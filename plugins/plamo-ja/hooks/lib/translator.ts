@@ -31,11 +31,13 @@ export interface Translation {
   readonly onFailure: OnFailure;
 }
 
+type TranslateFailure = Effect.Error<ReturnType<typeof translate>> | BrokenTranslation;
+
 const checked = (
   en: string,
   previous: readonly TranslationPair[],
   settings: Settings,
-): Effect.Effect<string, unknown, HttpClient.HttpClient> =>
+): Effect.Effect<string, TranslateFailure, HttpClient.HttpClient> =>
   translate(en, previous, settings).pipe(
     Effect.filterOrFail(
       (ja) => !looksBroken(en, ja),

@@ -63,7 +63,10 @@ const CASES: readonly Case[] = [
 
 describe("renderLines", () => {
   it.effect.each(CASES)("$name", (one) =>
-    shown(one.text).pipe(Effect.map((text) =>{  expect(text).toBe(one.expected); })),
+    Effect.gen(function* each() {
+      const text = yield* shown(one.text);
+      expect(text).toBe(one.expected);
+    }),
   );
 
   it.effect("フェンスが開いたままの状態をバッチをまたいで持ち越す", () =>

@@ -199,8 +199,8 @@ catalogs:
       specifier: 4.2.0
       version: 4.2.0
     '@r_masseater/msch':
-      specifier: 0.119.1
-      version: 0.119.1
+      specifier: 0.120.2
+      version: 0.120.2
     '@types/node':
       specifier: 26.6.11
       version: 26.6.11
@@ -259,7 +259,7 @@ importers:
         version: 4.2.0(effect@4.2.0)(vitest@5.1.1)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.119.1(316c65ec0125a1175e410905b5186a63)
+        version: 0.120.2(d923992558baebeaa3a24270f31f91b4)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -297,8 +297,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -357,8 +357,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -369,8 +369,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -383,8 +383,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       block-no-verify:
         specifier: 1.4.6
         version: 1.4.6
@@ -410,8 +410,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -422,8 +422,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -434,8 +434,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -446,8 +446,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
-        specifier: 0.6.0
-        version: 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        specifier: 0.6.1
+        version: 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@yarnpkg/parsers':
         specifier: 3.1.0
         version: 3.1.0
@@ -1639,21 +1639,21 @@ packages:
     resolution: {integrity: sha512-Tb8NJ6oYxEwWAlsC0R/PFDIxMjYyXsZQOwSjoMD0eEPppyf1BtNfcZO1oSXxM2eQsEynlpOXr6cDku9B7KUSSQ==}
     engines: {node: '>=18'}
 
-  '@r_masseater/fu4-linux-x64-gnu@0.5.3':
-    resolution: {integrity: sha512-E2hPSgf/4Iku9POKA2mEqA00gl7NRQTZXmGfKYFZm7faKwDdA7AKtG6OpCduI2q4r0MvYQlRk0TIpFJCvYXBKQ==}
+  '@r_masseater/fu4-linux-x64-gnu@0.5.6':
+    resolution: {integrity: sha512-KUxp2cnTS8bNE11U18rK+ShSHE9qdTI+de6NJxKvW8OZmgnHqAOozfHX2p+WxoPvl62g5uvvwXb+npMfL4tdrQ==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/fu4-win32-x64-msvc@0.5.3':
-    resolution: {integrity: sha512-YgiLdKOhhmLpaJU/eQWfhQBUcCHu5SYJZfLXBHZUSaUJEmgAByuF0YZ7+ZxlG5vR6cJTNnyekwiFQE2nDc5Dkw==}
+  '@r_masseater/fu4-win32-x64-msvc@0.5.6':
+    resolution: {integrity: sha512-bXk+v/z7+UOesLMN8pifdBd4ioD0ryfJm7IgEif4dZur6Cru0fZv9+WNJ9j6GWAvvReA71HoQ9MoGintIMyWug==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/fu4@0.5.3':
-    resolution: {integrity: sha512-GMbXE17sEGMzsr0U3WZ/FiilJa4iPHI2Bov8BYEUeuYjwWUpLeYZkx2z57Vt6Ha0cq6JELFkItF2EwgJL+SbAw==}
+  '@r_masseater/fu4@0.5.6':
+    resolution: {integrity: sha512-0izSjDKyMP8AowCPN0EeuSUqeAy2z20vFNitATnjqiM4mAW0sQ1vI2fnU9jXpkmGeb7HlIY4kYbJLXKHXfgFBg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -1795,8 +1795,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/masseater-utils@0.4.0':
-    resolution: {integrity: sha512-37gN752k5UoJJeTsID1ubsOoVCDTY1wnIq25TyMFgJo8XJcoHvecbXbe5CZmCe+7TCCRPbA7e4cvnTLOaejkjQ==}
+  '@r_masseater/masseater-utils@0.5.0':
+    resolution: {integrity: sha512-29nCywM46NHZn9tMIaRhYJz5NobPFgAyXk+OBKMQOPV9KQtI54rbwjLG4ulFfpey7cAVrkrwZ2cVA+nc0+pbJw==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@alchemy.run/cloudflare': ^2.0.0-beta.85
@@ -1849,8 +1849,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/masseater-utils@0.6.0':
-    resolution: {integrity: sha512-GCTlvQlNzXisKm7BfZYoc8BHkeSSPoE4D63FQ4bhpK/JpXGTQvx5r8T/N0Ga1pAsVSccI06HsbeA0kncX5+qUQ==}
+  '@r_masseater/masseater-utils@0.6.1':
+    resolution: {integrity: sha512-GVJFueSS/2nzu/L+xgtzqL+cpG1t0VsJN/vTGXu8l8DjVRWbkr0slLbjJh6TngUmHsxsuv56JYcKL8dg9obVlg==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@alchemy.run/cloudflare': ^2.0.0-beta.85
@@ -1903,8 +1903,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/msch@0.119.1':
-    resolution: {integrity: sha512-6p3BHiSdZYvYDbm8JR/kWfYN8jp/4IfavYY5JeAAn2/+wu++5vTUzEtN3dRipc6gzRjzcOrpTXB2RjPMr1orcw==}
+  '@r_masseater/msch@0.120.2':
+    resolution: {integrity: sha512-T4v8OphghB+XBmUAy4X5XqQG6KHQLlnpMbEEq6waRcsGGcoc7agzTY44gGgeiw0O7ah9qBu3OL5FI4yTfyCQdQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -1990,21 +1990,21 @@ packages:
       validate-npm-package-name:
         optional: true
 
-  '@r_masseater/wism-linux-x64-gnu@0.5.4':
-    resolution: {integrity: sha512-FWpFYeaIVUiKAzqk1WcGPDPJA2FgPLFxDRa5UDEeLsLohsQvSlMaTEM04wKgsMGmzKeGFY16ouHIx6zHC+X2fw==}
+  '@r_masseater/wism-linux-x64-gnu@0.5.6':
+    resolution: {integrity: sha512-00ZT0Y9tNIh9YhTHXMItTPUw4aHl4saixKz+2TTvF/vLJaBYGCjQ9h+u6NxLy8ttPQ+lLiQ6K5UUz/lIAyDgkg==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/wism-win32-x64-msvc@0.5.4':
-    resolution: {integrity: sha512-bpG6mBjbrCpvHEt7z+kV8DPXfMbsPWqblISBCYFEvIeEFGkUtfnhqQm39wRmpdwJ4jkjdRHZhFXKDNrmYR0+Vg==}
+  '@r_masseater/wism-win32-x64-msvc@0.5.6':
+    resolution: {integrity: sha512-Dzovv0qZHY2y6dwZN04O7lNIiHYvQS21icqT1g0AeX1ZiW1vgLs+W76MS44OQs2ghD0XaYfJuKWqKXNnEcZrKg==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/wism@0.5.4':
-    resolution: {integrity: sha512-KFElKY8HS8Kj6POYe8dTtMmKqekRtRj4F2EFmdBr/76jP6XT4vtLB+OeM0pm7X4Y3X5GnCaEE2ohEAMLQ81U8w==}
+  '@r_masseater/wism@0.5.6':
+    resolution: {integrity: sha512-Fs6ligcsAWtL656OS34k9pzXAmISff11QLe2sOfKRyXDECho7e/MMUhf20Qfs90rZZZp2hedUZzJ3FaTXZcUXg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -2013,21 +2013,21 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/y8-linux-x64-gnu@0.9.4':
-    resolution: {integrity: sha512-858OiKu7qYj/EWOAEUGGlfWIb7UsPNb52W26fmQZGyy2y3l2wU6RUnbloN2cyr5kXRuhmPiP/TwavQrywhFuCg==}
+  '@r_masseater/y8-linux-x64-gnu@0.9.6':
+    resolution: {integrity: sha512-t2HCteoEyjhJxyPewW0wOaLMIvJmnz9HN4a2eju6nBgraXFfmDI4+oETp9uuLnTwMjyrINYcdb5b8y6fh11ifQ==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/y8-win32-x64-msvc@0.9.4':
-    resolution: {integrity: sha512-g8MDjEGlaXHUXEZMjlsw6/gUlRNK3J5sNtzooWoapFT5qOV2M/jof69LmRzTdoB7I+3z/uHQD3yqmonYIW2yUw==}
+  '@r_masseater/y8-win32-x64-msvc@0.9.6':
+    resolution: {integrity: sha512-36c05irK63C9BiQ4HVbcP6rGY6XkrefpywDkLJCvy3sdwQVVLxUml+Q7/iNiuHsla+UthEIJlg1fTQJXH2pwxQ==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/y8@0.9.4':
-    resolution: {integrity: sha512-ZXwJ/453Gesp8eFPPj0CKmwQqQwRKBOP7B8aNUjb9lQVMEGmuNgPKEGrMzbeLuKH/hnzvtf2wYymmebNnGLsrw==}
+  '@r_masseater/y8@0.9.6':
+    resolution: {integrity: sha512-UzcbmatfSVJSwwAu/B1Q2KZYh06DNtY1SyjKvOPNS0nzsy9Hoy0qPFDl0pfMMbrNfnqlVUhphr5ot16MGsh3Ng==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -6511,22 +6511,22 @@ snapshots:
 
   '@polyhook/sdk@0.1.11': {}
 
-  '@r_masseater/fu4-linux-x64-gnu@0.5.3':
+  '@r_masseater/fu4-linux-x64-gnu@0.5.6':
     optional: true
 
-  '@r_masseater/fu4-win32-x64-msvc@0.5.3':
+  '@r_masseater/fu4-win32-x64-msvc@0.5.6':
     optional: true
 
-  '@r_masseater/fu4@0.5.3(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@r_masseater/fu4@0.5.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils': 0.4.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/masseater-utils': 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect: 4.2.0
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
     optionalDependencies:
-      '@r_masseater/fu4-linux-x64-gnu': 0.5.3
-      '@r_masseater/fu4-win32-x64-msvc': 0.5.3
+      '@r_masseater/fu4-linux-x64-gnu': 0.5.6
+      '@r_masseater/fu4-win32-x64-msvc': 0.5.6
     transitivePeerDependencies:
       - '@alchemy.run/cloudflare'
       - '@bufbuild/protobuf'
@@ -6600,7 +6600,7 @@ snapshots:
       effect: 4.2.0
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
-  '@r_masseater/masseater-utils@0.4.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@r_masseater/masseater-utils@0.5.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@npmcli/package-json': 8.0.1
@@ -6612,7 +6612,7 @@ snapshots:
       effect: 4.2.0
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
-  '@r_masseater/masseater-utils@0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@r_masseater/masseater-utils@0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@npmcli/package-json': 8.0.1
@@ -6624,7 +6624,7 @@ snapshots:
       effect: 4.2.0
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.119.1(316c65ec0125a1175e410905b5186a63)':
+  '@r_masseater/msch@0.120.2(d923992558baebeaa3a24270f31f91b4)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
@@ -6638,15 +6638,15 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
-      '@r_masseater/fu4': 0.5.3(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/fu4': 0.5.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@r_masseater/h56m': 0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
-      '@r_masseater/masseater-utils': 0.4.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/masseater-utils': 0.5.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@r_masseater/oxlint-plugin-decision': 0.10.4(@effect/platform-node-shared@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(oxlint@1.94.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.7.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)
-      '@r_masseater/textlint-rule-preset-ja': 0.4.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@r_masseater/y8@0.9.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)))(effect@4.2.0)(minimatch@11.0.9)
-      '@r_masseater/vite-plus-adopt': 0.27.5(6474b476ec29dc106dabb1e38d4c2179)
-      '@r_masseater/wism': 0.5.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
-      '@r_masseater/y8': 0.9.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/textlint-rule-preset-ja': 0.4.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@r_masseater/y8@0.9.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)))(effect@4.2.0)(minimatch@11.0.9)
+      '@r_masseater/vite-plus-adopt': 0.27.5(d8f8e5b6ffaac7ed0751bf243de350f6)
+      '@r_masseater/wism': 0.5.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/y8': 0.9.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@shadcn/lint': 0.2.5(eslint@10.14.0(jiti@2.7.0))
       '@tanstack/intent': 0.5.6
       '@textlint-ja/textlint-rule-preset-ai-writing': 1.7.2
@@ -6705,16 +6705,16 @@ snapshots:
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
 
-  '@r_masseater/textlint-rule-preset-ja@0.4.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@r_masseater/y8@0.9.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)))(effect@4.2.0)(minimatch@11.0.9)':
+  '@r_masseater/textlint-rule-preset-ja@0.4.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@r_masseater/y8@0.9.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)))(effect@4.2.0)(minimatch@11.0.9)':
     dependencies:
-      '@r_masseater/y8': 0.9.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/y8': 0.9.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect: 4.2.0
       sentence-splitter: 5.1.0
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       minimatch: 11.0.9
 
-  '@r_masseater/vite-plus-adopt@0.27.5(6474b476ec29dc106dabb1e38d4c2179)':
+  '@r_masseater/vite-plus-adopt@0.27.5(d8f8e5b6ffaac7ed0751bf243de350f6)':
     dependencies:
       '@commitlint/format': 21.3.0
       '@commitlint/lint': 21.3.0
@@ -6725,7 +6725,7 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@r_masseater/h56m': 0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
-      '@r_masseater/masseater-utils': 0.6.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/masseater-utils': 0.6.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@textlint/config-loader': 16.1.3
       '@textlint/kernel': 16.1.3
       '@textlint/utils': 16.1.3
@@ -6747,22 +6747,22 @@ snapshots:
       - supports-color
       - typescript
 
-  '@r_masseater/wism-linux-x64-gnu@0.5.4':
+  '@r_masseater/wism-linux-x64-gnu@0.5.6':
     optional: true
 
-  '@r_masseater/wism-win32-x64-msvc@0.5.4':
+  '@r_masseater/wism-win32-x64-msvc@0.5.6':
     optional: true
 
-  '@r_masseater/wism@0.5.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@r_masseater/wism@0.5.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils': 0.4.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/masseater-utils': 0.5.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect: 4.2.0
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
     optionalDependencies:
-      '@r_masseater/wism-linux-x64-gnu': 0.5.4
-      '@r_masseater/wism-win32-x64-msvc': 0.5.4
+      '@r_masseater/wism-linux-x64-gnu': 0.5.6
+      '@r_masseater/wism-win32-x64-msvc': 0.5.6
     transitivePeerDependencies:
       - '@alchemy.run/cloudflare'
       - '@bufbuild/protobuf'
@@ -6778,23 +6778,23 @@ snapshots:
       - react
       - ts-content-mapper
 
-  '@r_masseater/y8-linux-x64-gnu@0.9.4':
+  '@r_masseater/y8-linux-x64-gnu@0.9.6':
     optional: true
 
-  '@r_masseater/y8-win32-x64-msvc@0.9.4':
+  '@r_masseater/y8-win32-x64-msvc@0.9.6':
     optional: true
 
-  '@r_masseater/y8@0.9.4(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@r_masseater/y8@0.9.6(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(markdownlint@0.42.1)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils': 0.4.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      '@r_masseater/masseater-utils': 0.5.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       effect: 4.2.0
       minimatch: 11.0.9
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.63.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
       yaml: 2.9.1
     optionalDependencies:
-      '@r_masseater/y8-linux-x64-gnu': 0.9.4
-      '@r_masseater/y8-win32-x64-msvc': 0.9.4
+      '@r_masseater/y8-linux-x64-gnu': 0.9.6
+      '@r_masseater/y8-win32-x64-msvc': 0.9.6
       markdownlint: 0.42.1
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
