@@ -242,6 +242,8 @@ const causeAnnotateMap = (self, annotations, options) => {
 	return new CauseImpl(self.reasons.map((f) => annotateReasonMap(f, annotations, options)));
 };
 /** @internal */
+const causeAnnotate = /*#__PURE__*/ dual((args) => isCause(args[0]), (self, annotations, options) => causeAnnotateMap(self, annotations.mapUnsafe, options));
+/** @internal */
 const isFailReason = (self) => self._tag === "Fail";
 /** @internal */
 const isDieReason = (self) => self._tag === "Die";
@@ -460,4 +462,4 @@ const done = (value) => {
 	if (value === void 0) return doneVoid;
 	return exitFail(Done(value));
 };
-export { CauseImpl, CauseReasonTypeId, CauseTypeId, Die, Done, DoneTypeId, EffectProto, EffectTypeId, Error, ExitTypeId, Fail, InterruptorStackTrace, NoSuchElementError, NoSuchElementErrorTypeId, PipeInspectableProto, ReasonBase, StackTraceKey, StructuralProto, TaggedError, Yield, YieldableError, args, causeAddInterrupts, causeAnnotateMap, causeCombine, causeDie, causeEmpty, causeFail, causeFromReasons, constEmptyAnnotations, contA, contAll, contE, done, evaluate, exitDie, exitFail, exitFailCause, exitSucceed, identifier, isCause, isCauseReason, isDieReason, isDone, isEffect, isExit, isFailReason, isInterruptReason, isNoSuchElementError, makeExit, makePrimitive, makePrimitiveProto, withFiber, withFiberSucceed };
+export { CauseImpl, CauseReasonTypeId, CauseTypeId, Die, Done, DoneTypeId, EffectProto, EffectTypeId, Error, ExitTypeId, Fail, InterruptorStackTrace, NoSuchElementError, NoSuchElementErrorTypeId, PipeInspectableProto, ReasonBase, StackTraceKey, StructuralProto, TaggedError, Yield, YieldableError, args, causeAddInterrupts, causeAnnotate, causeAnnotateMap, causeCombine, causeDie, causeEmpty, causeFail, causeFromReasons, constEmptyAnnotations, contA, contAll, contE, done, evaluate, exitDie, exitFail, exitFailCause, exitSucceed, identifier, isCause, isCauseReason, isDieReason, isDone, isEffect, isExit, isFailReason, isInterruptReason, isNoSuchElementError, makeExit, makePrimitive, makePrimitiveProto, withFiber, withFiberSucceed };

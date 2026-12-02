@@ -78,14 +78,23 @@ export const planned = Effect.fn("planned")(function* planned(
 export const answeredBy = (
   ask: Ask,
   requests: readonly ScoringRequest[],
-): Effect.Effect<readonly Answers[], JevFailed, Engine> =>
-  Effect.all(
-    pipe(
-      requests,
-      Arr.map((request) => ask(request.state, questionsOf(request.batch))),
-    ),
-    { concurrency: "unbounded" },
+): Effect.Effect<readonly Answers[], JevFailed, Engine> => {
+  const pending = pipe(
+    requests,
+    Arr.map((request) => ask(request.state, questionsOf(request.batch))),
   );
+  return Effect.flatMap(
+    Effect.all(pending, { concurrency: "unbounded", mode: "result" }),
+    (settled) =>
+      Effect.all(
+        pipe(
+          settled,
+          Arr.map((result) => Effect.fromResult(result)),
+        ),
+        { concurrency: 1 },
+      ),
+  );
+};
 
 export const shrinkingOf = (
   options: TrimOptions,

@@ -1,0 +1,257 @@
+import { expect, test } from "claude-code/testing";
+
+import { JevFailed } from "./jev.ts";
+import type { Ask } from "./jev.ts";
+import {
+  answersFor,
+  contains,
+  counted,
+  DROP,
+  failingWith,
+  failureOf,
+  joined,
+  KEEP,
+  linesOf,
+  NONE,
+  ONE,
+  OVERFLOW,
+  repeated,
+  runTest,
+  scoring,
+  scoringAll,
+  stateTokensOf,
+  trim,
+} from "./output.test.support.ts";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Record as Rec,
+  Ref,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
+
+const LINES = 200;
+const WORDS = 55;
+const CHUNK_LINES = 20;
+const CHUNKS = 10;
+const KEPT = 3;
+const DROPPED = 7;
+const SECOND = 2;
+const LAST_CHUNK = 10;
+const FIRST_DROPPED_RUN = 4;
+const LAST_DROPPED_RUN = 9;
+const DROPPED_RUN_CHUNKS = 6;
+const DROPPED_RUN_JOINS = 5;
+const ATTEMPTS = 3;
+const SEQUENCE = 20_000;
+const DEFAULT_STATE_TOKENS = 25_000;
+const SMALL_STATE_TOKENS = 5000;
+const FULL_OUTPUT = ".claude/full.txt";
+const RUN = { command: "run command", goal: "test" };
+
+const cacheLines = (): readonly string[] =>
+  linesOf(LINES, (index) => `line-${String(index + ONE)} ${repeated("cache ", WORDS)}`);
+
+const chunkText = (lines: readonly string[], number: number): string =>
+  joined(pipe(lines, Arr.drop((number - ONE) * CHUNK_LINES), Arr.take(CHUNK_LINES)));
+
+const keptIn =
+  (ids: readonly string[]) =>
+  (id: string): number => {
+    if (Arr.contains(ids, id)) {
+      return KEEP;
+    }
+    return DROP;
+  };
+
+test("short output passes through without asking Jev", () =>
+  runTest(
+    Effect.gen(function* shortOutput() {
+      const jev = yield* counted(scoringAll(NONE));
+      const output = "short output";
+      const result = yield* trim({ command: "printf short", goal: "test", output }, jev.ask);
+      const calls = yield* jev.calls;
+      expect(calls).toBe(NONE);
+      expect(result).toEqual({
+        output,
+        trimmed: false,
+        decision: "below_threshold",
+        chunks: NONE,
+        kept: NONE,
+        dropped: NONE,
+        charsBefore: output.length,
+        charsAfter: output.length,
+        scores: [],
+      });
+    }),
+  ));
+
+const markerFor = (lines: number, chars: number): string =>
+  `[fast-jev-output trimmed ${String(lines)} lines (${String(chars)} chars); full output: ${FULL_OUTPUT} (Read or grep it if needed)]`;
+
+const middleChars = (lines: readonly string[]): number =>
+  pipe(
+    Arr.range(FIRST_DROPPED_RUN, LAST_DROPPED_RUN),
+    Arr.map((number) => chunkText(lines, number).length),
+    Num.sumAll,
+  );
+
+const positionsOf =
+  (output: string, lines: readonly string[]) =>
+  (number: number): number =>
+    Option.getOrElse(Str.indexOf(chunkText(lines, number))(output), () => NONE);
+
+const expectMarkersAndOrder = (output: string, lines: readonly string[]): void => {
+  const run = markerFor(CHUNK_LINES * DROPPED_RUN_CHUNKS, middleChars(lines) + DROPPED_RUN_JOINS);
+  const at = positionsOf(output, lines);
+  const second = markerFor(CHUNK_LINES, chunkText(lines, SECOND).length);
+  expect([
+    contains(output, second),
+    contains(output, run),
+    at(ONE) < at(KEPT) && at(KEPT) < at(LAST_CHUNK),
+  ]).toEqual([true, true, true]);
+};
+
+test("selected chunks stay and dropped runs collapse into markers", () =>
+  runTest(
+    Effect.gen(function* collapsed() {
+      const jev = yield* counted(scoring(keptIn(["c1", "c3"])));
+      const lines = cacheLines();
+      const result = yield* trim(
+        { ...RUN, output: joined(lines), fullOutputPath: FULL_OUTPUT },
+        jev.ask,
+        { chunkLines: CHUNK_LINES },
+      );
+      const made = yield* jev.calls;
+      expect([result.trimmed, result.chunks, result.kept, result.dropped, made]).toEqual([
+        true,
+        CHUNKS,
+        KEPT,
+        DROPPED,
+        ONE,
+      ]);
+      expect(Option.getOrElse(Arr.last(result.scores), () => NONE)).toBe(DROP);
+      expectMarkersAndOrder(result.output, lines);
+    }),
+  ));
+
+test("the original output comes back when every chunk is kept", () =>
+  runTest(
+    Effect.gen(function* allKept() {
+      const output = joined(cacheLines());
+      const result = yield* trim({ ...RUN, output }, scoringAll(KEEP), { chunkLines: CHUNK_LINES });
+      expect([result.trimmed, result.decision, result.output === output]).toEqual([
+        false,
+        "kept_all",
+        true,
+      ]);
+    }),
+  ));
+
+test("a failing Jev call fails the trim", () =>
+  runTest(
+    Effect.gen(function* failing() {
+      const reason = yield* failureOf(
+        { ...RUN, output: joined(cacheLines()) },
+        failingWith("network unavailable"),
+        { chunkLines: CHUNK_LINES },
+      );
+      expect(reason).toBe("network unavailable");
+    }),
+  ));
+
+const overflowOnce =
+  (calls: Ref.Ref<number>): Ask =>
+  (_state, questions) =>
+    Effect.flatMap(
+      Ref.updateAndGet(calls, (count) => count + ONE),
+      (count) => {
+        if (count === ONE) {
+          return Effect.fail(JevFailed.make({ reason: OVERFLOW }));
+        }
+        return Effect.succeed(answersFor(questions, keptIn(["c1", "c10"])));
+      },
+    );
+
+test("a context overflow is retried with a smaller state", () =>
+  runTest(
+    Effect.gen(function* retried() {
+      const calls = yield* Ref.make(NONE);
+      const result = yield* trim({ ...RUN, output: joined(cacheLines()) }, overflowOnce(calls), {
+        chunkLines: CHUNK_LINES,
+      });
+      const made = yield* Ref.get(calls);
+      expect([result.trimmed, made > ONE]).toEqual([true, true]);
+    }),
+  ));
+
+const counts = (
+  seen: ReadonlyMap<string, number>,
+  ids: readonly string[],
+): ReadonlyMap<string, number> =>
+  new Map([
+    ...seen,
+    ...pipe(
+      ids,
+      Arr.map((id) => [id, (seen.get(id) ?? NONE) + ONE] as const),
+    ),
+  ]);
+
+const alwaysOverflow =
+  (attempts: Ref.Ref<ReadonlyMap<string, number>>): Ask =>
+  (_state, questions) =>
+    Effect.andThen(
+      Ref.update(attempts, (seen) => counts(seen, Rec.keys(questions))),
+      Effect.fail(JevFailed.make({ reason: OVERFLOW })),
+    );
+
+test("retries stop when the context keeps overflowing", () =>
+  runTest(
+    Effect.gen(function* bounded() {
+      const attempts = yield* Ref.make<ReadonlyMap<string, number>>(new Map());
+      const reason = yield* failureOf(
+        { ...RUN, output: joined(cacheLines()) },
+        alwaysOverflow(attempts),
+        { chunkLines: CHUNK_LINES },
+      );
+      const seen = yield* Ref.get(attempts);
+      expect(contains(reason, "max_tokens_exceeded")).toBe(true);
+      expect(Arr.fromIterable(seen.values())).toEqual(Arr.makeBy(CHUNKS, () => ATTEMPTS));
+    }),
+  ));
+
+const recordingStates =
+  (sizes: Ref.Ref<readonly number[]>): Ask =>
+  (state, questions) =>
+    Effect.andThen(
+      Ref.update(sizes, (seen) => [...seen, stateTokensOf(state)]),
+      Effect.succeed(answersFor(questions, () => DROP)),
+    );
+
+const SEQUENCE_RUN = {
+  command: "seq 1 20000",
+  goal: "",
+  output: joined(linesOf(SEQUENCE, (index) => String(index + ONE))),
+};
+
+test("digit-heavy output fits the state budget", () =>
+  runTest(
+    Effect.gen(function* digits() {
+      const defaults = yield* Ref.make<readonly number[]>([]);
+      const result = yield* trim(SEQUENCE_RUN, recordingStates(defaults));
+      const small = yield* Ref.make<readonly number[]>([]);
+      yield* trim(SEQUENCE_RUN, recordingStates(small), { maxStateTokens: SMALL_STATE_TOKENS });
+      const largest = Math.max(...(yield* Ref.get(defaults)));
+      const smallest = Math.max(...(yield* Ref.get(small)));
+      expect([
+        result.trimmed,
+        contains(result.output, "1\n2"),
+        contains(result.output, "19999\n20000"),
+        largest <= DEFAULT_STATE_TOKENS,
+        smallest < largest,
+      ]).toEqual([true, true, true, true, true]);
+    }),
+  ));

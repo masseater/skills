@@ -1,0 +1,137 @@
+import { jsonText } from "./backend.ts";
+import { Engine } from "./engine.ts";
+import type { EngineShape } from "./engine.ts";
+import { JevFailed } from "./jev.ts";
+import type { Answers, Ask, Questions } from "./jev.ts";
+import { trimOutput } from "./output-trim.ts";
+import type { TrimFailure } from "./output-trim.ts";
+import { DEFAULT_TRIM_OPTIONS } from "./output-types.ts";
+import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
+import { estimateStateTokens } from "./tokens.ts";
+import {
+  Array as Arr,
+  Effect,
+  Option,
+  Record as Rec,
+  Ref,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
+
+export const NONE = 0;
+export const ONE = 1;
+export const KEEP = 0.9;
+export const DROP = 0.1;
+export const BARELY = 0.01;
+export const OVERFLOW = 'Jev request failed (400): {"detail":{"error_type":"max_tokens_exceeded"}}';
+
+const missing = (): Promise<never> => Promise.reject(new Error("not available in tests"));
+
+const QUIET_ENGINE: EngineShape = {
+  now: () => Promise.resolve(NONE),
+  env: () => Promise.resolve(Option.getOrUndefined(Option.none<string>())),
+  fetch: missing,
+  sessionId: () => Promise.resolve("session"),
+  sessionRoot: () => Promise.resolve("/work/project"),
+  messages: () => Promise.resolve([]),
+  usage: missing,
+  compact: missing,
+  exists: () => Promise.resolve(false),
+  read: missing,
+  write: () => Promise.resolve(),
+  log: () => Option.getOrUndefined(Option.none()),
+  toast: () => Option.getOrUndefined(Option.none()),
+};
+
+export const runTest = <Value, Failure>(
+  effect: Effect.Effect<Value, Failure, Engine>,
+): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, QUIET_ENGINE));
+
+export const answersFor = (questions: Questions, score: (id: string) => number): Answers =>
+  Rec.fromEntries(
+    pipe(
+      Rec.keys(questions),
+      Arr.map((id) => [id, { noul: score(id) }] as const),
+    ),
+  );
+
+export interface Counted {
+  readonly ask: Ask;
+  readonly calls: Effect.Effect<number>;
+}
+
+export const counted = (ask: Ask): Effect.Effect<Counted> =>
+  Effect.map(Ref.make(NONE), (calls) => ({
+    ask: (state, questions) =>
+      Effect.andThen(
+        Ref.update(calls, (count) => count + ONE),
+        ask(state, questions),
+      ),
+    calls: Ref.get(calls),
+  }));
+
+export const scoring =
+  (score: (id: string) => number): Ask =>
+  (_state, questions) =>
+    Effect.succeed(answersFor(questions, score));
+
+export const scoringAll = (score: number): Ask => scoring(() => score);
+
+export const failingWith =
+  (reason: string): Ask =>
+  () =>
+    Effect.fail(JevFailed.make({ reason }));
+
+export const stateTokensOf = (state: object): number => estimateStateTokens(jsonText(state));
+
+export interface Trimming {
+  readonly command: string;
+  readonly goal: string;
+  readonly output: string;
+  readonly fullOutputPath?: string;
+  readonly messages?: TrimInput["messages"];
+}
+
+export const inputOf = (trimming: Trimming): TrimInput => ({
+  command: trimming.command,
+  goal: trimming.goal,
+  output: trimming.output,
+  fullOutputPath: Option.fromUndefinedOr(trimming.fullOutputPath),
+  messages: trimming.messages ?? [],
+});
+
+const optionsOf = (options: Partial<TrimOptions>): TrimOptions => ({
+  ...DEFAULT_TRIM_OPTIONS,
+  ...options,
+});
+
+export const trim = (
+  trimming: Trimming,
+  ask: Ask,
+  options: Partial<TrimOptions> = {},
+): Effect.Effect<TrimResult, TrimFailure, Engine> =>
+  trimOutput(inputOf(trimming), ask, optionsOf(options));
+
+export const failureOf = (
+  trimming: Trimming,
+  ask: Ask,
+  options: Partial<TrimOptions> = {},
+): Effect.Effect<string, never, Engine> =>
+  Effect.match(trim(trimming, ask, options), {
+    onFailure: (failure) => failure.reason,
+    onSuccess: () => "",
+  });
+
+export const linesOf = (count: number, line: (index: number) => string): readonly string[] =>
+  Arr.makeBy(count, (index) => line(index));
+
+export const joined = (lines: readonly string[]): string => Arr.join(lines, "\n");
+
+export const splitLines = (text: string): readonly string[] => Str.split("\n")(text);
+
+export const repeated = (text: string, times: number): string => Str.repeat(times)(text);
+
+export const contains = (text: string, part: string): boolean => Str.includes(part)(text);
+
+export const lineAt = (lines: readonly string[], index: number): string =>
+  Option.getOrElse(Arr.get(lines, index), () => "");

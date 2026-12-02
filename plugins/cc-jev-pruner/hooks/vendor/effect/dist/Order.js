@@ -1,4 +1,7 @@
+import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { dual } from "./Function.js";
+import { ownEnumerableKeys } from "./internal/record.js";
+import { make as make$1 } from "./Reducer.js";
 // ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Order.js
 /**
 * Defines comparison functions for ordered values.
@@ -13,6 +16,31 @@ import { dual } from "./Function.js";
 * @stability stable
 * @since 2.0.0
 */
+var Order_exports = /* @__PURE__ */ __exportAll({
+	Array: () => Array_,
+	BigInt: () => BigInt,
+	Boolean: () => Boolean,
+	Date: () => Date,
+	Number: () => Number,
+	String: () => String,
+	Struct: () => Struct,
+	Tuple: () => Tuple,
+	alwaysEqual: () => alwaysEqual,
+	clamp: () => clamp,
+	combine: () => combine,
+	combineAll: () => combineAll,
+	flip: () => flip,
+	isBetween: () => isBetween,
+	isGreaterThan: () => isGreaterThan,
+	isGreaterThanOrEqualTo: () => isGreaterThanOrEqualTo,
+	isLessThan: () => isLessThan,
+	isLessThanOrEqualTo: () => isLessThanOrEqualTo,
+	make: () => make,
+	makeReducer: () => makeReducer,
+	mapInput: () => mapInput,
+	max: () => max,
+	min: () => min
+});
 /**
 * Creates a new `Order` instance from a comparison function.
 *
@@ -120,6 +148,33 @@ const Number = /*#__PURE__*/ make((self, that) => {
 	return self < that ? -1 : 1;
 });
 /**
+* Order instance for booleans where `false` is considered less than `true`.
+*
+* **When to use**
+*
+* Use when you need boolean ordering where `false` comes before `true`.
+*
+* **Details**
+*
+* `false` is less than `true`, and equal values return `0`.
+*
+* **Example** (Ordering booleans)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* Order.Boolean(false, true) // => -1
+* Order.Boolean(true, false) // => 1
+* Order.Boolean(true, true) // => 0
+* ```
+*
+* @see {@link mapInput} to compare objects by a boolean property
+* @stability stable
+* @category instances
+* @since 4.0.0
+*/
+const Boolean = /*#__PURE__*/ make((self, that) => self < that ? -1 : 1);
+/**
 * Order instance for bigints that compares them numerically.
 *
 * **When to use**
@@ -148,6 +203,119 @@ const Number = /*#__PURE__*/ make((self, that) => {
 * @since 4.0.0
 */
 const BigInt = /*#__PURE__*/ make((self, that) => self < that ? -1 : 1);
+/**
+* Creates a new `Order` that reverses the comparison order of the input `Order`.
+*
+* **When to use**
+*
+* Use when you need the reverse of an existing order.
+*
+* **Details**
+*
+* Returns a new order that swaps the arguments before comparison. If the
+* original order returns `-1`, the flipped order returns `1`, and vice versa.
+* Equal comparisons remain `0`.
+*
+* **Example** (Reversing an Order)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* const flip = Order.flip(Order.Number)
+*
+* flip(1, 2) // => 1
+* flip(2, 1) // => -1
+* flip(1, 1) // => 0
+* ```
+*
+* @see {@link combine} to combine orders for multi-criteria comparison
+* @stability stable
+* @category combinators
+* @since 4.0.0
+*/
+function flip(O) {
+	return make((self, that) => O(that, self));
+}
+/**
+* Combines two `Order` instances to create a new `Order` that first compares using the first `Order`,
+* and if the values are equal, then compares using the second `Order`.
+*
+* **When to use**
+*
+* Use when you need tie-breaking with exactly two orders.
+*
+* **Details**
+*
+* First applies the first order. If the result is non-zero, that result is
+* returned; otherwise, the second order is applied. The result is the first
+* non-zero comparison result, or `0` if both orders return `0`.
+*
+* **Example** (Combining two Orders)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* const byAge = Order.mapInput(
+*   Order.Number,
+*   (person: { name: string; age: number }) => person.age
+* )
+* const byName = Order.mapInput(
+*   Order.String,
+*   (person: { name: string; age: number }) => person.name
+* )
+* const byAgeAndName = Order.combine(byAge, byName)
+*
+* const person1 = { name: "Alice", age: 30 }
+* const person2 = { name: "Bob", age: 30 }
+* const person3 = { name: "Charlie", age: 25 }
+*
+* byAgeAndName(person1, person2) // => -1
+* byAgeAndName(person1, person3) // => 1
+* ```
+*
+* @see {@link combineAll} to combine multiple orders from a collection
+* @see {@link mapInput} to transform orders to work with different types
+* @stability stable
+* @category combining
+* @since 2.0.0
+*/
+const combine = /*#__PURE__*/ dual(2, (self, that) => make((a1, a2) => {
+	const out = self(a1, a2);
+	if (out !== 0) return out;
+	return that(a1, a2);
+}));
+/**
+* Creates an `Order` that considers all values as equal.
+*
+* **When to use**
+*
+* Use when you need an order that treats all values as equal.
+*
+* **Details**
+*
+* Always returns `0` regardless of input values, making it useful as a neutral
+* element in order composition.
+*
+* **Example** (Ordering with an always-equal Order)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* const alwaysEqualOrder = Order.alwaysEqual<number>()
+*
+* alwaysEqualOrder(1, 2) // => 0
+* alwaysEqualOrder(2, 1) // => 0
+* alwaysEqualOrder(1, 1) // => 0
+* ```
+*
+* @see {@link combine} to combine with other orders
+* @stability stable
+* @category constructors
+* @since 4.0.0
+*/
+function alwaysEqual() {
+	return make(() => 0);
+}
 /**
 * Combines all `Order` instances in the provided collection into a single `Order`.
 * The resulting `Order` compares using each `Order` in sequence until a non-zero result is found.
@@ -268,6 +436,46 @@ const mapInput = /*#__PURE__*/ dual(2, (self, f) => make((b1, b2) => self(f(b1),
 */
 const Date = /*#__PURE__*/ mapInput(Number, (date) => date.getTime());
 /**
+* Creates an `Order` for a tuple type based on orders for each element.
+*
+* **When to use**
+*
+* Use when you need fixed-length tuple ordering with per-position orders.
+*
+* **Details**
+*
+* Compares tuples element-by-element using the corresponding order and stops at
+* the first non-zero comparison result. Tuples must have the same length as the
+* order collection, and the result is `0` only if all elements are equal.
+*
+* **Example** (Ordering tuples)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* const tupleOrder = Order.Tuple([Order.Number, Order.String])
+*
+* tupleOrder([1, "a"], [2, "b"]) // => -1
+* tupleOrder([1, "b"], [1, "a"]) // => 1
+* tupleOrder([1, "a"], [1, "a"]) // => 0
+* ```
+*
+* @see {@link Array} to compare arrays with length consideration
+* @stability stable
+* @category combinators
+* @since 4.0.0
+*/
+function Tuple(elements) {
+	return make((self, that) => {
+		const len = elements.length;
+		for (let i = 0; i < len; i++) {
+			const o = elements[i](self[i], that[i]);
+			if (o !== 0) return o;
+		}
+		return 0;
+	});
+}
+/**
 * @since 4.0.0
 */
 function Array_(O) {
@@ -280,6 +488,58 @@ function Array_(O) {
 			if (o !== 0) return o;
 		}
 		return Number(aLen, bLen);
+	});
+}
+/**
+* Creates an `Order` for structs by applying the given `Order`s to each property in sequence.
+*
+* **When to use**
+*
+* Use when you need multi-field ordering for objects with known properties.
+*
+* **Details**
+*
+* Compares structs field-by-field in the key order of the fields object and
+* stops at the first non-zero comparison result. Field order matters: earlier
+* fields take precedence. Symbol fields are compared after string fields.
+* The result is `0` only if all fields are equal.
+* Only own enumerable string and symbol properties of `fields` define
+* comparisons. Non-enumerable and inherited definitions are ignored. Selected
+* properties on the compared values may be non-enumerable or inherited.
+*
+* **Example** (Ordering structs)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* const personOrder = Order.Struct({
+*   name: Order.String,
+*   age: Order.Number
+* })
+*
+* const person1 = { name: "Alice", age: 30 }
+* const person2 = { name: "Bob", age: 25 }
+* const person3 = { name: "Alice", age: 25 }
+*
+* personOrder(person1, person2) // => -1
+* personOrder(person1, person3) // => 1
+* personOrder(person1, person1) // => 0
+* ```
+*
+* @see {@link combine} to combine orders manually
+* @see {@link mapInput} to extract and compare by a single property
+* @stability stable
+* @category combinators
+* @since 4.0.0
+*/
+function Struct(fields) {
+	const keys = ownEnumerableKeys(fields);
+	return make((self, that) => {
+		for (const key of keys) {
+			const o = fields[key](self[key], that[key]);
+			if (o !== 0) return o;
+		}
+		return 0;
 	});
 }
 /**
@@ -543,4 +803,40 @@ const clamp = (O) => dual(2, (self, options) => min(O)(max(O)(self, options.mini
 * @since 4.0.0
 */
 const isBetween = (O) => dual(2, (self, options) => !isLessThan(O)(self, options.minimum) && !isGreaterThan(O)(self, options.maximum));
-export { Array_ as Array, BigInt, Date, Number, String, clamp, combineAll, isBetween, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, make, mapInput, max, min };
+/**
+* Creates a `Reducer` for combining `Order` instances, useful for aggregating orders in collections.
+*
+* **When to use**
+*
+* Use when you need a reducer that combines orders.
+*
+* **Details**
+*
+* Returns a reducer that combines orders using `combine`, uses `alwaysEqual` as
+* the identity element for empty collections, and uses `combineAll` for
+* combining collections of orders. The reducer can be used with fold operations
+* on collections.
+*
+* **Example** (Creating a Reducer)
+*
+* ```ts import.meta.vitest
+* import { Order } from "effect"
+*
+* const reducer = Order.makeReducer<number>()
+* const orders = [Order.Number, Order.flip(Order.Number)]
+*
+* const combined = reducer.combineAll(orders)
+* combined(1, 2) // => -1
+* ```
+*
+* @see {@link combine} to combine two orders
+* @see {@link combineAll} to combine multiple orders
+* @see {@link Reducer} for reducing orders as a collection operation
+* @stability stable
+* @category constructors
+* @since 4.0.0
+*/
+function makeReducer() {
+	return make$1(combine, () => 0, combineAll);
+}
+export { Array_ as Array, BigInt, Boolean, Date, Number, Order_exports, String, Struct, Tuple, alwaysEqual, clamp, combine, combineAll, flip, isBetween, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, make, makeReducer, mapInput, max, min };
