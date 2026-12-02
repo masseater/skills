@@ -27,6 +27,18 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"
+            ],
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -68,6 +80,20 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"
             ],
             "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"
+            ],
+            "timeout": 15
           }
         ]
       }
