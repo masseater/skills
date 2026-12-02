@@ -25,6 +25,11 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+function commandWords(command: string): string {
+  const head = command.split("\n", 1)[0] ?? "";
+  return head.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, " ").slice(0, 400);
+}
+
 export interface Query {
   readonly trigger: Trigger;
   readonly text: string;
@@ -44,7 +49,7 @@ export function queryOf(input: Record<string, unknown>): Query | null {
       text(tool["file_path"]),
       text(tool["notebook_path"]),
       text(tool["path"]),
-      text(tool["command"]).slice(0, 400),
+      commandWords(text(tool["command"])),
     ].filter(Boolean);
     if (parts.length === 0) return null;
     return { trigger: "tool", text: parts.join(" ") };
