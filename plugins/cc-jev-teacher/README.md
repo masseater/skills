@@ -9,8 +9,6 @@ claude plugin marketplace add masseater/skills
 claude plugin install cc-jev-teacher@masseater --config openrouter_api_key=YOUR_OPENROUTER_API_KEY
 ```
 
-フックは Bun で動くので、`PATH` に Bun が要る。
-
 ## スキル
 
 <!-- skills:generated -->
