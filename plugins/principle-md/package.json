@@ -2,5 +2,10 @@
   "name": "principle-md",
   "private": true,
   "description": "ディレクトリごとの PRINCIPLE.md を読ませ、持ち主が /do-principle で始めたセッションの外では変えさせない",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.4.0",
+    "effect": "4.2.0"
+  }
 }

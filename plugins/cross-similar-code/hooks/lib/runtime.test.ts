@@ -1,10 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Effect, FileSystem, Option } from "effect";
 
-import { describe, expect, it } from "vite-plus/test";
-
-import { FALLOW_VERSION, fallowBin, isModelReady, takeLock } from "./runtime.ts";
+import { FALLOW_VERSION, fallowBin, isModelReady, withInstallLock } from "./runtime.ts";
 
 describe("fallowBin", () => {
   it("sits under a directory named after the pinned version", () => {
@@ -21,17 +19,15 @@ describe("isModelReady", () => {
   });
 });
 
-describe("takeLock", () => {
-  it("lets one installer run at a time and frees the lock when released", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "cross-similar-code-"));
-    try {
-      const release = takeLock(root);
-      expect(release).toBeDefined();
-      expect(takeLock(root)).toBeUndefined();
-      release?.();
-      expect(takeLock(root)).toBeDefined();
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
+layer(nodeServices)("withInstallLock", (test) => {
+  test.effect("lets one installer run at a time and frees the lock when it ends", () =>
+    Effect.gen(function* oneAtATime() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "cross-similar-code-" });
+      const nested = yield* withInstallLock(root, withInstallLock(root, Effect.succeed("inner")));
+      expect(nested).toStrictEqual(Option.some(Option.none()));
+      const again = yield* withInstallLock(root, Effect.succeed("again"));
+      expect(again).toStrictEqual(Option.some("again"));
+    }).pipe(Effect.scoped),
+  );
 });

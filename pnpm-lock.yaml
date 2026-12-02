@@ -358,7 +358,14 @@ importers:
         specifier: 4.2.0
         version: 4.2.0
 
-  plugins/principle-md: {}
+  plugins/principle-md:
+    dependencies:
+      '@r_masseater/masseater-utils':
+        specifier: 0.4.0
+        version: 0.4.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      effect:
+        specifier: 4.2.0
+        version: 4.2.0
 
   plugins/repo-gates:
     dependencies:
