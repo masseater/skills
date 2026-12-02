@@ -14,10 +14,10 @@
 
 ## Cloudflare Workers
 
-`@cloudflare/vitest-plugin` を使う（2026-08-19 より前の旧 `@cloudflare/vitest-pool-workers` が残るリポジトリは `@cloudflare/codemods vitest:pool-workers-to-vitest-plugin` で移行する）。
+`@cloudflare/vitest-plugin` を使う。2026-08-19 より前の旧パッケージは `@cloudflare/vitest-pool-workers` である。旧パッケージが残るリポジトリは `@cloudflare/codemods vitest:pool-workers-to-vitest-plugin` で移行する。
 
 `cloudflare:workers` から `env` と `exports` を取得でき、`exports.default.fetch(request)` で同一 isolate 内のメイン Worker を直接呼べる。
 
-`cloudflare:test` は `createExecutionContext`・`waitOnExecutionContext`・`runInDurableObject`・`runDurableObjectAlarm`・`listDurableObjectIds`・`applyD1Migrations`・`introspectWorkflowInstance` を備え、外向き通信モックには `@msw/cloudflare` を使う。
+`cloudflare:test` は、実行コンテキスト用に `createExecutionContext`・`waitOnExecutionContext` を備える。Durable Object 用には `runInDurableObject`・`runDurableObjectAlarm`・`listDurableObjectIds` がある。D1 とワークフロー用には `applyD1Migrations`・`introspectWorkflowInstance` がある。外向き通信のモックには `@msw/cloudflare` を使う。
 
 ストレージはテストファイル単位で分離されるため、別ファイルで作った Durable Object は見えない。
