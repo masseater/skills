@@ -3,6 +3,9 @@
   "private": true,
   "description": "人間の認知負荷を下げる",
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "dependencies": {
     "@effect/platform-node": "4.2.0",
     "@r_masseater/masseater-utils": "0.6.0",

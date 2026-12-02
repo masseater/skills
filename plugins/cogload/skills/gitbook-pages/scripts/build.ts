@@ -1,216 +1,82 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { parseArgs } from "node:util";
+import { runMain } from "@r_masseater/masseater-utils/node-main";
+import {
+  Array as Arr,
+  Console,
+  Effect,
+  FileSystem,
+  Path,
+  Record as Rec,
+  Schema,
+  pipe,
+} from "effect";
+import { Argument, Command } from "effect/cli";
 
-import { Blocks, Page } from './components.ts';
-import type { Context, Link, NavGroup, NavItem, TocEntry } from './components.ts';
-import { assertSafeLink, isExternalLink, resolveInside } from "./links.ts";
-import { parseMarkdown, plainText } from "./markdown.ts";
-import { FONTS, SCRIPT, STYLE } from "./theme.ts";
+import { requireFile } from "./links.ts";
+import { build } from "./site.ts";
+import type { Built } from "./site.ts";
 
-const USAGE =
-  "usage: build.ts <source-dir> <out-dir>\n  <source-dir> holds SUMMARY.md and the pages it links";
+const VERSION = "0.0.0";
+const INDENT = 2;
+const sequential = { concurrency: 1 } as const;
+const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
-interface Entry { title: string; source: string; children: Entry[] }
-interface Summary { title: string; groups: { title: string | null; entries: Entry[] }[] }
-interface Flat { entry: Entry; file: string; trail: string[] }
+const copied = Effect.fn("copied")(function* copied(
+  outDir: string,
+  [name, from]: readonly [string, string],
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* requireFile(from, `${from} is linked but does not exist`);
+  yield* fs.copyFile(from, path.join(outDir, name));
+});
 
-function decodePath(encoded: string): string {
-  try {
-    return decodeURI(encoded);
-  } catch {
-    throw new Error(
-      `${encoded} is not a valid link: it has a % that is not followed by two hex digits`,
-    );
-  }
-}
-
-const LINK_ITEM = /^(\s*)[-*+]\s+\[([^\]]+)\]\(([^)\s]+)\)\s*$/;
-
-export function parseSummary(text: string): Summary {
-  const summary: Summary = { title: "", groups: [] };
-  const stack: { indent: number; entry: Entry }[] = [];
-  for (const line of text.replaceAll("\r\n", "\n").split("\n")) {
-    const heading = /^(#{1,3})\s+(.+?)\s*$/.exec(line);
-    if (heading !== null) {
-      if (heading[1] === "#" && summary.title === "") {summary.title = heading[2] ?? "";}
-      else {summary.groups.push({ title: heading[2] ?? "", entries: [] });}
-      stack.length = 0;
-      continue;
-    }
-    const item = LINK_ITEM.exec(line);
-    if (item === null) {continue;}
-    const indent = item[1]?.length ?? 0;
-    const entry: Entry = {
-      title: plainText(item[2] ?? ""),
-      source: decodePath(item[3] ?? ""),
-      children: [],
-    };
-    while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) {stack.pop();}
-    const parent = stack.at(-1);
-    if (parent === undefined) {
-      if (summary.groups.length === 0) summary.groups.push({ title: null, entries: [] });
-      summary.groups.at(-1)?.entries.push(entry);
-    }
-    else {parent.entry.children.push(entry);}
-    stack.push({ indent, entry });
-  }
-  if (summary.groups.every((group) => group.entries.length === 0))
-    {throw new Error("SUMMARY.md links no pages");}
-  return summary;
-}
-
-function fileNameOf(source: string, index: number, used: Set<string>): string {
-  if (index === 0) {return "index.html";}
-  const base = source
-    .replace(/\.md$/i, "")
-    .replaceAll(/[\\/]+/g, "-")
-    .replaceAll(/[^A-Za-z0-9_-]/g, "")
-    .replaceAll(/^-+|-+$/g, "");
-  let name = base === "" || base === "index" ? `page-${index + 1}` : base;
-  while (used.has(`${name}.html`)) {name = `${name}-${index + 1}`;}
-  return `${name}.html`;
-}
-
-export interface Placed { entry: Entry; group: string | null; trail: string[] }
-
-export function placeEntries(summary: Summary): Placed[] {
-  const out: Placed[] = [];
-  const walk = (entries: Entry[], group: string | null, trail: string[]) => {
-    for (const entry of entries) {
-      out.push({ entry, group, trail });
-      walk(entry.children, group, [...trail, entry.title]);
-    }
-  };
-  for (const group of summary.groups)
-    {walk(group.entries, group.title, group.title === null ? [] : [group.title]);}
-  return out;
-}
-
-function flatten(summary: Summary): Flat[] {
-  const used = new Set<string>();
-  return placeEntries(summary).map(({ entry, trail }, index) => {
-    const file = fileNameOf(entry.source, index, used);
-    used.add(file);
-    return { entry, file, trail };
-  });
-}
-
-function slugger(): (text: string) => string {
-  const seen = new Map<string, number>();
-  return (text) => {
-    const base =
-      text
-        .trim()
-        .toLowerCase()
-        .replaceAll(/[^\p{L}\p{N}\s_-]/gu, "")
-        .replaceAll(/\s+/g, "-") || "section";
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
-    return count === 0 ? base : `${base}-${count + 1}`;
-  };
-}
-
-export interface Built { files: Map<string, string>; assets: Map<string, string> }
-
-export function build(sourceDir: string): Built {
-  const summaryPath = path.join(sourceDir, "SUMMARY.md");
-  if (!existsSync(summaryPath)) {throw new Error(`${summaryPath} does not exist`);}
-  const summary = parseSummary(readFileSync(summaryPath, "utf8"));
-  const pages = flatten(summary);
-  const bySource = new Map(
-    pages.map((page) => [path.posix.normalize(page.entry.source), page.file]),
+const written = Effect.fn("written")(function* written(outDir: string, built: Built) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* fs.makeDirectory(path.join(outDir, "assets"), { recursive: true });
+  yield* Effect.forEach(
+    built.files,
+    ([name, html]) => fs.writeFileString(path.join(outDir, name), html),
+    sequential,
   );
-  const navOf = (entries: Entry[]): NavItem[] =>
-    entries.map((entry) => ({
-      title: entry.title,
-      file: bySource.get(path.posix.normalize(entry.source)) ?? "",
-      children: navOf(entry.children),
-    }));
-  const groups: NavGroup[] = summary.groups.map((group) => ({
-    title: group.title,
-    items: navOf(group.entries),
-  }));
-  const files = new Map<string, string>();
-  const assets = new Map<string, string>();
+  yield* Effect.forEach(built.assets, (asset) => copied(outDir, asset), sequential);
+});
 
-  pages.forEach((page, index) => {
-    const sourcePath = path.join(sourceDir, page.entry.source);
-    if (!existsSync(sourcePath))
-      {throw new Error(`SUMMARY.md links ${page.entry.source}, which does not exist`);}
-    const here = path.posix.dirname(page.entry.source);
-    const blocks = parseMarkdown(readFileSync(sourcePath, "utf8"));
-    const first = blocks[0];
-    const pageTitle =
-      first?.type === "heading" && first.level === 1 ? plainText(first.text) : page.entry.title;
-    const body = first?.type === "heading" && first.level === 1 ? blocks.slice(1) : blocks;
-    const ctx: Context = {
-      slug: slugger(),
-      resolve: (href) => {
-        assertSafeLink(href, page.entry.source);
-        if (isExternalLink(href) || /^#|^\//.test(href)) {return href;}
-        const [target = "", hash] = href.split("#");
-        if (!/\.md$/i.test(target)) {
-          const asset = resolveInside(here, target, page.entry.source);
-          const published = `assets/${asset.replaceAll(/[\\/]+/g, "-").replace(/^\.+-?/, "")}`;
-          assets.set(published, path.join(sourceDir, asset));
-          return published;
-        }
-        const file = bySource.get(path.posix.normalize(path.posix.join(here, decodePath(target))));
-        if (file === undefined)
-          {throw new Error(`${page.entry.source} links ${target}, which SUMMARY.md does not list`);}
-        return hash === undefined ? file : `${file}#${hash}`;
-      },
-    };
-    const toc: TocEntry[] = [];
-    const html = Blocks({ blocks: body, ctx, toc });
-    const neighbour = (other: Flat | undefined): Link | null =>
-      other === undefined ? null : { title: other.entry.title, file: other.file };
-    files.set(
-      page.file,
-      Page({
-        docTitle: summary.title || pageTitle,
-        pageTitle,
-        standalone: index !== 0,
-        groups,
-        current: page.file,
-        trail: page.trail,
-        toc,
-        body: html,
-        prev: neighbour(pages[index - 1]),
-        next: neighbour(pages[index + 1]),
-        style: STYLE,
-        script: SCRIPT,
-        fonts: FONTS,
-      }).html,
-    );
-  });
-  return { files, assets };
-}
-
-function main(): void {
-  const { positionals } = parseArgs({ args: process.argv.slice(2), allowPositionals: true });
-  const [source, out] = positionals;
-  if (source === undefined || out === undefined) {
-    process.stderr.write(`${USAGE}\n`);
-    process.exit(2);
-  }
-  const built = build(path.resolve(source));
-  const outDir = path.resolve(out);
-  mkdirSync(path.join(outDir, "assets"), { recursive: true });
-  for (const [name, html] of built.files) {writeFileSync(path.join(outDir, name), html);}
-  for (const [name, from] of built.assets) {
-    if (!existsSync(from)) {throw new Error(`${from} is linked but does not exist`);}
-    copyFileSync(from, path.join(outDir, name));
-  }
-  const extra = [...built.files.keys(), ...built.assets.keys()].filter(
-    (name) => name !== "index.html",
+const publishOf = Effect.fn("publishOf")(function* publishOf(outDir: string, built: Built) {
+  const path = yield* Path.Path;
+  const extra = pipe(
+    [...built.files, ...built.assets],
+    Arr.map(([name]) => name),
+    Arr.filter((name) => name !== "index.html"),
   );
-  const publish = {
+  return {
     file_path: path.join(outDir, "index.html"),
-    files: Object.fromEntries(extra.map((name) => [name, path.join(outDir, name)])),
+    files: Rec.fromEntries(
+      pipe(
+        extra,
+        Arr.map((name) => [name, path.join(outDir, name)] as const),
+      ),
+    ),
   };
-  process.stdout.write(`${JSON.stringify(publish, null, 2)}\n`);
-}
+});
 
-if (import.meta.main) {main();}
+const command = Command.make(
+  "build",
+  {
+    source: Argument.String("source").pipe(
+      Argument.withDescription("The folder that holds SUMMARY.md and the pages it links"),
+    ),
+    out: Argument.String("out").pipe(Argument.withDescription("The folder to write the site to")),
+  },
+  Effect.fn("buildSite")(function* buildSite({ source, out }) {
+    const path = yield* Path.Path;
+    const built = yield* build(path.resolve(source));
+    const outDir = path.resolve(out);
+    yield* written(outDir, built);
+    const publish = yield* publishOf(outDir, built);
+    const text = yield* encodePretty(publish);
+    yield* Console.log(text);
+  }),
+);
+
+runMain("gitbook-pages")(Command.run(command, { version: VERSION }));

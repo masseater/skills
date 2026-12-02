@@ -1,0 +1,66 @@
+import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
+
+export interface Html {
+  readonly html: string;
+}
+
+export type Child = Html | string | number | readonly Child[];
+type AttrValue = string | number | boolean;
+export type Attrs = Readonly<Record<string, AttrValue>>;
+
+const VOID: ReadonlySet<string> = new Set(["br", "hr", "img", "meta", "link", "input"]);
+
+export const escape = (text: string): string =>
+  pipe(
+    text,
+    Str.replaceAll("&", "&amp;"),
+    Str.replaceAll("<", "&lt;"),
+    Str.replaceAll(">", "&gt;"),
+    Str.replaceAll('"', "&quot;"),
+  );
+
+export const raw = (html: string): Html => ({ html });
+
+export const EMPTY = raw("");
+
+const isChildren = (child: Child): child is readonly Child[] => Arr.isArray(child);
+
+export const render = (child: Child): string => {
+  if (Predicate.isString(child)) {
+    return escape(child);
+  }
+  if (Predicate.isNumber(child)) {
+    return escape(String(child));
+  }
+  if (isChildren(child)) {
+    return pipe(
+      child,
+      Arr.map((item) => render(item)),
+      Arr.join(""),
+    );
+  }
+  return child.html;
+};
+
+export const optional = (name: string, value: Option.Option<AttrValue>): Attrs =>
+  Option.match(value, { onNone: () => ({}), onSome: (found) => ({ [name]: found }) });
+
+const attribute = ([name, value]: readonly [string, AttrValue]): string => {
+  if (value === true) {
+    return ` ${name}`;
+  }
+  return ` ${name}="${escape(String(value))}"`;
+};
+
+export const el = (tag: string, attrs: Attrs, ...children: readonly Child[]): Html => {
+  const written = pipe(
+    Rec.toEntries(attrs),
+    Arr.filter(([, value]) => value !== false),
+    Arr.map(attribute),
+    Arr.join(""),
+  );
+  if (VOID.has(tag)) {
+    return raw(`<${tag}${written}>`);
+  }
+  return raw(`<${tag}${written}>${render(children)}</${tag}>`);
+};
