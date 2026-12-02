@@ -31,11 +31,6 @@ export const now = Effect.fn("now")(function* now() {
   return yield* Effect.promise(() => engine.now());
 });
 
-export const envValue = Effect.fn("envValue")(function* envValue(name: string) {
-  const engine = yield* Engine;
-  return yield* Effect.promise(() => engine.env(name));
-});
-
 const shown = (show: () => void): Effect.Effect<void> =>
   Effect.ignore(Effect.try({ try: show, catch: String }));
 

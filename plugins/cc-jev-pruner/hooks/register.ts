@@ -6,27 +6,42 @@ import { resolveHookConfig } from "./compaction-config.ts";
 import { compactSession, shouldCompact } from "./compaction-hook.ts";
 import { Engine, log } from "./engine.ts";
 import type { EngineShape } from "./engine.ts";
-import { Effect, Layer, MutableRef, Option, Predicate } from "./vendor/effect.js";
+import { Effect, Layer, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";
 
-const engineOf = (host: EngineInterface): EngineShape => ({
-  now: () => host.clock.now(),
-  env: (name) => host.env.get(name),
-  fetch: (url, init) => host.http.fetch(url, init),
-  sessionId: () => host.session.id(),
-  sessionRoot: () => host.session.root(),
-  messages: () => host.session.messages(),
-  usage: () => host.session.usage(),
-  compact: () => host.session.compact(),
-  exists: (path) => host.fs.exists(path),
-  read: (path) => host.fs.read(path),
-  write: (path, text) => host.fs.write(path, text),
-  log: (text) => {
-    host.ui.log(text);
-  },
-  toast: (text, timeoutMs) => {
-    host.ui.toast(text, { timeoutMs });
-  },
+type EnvRead = () => Promise<string | undefined>;
+
+const envReadsOf = (host: EngineInterface): Readonly<Record<string, EnvRead>> => ({
+  OPENROUTER_API_KEY: () => host.env.get("OPENROUTER_API_KEY"),
+  OPENROUTER_MODEL: () => host.env.get("OPENROUTER_MODEL"),
+  CC_JEV_TEACHER_ALLOW_TRAINING: () => host.env.get("CC_JEV_TEACHER_ALLOW_TRAINING"),
+  GITHUB_ACTIONS: () => host.env.get("GITHUB_ACTIONS"),
+  CLAUDE_CODE_REMOTE: () => host.env.get("CLAUDE_CODE_REMOTE"),
 });
+
+const unset: EnvRead = () => Promise.resolve(Option.getOrUndefined(Option.none<string>()));
+
+const engineOf = (host: EngineInterface): EngineShape => {
+  const reads = envReadsOf(host);
+  return {
+    now: () => host.clock.now(),
+    env: (name) => Option.getOrElse(Rec.get(reads, name), () => unset)(),
+    fetch: (url, init) => host.http.fetch(url, init),
+    sessionId: () => host.session.id(),
+    sessionRoot: () => host.session.root(),
+    messages: () => host.session.messages(),
+    usage: () => host.session.usage(),
+    compact: () => host.session.compact(),
+    exists: (path) => host.fs.exists(path),
+    read: (path) => host.fs.read(path),
+    write: (path, text) => host.fs.write(path, text),
+    log: (text) => {
+      host.ui.log(text);
+    },
+    toast: (text, timeoutMs) => {
+      host.ui.toast(text, { timeoutMs });
+    },
+  };
+};
 
 const run = <Value>(
   host: EngineInterface,
