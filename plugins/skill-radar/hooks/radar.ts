@@ -14,7 +14,9 @@ function main(): void {
   const cwd = typeof record["cwd"] === "string" ? record["cwd"] : process.cwd();
   const transcript = typeof record["transcript_path"] === "string" ? record["transcript_path"] : "";
   const view = readSessionFile(transcript);
-  const found = findSkills(skillRoots(cwd)).filter((skill) => skill.invocable);
+  const found = findSkills(skillRoots(cwd)).filter(
+    (skill) => skill.invocable && !skill.file.includes("/skill-radar/"),
+  );
   const skills: Listed[] =
     view.listed.length > 0
       ? matchListing(found, view.listed)

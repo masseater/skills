@@ -15,6 +15,10 @@ describe("tokenize", () => {
     expect(tokenize("テストをする")).toEqual(["テス", "スト", "トを"]);
   });
 
+  it("drops the word skill, which every skill contains", () => {
+    expect(tokenize("スキル skill を探す")).toEqual(["を探", "探す"]);
+  });
+
   it("keeps a lone kanji and drops a lone hiragana", () => {
     expect(tokenize("曲 を")).toEqual(["曲"]);
   });
