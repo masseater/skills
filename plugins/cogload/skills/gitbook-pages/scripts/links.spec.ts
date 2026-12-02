@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { assertSafeLink, isExternalLink, resolveInside } from "./links.ts";
 
 describe("assertSafeLink", () => {

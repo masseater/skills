@@ -29,7 +29,11 @@ const HARNESS_BLOCKS =
   /<(system-reminder|system-note|task-notification|local-command-stdout)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g;
 
 function promptWords(prompt: string): string {
-  return prompt.replace(HARNESS_BLOCKS, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return prompt
+    .replace(HARNESS_BLOCKS, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export interface Query {
@@ -47,11 +51,9 @@ export function queryOf(input: Record<string, unknown>): Query | null {
   if (event === "PostToolUse" || event === "PreToolUse") {
     const tool = input["tool_input"];
     if (!isRecord(tool)) return null;
-    const parts = [
-      text(tool["file_path"]),
-      text(tool["notebook_path"]),
-      text(tool["path"]),
-    ].filter(Boolean);
+    const parts = [text(tool["file_path"]), text(tool["notebook_path"]), text(tool["path"])].filter(
+      Boolean,
+    );
     if (parts.length === 0) return null;
     return { trigger: "tool", text: parts.join(" ") };
   }
@@ -85,5 +87,7 @@ export function contextOf(hits: readonly Hit<Listed>[], described: ReadonlySet<s
   const lines = hits
     .filter((hit) => !described.has(hit.item.listed))
     .map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`);
-  return [`cogload（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines].join("\n");
+  return [`cogload（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines].join(
+    "\n",
+  );
 }

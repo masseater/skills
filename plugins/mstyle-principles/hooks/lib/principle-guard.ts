@@ -1,6 +1,9 @@
 export const CACHE_SEGMENTS: readonly string[] = ["mstyle-principles", "principle-sessions"];
 
-export const ENTRY_COMMANDS: readonly string[] = ["/mstyle-principles:do-principle", "/do-principle"];
+export const ENTRY_COMMANDS: readonly string[] = [
+  "/mstyle-principles:do-principle",
+  "/do-principle",
+];
 
 export const TRAILER = "Owner-Said";
 

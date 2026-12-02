@@ -7,9 +7,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/user-prompt-principle.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/user-prompt-principle.ts"],
             "timeout": 10
           }
         ]
@@ -22,9 +20,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"],
             "timeout": 10
           }
         ]

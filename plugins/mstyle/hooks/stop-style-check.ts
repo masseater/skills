@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+
 import { decide } from "./lib/style-check.ts";
 
 const git = (cwd: string, args: readonly string[]): string => {

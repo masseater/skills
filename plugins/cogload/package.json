@@ -2,5 +2,8 @@
   "name": "cogload",
   "private": true,
   "description": "人間の認知負荷を下げる",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@r_masseater/masseater-utils": "0.3.0"
+  }
 }

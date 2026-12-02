@@ -11,7 +11,7 @@ description: スライドを 1 枚 1 ページの GitBook 風単一 HTML に組�
 
 ## 原稿の構成
 
-スクラッチパッド（または作業ディレクトリ）配下にデッキのディレクトリを作り、`SUMMARY.md`、各枚の `.html`、`deck.css` を置く（動く見本と全枚一覧の `preview.png` は [examples/](examples/) にある）。
+スクラッチパッド（または作業ディレクトリ）配下にデッキのディレクトリを作り、`SUMMARY.md`、各枚の `.html`、`deck.css` を置く（動く見本と全枚一覧の `preview.png` は [assets/examples/](assets/examples/) にある）。
 
 ```markdown
 # デッキの名前

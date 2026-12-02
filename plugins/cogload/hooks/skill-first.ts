@@ -1,155 +1,146 @@
-import { atom, read, update } from "claude-code";
-
-import type { HookContext, On } from "./context";
-
-const loaded = atom({ plugin: "cogload", key: "skills" } as const, []);
-const figureAsked = atom({ plugin: "cogload", key: "figureAsked" } as const, false);
+import { isPagePublish } from "./artifact-review.ts";
+import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
+import type { Engine } from "./engine.ts";
+import { fieldsOf } from "./tool-input.ts";
+import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 export const FIGURE_REQUEST =
-  /インフォグラフィック|図示|図解|図にし|図で|図を(作|描|書|出)|構成図|概念図|フロー図|関係図|ダイアグラム|infographic|diagram|flowchart/i;
+  /インフォグラフィック|図示|図解|図にし|図で|図を[作描書出]|構成図|概念図|フロー図|関係図|ダイアグラム|infographic|diagram|flowchart/iu;
+
+const UI_FILE = /\.(?:tsx|jsx|vue|svelte|html|css)$/u;
+const SVG_FILE = /\.svg$/u;
+const SLIDES_BUILD = /gitbook-slides\/scripts\/build\.ts/u;
 
 export const RULES = [
-  { skill: "stop-describing-ui", path: /\.(tsx|jsx|vue|svelte|html|css)$/ },
-  { skill: "cognitive-load", path: /\.(tsx|jsx|vue|svelte|html|css)$/ },
-  { skill: "infographic", path: /\.svg$/ },
-  { skill: "cognitive-load", path: /\.svg$/ },
+  { skill: "stop-describing-ui", path: UI_FILE },
+  { skill: "cognitive-load", path: UI_FILE },
+  { skill: "infographic", path: SVG_FILE },
+  { skill: "cognitive-load", path: SVG_FILE },
 ] as const;
 
 export const FIGURE_SKILL = "infographic";
 
-export const FIGURE_FILE = /\.(html|svg|tsx|jsx|vue|svelte)$/;
+export const FIGURE_FILE = /\.(?:html|svg|tsx|jsx|vue|svelte)$/u;
 
-export const DRAWN_FIGURE = /<svg\b[\s\S]*<(?:text|marker)\b/i;
+export const DRAWN_FIGURE = /<svg\b[\s\S]*<(?:text|marker)\b/iu;
 
 export const COMMAND_RULES = [
-  { skill: "slide-content", command: /gitbook-slides\/scripts\/build\.ts/ },
-  { skill: "infographic", command: /gitbook-slides\/scripts\/build\.ts/ },
-  { skill: "gitbook-slides", command: /gitbook-slides\/scripts\/build\.ts/ },
-  { skill: "cognitive-load", command: /gitbook-slides\/scripts\/build\.ts/ },
+  { skill: "slide-content", command: SLIDES_BUILD },
+  { skill: "infographic", command: SLIDES_BUILD },
+  { skill: "gitbook-slides", command: SLIDES_BUILD },
+  { skill: "cognitive-load", command: SLIDES_BUILD },
 ] as const;
 
 interface Target {
-  filePath?: string;
-  command?: string;
-  content?: string;
-  asked?: boolean;
-  publish?: boolean;
+  readonly filePath?: string | undefined;
+  readonly command?: string | undefined;
+  readonly content?: string | undefined;
+  readonly publish?: boolean | undefined;
 }
 
-function requiredSkills(target: Target): string[] {
-  const byPath =
-    target.filePath === undefined
-      ? []
-      : RULES.filter((rule) => rule.path.test(target.filePath as string));
-  const byCommand =
-    target.command === undefined
-      ? []
-      : COMMAND_RULES.filter((rule) => rule.command.test(target.command as string));
-  const drawn = target.content !== undefined && DRAWN_FIGURE.test(target.content);
-  const asked =
-    target.asked === true &&
-    (target.publish === true ||
-      (target.filePath !== undefined && FIGURE_FILE.test(target.filePath)));
-  const skills: string[] = [...byPath, ...byCommand].map((rule) => rule.skill);
-  if (drawn || asked) {
-    skills.push(FIGURE_SKILL);
-  }
-
-  return [...new Set(skills)];
-}
-
-function nameOf(skill: string): string {
-  return skill.slice(skill.lastIndexOf(":") + 1);
-}
-
-async function record($: HookContext, skill: string): Promise<void> {
-  await update($, loaded, (list) => [...new Set([...list, nameOf(skill)])]);
-}
-
-async function denial($: HookContext, target: Target, action: string): Promise<string | undefined> {
-  const done = await read($, loaded);
-  const required = requiredSkills({ ...target, asked: await read($, figureAsked) }).filter(
-    (skill) => !done.includes(skill),
+const matching = (value: string | undefined, pattern: RegExp): boolean =>
+  pipe(
+    Option.fromNullishOr(value),
+    Option.exists((text) => pattern.test(text)),
   );
-  if (required.length === 0) {
-    return undefined;
+
+const isFigureAsked = (target: Target, asked: boolean): boolean =>
+  asked && (target.publish === true || matching(target.filePath, FIGURE_FILE));
+
+const requiredSkills = (target: Target, asked: boolean): readonly string[] => {
+  const byPath = pipe(
+    RULES,
+    Arr.filter((rule) => matching(target.filePath, rule.path)),
+  );
+  const byCommand = pipe(
+    COMMAND_RULES,
+    Arr.filter((rule) => matching(target.command, rule.command)),
+  );
+  const isFigure = matching(target.content, DRAWN_FIGURE) || isFigureAsked(target, asked);
+  const figure = Option.toArray(Option.liftPredicate(FIGURE_SKILL, () => isFigure));
+  return pipe(
+    [...byPath, ...byCommand],
+    Arr.map((rule): string => rule.skill),
+    Arr.appendAll(figure),
+    Arr.dedupe,
+  );
+};
+
+const nameOf = (skill: string): string => pipe(Str.split(skill, ":"), Arr.lastNonEmpty);
+
+export const recordSkill = (skill: string): Effect.Effect<void, never, Engine> =>
+  Effect.asVoid(updateAtom("skills", (list) => [...Arr.dedupe(Arr.append(list, nameOf(skill)))]));
+
+const loadRequest = (name: string, missing: readonly string[], action: string): string => {
+  const skills = pipe(
+    missing,
+    Arr.map((skill) => `\`${skill}\``),
+    Arr.join(" and "),
+  );
+  return `${name}: load ${skills} with the Skill tool, follow them, then ${action} again.`;
+};
+
+const denial = Effect.fn("denial")(function* denial(target: Target, action: string) {
+  const done = yield* readAtom("skills");
+  const asked = yield* readAtom("figureAsked");
+  const required = pipe(
+    requiredSkills(target, asked),
+    Arr.filter((skill) => !Arr.contains(done, skill)),
+  );
+  if (Arr.isReadonlyArrayEmpty(required)) {
+    return Option.none<string>();
   }
-  const installed = (await $.command.list()).map((command) => nameOf(command.name));
-  const missing = required.filter((skill) => installed.includes(skill));
-  if (missing.length === 0) {
-    return undefined;
+  const names = yield* commandNames();
+  const installed = pipe(
+    names,
+    Arr.map((name) => nameOf(name)),
+  );
+  const missing = pipe(
+    required,
+    Arr.filter((skill) => Arr.contains(installed, skill)),
+  );
+  const name = yield* pluginName();
+  return pipe(
+    Option.liftPredicate(missing, (skills) => Arr.isReadonlyArrayNonEmpty(skills)),
+    Option.map((skills) => loadRequest(name, skills, action)),
+  );
+});
+
+const figureContext = (name: string): string =>
+  `${name}: the person asked for a figure. Load \`${FIGURE_SKILL}\` with the Skill tool before you design or write it. Writes and publishes are refused until you have.`;
+
+export const figurePrompt = Effect.fn("figurePrompt")(function* figurePrompt(text: string) {
+  if (!FIGURE_REQUEST.test(text)) {
+    return Option.none<string>();
   }
+  yield* updateAtom("figureAsked", () => true);
+  const done = yield* readAtom("skills");
+  if (Arr.contains(done, FIGURE_SKILL)) {
+    return Option.none<string>();
+  }
+  const name = yield* pluginName();
+  return Option.some(figureContext(name));
+});
 
-  return `${$.plugin.name}: load ${missing.map((skill) => `\`${skill}\``).join(" and ")} with the Skill tool, follow them, then ${action} again.`;
-}
+const fileAction = (verb: string, filePath: string | undefined): string =>
+  `${verb} ${filePath ?? "the file"}`;
 
-export function registerSkillFirst(on: On): void {
-  on("skill.prompt", async ($, e, next) => {
-    await record($, e.skill);
-
-    return next(e);
-  });
-
-  on("tool.call", { tool: "Skill" }, async ($, e, next) => {
-    const result = await next(e);
-    if (result.deny === undefined && result.isError !== true) {
-      await record($, e.skill);
-    }
-
-    return result;
-  });
-
-  on("prompt.submit", async ($, e, next) => {
-    if (!FIGURE_REQUEST.test(e.text)) {
-      return next(e);
-    }
-    await update($, figureAsked, () => true);
-    const done = await read($, loaded);
-    if (done.includes(FIGURE_SKILL)) {
-      return next(e);
-    }
-
-    return next({
-      ...e,
-      context: [
-        ...(e.context ?? []),
-        `${$.plugin.name}: the person asked for a figure. Load \`${FIGURE_SKILL}\` with the Skill tool before you design or write it. Writes and publishes are refused until you have.`,
-      ],
-    });
-  });
-
-  on("tool.call", { tool: "Artifact" }, async ($, e, next) => {
-    const isPagePublish =
-      (e.action === undefined || e.action === "publish") &&
-      (e as { asset?: unknown }).asset !== true;
-    const deny = isPagePublish ? await denial($, { publish: true }, "publish") : undefined;
-
-    return deny === undefined ? next(e) : { deny };
-  });
-
-  on("tool.call", { tool: "Edit" }, async ($, e, next) => {
-    const deny = await denial(
-      $,
-      { filePath: e.file_path, content: e.new_string },
-      `make this edit to ${e.file_path}`,
-    );
-
-    return deny === undefined ? next(e) : { deny };
-  });
-
-  on("tool.call", { tool: "Write" }, async ($, e, next) => {
-    const deny = await denial(
-      $,
-      { filePath: e.file_path, content: e.content },
-      `write ${e.file_path}`,
-    );
-
-    return deny === undefined ? next(e) : { deny };
-  });
-
-  on("tool.call", { tool: "Bash" }, async ($, e, next) => {
-    const deny = await denial($, { command: e.command }, "run this command");
-
-    return deny === undefined ? next(e) : { deny };
-  });
-}
+export const toolDenial = (
+  tool: string,
+  input: unknown,
+): Effect.Effect<Option.Option<string>, never, Engine> => {
+  const { file_path: filePath, new_string: edited, content, command } = fieldsOf(input);
+  if (tool === "Artifact" && isPagePublish(input)) {
+    return denial({ publish: true }, "publish");
+  }
+  if (tool === "Edit") {
+    return denial({ filePath, content: edited }, fileAction("make this edit to", filePath));
+  }
+  if (tool === "Write") {
+    return denial({ filePath, content }, fileAction("write", filePath));
+  }
+  if (tool === "Bash") {
+    return denial({ command }, "run this command");
+  }
+  return Effect.succeedNone;
+};

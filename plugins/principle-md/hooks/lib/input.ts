@@ -1,32 +1,53 @@
-import { readFileSync } from "node:fs";
+import { Effect, FileSystem, Option, Schema, pipe } from "effect";
 
-export type HookInput = {
-  readonly toolName: string;
-  readonly filePath: string;
-  readonly command: string;
-  readonly transcript: () => string;
-};
+import { directoriesOf, principleIn, rootMarkerIn } from "./principle.ts";
+import type { Directory, ToolCall } from "./principle.ts";
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
+const ToolInput = Schema.Struct({
+  file_path: Schema.optional(Schema.String),
+  notebook_path: Schema.optional(Schema.String),
+  command: Schema.optional(Schema.String),
+});
 
-const stringOf = (value: unknown): string => (typeof value === "string" ? value : "");
+export const HookInput = Schema.Struct({
+  tool_name: Schema.String,
+  tool_input: ToolInput,
+  transcript_path: Schema.optional(Schema.String),
+});
 
-export function readHookInput(): HookInput {
-  const raw: unknown = JSON.parse(readFileSync(0, "utf8"));
-  const record = isObject(raw) ? raw : {};
-  const toolInput = isObject(record["tool_input"]) ? record["tool_input"] : {};
-  const transcriptPath = stringOf(record["transcript_path"]);
-  return {
-    toolName: stringOf(record["tool_name"]),
-    filePath: stringOf(toolInput["file_path"]) || stringOf(toolInput["notebook_path"]),
-    command: stringOf(toolInput["command"]),
-    transcript: () => {
-      try {
-        return transcriptPath === "" ? "" : readFileSync(transcriptPath, "utf8");
-      } catch {
-        return "";
-      }
-    },
-  };
-}
+export type HookInputType = typeof HookInput.Type;
+
+export const toolCallOf = ({ tool_name, tool_input }: HookInputType): ToolCall => ({
+  toolName: tool_name,
+  filePath: pipe(
+    Option.fromUndefinedOr(tool_input.file_path),
+    Option.orElse(() => Option.fromUndefinedOr(tool_input.notebook_path)),
+    Option.getOrElse(() => ""),
+  ),
+  command: tool_input.command ?? "",
+});
+
+/** @internal */
+export const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(input: HookInputType) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* pipe(
+    Option.fromUndefinedOr(input.transcript_path),
+    Option.match({
+      onNone: () => Effect.succeed(""),
+      onSome: (file) => fs.readFileString(file).pipe(Effect.orElseSucceed(() => "")),
+    }),
+  );
+});
+
+const directoryAt = Effect.fn("directoryAt")(function* directoryAt(path: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const principle = yield* fs.exists(principleIn(path)).pipe(Effect.orElseSucceed(() => false));
+  const root = yield* fs.exists(rootMarkerIn(path)).pipe(Effect.orElseSucceed(() => false));
+  return { path, principle, root } satisfies Directory;
+});
+
+/** @internal */
+export const directoriesAbove = (
+  filePath: string,
+): Effect.Effect<readonly Directory[], never, FileSystem.FileSystem> =>
+  Effect.forEach(directoriesOf(filePath), directoryAt, { concurrency: "unbounded" });

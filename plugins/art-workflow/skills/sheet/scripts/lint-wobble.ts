@@ -1,5 +1,5 @@
-import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
 import { existsSync } from "node:fs";

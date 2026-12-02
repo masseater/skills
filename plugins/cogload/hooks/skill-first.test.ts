@@ -1,128 +1,210 @@
+import type { On } from "claude-code";
 import { expect, test } from "claude-code/testing";
+import type { Engine as TestEngine } from "claude-code/testing";
 
-import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first";
+import { awaited, commandOf, runTest } from "./kit.test.support.ts";
+import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first.ts";
+import { Array as Arr, Effect, String as Str, pipe } from "./vendor/effect.js";
 
-const UI_SKILL = RULES[0].skill;
+const [{ skill: UI_SKILL }] = RULES;
+const UI_WRITE = { tool: "Write", file_path: "/app/login.tsx", content: "" };
+const PAGE = "/tmp/page.html";
 
-test("an edit to a UI file is refused until its skill has been loaded", async ($, on) => {
-  on("command.list", () => ({ value: [{ name: `some-plugin:${UI_SKILL}` }] as never }));
-  on("tool.call", () => ({ result: {} }));
-  on("skill.prompt", (_, e) => ({ text: e.text }));
-
-  const refused = await $.tool.call({ tool: "Write", file_path: "/app/login.tsx", content: "" });
-  expect(refused.deny).toContain(UI_SKILL);
-
-  await $.skill.prompt({
-    skill: `some-plugin:${UI_SKILL}`,
-    text: "",
-    frontmatter: {},
-    source: "plugin",
-  });
-  const allowed = await $.tool.call({ tool: "Write", file_path: "/app/login.tsx", content: "" });
-  expect(allowed.deny).toBeUndefined();
-});
-
-test("an edit to another file passes", async ($, on) => {
-  on("tool.call", () => ({ result: {} }));
-
-  const allowed = await $.tool.call({
-    tool: "Edit",
-    file_path: "/app/login.ts",
-    old_string: "a",
-    new_string: "b",
-  });
-  expect(allowed.deny).toBeUndefined();
-});
-
-test("an edit passes where the skill is not installed", async ($, on) => {
-  on("tool.call", () => ({ result: {} }));
-  on("command.list", () => ({ value: [] }));
-
-  const allowed = await $.tool.call({ tool: "Write", file_path: "/app/login.tsx", content: "" });
-  expect(allowed.deny).toBeUndefined();
-});
-
-test("a skill loaded through the Skill tool counts when skill.prompt never reaches the mod", async ($, on) => {
-  on("command.list", () => ({ value: [{ name: `some-plugin:${UI_SKILL}` }] as never }));
-  on("tool.call", () => ({ result: {} }));
-
-  await $.tool.call({ tool: "Skill", skill: `some-plugin:${UI_SKILL}` });
-  const allowed = await $.tool.call({ tool: "Write", file_path: "/app/login.tsx", content: "" });
-  expect(allowed.deny).toBeUndefined();
-});
-
-test("building a slide deck is refused until the slide skills have been loaded", async ($, on) => {
-  const skills = [...new Set(COMMAND_RULES.map((rule) => rule.skill))];
+const installed = (on: On, names: readonly string[]): void => {
   on("command.list", () => ({
-    value: skills.map((skill) => ({ name: `cogload:${skill}` })) as never,
+    value: pipe(
+      names,
+      Arr.map((name) => commandOf(name)),
+    ),
   }));
   on("tool.call", () => ({ result: {} }));
+};
 
-  const command = "node /plugins/cogload/skills/gitbook-slides/scripts/build.ts deck out --pdf";
-  const refused = await $.tool.call({ tool: "Bash", command });
-  for (const skill of skills) {
-    expect(refused.deny).toContain(skill);
-  }
+const loadSkill = (engine: TestEngine, skill: string): Effect.Effect<unknown> =>
+  awaited(() => engine.tool.call({ tool: "Skill", skill }));
 
-  for (const skill of skills) {
-    await $.tool.call({ tool: "Skill", skill: `cogload:${skill}` });
-  }
-  const allowed = await $.tool.call({ tool: "Bash", command });
-  expect(allowed.deny).toBeUndefined();
+test("an edit to a UI file is refused until its skill has been loaded", (engine: TestEngine, on: On) => {
+  installed(on, [`some-plugin:${UI_SKILL}`]);
+  on("skill.prompt", (_host, event) => ({ text: event.text }));
+
+  return runTest(
+    Effect.gen(function* uiEdit() {
+      const refused = yield* awaited(() => engine.tool.call(UI_WRITE));
+      expect(refused.deny).toContain(UI_SKILL);
+
+      yield* awaited(() =>
+        engine.skill.prompt({
+          skill: `some-plugin:${UI_SKILL}`,
+          text: "",
+          frontmatter: {},
+          source: "plugin",
+        }),
+      );
+      const allowed = yield* awaited(() => engine.tool.call(UI_WRITE));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
 });
 
-test("other commands pass", async ($, on) => {
-  on("tool.call", () => ({ result: {} }));
+test("an edit to another file passes", (engine: TestEngine, on: On) => {
+  installed(on, [`some-plugin:${UI_SKILL}`]);
 
-  const allowed = await $.tool.call({ tool: "Bash", command: "ls" });
-  expect(allowed.deny).toBeUndefined();
+  return runTest(
+    Effect.gen(function* otherEdit() {
+      const allowed = yield* awaited(() =>
+        engine.tool.call({
+          tool: "Edit",
+          file_path: "/app/login.ts",
+          old_string: "a",
+          new_string: "b",
+        }),
+      );
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
 });
 
-test("a page that draws an SVG with labels is refused until the infographic skill has been loaded", async ($, on) => {
-  on("command.list", () => ({ value: [{ name: `cogload:${FIGURE_SKILL}` }] as never }));
-  on("tool.call", () => ({ result: {} }));
-  const content = '<svg viewBox="0 0 10 10"><text x="1" y="1">a</text></svg>';
+test("an edit passes where the skill is not installed", (engine: TestEngine, on: On) => {
+  installed(on, []);
 
-  const refused = await $.tool.call({ tool: "Write", file_path: "/app/notes.md", content });
-  expect(refused.deny).toContain(FIGURE_SKILL);
-
-  await $.tool.call({ tool: "Skill", skill: `cogload:${FIGURE_SKILL}` });
-  const allowed = await $.tool.call({ tool: "Write", file_path: "/app/notes.md", content });
-  expect(allowed.deny).toBeUndefined();
+  return runTest(
+    Effect.gen(function* notInstalled() {
+      const allowed = yield* awaited(() => engine.tool.call(UI_WRITE));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
 });
 
-test("asking for a figure refuses the page write and the publish until the infographic skill has been loaded", async ($, on) => {
-  on("command.list", () => ({ value: [{ name: `cogload:${FIGURE_SKILL}` }] as never }));
-  on("tool.call", () => ({ result: {} }));
-  on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+test("a skill loaded through the Skill tool counts when skill.prompt never reaches the mod", (engine: TestEngine, on: On) => {
+  installed(on, [`some-plugin:${UI_SKILL}`]);
 
-  const submitted = await $.prompt.submit({
-    text: "構成をインフォグラフィックで見たい",
-    wait: false,
-    origin: "user",
-  } as never);
-  expect(submitted.context?.join("")).toContain(FIGURE_SKILL);
-
-  const write = await $.tool.call({
-    tool: "Write",
-    file_path: "/tmp/page.html",
-    content: "<div></div>",
-  });
-  expect(write.deny).toContain(FIGURE_SKILL);
-  const publish = await $.tool.call({ tool: "Artifact", file_path: "/tmp/page.html" });
-  expect(publish.deny).toContain(FIGURE_SKILL);
-
-  await $.tool.call({ tool: "Skill", skill: `cogload:${FIGURE_SKILL}` });
-  const after = await $.tool.call({ tool: "Artifact", file_path: "/tmp/page.html" });
-  expect(after.deny).toBeUndefined();
+  return runTest(
+    Effect.gen(function* skillTool() {
+      yield* loadSkill(engine, `some-plugin:${UI_SKILL}`);
+      const allowed = yield* awaited(() => engine.tool.call(UI_WRITE));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
 });
 
-test("a prompt without a figure request leaves page writes alone", async ($, on) => {
-  on("command.list", () => ({ value: [{ name: `cogload:${FIGURE_SKILL}` }] as never }));
-  on("tool.call", () => ({ result: {} }));
-  on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+const SLIDE_SKILLS = pipe(
+  COMMAND_RULES,
+  Arr.map((rule) => rule.skill),
+  Arr.dedupe,
+);
+const BUILD = "node /plugins/cogload/skills/gitbook-slides/scripts/build.ts deck out --pdf";
 
-  await $.prompt.submit({ text: "ログイン画面を直して", wait: false, origin: "user" } as never);
-  const allowed = await $.tool.call({ tool: "Artifact", file_path: "/tmp/page.html" });
-  expect(allowed.deny).toBeUndefined();
+const missingFrom = (deny: string | undefined): readonly string[] =>
+  pipe(
+    SLIDE_SKILLS,
+    Arr.filter((skill) => !Str.includes(skill)(deny ?? "")),
+  );
+
+test("building a slide deck is refused until the slide skills have been loaded", (engine: TestEngine, on: On) => {
+  installed(
+    on,
+    pipe(
+      SLIDE_SKILLS,
+      Arr.map((skill) => `cogload:${skill}`),
+    ),
+  );
+
+  return runTest(
+    Effect.gen(function* slideBuild() {
+      const refused = yield* awaited(() => engine.tool.call({ tool: "Bash", command: BUILD }));
+      expect(missingFrom(refused.deny)).toEqual([]);
+
+      yield* Effect.all(
+        pipe(
+          SLIDE_SKILLS,
+          Arr.map((skill) => loadSkill(engine, `cogload:${skill}`)),
+        ),
+        { concurrency: 1 },
+      );
+      const allowed = yield* awaited(() => engine.tool.call({ tool: "Bash", command: BUILD }));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
+});
+
+test("other commands pass", (engine: TestEngine, on: On) => {
+  installed(on, []);
+
+  return runTest(
+    Effect.gen(function* otherCommand() {
+      const allowed = yield* awaited(() => engine.tool.call({ tool: "Bash", command: "ls" }));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
+});
+
+const LABELED = '<svg viewBox="0 0 10 10"><text x="1" y="1">a</text></svg>';
+const LABELED_WRITE = { tool: "Write", file_path: "/app/notes.md", content: LABELED };
+
+test("a page that draws an SVG with labels is refused until the infographic skill has been loaded", (engine: TestEngine, on: On) => {
+  installed(on, [`cogload:${FIGURE_SKILL}`]);
+
+  return runTest(
+    Effect.gen(function* labeledWrite() {
+      const refused = yield* awaited(() => engine.tool.call(LABELED_WRITE));
+      expect(refused.deny).toContain(FIGURE_SKILL);
+
+      yield* loadSkill(engine, `cogload:${FIGURE_SKILL}`);
+      const allowed = yield* awaited(() => engine.tool.call(LABELED_WRITE));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
+});
+
+const submitting = (on: On): void => {
+  on("prompt.submit", (_host, event) => ({ text: event.text, context: event.context }));
+};
+
+const PAGE_WRITE = { tool: "Write", file_path: PAGE, content: "<div></div>" };
+const PAGE_PUBLISH = { tool: "Artifact", file_path: PAGE };
+
+test("asking for a figure refuses the page write and the publish until the infographic skill has been loaded", (engine: TestEngine, on: On) => {
+  installed(on, [`cogload:${FIGURE_SKILL}`]);
+  submitting(on);
+
+  return runTest(
+    Effect.gen(function* figureRequest() {
+      const submitted = yield* awaited(() =>
+        engine.prompt.submit({
+          text: "構成をインフォグラフィックで見たい",
+          wait: false,
+          origin: { kind: "composer" },
+        }),
+      );
+      expect(Arr.join(submitted.context ?? [], "")).toContain(FIGURE_SKILL);
+
+      const write = yield* awaited(() => engine.tool.call(PAGE_WRITE));
+      expect(write.deny).toContain(FIGURE_SKILL);
+      const publish = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+      expect(publish.deny).toContain(FIGURE_SKILL);
+
+      yield* loadSkill(engine, `cogload:${FIGURE_SKILL}`);
+      const after = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+      expect(after.deny).toBeUndefined();
+    }),
+  );
+});
+
+test("a prompt without a figure request leaves page writes alone", (engine: TestEngine, on: On) => {
+  installed(on, [`cogload:${FIGURE_SKILL}`]);
+  submitting(on);
+
+  return runTest(
+    Effect.gen(function* plainRequest() {
+      yield* awaited(() =>
+        engine.prompt.submit({
+          text: "ログイン画面を直して",
+          wait: false,
+          origin: { kind: "composer" },
+        }),
+      );
+      const allowed = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+      expect(allowed.deny).toBeUndefined();
+    }),
+  );
 });

@@ -7,9 +7,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/session-start-style.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start-style.ts"],
             "timeout": 10
           }
         ]
@@ -21,9 +19,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/stop-style-check.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/stop-style-check.ts"],
             "timeout": 20
           }
         ]
@@ -33,9 +29,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"],
             "timeout": 15
           }
         ]
@@ -48,9 +42,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"],
             "timeout": 45
           }
         ]
@@ -61,9 +53,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"],
             "timeout": 10
           }
         ]
@@ -76,9 +66,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/task-graph.ts"],
             "timeout": 20
           }
         ]
@@ -89,9 +77,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry-tool.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/telemetry-tool.ts"],
             "timeout": 5
           }
         ]
@@ -103,9 +89,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"],
             "timeout": 15
           }
         ]

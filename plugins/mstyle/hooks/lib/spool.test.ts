@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vite-plus/test";
 import { rmSync } from "node:fs";
+
+import { describe, expect, it } from "vite-plus/test";
+
 import { append, dropSent, readSpool, spoolPath } from "./spool.ts";
 
 describe("spool", () => {

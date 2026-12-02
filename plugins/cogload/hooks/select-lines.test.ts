@@ -1,35 +1,52 @@
 import { expect, test } from "claude-code/testing";
 
-import { compose, splitUnits } from "./select-lines";
+import { compose, splitUnits } from "./select-lines.ts";
+import { Array as Arr, Option, pipe } from "./vendor/effect.js";
 
-test("a fenced block, a table and a heading are units the model does not judge", async () => {
+const FENCED = 2;
+const ONE_DETAIL = 1;
+
+test("a fenced block, a table and a heading are units the model does not judge", () => {
   const units = splitUnits(
-    [
-      "# 見出し",
-      "直します。",
-      "```ts",
-      "const a = 1",
-      "",
-      "const b = 2",
-      "```",
-      "| a | b |",
-      "| - | - |",
-      "",
-      "直しました。",
-    ].join("\n"),
+    Arr.join(
+      [
+        "# 見出し",
+        "直します。",
+        "```ts",
+        "const a = 1",
+        "",
+        "const b = 2",
+        "```",
+        "| a | b |",
+        "| - | - |",
+        "",
+        "直しました。",
+      ],
+      "\n",
+    ),
   );
 
-  expect(units.map((unit) => unit.isJudged)).toEqual([false, true, false, false, true]);
-  expect(units[2]?.text).toBe("```ts\nconst a = 1\n\nconst b = 2\n```");
+  expect(
+    pipe(
+      units,
+      Arr.map((unit) => unit.isJudged),
+    ),
+  ).toEqual([false, true, false, false, true]);
+  expect(
+    pipe(
+      Arr.get(units, FENCED),
+      Option.map((unit) => unit.text),
+    ),
+  ).toEqual(Option.some("```ts\nconst a = 1\n\nconst b = 2\n```"));
 });
 
-test("questions move to the end and details are dropped", async () => {
+test("questions move to the end and details are dropped", () => {
   const units = splitUnits(
-    ["直します。", "よいですか。", "読みました。", "直しました。"].join("\n"),
+    Arr.join(["直します。", "よいですか。", "読みました。", "直しました。"], "\n"),
   );
   const composed = compose(units, ["start", "ask", "detail", "done"]);
 
   expect(composed.shown).toBe("直します。\n直しました。\n\nよいですか。");
   expect(composed.ask).toEqual(["よいですか。"]);
-  expect(composed.dropped).toBe(1);
+  expect(composed.dropped).toBe(ONE_DETAIL);
 });

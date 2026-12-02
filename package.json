@@ -7,15 +7,23 @@
   },
   "type": "module",
   "scripts": {
-    "prepare": "vp config --no-agent"
+    "prepare": "vp config --no-agent && effect-tsgo patch --no-typescript --oxlint --tsrs && msch --prepare"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@effect/tsgo": "catalog:",
+    "@effect/vitest": "catalog:",
     "@r_masseater/msch": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
     "fallow": "catalog:",
     "fallow-similar-code": "catalog:",
+    "fallow-type-aware": "catalog:",
+    "oxlint-tsgolint": "catalog:",
     "skills-ref": "catalog:",
+    "tsrs": "catalog:",
+    "typescript": "catalog:",
     "vite-plus": "catalog:"
   },
   "devEngines": {

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+
 import { isObject } from "effect/Predicate";
 
 export const PRINCIPLES_PLUGIN = "mstyle-principles";
@@ -14,7 +15,8 @@ const PREFIX = `${PRINCIPLES_PLUGIN}@`;
 export function principlesEnabled(layers: readonly unknown[]): boolean {
   let enabled = false;
   for (const layer of layers) {
-    const plugins = isObject(layer) && isObject(layer["enabledPlugins"]) ? layer["enabledPlugins"] : {};
+    const plugins =
+      isObject(layer) && isObject(layer["enabledPlugins"]) ? layer["enabledPlugins"] : {};
     for (const [key, value] of Object.entries(plugins)) {
       if (key.startsWith(PREFIX) && typeof value === "boolean") {
         enabled = value;
@@ -57,5 +59,8 @@ export function blocksWithoutPrinciples(call: {
     return true;
   }
   const command = call.toolInput["command"];
-  return call.toolName === "Bash" && !(typeof command === "string" && command.includes(PRINCIPLES_PLUGIN));
+  return (
+    call.toolName === "Bash" &&
+    !(typeof command === "string" && command.includes(PRINCIPLES_PLUGIN))
+  );
 }

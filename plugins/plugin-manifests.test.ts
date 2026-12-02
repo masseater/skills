@@ -1,24 +1,18 @@
 import { execFileSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  type Dirent,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import type { Dirent } from 'node:fs';
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
 import { claude as runClaude } from "./claude-cli.test.support.ts";
 
-type NpmSource = { source: "npm"; package: string };
-type MarketplaceEntry = { name: string; source: string | NpmSource };
-type LocalEntry = { name: string; source: string };
-type Marketplace = { name: string; plugins: MarketplaceEntry[] };
-type Finding = { warnings: { path: string; message: string }[] };
+interface NpmSource { source: "npm"; package: string }
+interface MarketplaceEntry { name: string; source: string | NpmSource }
+interface LocalEntry { name: string; source: string }
+interface Marketplace { name: string; plugins: MarketplaceEntry[] }
+interface Finding { warnings: { path: string; message: string }[] }
 
 const root = path.resolve(import.meta.dirname, "..");
 const marketplace: Marketplace = JSON.parse(
@@ -46,7 +40,7 @@ const claude = (args: string[]) => runClaude(args, { cwd: repo, env });
 
 function listed(details: string, kind: string): string[] {
   const line = details.split("\n").find((l) => l.trimStart().startsWith(`${kind} (`));
-  if (line === undefined) return [];
+  if (line === undefined) {return [];}
   const names = line.replace(/^\s*\S+ \(\d+\)\s*/, "").trim();
   return names === "" ? [] : names.split(", ").sort();
 }

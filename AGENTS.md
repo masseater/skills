@@ -35,8 +35,8 @@ The principles live in a plugin of their own, the principles plugin, which only 
 | --- | --- | --- | --- |
 | Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the table that routes each kind of task to its playbook | a SessionStart hook puts its body into the context at the start of every session, after `/clear` and after compaction |
 | Principles | one `principle-<name>` skill per principle, in the principles plugin | one policy that applies across every domain, the reason for it, and the situations it covers in its `description`; no procedures | the model picks one from its `description`, and each playbook names the ones it rests on |
-| Playbooks | `playbooks/` of the entry skill, one per kind of task | the principles it rests on and steps the agent copies into its task list as they are | the entry point routes to one |
-| Methods | `methods/` of the entry skill | lists of means and when to choose each, details of steps, facts about repositories and tools | the steps of a playbook link to them |
+| Playbooks | `usecases/` of the entry skill, one per kind of task | the principles it rests on and steps the agent copies into its task list as they are | the entry point routes to one |
+| Methods | `references/` of the entry skill | lists of means and when to choose each, details of steps, facts about repositories and tools | the steps of a playbook link to them |
 | Domain skills | one skill per domain, with procedures in `usecases/` and details in `references/` | the standards of one domain and the procedures of its tasks | the model picks one from its `description` |
 | Owner entries | `do-<name>` skills with `disable-model-invocation: true` | an entry whose typing a hook acts on, and a pointer to the skill and use case that do it; a one-line request is typed by the owner, never made a skill | only when the owner types the slash command |
 
@@ -56,7 +56,7 @@ Put each skill in its own `plugins/<plugin>/skills/<name>/`, with `name` equal t
 
 #### Maintenance
 
-A skill directory holds only what a model needs while it uses the skill: `SKILL.md`, and the `usecases/`, `references/`, `assets/`, `examples/` and `scripts/` that using it requires. Loading a skill puts everything it links into the context of a model that is only using it, so how to update the skill, scripts that regenerate its files and the history of decisions do not belong in it.
+A skill directory holds only what a model needs while it uses the skill: `SKILL.md`, and the `usecases/`, `references/`, `assets/` and `scripts/` that using it requires. Loading a skill puts everything it links into the context of a model that is only using it, so how to update the skill, scripts that regenerate its files and the history of decisions do not belong in it.
 
 - There is no `maintenance/` directory. A note that only says "read this before changing the skill" is never read, so maintainer context goes where something fires it: a step a machine can do becomes a msch check, a hook or a task in the repository that owns what the skill describes, such as the screenshots in masseater.dev's `libs/ui-gallery` that its `verify` keeps current; history and pitfalls go where agents record pitfalls (see Rules); a tool that the agent runs while working is a skill of its own with the tool in its `scripts/`.
 - Scripts that the model runs while using a skill stay in the skill's `scripts/`, and so do their tests, because msch's `colocated-test` requires a test next to the module it tests.

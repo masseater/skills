@@ -90,10 +90,12 @@ function pluginRoots(home: string): string[] {
     const installed: unknown = JSON.parse(
       readFileSync(path.join(home, ".claude", "plugins", "installed_plugins.json"), "utf8"),
     );
-    const plugins = (installed as { plugins?: Record<string, { installPath?: unknown }[]> }).plugins;
+    const plugins = (installed as { plugins?: Record<string, { installPath?: unknown }[]> })
+      .plugins;
     for (const entries of Object.values(plugins ?? {})) {
       for (const entry of entries) {
-        if (typeof entry.installPath === "string") roots.push(path.join(entry.installPath, "skills"));
+        if (typeof entry.installPath === "string")
+          roots.push(path.join(entry.installPath, "skills"));
       }
     }
   } catch {

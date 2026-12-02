@@ -1,5 +1,5 @@
-import { firstOk } from "./first-ok.ts";
 import type { Config } from "./config.ts";
+import { firstOk } from "./first-ok.ts";
 import { translate } from "./plamo.ts";
 import { looksBroken, type TranslateBatch } from "./render.ts";
 import type { TranslationPair } from "./schema.ts";

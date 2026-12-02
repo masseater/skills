@@ -45,13 +45,7 @@ const SHELLS = new Set(["sh", "bash", "zsh", "dash"]);
 const GITHUB_WRITE_PATH =
   /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/(?:git\/(?:refs|commits|trees|blobs|tags)|contents)(?:\/|$|\?)/u;
 
-const GH_WRITE_FLAGS = new Set([
-  "-f",
-  "-F",
-  "--field",
-  "--raw-field",
-  "--input",
-]);
+const GH_WRITE_FLAGS = new Set(["-f", "-F", "--field", "--raw-field", "--input"]);
 
 const GITHUB_MCP_WRITE = /^mcp__.*github.*__(?:create_or_update_file|delete_file|push_files)$/iu;
 
@@ -97,7 +91,9 @@ const KEEP_VARIABLES = (key: string): string => `$${key}`;
 
 const parseShell = (command: string): readonly ParseEntry[] => parse(command, KEEP_VARIABLES);
 
-const programOf = (words: readonly string[]): Option.Option<{ name: string; args: readonly string[] }> => {
+const programOf = (
+  words: readonly string[],
+): Option.Option<{ name: string; args: readonly string[] }> => {
   const start = Arr.findFirstIndex(words, (word) => !/^[A-Za-z_][A-Za-z0-9_]*=/u.test(word));
   return Option.map(start, (index) => ({
     name: basename(words[index] ?? ""),
@@ -153,14 +149,18 @@ const writesGithubContents = (simple: Simple): boolean =>
       if (name === "gh" && args[0] === "api") {
         const rest = args.slice(1);
         const method = methodOf(rest).pipe(
-          Option.getOrElse(() => (Arr.some(rest, (arg) => GH_WRITE_FLAGS.has(arg)) ? "POST" : "GET")),
+          Option.getOrElse(() =>
+            Arr.some(rest, (arg) => GH_WRITE_FLAGS.has(arg)) ? "POST" : "GET",
+          ),
         );
         return method !== "GET" && Arr.some(rest, (arg) => GITHUB_WRITE_PATH.test(arg));
       }
       if (name === "curl") {
         const method = methodOf(args).pipe(
           Option.getOrElse(() =>
-            Arr.some(args, (arg) => /^(?:-d|--data.*|--json|-T|--upload-file)$/u.test(arg)) ? "POST" : "GET",
+            Arr.some(args, (arg) => /^(?:-d|--data.*|--json|-T|--upload-file)$/u.test(arg))
+              ? "POST"
+              : "GET",
           ),
         );
         return (
@@ -173,10 +173,7 @@ const writesGithubContents = (simple: Simple): boolean =>
   );
 
 const SHELL_RULES: readonly (readonly [(simple: Simple) => boolean, string])[] = [
-  [
-    setsVitePlusSkip,
-    "VP_GIT_HOOKS=0 と VITE_GIT_HOOKS=0 は Vite+ の git フックを止める。",
-  ],
+  [setsVitePlusSkip, "VP_GIT_HOOKS=0 と VITE_GIT_HOOKS=0 は Vite+ の git フックを止める。"],
   [
     touchesHookFile,
     "git フックのファイル（.vite-hooks、.git/hooks、.husky、hooks-init.sh）をシェルで消したり書き換えたりすると、フックが動かなくなる。フックの中身を変えるなら Edit か Write で変え、コミットに含める。",
@@ -204,9 +201,7 @@ const shellRules: Rule = (call) =>
   pipe(
     commandOf(call),
     Option.map((command) => allSimpleCommands(command)),
-    Option.flatMap((commands) =>
-      Arr.findFirst(SHELL_RULES, ([test]) => Arr.some(commands, test)),
-    ),
+    Option.flatMap((commands) => Arr.findFirst(SHELL_RULES, ([test]) => Arr.some(commands, test))),
     Option.map(([, reason]) => reason),
   );
 

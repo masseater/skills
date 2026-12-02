@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { setGlobalProxyFromEnv } from "node:http";
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
+import { setGlobalProxyFromEnv } from "node:http";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+
 import { cursorPath, dropSent, readSpool, writeCursor } from "./lib/spool.ts";
 import {
   batchUrl,
@@ -26,7 +27,11 @@ const record = (value: unknown): Record<string, unknown> =>
 
 const git = (cwd: string, args: readonly string[]): string => {
   try {
-    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
   } catch {
     return "";
   }

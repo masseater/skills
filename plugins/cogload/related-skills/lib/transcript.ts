@@ -33,7 +33,8 @@ function collectUsed(content: unknown, used: Set<string>): void {
       const skill = block["input"]["skill"];
       if (typeof skill === "string") used.add(strip(skill));
     }
-    if (block["type"] === "text" && typeof block["text"] === "string") collectUsed(block["text"], used);
+    if (block["type"] === "text" && typeof block["text"] === "string")
+      collectUsed(block["text"], used);
   }
 }
 

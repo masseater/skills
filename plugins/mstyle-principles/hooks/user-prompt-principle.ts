@@ -1,7 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { isObject, isString } from "effect/Predicate";
+
 import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
+import { isObject, isString } from "effect/Predicate";
+
 import { CACHE_SEGMENTS, opensPrincipleSession } from "./lib/principle-guard.ts";
 
 const input: unknown = JSON.parse(readFileSync(0, "utf8"));

@@ -4,9 +4,9 @@
   "description": "リポジトリでの作業を検査で囲むフック。pnpm の直接実行を止め、編集ごとに fallow、コミットごとに /simplify、終了時に vp run verify と別の目の審査を走らせる",
   "type": "module",
   "dependencies": {
-    "@effect/platform-node": "4.1.7",
-    "@r_masseater/masseater-utils": "0.1.5",
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.4.0",
     "@yarnpkg/parsers": "3.1.0",
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   }
 }

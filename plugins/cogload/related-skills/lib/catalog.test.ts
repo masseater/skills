@@ -1,7 +1,9 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import { describe, expect, it } from "vite-plus/test";
+
 import { findSkills, frontmatterOf, matchListing, skillRoots } from "./catalog.ts";
 
 function write(root: string, relative: string, text: string): void {
@@ -25,7 +27,11 @@ describe("findSkills and matchListing", () => {
     const home = mkdtempSync(path.join(tmpdir(), "radar-home-"));
     const cwd = mkdtempSync(path.join(tmpdir(), "radar-cwd-"));
     write(cwd, "repo/.claude/skills/db/SKILL.md", "---\nname: db\ndescription: D1\n---\n");
-    write(home, ".claude/skills/hidden/SKILL.md", "---\nname: hidden\ndisable-model-invocation: true\n---\n");
+    write(
+      home,
+      ".claude/skills/hidden/SKILL.md",
+      "---\nname: hidden\ndisable-model-invocation: true\n---\n",
+    );
     const install = path.join(home, "cache", "cogload");
     write(install, "skills/slides/SKILL.md", "---\nname: slides\ndescription: deck\n---\n");
     write(

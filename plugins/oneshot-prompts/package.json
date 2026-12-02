@@ -2,5 +2,13 @@
   "name": "oneshot-prompts",
   "private": true,
   "description": "ワンショットプロンプトの置き場。方針をどこまで示すかで 4 段階に分けたプロンプトを検索し、そのままコピーできる形でユーザーに見せる",
-  "type": "module"
+  "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.4.0",
+    "effect": "4.2.0"
+  }
 }

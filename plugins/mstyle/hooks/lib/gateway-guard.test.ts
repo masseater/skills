@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { decide, GATEWAY_HEADER, REASON } from "./gateway-guard.ts";
 
 const url =

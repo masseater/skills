@@ -2,8 +2,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
+
 import { decide, REASON_HEAD } from "./hook-bypass-guard.ts";
 
 const bash = (command: string) => decide({ toolName: "Bash", toolInput: { command } });
@@ -181,8 +183,7 @@ describe("pre-tool-guard.ts: the hook command Claude Code runs", () => {
   });
 
   it("still runs the AI Gateway guard", () => {
-    const command =
-      "curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m";
+    const command = "curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m";
     expect(run({ tool_name: "Bash", tool_input: { command } })).toContain("cf-aig-gateway-id");
   });
 

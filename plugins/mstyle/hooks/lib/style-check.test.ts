@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { decide, REASON } from "./style-check.ts";
 
 const base = { stopHookActive: false, masseaterRepository: true, hasChanges: true };

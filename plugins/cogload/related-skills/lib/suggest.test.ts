@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import type { Listed } from "./catalog.ts";
 import { contextOf, pick, queryOf } from "./suggest.ts";
 
@@ -12,7 +13,11 @@ const listed = (name: string, description: string, body = ""): Listed => ({
 });
 
 const skills = [
-  listed("db", "データベースのスキーマ定義とマイグレーション。D1 と Drizzle を使う", "drizzle config"),
+  listed(
+    "db",
+    "データベースのスキーマ定義とマイグレーション。D1 と Drizzle を使う",
+    "drizzle config",
+  ),
   listed("github", "PR の作成とマージ", "gh api"),
   listed("music", "曲を作る", "DAW"),
   listed("errorpage", "404 ページとエラー応答を設計する", "Not Found"),
@@ -32,11 +37,14 @@ describe("queryOf", () => {
       queryOf({
         hook_event_name: "UserPromptSubmit",
         prompt:
-          "<system-reminder>PR の通知</system-reminder><wake><message id=\"1\">D1 を使う</message><!-- note --></wake>",
+          '<system-reminder>PR の通知</system-reminder><wake><message id="1">D1 を使う</message><!-- note --></wake>',
       }),
     ).toEqual({ trigger: "prompt", text: "D1 を使う" });
     expect(
-      queryOf({ hook_event_name: "UserPromptSubmit", prompt: "<system-reminder>通知</system-reminder>" }),
+      queryOf({
+        hook_event_name: "UserPromptSubmit",
+        prompt: "<system-reminder>通知</system-reminder>",
+      }),
     ).toBeNull();
   });
 
@@ -49,7 +57,6 @@ describe("queryOf", () => {
     ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts" });
     expect(queryOf({ hook_event_name: "PostToolUse", tool_input: {} })).toBeNull();
   });
-
 });
 
 describe("pick", () => {

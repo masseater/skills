@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
+
 import { parseSummary, placeEntries } from "../../gitbook-pages/scripts/build.ts";
 import { escape } from "../../gitbook-pages/scripts/components.ts";
 import {

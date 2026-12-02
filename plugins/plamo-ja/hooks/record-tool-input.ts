@@ -1,5 +1,5 @@
-import { field, readHookInput } from "./lib/hook-io.ts";
 import { autoOn } from "./lib/config.ts";
+import { field, readHookInput } from "./lib/hook-io.ts";
 import { resolveDataDir, Store } from "./lib/store.ts";
 import { fieldTexts, TRANSLATED_FIELDS } from "./lib/tool-input.ts";
 

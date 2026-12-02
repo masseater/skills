@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { rank } from "./bm25.ts";
 
 const items = [
   { name: "db", description: "データベースのマイグレーション", body: "drizzle と D1" },
   { name: "github", description: "PR をマージする", body: "gh api でマージ" },
-  { name: "writing", description: "日本語の文章を書く", body: "マイグレーションという語は使わない" },
+  {
+    name: "writing",
+    description: "日本語の文章を書く",
+    body: "マイグレーションという語は使わない",
+  },
 ];
 
 describe("rank", () => {

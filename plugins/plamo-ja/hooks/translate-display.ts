@@ -1,5 +1,5 @@
-import { field, readHookInput, writeHookOutput } from "./lib/hook-io.ts";
 import { autoOn, loadConfig } from "./lib/config.ts";
+import { field, readHookInput, writeHookOutput } from "./lib/hook-io.ts";
 import { renderLines, splitLines } from "./lib/render.ts";
 import { resolveDataDir, Store } from "./lib/store.ts";
 import { createBatchTranslator } from "./lib/translator.ts";

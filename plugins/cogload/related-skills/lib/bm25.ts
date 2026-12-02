@@ -62,7 +62,9 @@ const BODY_WEIGHT = 1;
 export function rank<T extends Searchable>(items: readonly T[], query: string): Hit<T>[] {
   const terms = [...new Set(tokenize(query))];
   if (terms.length === 0) return [];
-  const heads = indexOf(items.map((item) => `${item.name.replaceAll("-", " ")} ${item.description}`));
+  const heads = indexOf(
+    items.map((item) => `${item.name.replaceAll("-", " ")} ${item.description}`),
+  );
   const bodies = indexOf(items.map((item) => item.body));
   return items
     .map((item, position) => {

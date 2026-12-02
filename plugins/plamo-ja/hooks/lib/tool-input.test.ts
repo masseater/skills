@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+
 import { describe, expect, it } from "vite-plus/test";
+
 import { fieldTexts, TRANSLATED_FIELDS, translateToolInput } from "./tool-input.ts";
 
 const upper = async (text: string) => text.toUpperCase();

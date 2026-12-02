@@ -1,73 +1,131 @@
 import type { SessionMessage } from "claude-code";
 
-import type { HookContext } from "./context";
-import { choiceOf, decide, gatewayFrom } from "./decision";
-import type { ChoiceQuestion } from "./decision";
-import { record } from "./measure";
+import { choiceOf, decide, gatewayFrom } from "./decision.ts";
+import type { Answers, ChoiceQuestion, Decided } from "./decision.ts";
+import { Engine, now, pluginName } from "./engine.ts";
+import { record } from "./measure.ts";
+import {
+  Array as Arr,
+  Effect,
+  Option,
+  Predicate,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
 export const CONFIDENT = 0.7;
+const UNSURE = 0;
 const MAX_URLS = 12;
 const REQUEST_CHARS = 1500;
 const EXCERPT_CHARS = 500;
-const URL_PATTERN = /https?:\/\/[^\s)\]>"'`<）」』。、]+/g;
-const TRAILING = /[.,;:!?。、」』）]+$/;
+const START = 0;
+const URL_PATTERN = /https?:\/\/[^\s)\]>"'`<）」』。、]+/gu;
+const TRAILING = /[.,;:!?。、」』）]+$/u;
 
-export type Turn = {
-  request: string;
-  answer: string;
-  fetched: { url: string; excerpt: string }[];
+export interface Page {
+  readonly url: string;
+  readonly excerpt: string;
+}
+
+export interface Turn {
+  readonly request: string;
+  readonly answer: string;
+  readonly fetched: readonly Page[];
+}
+
+export const urlsIn = (text: string): readonly string[] =>
+  pipe(
+    Str.match(text, URL_PATTERN),
+    Option.match({ onNone: (): readonly string[] => [], onSome: (found) => [...found] }),
+    Arr.map((url) => Str.replace(TRAILING, "")(url)),
+  );
+
+const parseUrl = Option.liftThrowable((url: string) => new URL(url));
+
+const isRemote = (url: string): boolean =>
+  pipe(
+    parseUrl(url),
+    Option.exists(({ hostname }) => Str.includes(".")(hostname)),
+  );
+
+const hasText =
+  (role: SessionMessage["role"]) =>
+  (message: SessionMessage): boolean =>
+    message.role === role && Str.isNonEmpty(message.text);
+
+const pagesIn = (message: SessionMessage): readonly (readonly [string, string])[] =>
+  pipe(
+    message.toolUses,
+    Arr.filter((use) => use.tool !== "Artifact"),
+    Arr.flatMap((use) =>
+      pipe(
+        Option.liftPredicate(use.input.url, Predicate.isString),
+        Option.filter((url) => isRemote(url)),
+        Option.map((url) => [url, Str.slice(START, EXCERPT_CHARS)(use.text ?? "")] as const),
+        Option.toArray,
+      ),
+    ),
+  );
+
+const lastTurn = (messages: readonly SessionMessage[]): readonly SessionMessage[] =>
+  pipe(
+    messages,
+    Arr.findLastIndex(hasText("user")),
+    Option.match({
+      onNone: () => messages,
+      onSome: (start) => Arr.drop(messages, start),
+    }),
+  );
+
+export const turnOf = (
+  messages: readonly SessionMessage[],
+  lastAnswer: Option.Option<string>,
+): Turn => {
+  const turn = lastTurn(messages);
+  const request = pipe(
+    Arr.head(turn),
+    Option.filter(({ role }) => role === "user"),
+    Option.match({ onNone: () => "", onSome: ({ text }) => text }),
+  );
+  const fetched = pipe(
+    turn,
+    Arr.flatMap((message) => pagesIn(message)),
+    Rec.fromEntries,
+    Rec.toEntries,
+    Arr.map(([url, excerpt]): Page => ({ url, excerpt })),
+  );
+  const answer = Option.getOrElse(lastAnswer, () =>
+    pipe(
+      turn,
+      Arr.findLast(hasText("assistant")),
+      Option.match({ onNone: () => "", onSome: ({ text }) => text }),
+    ),
+  );
+  return { request, answer, fetched };
 };
 
-export function urlsIn(text: string): string[] {
-  return (text.match(URL_PATTERN) ?? []).map((url) => url.replace(TRAILING, ""));
-}
-
-function isRemote(url: string): boolean {
-  try {
-    return new URL(url).hostname.includes(".");
-  } catch {
-    return false;
-  }
-}
-
-export function turnOf(messages: readonly SessionMessage[], lastAnswer: string | undefined): Turn {
-  const start = messages.findLastIndex((message) => message.role === "user" && message.text !== "");
-  const turn = start < 0 ? messages : messages.slice(start);
-  const request = turn[0]?.role === "user" ? turn[0].text : "";
-  const fetched = new Map<string, string>();
-  for (const message of turn) {
-    for (const use of message.toolUses) {
-      const url = use.input.url;
-      if (typeof url === "string" && isRemote(url) && use.tool !== "Artifact") {
-        fetched.set(url, (use.text ?? "").slice(0, EXCERPT_CHARS));
-      }
-    }
-  }
-  const answer =
-    lastAnswer ??
-    turn.findLast((message) => message.role === "assistant" && message.text !== "")?.text ??
-    "";
-
-  return { request, answer, fetched: [...fetched].map(([url, excerpt]) => ({ url, excerpt })) };
-}
-
-export function candidatesOf(turn: Turn): { url: string; excerpt: string }[] {
-  const given = new Set(urlsIn(turn.request));
-  const seen = new Map<string, string>();
-  for (const { url, excerpt } of turn.fetched) {
-    seen.set(url, excerpt);
-  }
-  for (const url of urlsIn(turn.answer)) {
-    if (isRemote(url) && !seen.has(url)) {
-      seen.set(url, "");
-    }
-  }
-
-  return [...seen]
-    .filter(([url]) => !given.has(url))
-    .slice(0, MAX_URLS)
-    .map(([url, excerpt]) => ({ url, excerpt }));
-}
+export const candidatesOf = (turn: Turn): readonly Page[] => {
+  const given = urlsIn(turn.request);
+  const fetched = pipe(
+    turn.fetched,
+    Arr.map(({ url }) => url),
+  );
+  const cited = pipe(
+    urlsIn(turn.answer),
+    Arr.filter((url) => isRemote(url) && !Arr.contains(fetched, url)),
+    Arr.map((url) => ({ url, excerpt: "" })),
+  );
+  return pipe(
+    [...turn.fetched, ...cited],
+    Arr.map(({ url, excerpt }) => [url, excerpt] as const),
+    Rec.fromEntries,
+    Rec.toEntries,
+    Arr.filter(([url]) => !Arr.contains(given, url)),
+    Arr.take(MAX_URLS),
+    Arr.map(([url, excerpt]) => ({ url, excerpt })),
+  );
+};
 
 const SOURCE_CRITERIA = {
   official:
@@ -76,59 +134,114 @@ const SOURCE_CRITERIA = {
     "No: anyone else, such as a personal or company blog post, a tutorial, a news site reporting on it, a Q&A site or forum where any user can post, an aggregator, a mirror, a content farm, or an AI-generated summary",
 };
 
-const sourceInstructions = (ref: string) =>
+const sourceInstructions = (ref: string): string =>
   `state.snippets.request is what the owner asked an AI coding agent to do. state.snippets.${ref} is a web page the agent read or cited while working: its URL, then the start of its content when the agent fetched it. Is this page written and published by the organization or project that makes or governs what it describes?`;
 
-export async function unofficialOf(
-  $: HookContext,
-  options: Readonly<Record<string, unknown>>,
+const refOf = (index: number): string => `u${index}`;
+
+const snippetOf = ({ url, excerpt }: Page): string =>
+  Option.match(Option.liftPredicate(excerpt, Str.isNonEmpty), {
+    onNone: () => url,
+    onSome: (text) => `${url}\n${text}`,
+  });
+
+const isThirdParty = (answers: Answers, index: number): boolean =>
+  pipe(
+    Rec.get(answers, refOf(index)),
+    Option.exists(
+      (answer) =>
+        answer.choice === "third_party" &&
+        pipe(
+          Option.fromNullishOr(answer.probabilities),
+          Option.flatMap(Rec.get("third_party")),
+          Option.getOrElse(() => UNSURE),
+        ) >= CONFIDENT,
+    ),
+  );
+
+const questionsOf = (candidates: readonly Page[]): Readonly<Record<string, ChoiceQuestion>> =>
+  pipe(
+    candidates,
+    Arr.map((_page, index) => {
+      const ref = refOf(index);
+      return [ref, choiceOf(sourceInstructions(ref), SOURCE_CRITERIA)] as const;
+    }),
+    Rec.fromEntries,
+  );
+
+const snippetsOf = (turn: Turn, candidates: readonly Page[]): Readonly<Record<string, string>> =>
+  pipe(
+    candidates,
+    Arr.map((page, index) => [refOf(index), snippetOf(page)] as const),
+    Rec.fromEntries,
+    Rec.set("request", Str.slice(START, REQUEST_CHARS)(turn.request)),
+  );
+
+type Options = Readonly<Record<string, unknown>>;
+
+const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(
+  candidates: readonly Page[],
+  decided: Decided,
+) {
+  const { answers, ms, chars } = decided;
+  const flagged = pipe(
+    candidates,
+    Arr.filter((_page, index) => isThirdParty(answers, index)),
+  );
+  const at = yield* now();
+  const units = candidates.length;
+  const dropped = flagged.length;
+  yield* record({ hook: "source-check", at, ms, chars, units, dropped, isShortened: false });
+  return pipe(
+    flagged,
+    Arr.map(({ url }) => url),
+  );
+});
+
+const judge = Effect.fn("judge")(function* judge(
+  options: Options,
   turn: Turn,
-): Promise<string[]> {
+  candidates: readonly Page[],
+) {
+  const gateway = yield* gatewayFrom(options);
+  const snippets = snippetsOf(turn, candidates);
+  const decided = yield* decide(gateway, { snippets, questions: questionsOf(candidates) });
+  return yield* Option.match(decided, {
+    onNone: () => Effect.succeed<readonly string[]>([]),
+    onSome: (found) => flaggedOf(candidates, found),
+  });
+});
+
+export const unofficialOf = (
+  options: Options,
+  turn: Turn,
+): Effect.Effect<readonly string[], never, Engine> => {
   const candidates = candidatesOf(turn);
-  if (candidates.length === 0) {
-    return [];
+  if (Arr.isReadonlyArrayEmpty(candidates)) {
+    return Effect.succeed([]);
   }
-  const snippets: Record<string, string> = { request: turn.request.slice(0, REQUEST_CHARS) };
-  const questions: Record<string, ChoiceQuestion> = {};
-  candidates.forEach(({ url, excerpt }, index) => {
-    snippets[`u${index}`] = excerpt === "" ? url : `${url}\n${excerpt}`;
-    questions[`u${index}`] = choiceOf(sourceInstructions(`u${index}`), SOURCE_CRITERIA);
-  });
+  return judge(options, turn, candidates);
+};
 
-  const decided = await decide($, await gatewayFrom($, options), snippets, questions);
-  if (decided === null) {
-    return [];
-  }
-  const flagged = candidates.filter(({ url }, index) => {
-    const answer = decided.answers[`u${index}`];
+const sourceRequest = (name: string, unofficial: readonly string[]): string => {
+  const list = pipe(
+    unofficial,
+    Arr.map((url) => `- ${url}`),
+    Arr.join("\n"),
+  );
+  return `${name}: this turn relied on pages that do not look like official sources:\n${list}\nFor each fact you took from them, find the page of the maker or maintainer (official documentation, specification, repository or release notes), confirm the fact there and rest your answer on that source. Where no official source exists, say so in the answer. Then end the turn.`;
+};
 
-    return (
-      answer?.choice === "third_party" && (answer.probabilities?.third_party ?? 0) >= CONFIDENT
-    );
-  });
-  await record($, {
-    hook: "source-check",
-    at: await $.clock.now(),
-    ms: decided.ms,
-    chars: decided.chars,
-    units: candidates.length,
-    dropped: flagged.length,
-    isShortened: false,
-  });
-
-  return flagged.map(({ url }) => url);
-}
-
-export async function sourceBlock(
-  $: HookContext,
-  options: Readonly<Record<string, unknown>>,
-  lastAnswer: string | undefined,
-): Promise<string | undefined> {
-  const messages = await $.session.messages();
-  const unofficial = await unofficialOf($, options, turnOf(messages, lastAnswer));
-  if (unofficial.length === 0) {
-    return undefined;
-  }
-
-  return `${$.plugin.name}: this turn relied on pages that do not look like official sources:\n${unofficial.map((url) => `- ${url}`).join("\n")}\nFor each fact you took from them, find the page of the maker or maintainer (official documentation, specification, repository or release notes), confirm the fact there and rest your answer on that source. Where no official source exists, say so in the answer. Then end the turn.`;
-}
+export const sourceBlock = Effect.fn("sourceBlock")(function* sourceBlock(
+  options: Options,
+  lastAnswer: Option.Option<string>,
+) {
+  const engine = yield* Engine;
+  const messages = yield* Effect.promise(() => engine.messages());
+  const unofficial = yield* unofficialOf(options, turnOf(messages, lastAnswer));
+  const name = yield* pluginName();
+  return pipe(
+    Option.liftPredicate(unofficial, (urls) => Arr.isReadonlyArrayNonEmpty(urls)),
+    Option.map((urls) => sourceRequest(name, urls)),
+  );
+});

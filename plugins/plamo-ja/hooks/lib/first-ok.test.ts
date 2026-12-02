@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { firstOk } from "./first-ok.ts";
 
 describe("firstOk", () => {

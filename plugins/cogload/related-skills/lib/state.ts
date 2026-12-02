@@ -19,11 +19,7 @@ export function readShown(directory: string, session: string): Set<string> {
   }
 }
 
-export function recordShown(
-  directory: string,
-  session: string,
-  shown: ReadonlySet<string>,
-): void {
+export function recordShown(directory: string, session: string, shown: ReadonlySet<string>): void {
   try {
     mkdirSync(path.join(directory, "related-skills"), { recursive: true });
     writeFileSync(fileOf(directory, session), JSON.stringify([...shown]));

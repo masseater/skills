@@ -26,7 +26,8 @@ export type Cursor = { offset: number; sequence: number };
 
 const NEWLINE = 0x0a;
 const MAX_COMMAND_PATHS = 20;
-const PLUGIN_CACHE = /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
+const PLUGIN_CACHE =
+  /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
 const SUGGESTION = /^(?<source>[a-z0-9-]+)（[^）]*）: (?<names>.+)$/u;
 const SHELL_WORD = /[^\s'"`;|&<>()$]+/gu;
 
@@ -35,9 +36,12 @@ const filled = (value: string | undefined): string | undefined => {
   return trimmed === undefined || trimmed === "" ? undefined : trimmed;
 };
 
-export function destinationOf(env: Readonly<Record<string, string | undefined>>): Destination | undefined {
+export function destinationOf(
+  env: Readonly<Record<string, string | undefined>>,
+): Destination | undefined {
   const url = filled(env.CLAUDE_PLUGIN_OPTION_TELEMETRY_URL) ?? filled(env.AGENT_TELEMETRY_URL);
-  const key = filled(env.CLAUDE_PLUGIN_OPTION_TELEMETRY_API_KEY) ?? filled(env.AGENT_TELEMETRY_API_KEY);
+  const key =
+    filled(env.CLAUDE_PLUGIN_OPTION_TELEMETRY_API_KEY) ?? filled(env.AGENT_TELEMETRY_API_KEY);
   return url === undefined ? undefined : { url: url.replace(/\/+$/u, ""), key };
 }
 
@@ -80,7 +84,10 @@ export function commandPaths(command: string, cwd: string): string[] {
   return [...found];
 }
 
-export function toolEvent(input: Readonly<Record<string, unknown>>, at: string): SpoolEvent | undefined {
+export function toolEvent(
+  input: Readonly<Record<string, unknown>>,
+  at: string,
+): SpoolEvent | undefined {
   const tool = text(input.tool_name);
   const args = recordOf(input.tool_input);
   const cwd = text(input.cwd);
@@ -88,13 +95,20 @@ export function toolEvent(input: Readonly<Record<string, unknown>>, at: string):
     const name = text(args.skill) || text(args.name);
     return name === "" ? undefined : { at, kind: "skill", name };
   }
-  const direct = [args.file_path, args.notebook_path, args.path].map(text).filter((path) => path !== "");
+  const direct = [args.file_path, args.notebook_path, args.path]
+    .map(text)
+    .filter((path) => path !== "");
   const paths =
-    tool === "Bash" ? commandPaths(text(args.command), cwd) : direct.map((path) => resolve(cwd, path));
+    tool === "Bash"
+      ? commandPaths(text(args.command), cwd)
+      : direct.map((path) => resolve(cwd, path));
   return { at, kind: "tool", tool, paths, cwd };
 }
 
-export function rootOf(path: string, exists: (path: string) => boolean = existsSync): string | undefined {
+export function rootOf(
+  path: string,
+  exists: (path: string) => boolean = existsSync,
+): string | undefined {
   let dir = isFile(path) ? dirname(path) : path;
   while (true) {
     if (exists(join(dir, ".git"))) return dir;
@@ -115,7 +129,9 @@ export function targetOf(
   }
   const found = repoOf(path);
   if (found !== undefined) return { repo: found.repo, path: relative(found.root, path) };
-  return { path: home !== "" && path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path };
+  return {
+    path: home !== "" && path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path,
+  };
 }
 
 export function repositoryName(remote: string): string {
@@ -125,7 +141,10 @@ export function repositoryName(remote: string): string {
 const suggestionOf = (content: string): TelemetryEvent | undefined => {
   const groups = SUGGESTION.exec(content.split("\n")[0] ?? "")?.groups;
   if (groups === undefined) return undefined;
-  const names = (groups.names ?? "").split(/[,、]\s*/u).map((name) => name.trim()).filter((name) => name !== "");
+  const names = (groups.names ?? "")
+    .split(/[,、]\s*/u)
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
   return { kind: "suggested", source: groups.source ?? "", names };
 };
 
@@ -138,7 +157,10 @@ const contentLines = (value: unknown): string[] => {
   return [raw];
 };
 
-export function transcriptEvents(lines: string, target: (path: string) => Target): TelemetryEvent[] {
+export function transcriptEvents(
+  lines: string,
+  target: (path: string) => Target,
+): TelemetryEvent[] {
   return lines
     .split("\n")
     .filter((line) => line.trim() !== "")
@@ -148,7 +170,9 @@ export function transcriptEvents(lines: string, target: (path: string) => Target
       const attachment = recordOf(entry.attachment);
       const type = text(attachment.type);
       if (type === "skill_listing") {
-        const names = Array.isArray(attachment.names) ? attachment.names.map(text).filter((name) => name !== "") : [];
+        const names = Array.isArray(attachment.names)
+          ? attachment.names.map(text).filter((name) => name !== "")
+          : [];
         return [{ kind: "skills_offered", names }];
       }
       if (type === "instructions") {

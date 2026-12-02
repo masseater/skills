@@ -1,17 +1,27 @@
-import { artifactBlock } from "./artifact-review";
-import type { On } from "./context";
-import { sourceBlock } from "./source-check";
+import { artifactBlock } from "./artifact-review.ts";
+import { sourceBlock } from "./source-check.ts";
+import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
-export function registerStop(on: On, options: Readonly<Record<string, unknown>>): void {
-  on("classic.Stop", async ($, e, next) => {
-    const blocks = [
-      await artifactBlock($, e.stop_hook_active),
-      e.stop_hook_active ? undefined : await sourceBlock($, options, e.last_assistant_message),
-    ].filter((block) => block !== undefined);
-    if (blocks.length === 0) {
-      return next(e);
-    }
+type Options = Readonly<Record<string, unknown>>;
 
-    return { ...(await next(e)), block: blocks.join("\n") };
-  });
+export interface StopEvent {
+  readonly stop_hook_active: boolean;
+  readonly last_assistant_message?: string | undefined;
 }
+
+export const stopBlock = Effect.fn("stopBlock")(function* stopBlock(
+  options: Options,
+  event: StopEvent,
+) {
+  const artifact = yield* artifactBlock(event.stop_hook_active);
+  if (event.stop_hook_active) {
+    return artifact;
+  }
+  const lastAnswer = Option.fromNullishOr(event.last_assistant_message);
+  const source = yield* sourceBlock(options, lastAnswer);
+  const blocks = Arr.getSomes([artifact, source]);
+  return Arr.match(blocks, {
+    onEmpty: () => Option.none<string>(),
+    onNonEmpty: (found) => Option.some(Arr.join(found, "\n")),
+  });
+});

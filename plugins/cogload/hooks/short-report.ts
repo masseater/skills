@@ -1,19 +1,29 @@
-import { atom, read, update } from "claude-code";
-
-import type { HookContext, On } from "./context";
-import { choiceOf, decide, gatewayFrom } from "./decision";
-import type { ChoiceQuestion, Gateway } from "./decision";
-import { record } from "./measure";
-import { compose, splitUnits } from "./select-lines";
-import type { Role } from "./select-lines";
-
-const report = atom({ plugin: "cogload", key: "report" } as const, null);
-
-const shown = atom({ plugin: "cogload", key: "shown" } as const, {});
+import { choiceOf, decide, gatewayFrom } from "./decision.ts";
+import type { Answers, ChoiceAnswer, ChoiceQuestion, Decided, Gateway } from "./decision.ts";
+import { now, readAtom, updateAtom } from "./engine.ts";
+import type { Engine } from "./engine.ts";
+import { record } from "./measure.ts";
+import { EMPTY_REPORT } from "./report-state.ts";
+import { compose, splitUnits } from "./select-lines.ts";
+import type { Role, Unit } from "./select-lines.ts";
+import {
+  Array as Arr,
+  Effect,
+  Hash,
+  MutableRef,
+  Option,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
 const MIN_JUDGED_UNITS = 6;
 export const CONFIDENT = 0.8;
+const CERTAIN = 1;
 const KIND_CHARS = 6000;
+const KEPT = 50;
+const KEPT_BEFORE_NEW = 49;
+const NONE = 0;
 
 const KIND: ChoiceQuestion = {
   type: "choice",
@@ -27,62 +37,108 @@ const KIND: ChoiceQuestion = {
   },
 };
 
-const ROLE_CRITERIA = {
+const ROLE_CRITERIA: Readonly<Record<Role, string>> = {
   start: "States what work is about to begin, or the state things were in at the start",
   done: "States the final result, or the state after the work finished",
   ask: "Asks the owner a question, or requests a decision or confirmation",
   detail: "An intermediate step, a finding along the way, or supporting detail",
 };
 
-const roleInstructions = (ref: string) =>
+const roleInstructions = (ref: string): string =>
   `state.snippets holds the lines of one work report from an AI coding agent to its owner, in order. Consider only snippet "${ref}". Which role does this line play in the report?`;
 
-function isRole(value: string): value is Role {
-  return value in ROLE_CRITERIA;
+const ROLES: readonly string[] = Rec.keys(ROLE_CRITERIA);
+
+const isRole = (value: string): value is Role => Arr.contains(ROLES, value);
+
+const sureOf = (answer: ChoiceAnswer, choice: string): number =>
+  pipe(
+    Option.fromNullishOr(answer.probabilities),
+    Option.flatMap(Rec.get(choice)),
+    Option.getOrElse(() => CERTAIN),
+  );
+
+const refOf = (index: number): string => `s${index}`;
+
+const judgedRefs = (units: readonly Unit[]): readonly (readonly [string, string])[] =>
+  pipe(
+    units,
+    Arr.map((unit, index) => [unit, refOf(index)] as const),
+    Arr.filter(([unit]) => unit.isJudged),
+    Arr.map(([unit, ref]) => [ref, unit.text] as const),
+  );
+
+const isReport = (answers: Answers): boolean =>
+  pipe(
+    Rec.get(answers, "kind"),
+    Option.exists((kind) => kind.choice === "report" && sureOf(kind, "report") >= CONFIDENT),
+  );
+
+const roleOf = (answer: ChoiceAnswer): Role => {
+  if (!isRole(answer.choice)) {
+    return "done";
+  }
+  if (answer.choice === "detail" && sureOf(answer, answer.choice) < CONFIDENT) {
+    return "done";
+  }
+  return answer.choice;
+};
+
+const rolesOf = (units: readonly Unit[], answers: Answers): readonly Role[] =>
+  pipe(
+    units,
+    Arr.map((unit, index): Role => {
+      if (!unit.isJudged) {
+        return "detail";
+      }
+      return Option.match(Rec.get(answers, refOf(index)), {
+        onNone: (): Role => "done",
+        onSome: roleOf,
+      });
+    }),
+  );
+
+const clearReport = (message: string): Effect.Effect<string, never, Engine> =>
+  Effect.as(
+    updateAtom("report", () => EMPTY_REPORT),
+    message,
+  );
+
+const questionsOf = (
+  refs: readonly (readonly [string, string])[],
+): Record<string, ChoiceQuestion> =>
+  pipe(
+    refs,
+    Arr.map(([ref]) => [ref, choiceOf(roleInstructions(ref), ROLE_CRITERIA)] as const),
+    Rec.fromEntries,
+    Rec.set("kind", KIND),
+  );
+
+interface Draft {
+  readonly message: string;
+  readonly units: readonly Unit[];
 }
 
-async function shorten($: HookContext, gateway: Gateway | null, message: string): Promise<string> {
-  const units = splitUnits(message);
-  const judged = units.filter((unit) => unit.isJudged);
-  if (judged.length < MIN_JUDGED_UNITS) {
-    await update($, report, () => null);
-    return message;
-  }
+const decideRoles = (
+  draft: Draft,
+  gateway: Option.Option<Gateway>,
+): Effect.Effect<Option.Option<Decided>, never, Engine> => {
+  const refs = judgedRefs(draft.units);
+  const snippets = pipe(
+    Rec.fromEntries(refs),
+    Rec.set("all", Str.takeLeft(draft.message, KIND_CHARS)),
+  );
+  return decide(gateway, { snippets, questions: questionsOf(refs) });
+};
 
-  const snippets: Record<string, string> = { all: message.slice(0, KIND_CHARS) };
-  const questions: Record<string, ChoiceQuestion> = { kind: KIND };
-  units.forEach((unit, index) => {
-    if (unit.isJudged) {
-      snippets[`s${index}`] = unit.text;
-      questions[`s${index}`] = choiceOf(roleInstructions(`s${index}`), ROLE_CRITERIA);
-    }
-  });
-
-  const decided = await decide($, gateway, snippets, questions);
-  const kind = decided?.answers.kind;
-  const isReport = kind?.choice === "report" && (kind.probabilities?.report ?? 1) >= CONFIDENT;
-  if (decided === null || !isReport) {
-    await update($, report, () => null);
-    return message;
-  }
-
-  const roles = units.map((unit, index): Role => {
-    const answer = decided.answers[`s${index}`];
-    if (!unit.isJudged) {
-      return "detail";
-    }
-    if (answer === undefined || !isRole(answer.choice)) {
-      return "done";
-    }
-    const isSure = (answer.probabilities?.[answer.choice] ?? 1) >= CONFIDENT;
-    return answer.choice === "detail" && !isSure ? "done" : answer.choice;
-  });
-
-  const composed = compose(units, roles);
-  const isShortened = composed.dropped > 0 && composed.shown !== "";
-  await record($, {
+const keepShort = Effect.fn("keepShort")(function* keepShort(draft: Draft, decided: Decided) {
+  const { message, units } = draft;
+  const composed = compose(units, rolesOf(units, decided.answers));
+  const isShortened = composed.dropped > NONE && Str.isNonEmpty(composed.shown);
+  const at = yield* now();
+  yield* record({
     hook: "short-report",
-    at: await $.clock.now(),
+    at,
     ms: decided.ms,
     chars: decided.chars,
     units: units.length,
@@ -90,70 +146,105 @@ async function shorten($: HookContext, gateway: Gateway | null, message: string)
     isShortened,
   });
   if (!isShortened) {
-    await update($, report, () => null);
-    return message;
+    return yield* clearReport(message);
   }
-
-  await update($, report, () => ({
-    ask: composed.ask,
-    full: message,
-    dropped: composed.dropped,
-  }));
-
+  const { ask, dropped } = composed;
+  yield* updateAtom("report", () => ({ ask: [...ask], full: message, dropped }));
   return composed.shown;
-}
+});
 
-const KEPT = 50;
-
-function keyOf(text: string): string {
-  let hash = 5381;
-  for (let index = 0; index < text.length; index += 1) {
-    hash = (hash * 33 + text.charCodeAt(index)) | 0;
+const shorten = Effect.fn("shorten")(function* shorten(
+  gateway: Option.Option<Gateway>,
+  message: string,
+) {
+  const units = splitUnits(message);
+  const judged = pipe(
+    units,
+    Arr.filter((unit) => unit.isJudged),
+  );
+  if (judged.length < MIN_JUDGED_UNITS) {
+    return yield* clearReport(message);
   }
+  const draft: Draft = { message, units };
+  const decided = yield* decideRoles(draft, gateway);
+  const sure = pipe(
+    decided,
+    Option.filter(({ answers }) => isReport(answers)),
+  );
+  return yield* Option.match(sure, {
+    onNone: () => clearReport(message),
+    onSome: (found) => keepShort(draft, found),
+  });
+});
 
-  return `${text.length}:${hash}`;
+const keyOf = (text: string): string => `${text.length}:${Hash.string(text)}`;
+
+type Kept = readonly (readonly [string, string])[];
+
+export interface Seen {
+  readonly messages: MutableRef.MutableRef<Kept>;
+  readonly latest: MutableRef.MutableRef<string>;
 }
 
-export function registerShortReport(on: On, options: Readonly<Record<string, unknown>>): void {
-  const seen = new Map<string, string>();
-  let latest = "";
+const remember = (seen: Seen, text: string): string => {
+  const key = keyOf(text);
+  MutableRef.update(seen.messages, (kept) =>
+    pipe(
+      kept,
+      Arr.filter(([known]) => known !== key),
+      Arr.append([key, text] as const),
+      Arr.takeRight(KEPT),
+    ),
+  );
+  MutableRef.set(seen.latest, key);
+  return key;
+};
 
-  on("ui.render", { component: "AssistantMessage" }, async ($, e, next) => {
-    if (e.props.isSummary === true) {
-      return next(e);
-    }
-    const key = keyOf(e.props.text);
-    seen.set(key, e.props.text);
-    latest = key;
-    if (seen.size > KEPT) {
-      seen.delete(seen.keys().next().value ?? key);
-    }
+const messageOf = (seen: Seen, key: string): Option.Option<string> =>
+  pipe(
+    MutableRef.get(seen.messages),
+    Arr.findFirst(([known]) => known === key),
+    Option.map(([, text]) => text),
+  );
 
-    const short = (await read($, shown))[key];
+const keptShort =
+  (key: string, short: string) =>
+  (all: Readonly<Record<string, string>>): Record<string, string> =>
+    pipe(Rec.toEntries(all), Arr.takeRight(KEPT_BEFORE_NEW), Rec.fromEntries, Rec.set(key, short));
 
-    return short === undefined ? next(e) : next({ ...e, props: { ...e.props, text: short } });
-  });
+export const makeSeen = (): Seen => ({
+  messages: MutableRef.make<Kept>([]),
+  latest: MutableRef.make(""),
+});
 
-  on("turn.complete", async ($, e, next) => {
-    const result = await next(e);
-    if (e.reason !== "answer" || e.agentId !== undefined) {
-      return result;
-    }
-    const answered = keyOf(e.answer);
-    const key = seen.has(answered) ? answered : latest;
-    const message = seen.get(key);
-    if (message === undefined) {
-      return result;
-    }
+export const shortTextOf = Effect.fn("shortTextOf")(function* shortTextOf(
+  seen: Seen,
+  text: string,
+) {
+  const key = remember(seen, text);
+  const all = yield* readAtom("shown");
+  return Rec.get(all, key);
+});
 
-    const short = await shorten($, await gatewayFrom($, options), message);
-    if (short !== message) {
-      await update($, shown, (all) => ({
-        ...Object.fromEntries(Object.entries(all).slice(1 - KEPT)),
-        [key]: short,
-      }));
-    }
+type Options = Readonly<Record<string, unknown>>;
 
-    return result;
-  });
-}
+export const shortenAnswer = Effect.fn("shortenAnswer")(function* shortenAnswer(
+  options: Options,
+  seen: Seen,
+  answer: string,
+) {
+  const answered = keyOf(answer);
+  const key = Option.getOrElse(
+    Option.liftPredicate(answered, (found) => Option.isSome(messageOf(seen, found))),
+    () => MutableRef.get(seen.latest),
+  );
+  const message = messageOf(seen, key);
+  if (Option.isNone(message)) {
+    return;
+  }
+  const gateway = yield* gatewayFrom(options);
+  const short = yield* shorten(gateway, message.value);
+  if (short !== message.value) {
+    yield* updateAtom("shown", keptShort(key, short));
+  }
+});

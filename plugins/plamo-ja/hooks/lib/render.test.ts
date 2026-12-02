@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+
 import { looksBroken, renderLines, splitLines, translatableUnits } from "./render.ts";
 import { emptyMessageState } from "./schema.ts";
 

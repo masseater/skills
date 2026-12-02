@@ -1,7 +1,9 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
 import { loadConfig } from "./config.ts";
 import { Store } from "./store.ts";
 import { createBatchTranslator, SERVER_SLOTS } from "./translator.ts";

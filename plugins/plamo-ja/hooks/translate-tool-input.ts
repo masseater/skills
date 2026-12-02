@@ -1,5 +1,5 @@
-import { field, readHookInput, writeHookOutput } from "./lib/hook-io.ts";
 import { autoOn, loadConfig } from "./lib/config.ts";
+import { field, readHookInput, writeHookOutput } from "./lib/hook-io.ts";
 import { renderLines, splitLines, translatableUnits } from "./lib/render.ts";
 import { emptyMessageState } from "./lib/schema.ts";
 import { ensureServer } from "./lib/server.ts";

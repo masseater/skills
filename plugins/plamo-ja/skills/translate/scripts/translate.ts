@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+
 import { loadConfig } from "../../../hooks/lib/config.ts";
 import { renderLines, splitLines } from "../../../hooks/lib/render.ts";
-import { ensureServer } from "../../../hooks/lib/server.ts";
 import { emptyMessageState } from "../../../hooks/lib/schema.ts";
+import { ensureServer } from "../../../hooks/lib/server.ts";
 import { resolveDataDir } from "../../../hooks/lib/store.ts";
 import { translateSources } from "../../../hooks/lib/translator.ts";
 

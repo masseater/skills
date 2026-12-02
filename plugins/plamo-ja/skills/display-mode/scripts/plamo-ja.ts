@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+
 import { autoOn, type Config, loadConfig } from "../../../hooks/lib/config.ts";
 import { isServerUp } from "../../../hooks/lib/plamo.ts";
 import { installRuntime } from "../../../hooks/lib/runtime.ts";

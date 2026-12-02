@@ -1,7 +1,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import { afterEach, describe, expect, it } from "vite-plus/test";
+
 import { readDeck, render, script } from "./build.ts";
 
 const dirs: string[] = [];

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+
 import { DEFAULT_CONTEXT, type PlamoOptions } from "./plamo.ts";
 import { type GlossaryEntry, parseGlossary } from "./schema.ts";
 
