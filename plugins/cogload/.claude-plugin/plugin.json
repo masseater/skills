@@ -2,6 +2,7 @@
   "name": "cogload",
   "description": "人間の認知負荷を下げる",
   "types": "./types/index.d.ts",
+  "hooks": "./related-skills/hooks.json",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"
