@@ -14,6 +14,7 @@ import {
   Option,
   Record as Rec,
   Ref,
+  Schema,
   String as Str,
   pipe,
 } from "./vendor/effect.js";
@@ -135,3 +136,35 @@ export const contains = (text: string, part: string): boolean => Str.includes(pa
 
 export const lineAt = (lines: readonly string[], index: number): string =>
   Option.getOrElse(Arr.get(lines, index), () => "");
+
+const WithChunks = Schema.Struct({
+  chunks: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String })),
+  history: Schema.optional(Schema.Unknown),
+});
+const decodeChunks = Schema.decodeUnknownOption(WithChunks);
+
+export const chunkTextsOf = (state: object): ReadonlyMap<string, string> =>
+  new Map(
+    pipe(
+      decodeChunks(state),
+      Option.map((found) => found.chunks),
+      Option.getOrElse(() => []),
+      Arr.map((chunk) => [chunk.id, chunk.text] as const),
+    ),
+  );
+
+export const chunkHas = (state: object, id: string, part: string): boolean =>
+  contains(chunkTextsOf(state).get(id) ?? "", part);
+
+export const historyOf = (state: object): string =>
+  pipe(
+    decodeChunks(state),
+    Option.map((found) => jsonText(found.history)),
+    Option.getOrElse(() => ""),
+  );
+
+export const isRefinement = (questions: Questions): boolean =>
+  pipe(
+    Rec.keys(questions),
+    Arr.some((id) => Str.startsWith("g")(id)),
+  );
