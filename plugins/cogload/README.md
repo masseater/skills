@@ -41,20 +41,15 @@ Claude Code の持ち主が読む量、覚えておく量、手で打つ量を�
 
 ## スキル
 
-持ち主が直接呼び出す入口は `do-` で始まるスキルに分離してある（`disable-model-invocation: true` のため文脈から勝手に選ばれず、依頼文だけを置いて手段は本体のスキルに委ねる）。
-
 <!-- skills:generated -->
 
-| 呼び出し                                            | 使う場面                                                                                           | 本体のスキル            |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
-| `/cogload:cognitive-load`                           | 持ち主に向けて報告、確認、説明を書く前に読む。                                                     |                         |
-| `/cogload:do-docs-site [資料の主題や元の Markdown]` | Markdown の資料をサイドバーの項目ごとに別ページへ分けた GitBook 風の HTML にして Artifact で渡す。 | `cogload:gitbook-pages` |
-| `/cogload:do-figure [図にしたい内容]`               | 説明に使う図を主役中心の 1 つの場面として描き、PNG に書き出す。                                    | `cogload:infographic`   |
-| `/cogload:do-slides [スライドの主題と聞き手]`       | スライドを作る。                                                                                   | `cogload:slide-content` |
-| `/cogload:gitbook-pages`                            | Markdown で書いた資料を GitBook 風の複数ページの HTML に変換し、Artifact で公開する。              |                         |
-| `/cogload:gitbook-slides`                           | スライドを 1 枚 1 ページの GitBook 風単一 HTML に組み立て、Artifact と PDF で渡す。                |                         |
-| `/cogload:infographic`                              | 説明に使う図を主役中心の 1 つの場面として HTML とインライン SVG で描き、PNG に書き出す。           |                         |
-| `/cogload:slide-content`                            | スライドの構成、各スライドの中身、スピーカーノートを聞き手の問いに答える順で書く。                 |                         |
-| `/cogload:work-proposal-deck`                       | 業務の提案、見積もり、契約条件をすり合わせる資料を作る。                                           |                         |
+| 呼び出し | 使う場面 | 本体のスキル |
+| --- | --- | --- |
+| `/cogload:cognitive-load` | 持ち主に向けて報告、確認、説明を書く前に読む。 |  |
+| `/cogload:gitbook-pages` | Markdown で書いた資料を GitBook 風の複数ページの HTML に変換し、Artifact で公開する。 |  |
+| `/cogload:gitbook-slides` | スライドを 1 枚 1 ページの GitBook 風単一 HTML に組み立て、Artifact と PDF で渡す。 |  |
+| `/cogload:infographic` | 説明に使う図を主役中心の 1 つの場面として HTML とインライン SVG で描き、PNG に書き出す。 |  |
+| `/cogload:slide-content` | スライドの構成、各スライドの中身、スピーカーノートを聞き手の問いに答える順で書く。 |  |
+| `/cogload:work-proposal-deck` | 業務の提案、見積もり、契約条件をすり合わせる資料を作る。 |  |
 
 <!-- /skills:generated -->

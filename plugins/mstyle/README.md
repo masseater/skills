@@ -4,14 +4,14 @@ masseater のリポジトリで共通に使うエージェントスキルであ�
 
 ## 概念とエントリーポイント
 
-スキルは次の 4 種類に分かれる。
+スキルは次の 4 種類に分かれる。1 行程度の依頼文は持ち主がその場で書くので、入口スキルにしない。
 
 | 種類 | 置き場所 | 中身 | 読まれ方 |
 | --- | --- | --- | --- |
 | エントリーポイント | `mstyle` スキル | 技術スタックの完成形、自作と借用の境目、どの作業でも要る参照 | SessionStart フックが毎回読ませる |
 | 原則 | `principle-` で始まるスキル（1 原則 1 本） | ドメインをまたいで効く判断 1 つと、その理由 | 場面が description に合うとモデルが読む |
 | ドメインのスキル | 1 ドメイン 1 本。手順は `usecases/`、詳細は `references/` | そのドメインの基準と、作業ごとの手順 | 場面が description に合うとモデルが読む |
-| 持ち主の入口 | `do-` で始まるスキル | 持ち主が打つ依頼文と、行うドメインのスキルへの参照 | 持ち主がスラッシュコマンドで呼んだときだけ |
+| 持ち主の入口 | `do-` で始まるスキル | 持ち主が打ったことでフックが動きを変える入口と、行うドメインのスキルへの参照 | 持ち主がスラッシュコマンドで呼んだときだけ |
 
 原則は持ち主だけが変える。原則を編集できるのは、持ち主が `/do-principle` で始めたセッションだけである。原則を変えたコミットには、持ち主の発言を引いた `Owner-Said:` トレーラーを付ける。PreToolUse フックはこのセッションの外での編集とトレーラー付きのコミットを拒否し、msch はトレーラーのない原則の変更を通さない。AI が原則と食い違う事実に気づいたときは、lessons プラグインに記録する。
 
@@ -33,33 +33,24 @@ PreToolUse フックは、git フックを迂回するツール呼び出しを�
 
 ## スキル
 
-スキルは 1 つのドメインごとに 1 本で、手順と詳細は各スキルの usecases と references にある。持ち主が自分で呼ぶ作業は、名前が `do-` で始まる薄い入口スキルにしてある。`disable-model-invocation: true` で、モデルが文脈から選ぶことはない。本文は持ち主が毎回チャットに書く依頼文だけで、手段はドメインのスキルの usecases にある。
+スキルは 1 つのドメインごとに 1 本で、手順と詳細は各スキルの usecases と references にある。1 行程度の依頼文で済む作業に入口スキルは置かない。`do-` で始まるスキルは、持ち主が打ったことをフックが見て動きを変えるものだけである。
 
 <!-- skills:generated -->
 
 | 呼び出し | 使う場面 | 本体のスキル |
 | --- | --- | --- |
 | `/mstyle:build-ui [作る画面・調整したい要素]` | アプリの画面を作る・直す・レビューするときに読む。 |  |
-| `/mstyle:do-audit [チェック名。例: monkey-test]` | masseater の全リポジトリの日次監査を今すぐ動かす。 | `mstyle:repo-audit` |
-| `/mstyle:do-audit-deep` | プロジェクト全体を Opus で見直す統合監査を動かす。 | `mstyle:project-operations` |
-| `/mstyle:do-compose [作りたい曲やパートの内容]` | 曲やパートを作る。 | `mstyle:music` |
-| `/mstyle:do-green-main <リポジトリ> [失敗した run の URL]` | 指定したリポジトリの main の verify が赤いとき、緑に戻す。 | `mstyle:repo-conventions` |
-| `/mstyle:do-new-repo-check [リポジトリ]` | 新しいリポジトリの設計を実機で点検する。 | `mstyle:repo-conventions` |
-| `/mstyle:do-npm-auth <やりたい操作とパッケージ名>` | npm への書き込みを、持ち主の 2FA 承認リンクで通す。 | `mstyle:repo-conventions` |
-| `/mstyle:do-postmortem <PR の URL または番号>` | 修正 PR が事前の計測で防げたかを調べる。 | `mstyle:measure-everything` |
 | `/mstyle:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle:skill-authoring` |
-| `/mstyle:do-promote [対象のストアや絞り込み]` | 外す条件を満たしたメモリを、次の置き場所へ移す。 | `mstyle:knowledge-placement` |
-| `/mstyle:do-reproducible [しくみにしたい手順]` | 手作業や使い捨てのスクリプトで行った手順を、再現できるしくみにする。 | `mstyle:mstyle` |
-| `/mstyle:do-slim-repo` | 今いるリポジトリ全体を簡素化する。 | `mstyle:repo-conventions` |
-| `/mstyle:do-slog [記事の主題]` | Slog の記事を書く。 | `mstyle:writing` |
-| `/mstyle:do-tweak [調整したい画面や要素]` | React アプリの見た目を、ブラウザで要素を直接動かして決める。 | `mstyle:build-ui` |
-| `/mstyle:knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定をどこに置くか決めるときに読む。 |  |
-| `/mstyle:measure-everything [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 何かを作る・直す前に、どう測るかを決めるときに読む。 |  |
 | `/mstyle:mstyle [作業の内容]` | masseater のリポジトリで作業を始めるときに最初に読む入口。 |  |
 | `/mstyle:music [作りたい曲やパートの内容]` | 曲やパートを作る・分析する・確かめるときに読む。 |  |
 | `/mstyle:principle-build-only-for-owner` | 後方互換や第三者向けの汎用化を入れたくなったときに読む。 |  |
+| `/mstyle:principle-debug-like-a-human` | ログインや Access の背後を確かめられないと止まりそうになったときに読む。 |  |
 | `/mstyle:principle-do-everything-at-once` | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。 |  |
-| `/mstyle:principle-measure` | 推測で決めそうになったときに読む。 |  |
+| `/mstyle:principle-find-before-build` | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書き始める前に読む。 |  |
+| `/mstyle:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定をどこに置くか決めるときに読む。 |  |
+| `/mstyle:principle-make-reproducible` | 手作業や使い捨てのスクリプトで済ませた手順を、しくみにするときに読む。 |  |
+| `/mstyle:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 推測で決めそうになったとき、何かを作る・直す前にどう測るかを決めるときに読む。 |  |
+| `/mstyle:principle-naming` | プロダクトや概念に新しい名前を付けるときに読む。 |  |
 | `/mstyle:principle-one-place` | 同じものを 2 か所目に置きたくなったときに読む。 |  |
 | `/mstyle:principle-proceed-without-asking` | 持ち主に確認を取りたくなったときに読む。 |  |
 | `/mstyle:principle-split-on-facts` | 何かを分けたくなったときに読む。 |  |
