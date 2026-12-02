@@ -82,6 +82,19 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|Skill)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry-tool.ts"
+            ],
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionEnd": [
