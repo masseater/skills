@@ -22,14 +22,15 @@
 | サンキー図               | `sankey`（`charts.typ`）  |
 | 同じ記号の列             | `isotype`                 |
 
-16 種の型のうち部品が合わない図（絵そのものを描く図や、既存部品の組み合わせにない構図）だけは、[SKILL.md](../SKILL.md) の手順どおり HTML とインライン SVG で手書きする。その際、tako 側に部品として足せないかもあわせて検討する。
+16 種の型のうち部品が合わない図は、[SKILL.md](../SKILL.md) の手順どおり HTML とインライン SVG で手書きする。絵そのものを描く図や、既存部品の組み合わせにない構図がこれにあたる。そのときは、tako 側に部品として足せないかもあわせて検討する。
 
 ## 手順
 
-1. [SKILL.md](../SKILL.md) に従って図の主役と場面を決める。
-2. 作業ディレクトリに `figure.typ` を書く。先頭に `#import "/.tako/tako.typ": *` と `#show: figure` を置き、部品へ要素の `kind`（`person`、`system`、`data`、`amount`、`condition`、`outside`）、`icon`（Material Symbols の名前）、短い `body` を渡す。`charts.typ` の部品を使う場合は `#import "/.tako/charts.typ": *` も足す。各部品の引数は [tako の README](https://github.com/masseater/ecosystems/tree/main/libs/tako#readme) も読むこと。
-3. `bunx @r_masseater/tako render figure.typ` を実行し、`figure.light.svg` と `figure.dark.svg` を生成する。
-4. 生成された SVG をブラウザで開いて PNG に書き出し、[SKILL.md](../SKILL.md) の「書き出した PNG の確認」と同じ観点で画像を目視確認する。
+まず [SKILL.md](../SKILL.md) に従って、図の主役と場面を決める。
+
+次に作業ディレクトリへ `figure.typ` を書く。先頭に `#import "/.tako/tako.typ": *` と `#show: figure` を置き、部品へ要素を渡す。要素には `kind`、`icon`、短い `body` を持たせる。`kind` は `person`・`system`・`data`・`amount`・`condition`・`outside` のどれかで、`icon` は Material Symbols の名前である。`charts.typ` の部品を使う場合は `#import "/.tako/charts.typ": *` も足す。各部品の引数は [tako の README](https://github.com/masseater/ecosystems/tree/main/libs/tako#readme) を読むこと。
+
+`bunx @r_masseater/tako render figure.typ` を実行すると、`figure.light.svg` と `figure.dark.svg` ができる。生成された SVG をブラウザで開いて PNG に書き出し、[SKILL.md](../SKILL.md) と同じ観点で画像を目で見て確かめる。
 
 ## 文字の扱い
 
