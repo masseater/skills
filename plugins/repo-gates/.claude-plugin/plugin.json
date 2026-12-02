@@ -1,0 +1,11 @@
+{
+  "name": "repo-gates",
+  "description": "リポジトリでの作業を検査で囲むフック。pnpm の直接実行を止め、編集ごとに fallow、コミットごとに /simplify、終了時に vp run verify と別の目の審査を走らせる",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#repo-gates",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}
