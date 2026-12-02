@@ -1,6 +1,6 @@
 import { STYLE_SKILL } from "./style-check.ts";
 
-export const REASON = `先に Skill ツールで \`${STYLE_SKILL}\` スキルを読むこと。`;
+export const REASON = `${STYLE_SKILL} スキルを読むこと。`;
 
 const STYLE_NAME = new RegExp(`^(?:[\\w-]+:)?${STYLE_SKILL}$`, "u");
 

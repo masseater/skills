@@ -13,7 +13,7 @@ type StartOutput = {
 
 export type Entry = { context: string; sha: string };
 
-export const INSTRUCTION = `作業を始める前に、Skill ツールで \`${STYLE_SKILL}\` スキルを読むこと。`;
+export const INSTRUCTION = `${STYLE_SKILL} スキルを読むこと。`;
 
 export function readEntry(file: string = ENTRY_SKILL_FILE): Entry {
   const skill = readFileSync(file, "utf8");
