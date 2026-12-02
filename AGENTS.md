@@ -22,10 +22,13 @@ There is no build or lint. Tests do not run before a push: the `ci` workflow run
 
 ## Rules
 
-- Build every check of the repository, such as convention checks on skills and plugins, into msch. Do not create checks anywhere else. The tests under `plugins/` only run Claude Code itself (`claude plugin validate`, `install`, `details` and `test`), which msch does not.
-- Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exception and is written in English.
-- Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
-- Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principle-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner, 2026-12-02)
+Build every check of the repository, such as convention checks on skills and plugins, into msch. Do not create checks anywhere else. The tests under `plugins/` only run Claude Code itself (`claude plugin validate`, `install`, `details` and `test`), which msch does not.
+
+Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exception and is written in English.
+
+Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
+
+Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principle-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner, 2026-12-02)
 
 ### Concepts and the entry point
 
@@ -48,9 +51,11 @@ Only the owner changes a principle. An agent changes anything in the principles 
 
 Put each skill in its own `plugins/<plugin>/skills/<name>/`, with `name` equal to the directory name. One document holds one kind of content.
 
-- `SKILL.md` holds why the skill is needed, the state it aims for, and its rules. It links each procedure from a `ユースケース` section.
-- `usecases/` holds procedures.
-- `references/` holds references specific to particular repositories or environments, and the details of rules.
+`SKILL.md` holds why the skill is needed, the state it aims for, and its rules. It links each procedure from a `ユースケース` section.
+
+`usecases/` holds procedures.
+
+`references/` holds references specific to particular repositories or environments, and the details of rules.
 
 `metadata.derived-from` lists only the URLs of sources whose content was taken in and adapted, as permalinks pinned to a commit. Link sources that were only read or are cited as grounds from the body.
 
@@ -58,37 +63,48 @@ Put each skill in its own `plugins/<plugin>/skills/<name>/`, with `name` equal t
 
 A skill directory holds only what a model needs while it uses the skill: `SKILL.md`, and the `usecases/`, `references/`, `assets/` and `scripts/` that using it requires. Loading a skill puts everything it links into the context of a model that is only using it, so how to update the skill, scripts that regenerate its files and the history of decisions do not belong in it.
 
-- There is no `maintenance/` directory. A note that only says "read this before changing the skill" is never read, so maintainer context goes where something fires it: a step a machine can do becomes a msch check, a hook or a task in the repository that owns what the skill describes, such as the screenshots in masseater.dev's `libs/ui-gallery` that its `verify` keeps current; history and pitfalls go where agents record pitfalls (see Rules); a tool that the agent runs while working is a skill of its own with the tool in its `scripts/`.
-- Scripts that the model runs while using a skill stay in the skill's `scripts/`, and so do their tests, because msch's `colocated-test` requires a test next to the module it tests.
-- Keep update procedures out of `SKILL.md` and `usecases/`.
+There is no `maintenance/` directory. A note that only says "read this before changing the skill" is never read, so maintainer context goes where something fires it: a step a machine can do becomes a msch check, a hook or a task in the repository that owns what the skill describes, such as the screenshots in masseater.dev's `libs/ui-gallery` that its `verify` keeps current; history and pitfalls go where agents record pitfalls (see Rules); a tool that the agent runs while working is a skill of its own with the tool in its `scripts/`.
+
+Scripts that the model runs while using a skill stay in the skill's `scripts/`, and so do their tests, because msch's `colocated-test` requires a test next to the module it tests.
+
+Keep update procedures out of `SKILL.md` and `usecases/`.
 
 ### Plugins
 
-Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`: Claude Code keys the installed copy and its updates on the version, so a fixed one leaves every installed copy, including cloud sessions, on the old skills and hooks forever, while without it the commit SHA is the version and each commit updates them (measured 2026-11-28). Each plugin README's `## スキル` table is generated from the skills' frontmatter by msch's `readme-skills` check: after adding, renaming or re-describing a skill, run `vp exec msch` and commit the rewritten README. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
+Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`. Claude Code keys the installed copy and its updates on the version. A fixed version leaves every installed copy on the old skills and hooks forever, cloud sessions included. Without it the commit SHA is the version, so each commit updates them (measured 2026-11-28). msch's `readme-skills` check generates each plugin README's `## スキル` table from the skills' frontmatter. After adding, renaming or re-describing a skill, run `vp exec msch` and commit the rewritten README. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
 
 #### Shared code
 
 A plugin is installed on its own, and a symlink cannot reach outside it (claude.ai upload rejects symbolic links), so code that two plugins both need is the `plugin-kit` subpath of the npm package `@r_masseater/masseater-utils`, which masseater/ecosystems publishes from `libs/masseater-utils`.
 
-- List `@r_masseater/masseater-utils` in the plugin's `package.json` `dependencies` with an exact version, import from `@r_masseater/masseater-utils/plugin-kit`, and commit the text `bun.lock` that `vp exec bun install` writes in the plugin directory. When Claude Code caches a plugin, it installs the dependencies from `package.json` and a supported lockfile (`bun.lock` or an npm lockfile; not `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`). Only registry packages at exact versions install.
-- Put code in `masseater-utils/plugin-kit` when a second plugin needs it. Code that only one plugin uses stays in that plugin. When two functions in different plugins do the same job, move one to `masseater-utils/plugin-kit` and call it from both. Do not record a function as an intentional duplicate.
-- A mod's hooks module can import only its own files by relative path and `claude-code`, so a mod cannot use `masseater-utils/plugin-kit`. Code a mod needs stays in the mod.
+List `@r_masseater/masseater-utils` in the plugin's `package.json` `dependencies` with an exact version, import from `@r_masseater/masseater-utils/plugin-kit`, and commit the text `bun.lock` that `vp exec bun install` writes in the plugin directory. When Claude Code caches a plugin, it installs the dependencies from `package.json` and a supported lockfile (`bun.lock` or an npm lockfile; not `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`). Only registry packages at exact versions install.
+
+Put code in `masseater-utils/plugin-kit` when a second plugin needs it. Code that only one plugin uses stays in that plugin. When two functions in different plugins do the same job, move one to `masseater-utils/plugin-kit` and call it from both. Do not record a function as an intentional duplicate.
+
+A mod's hooks module can import only its own files by relative path and `claude-code`, so a mod cannot use `masseater-utils/plugin-kit`. Code a mod needs stays in the mod.
 
 #### What a plugin is for
 
 A plugin exists to lower the owner's cognitive load: what the owner has to read, keep in mind and type by hand.
 
-- Judge a design by whether that load drops, not by whether the output matches a style. A style is one means and is replaced when another means lowers the load more.
-- Design for how the owner actually reads and works, including the UI the output lands in and what the owner is doing while waiting.
-- When the owner repeats an instruction by hand, make the harness do it with a hook, a mod or a check, instead of adding prompt text that a model may skip.
-- Support only Claude Code and claude.ai. Do not add branches or fallbacks for other agents or tools.
-- Use the features of Claude Code and claude.ai to the full before building a mechanism of your own. Read the current documentation each time, because the features change every week.
-- A plugin calls models through two paths only: `claude -p`, and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
-- A plugin works for anyone who installs it. Do not make it depend on the owner's own MCP servers, Workers or accounts. A plugin that calls a decision model reads the user's own Cloudflare account ID and API token from its `userConfig`, with the token marked `sensitive`.
+Judge a design by whether that load drops, not by whether the output matches a style. A style is one means and is replaced when another means lowers the load more.
+
+Design for how the owner actually reads and works, including the UI the output lands in and what the owner is doing while waiting.
+
+When the owner repeats an instruction by hand, make the harness do it with a hook, a mod or a check, instead of adding prompt text that a model may skip.
+
+Support only Claude Code and claude.ai. Do not add branches or fallbacks for other agents or tools.
+
+Use the features of Claude Code and claude.ai to the full before building a mechanism of your own. Read the current documentation each time, because the features change every week.
+
+A plugin calls models through two paths only: `claude -p`, and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
+
+A plugin works for anyone who installs it. Do not make it depend on the owner's own MCP servers, Workers or accounts. A plugin that calls a decision model reads the user's own Cloudflare account ID and API token from its `userConfig`, with the token marked `sensitive`.
 
 #### Mods
 
 A plugin whose `plugins/<plugin>/hooks/hooks.json` lists `modules` is a mod: a hooks module that runs inside Claude Code. `cogload` is one. Read Claude Code's `plugin-authoring` skill before changing a mod, because the mod API changes between releases. Check a mod with `claude plugin validate plugins/<plugin>` and `claude plugin test plugins/<plugin>`. A mod's tests sit directly in its `hooks/` and run on Claude Code's own test runner, so `vp test run` skips them and `plugins/mods.test.ts` runs them.
 
-- A decision model in a mod selects and never rewrites, and the mod shows the original whenever the call fails, the token is missing or the model is unsure. A question the owner never sees costs more than an extra line.
-- Each file that reads or writes mod state defines its own `atom`, because `claude plugin validate` reads state keys from the file that uses them.
+A decision model in a mod selects and never rewrites, and the mod shows the original whenever the call fails, the token is missing or the model is unsure. A question the owner never sees costs more than an extra line.
+
+Each file that reads or writes mod state defines its own `atom`, because `claude plugin validate` reads state keys from the file that uses them.

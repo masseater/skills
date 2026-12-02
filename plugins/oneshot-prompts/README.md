@@ -26,4 +26,4 @@
 
 ## 収録済みの実行結果（`results/`）
 
-`results/<ID>/` には、隔離した `claude -p`（effort `medium`・権限モード `bypassPermissions`）で `haiku`・`sonnet`・`opus`・`fable`・`mythos`（`claude-mythos-5-2`）の 5 モデルに流した結果を置いてある。実行環境の要素が混ざった非隔離の結果は収録しない。
+`results/<ID>/` には、5 モデルに流した結果を置いてある。モデルは `haiku`・`sonnet`・`opus`・`fable`・`mythos`（`claude-mythos-5-2`）で、隔離した `claude -p` を effort `medium`・権限モード `bypassPermissions` で使った。実行環境の要素が混ざった非隔離の結果は収録しない。
