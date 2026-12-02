@@ -19,6 +19,7 @@ masseater の原則だけを入れたプラグインである。`/plugin install
 | `/mstyle-principles:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle:mstyle` |
 | `/mstyle-principles:principle-build-only-for-owner` | 後方互換や第三者向けの汎用化を入れたくなったときに読む。 |  |
 | `/mstyle-principles:principle-debug-like-a-human` | ログインや Access の背後を確かめられないと止まりそうになったときに読む。 |  |
+| `/mstyle-principles:principle-define-principle` | 何かを原則として足したり、原則をまとめ直したりしたくなったときに読む。 |  |
 | `/mstyle-principles:principle-do-everything-at-once` | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。 |  |
 | `/mstyle-principles:principle-find-before-build` | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書きたくなったときに読む。 |  |
 | `/mstyle-principles:principle-fix-root-cause` | 検査を黙らせたり、壊れたものを回避や巻き戻しで済ませたりしたくなったときに読む。 |  |
