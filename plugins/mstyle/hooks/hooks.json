@@ -29,7 +29,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"],
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"],
             "timeout": 15
           }
         ]
@@ -41,9 +41,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/require-style.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/require-style.ts"],
             "timeout": 10
           }
         ]
@@ -101,7 +99,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"],
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/telemetry.ts"],
             "timeout": 15
           }
         ]

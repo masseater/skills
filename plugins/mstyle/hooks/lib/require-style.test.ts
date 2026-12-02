@@ -1,11 +1,12 @@
+import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
-import { decide, REASON, styleRead } from "./require-style.ts";
+
+import { REASON, decide, styleRead } from "./require-style.ts";
 
 const skillCall = (skill: string): string =>
-  JSON.stringify({
-    type: "assistant",
-    message: { content: [{ type: "tool_use", name: "Skill", input: { skill } }] },
-  });
+  `{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"${skill}"}}]}}`;
+
+const plainMention = '{"type":"user","message":{"content":"Skill mstyle"}}';
 
 describe("styleRead", () => {
   it("finds a Skill call for the entry skill, with or without the plugin prefix", () => {
@@ -16,7 +17,7 @@ describe("styleRead", () => {
   it("ignores other skills, plain mentions and broken lines", () => {
     expect(styleRead(skillCall("mstyle:writing"))).toBe(false);
     expect(styleRead(skillCall("mstyle-principles:principle-measure"))).toBe(false);
-    expect(styleRead(JSON.stringify({ type: "user", message: { content: "Skill mstyle" } }))).toBe(false);
+    expect(styleRead(plainMention)).toBe(false);
     expect(styleRead('{"name":"Skill"')).toBe(false);
     expect(styleRead("")).toBe(false);
   });
@@ -24,12 +25,12 @@ describe("styleRead", () => {
 
 describe("decide", () => {
   it("lets the Skill tool through so the entry skill can be read", () => {
-    expect(decide("Skill", false)).toBeUndefined();
+    expect(decide("Skill", false)).toStrictEqual(Option.none());
   });
 
   it("blocks every other tool until the entry skill is read", () => {
-    expect(decide("Bash", false)).toEqual({ reason: REASON });
-    expect(decide("mcp__hearthbot__post_message", false)).toEqual({ reason: REASON });
-    expect(decide("Bash", true)).toBeUndefined();
+    expect(decide("Bash", false)).toStrictEqual(Option.some(REASON));
+    expect(decide("mcp__hearthbot__post_message", false)).toStrictEqual(Option.some(REASON));
+    expect(decide("Bash", true)).toStrictEqual(Option.none());
   });
 });

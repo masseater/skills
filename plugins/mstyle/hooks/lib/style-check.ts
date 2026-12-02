@@ -1,3 +1,5 @@
+import { Option } from "effect";
+
 export const STYLE_SKILL = "mstyle";
 
 export const REASON = `終える前に、この作業の差分を \`${STYLE_SKILL}\` と照らし合わせること。\`${STYLE_SKILL}\` のスキルを読み、差分が規約に反していないか確かめる。反していれば直してから終える。すでに照らし合わせて反していなければ、そのまま終える。`;
@@ -8,7 +10,15 @@ export interface StopInput {
   readonly hasChanges: boolean;
 }
 
-export function decide(input: StopInput): { decision: "block"; reason: string } | undefined {
-  if (input.stopHookActive || !input.masseaterRepository || !input.hasChanges) {return undefined;}
-  return { decision: "block", reason: REASON };
+export interface StopBlock {
+  readonly decision: "block";
+  readonly reason: string;
 }
+
+const BLOCK: StopBlock = { decision: "block", reason: REASON };
+
+export const decide = (input: StopInput): Option.Option<StopBlock> =>
+  Option.liftPredicate(
+    BLOCK,
+    () => !input.stopHookActive && input.masseaterRepository && input.hasChanges,
+  );

@@ -1,42 +1,41 @@
-import { describe, expect, it } from "vite-plus/test";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Effect } from "effect";
 
 import { blocksWithoutPrinciples, principlesEnabled, settingsFiles } from "./principles-present.ts";
 
+const ENABLED = { enabledPlugins: { "mstyle-principles@masseater": true } };
+const DISABLED = { enabledPlugins: { "mstyle-principles@masseater": false } };
+const OTHER_MARKET = { enabledPlugins: { "mstyle-principles@other": true } };
+const OTHER_PLUGIN = { enabledPlugins: { "mstyle@masseater": true } };
+
 describe("principlesEnabled", () => {
   it("finds the plugin enabled in any settings layer", () => {
-    expect(principlesEnabled([{ enabledPlugins: { "mstyle-principles@masseater": true } }])).toBe(
-      true,
-    );
-    expect(principlesEnabled([{}, { enabledPlugins: { "mstyle-principles@other": true } }])).toBe(
-      true,
-    );
+    expect(principlesEnabled([ENABLED])).toBe(true);
+    expect(principlesEnabled([{}, OTHER_MARKET])).toBe(true);
   });
 
   it("lets a later layer turn the plugin off", () => {
-    expect(
-      principlesEnabled([
-        { enabledPlugins: { "mstyle-principles@masseater": true } },
-        { enabledPlugins: { "mstyle-principles@masseater": false } },
-      ]),
-    ).toBe(false);
+    expect(principlesEnabled([ENABLED, DISABLED])).toBe(false);
   });
 
   it("is off when no layer names the plugin", () => {
-    expect(
-      principlesEnabled([{ enabledPlugins: { "mstyle@masseater": true } }, "broken", undefined]),
-    ).toBe(false);
+    expect(principlesEnabled([OTHER_PLUGIN, "broken", "{}"])).toBe(false);
   });
 });
 
-describe("settingsFiles", () => {
-  it("reads the user, project, local and managed settings in order of precedence", () => {
-    expect(settingsFiles({ CLAUDE_CONFIG_DIR: "/c", CLAUDE_PROJECT_DIR: "/p" })).toEqual([
-      "/c/settings.json",
-      "/p/.claude/settings.json",
-      "/p/.claude/settings.local.json",
-      "/etc/claude-code/managed-settings.json",
-    ]);
-  });
+layer(nodeServices)("settingsFiles", (test) => {
+  test.effect("reads the user, project, local and managed settings in order of precedence", () =>
+    Effect.gen(function* ordered() {
+      const files = yield* settingsFiles({ configDir: "/c", projectDir: "/p" });
+      expect(files).toStrictEqual([
+        "/c/settings.json",
+        "/p/.claude/settings.json",
+        "/p/.claude/settings.local.json",
+        "/etc/claude-code/managed-settings.json",
+      ]);
+    }),
+  );
 });
 
 describe("blocksWithoutPrinciples", () => {

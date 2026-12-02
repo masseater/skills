@@ -1,30 +1,41 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, Option, Schema } from "effect";
 
+import { gitOutput } from "./lib/git.ts";
 import { decide } from "./lib/style-check.ts";
 
-const git = (cwd: string, args: readonly string[]): string => {
-  try {
-    return execFileSync("git", args, {
-      cwd,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return "";
-  }
-};
+const here = Effect.sync(() => process.cwd());
+const inactive = Effect.succeed(false);
 
-const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-const record =
-  typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
-const cwd = typeof record.cwd === "string" ? record.cwd : process.cwd();
-
-const remote = git(cwd, ["remote", "get-url", "origin"]);
-const unmerged = git(cwd, ["rev-list", "--count", "origin/HEAD..HEAD"]);
-const output = decide({
-  stopHookActive: record.stop_hook_active === true,
-  masseaterRepository: /[/:]masseater\//.test(remote),
-  hasChanges: git(cwd, ["status", "--porcelain"]) !== "" || (unmerged !== "" && unmerged !== "0"),
+const StopHookInput = Schema.Struct({
+  cwd: Schema.String.pipe(Schema.withDecodingDefaultKey(here)),
+  stop_hook_active: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(inactive)),
 });
-if (output !== undefined) {process.stdout.write(JSON.stringify(output));}
+
+const StopOutput = Schema.Struct({ decision: Schema.Literal("block"), reason: Schema.String });
+
+const MASSEATER_REMOTE = /[/:]masseater\//u;
+const NOTHING = "0";
+
+const hasChangesIn = Effect.fn("hasChangesIn")(function* hasChangesIn(cwd: string) {
+  const status = yield* gitOutput(cwd, ["status", "--porcelain"]);
+  const unmerged = yield* gitOutput(cwd, ["rev-list", "--count", "origin/HEAD..HEAD"]);
+  return Option.isSome(status) || Option.exists(unmerged, (count) => count !== NOTHING);
+});
+
+runHook("mstyle")(
+  Effect.gen(function* stopStyleCheck() {
+    const input = yield* readHookInput(StopHookInput);
+    const remote = yield* gitOutput(input.cwd, ["remote", "get-url", "origin"]);
+    const hasChanges = yield* hasChangesIn(input.cwd);
+    const output = decide({
+      stopHookActive: input.stop_hook_active,
+      masseaterRepository: Option.exists(remote, (url) => MASSEATER_REMOTE.test(url)),
+      hasChanges,
+    });
+    yield* Option.match(output, {
+      onNone: () => Effect.void,
+      onSome: writeHookOutput(StopOutput),
+    });
+  }),
+);

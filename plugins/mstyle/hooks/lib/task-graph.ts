@@ -1,192 +1,291 @@
+import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
+
 export const GRAPH_PATH = "/mnt/project-files/status-view/graph.json";
 export const DEFAULT_GOAL = "g-ops";
 export const CHECKLIST_TOOL = "mcp__hearthbot__update_progress_checklist";
 export const RESOLVE_TOOL = "mcp__hearthbot__set_thread_resolved";
-export const REPORT_TOOL = "mcp__hearthbot__post_message";
 
-const THREAD_ID = /cmsg_[A-Za-z0-9]+/;
-const WAKE_THREAD = /thread ts=\\?"(cmsg_[A-Za-z0-9]+)/;
-const REPORT_LINE_LIMIT = 160;
+const ID_TAIL = 6;
+const MARK_LENGTH = 1;
+const IN_PROGRESS = "✱";
+const NOT_STARTED = "○";
+const REOPENED = new Set(["done", "todo", "stall"]);
+const ONE = 1;
 
-export interface GraphThread {
-  readonly id: string;
+const Rest = [Schema.Record(Schema.String, Schema.Unknown)] as const;
+
+const GraphThreadSchema = Schema.StructWithRest(
+  Schema.Struct({
+    id: Schema.String,
+    title: Schema.String,
+    resolvedAt: Schema.optionalKey(Schema.String),
+  }),
+  Rest,
+);
+
+const GraphTaskSchema = Schema.StructWithRest(
+  Schema.Struct({
+    id: Schema.String,
+    goal: Schema.String,
+    title: Schema.String,
+    status: Schema.String,
+    deps: Schema.Array(Schema.String),
+    updatedAt: Schema.String,
+    now: Schema.optionalKey(Schema.String),
+    ask: Schema.optionalKey(Schema.String),
+    since: Schema.optionalKey(Schema.String),
+    result: Schema.optionalKey(Schema.String),
+    threads: Schema.Array(GraphThreadSchema),
+    prs: Schema.Array(Schema.Unknown),
+  }),
+  Rest,
+);
+
+const GoalSchema = Schema.Struct({ id: Schema.String, title: Schema.String });
+
+export const GraphSchema = Schema.StructWithRest(
+  Schema.Struct({
+    generatedAt: Schema.String,
+    goals: Schema.Array(GoalSchema),
+    tasks: Schema.Array(GraphTaskSchema),
+  }),
+  Rest,
+);
+
+export type GraphThread = typeof GraphThreadSchema.Type;
+export type GraphTask = typeof GraphTaskSchema.Type;
+export type Graph = typeof GraphSchema.Type;
+
+export interface Checklist {
   readonly title: string;
-  readonly resolvedAt?: string;
+  readonly now: Option.Option<string>;
 }
 
-export interface GraphTask {
-  readonly id: string;
-  readonly goal: string;
-  readonly title: string;
+interface Step {
+  readonly mark: string;
+  readonly text: string;
+}
+
+const stepOf = (line: string): Step => ({
+  mark: Str.takeLeft(line, MARK_LENGTH),
+  text: Str.trim(Str.slice(MARK_LENGTH)(line)),
+});
+
+const stepMarked = (steps: readonly Step[], mark: string): Option.Option<string> =>
+  pipe(
+    steps,
+    Arr.findFirst((step) => step.mark === mark),
+    Option.map((step) => step.text),
+  );
+
+export const parseChecklist = (text: string): Option.Option<Checklist> => {
+  const lines = pipe(Str.split("\n")(text), Arr.map(Str.trim), Arr.filter(Str.isNonEmpty));
+  return Option.map(Arr.head(lines), (title) => {
+    const steps = pipe(Arr.drop(lines, ONE), Arr.map(stepOf));
+    const now = Option.orElse(stepMarked(steps, IN_PROGRESS), () => stepMarked(steps, NOT_STARTED));
+    return { title, now };
+  });
+};
+
+const holds =
+  (threadId: string) =>
+  (task: GraphTask): boolean =>
+    pipe(
+      task.threads,
+      Arr.some((thread) => thread.id === threadId),
+    );
+
+const taskOf = (graph: Graph, threadId: string): Option.Option<GraphTask> =>
+  pipe(graph.tasks, Arr.findFirst(holds(threadId)));
+
+const newTaskId = (graph: Graph, threadId: string): string => {
+  const base = `t-${Str.toLowerCase(Str.takeRight(threadId, ID_TAIL))}`;
+  const taken = pipe(
+    graph.tasks,
+    Arr.some((task) => task.id === base),
+  );
+  if (taken) {
+    return `${base}-${graph.tasks.length}`;
+  }
+  return base;
+};
+
+const defaultGoal = (graph: Graph): string => {
+  const known = pipe(
+    graph.goals,
+    Arr.some((goal) => goal.id === DEFAULT_GOAL),
+  );
+  if (known) {
+    return DEFAULT_GOAL;
+  }
+  return pipe(
+    Arr.head(graph.goals),
+    Option.map((goal) => goal.id),
+    Option.getOrElse(() => DEFAULT_GOAL),
+  );
+};
+
+const withTask = (graph: Graph, taskId: string, change: (task: GraphTask) => GraphTask): Graph => ({
+  ...graph,
+  tasks: pipe(
+    graph.tasks,
+    Arr.map((task) => {
+      if (task.id === taskId) {
+        return change(task);
+      }
+      return task;
+    }),
+  ),
+});
+
+const nowField = (now: Option.Option<string>): { readonly now?: string } =>
+  Option.match(now, { onNone: () => ({}), onSome: (value) => ({ now: value }) });
+
+export interface ChecklistUpdate {
+  readonly threadId: string;
+  readonly checklist: Checklist;
+  readonly at: string;
+}
+
+const created = (graph: Graph, update: ChecklistUpdate): GraphTask => ({
+  id: newTaskId(graph, update.threadId),
+  goal: defaultGoal(graph),
+  title: update.checklist.title,
+  status: "run",
+  deps: [],
+  updatedAt: update.at,
+  ...nowField(update.checklist.now),
+  threads: [{ id: update.threadId, title: update.checklist.title }],
+  prs: [],
+});
+
+const reopenedThreads = (task: GraphTask, threadId: string): readonly GraphThread[] =>
+  pipe(
+    task.threads,
+    Arr.map((thread) => {
+      if (thread.id === threadId) {
+        const { resolvedAt: _resolvedAt, ...open } = thread;
+        return open;
+      }
+      return thread;
+    }),
+  );
+
+interface Refresh {
+  readonly base: GraphTask;
   readonly status: string;
-  readonly deps: readonly string[];
-  readonly updatedAt: string;
-  readonly now?: string;
-  readonly ask?: string;
-  readonly since?: string;
-  readonly result?: string;
-  readonly threads: readonly GraphThread[];
-  readonly prs: readonly unknown[];
+  readonly reopened: boolean;
 }
 
-export interface Graph {
-  readonly generatedAt: string;
-  readonly goals: readonly { readonly id: string; readonly title: string }[];
-  readonly tasks: readonly GraphTask[];
-}
+const reopenedBase = (current: GraphTask): GraphTask => {
+  const { result: _result, ask: _ask, since: _since, ...base } = current;
+  return base;
+};
 
-export interface Checklist { readonly title: string; readonly now: string | undefined }
+const withoutNow = (current: GraphTask): GraphTask => {
+  const { now: _now, ...rest } = current;
+  return rest;
+};
 
-export function parseChecklist(text: string): Checklist | undefined {
-  const lines = text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line !== "");
-  const title = lines[0];
-  if (title === undefined) {return undefined;}
-  const steps = lines
-    .slice(1)
-    .map((line) => ({ mark: line.slice(0, 1), text: line.slice(1).trim() }));
-  const current =
-    steps.find((step) => step.mark === "✱") ?? steps.find((step) => step.mark === "○");
-  return { title, now: current?.text };
-}
-
-export function threadIdFromResponse(response: unknown): string | undefined {
-  return THREAD_ID.exec(JSON.stringify(response) ?? "")?.[0];
-}
-
-export function threadIdFromTranscript(head: string): string | undefined {
-  return WAKE_THREAD.exec(head)?.[1];
-}
-
-export function lastReportLine(transcript: string): string | undefined {
-  for (const raw of transcript.split("\n").reverse()) {
-    if (!raw.includes(REPORT_TOOL)) {continue;}
-    const text = reportText(raw);
-    const line = text?.split("\n").find((candidate) => candidate.trim() !== "");
-    if (line !== undefined) {return line.trim().slice(0, REPORT_LINE_LIMIT);}
-  }
-  return undefined;
-}
-
-function reportText(raw: string): string | undefined {
-  try {
-    const entry: unknown = JSON.parse(raw);
-    const content = (entry as { message?: { content?: unknown } }).message?.content;
-    if (!Array.isArray(content)) {return undefined;}
-    for (const part of content.reverse() as readonly {
-      type?: string;
-      name?: string;
-      input?: { text?: unknown };
-    }[]) {
-      if (
-        part.type === "tool_use" &&
-        part.name === REPORT_TOOL &&
-        typeof part.input?.text === "string"
-      )
-        {return part.input.text;}
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
-}
-
-function newTaskId(graph: Graph, threadId: string): string {
-  const base = `t-${threadId.slice(-6).toLowerCase()}`;
-  return graph.tasks.some((task) => task.id === base) ? `${base}-${graph.tasks.length}` : base;
-}
-
-function defaultGoal(graph: Graph): string {
-  return graph.goals.some((goal) => goal.id === DEFAULT_GOAL)
-    ? DEFAULT_GOAL
-    : (graph.goals[0]?.id ?? DEFAULT_GOAL);
-}
-
-function withTask(graph: Graph, taskId: string, change: (task: GraphTask) => GraphTask): Graph {
-  return { ...graph, tasks: graph.tasks.map((task) => (task.id === taskId ? change(task) : task)) };
-}
-
-function drop<T extends object, K extends keyof T>(value: T, ...keys: readonly K[]): Omit<T, K> {
-  const copy = { ...value };
-  for (const key of keys) {delete copy[key];}
-  return copy;
-}
-
-export function applyChecklist(
-  graph: Graph,
-  input: { threadId: string; checklist: Checklist; at: string },
-): Graph {
-  const { threadId, checklist, at } = input;
-  const stamped = { ...graph, generatedAt: at };
-  const task = graph.tasks.find((candidate) =>
-    candidate.threads.some((thread) => thread.id === threadId),
-  );
-  if (task === undefined) {
-    const created: GraphTask = {
-      id: newTaskId(graph, threadId),
-      goal: defaultGoal(graph),
-      title: checklist.title,
+const refreshOf = (current: GraphTask): Refresh => {
+  if (REOPENED.has(current.status)) {
+    return {
+      base: reopenedBase(current),
       status: "run",
-      deps: [],
-      updatedAt: at,
-      ...(checklist.now === undefined ? {} : { now: checklist.now }),
-      threads: [{ id: threadId, title: checklist.title }],
-      prs: [],
+      reopened: true,
     };
-    return { ...stamped, tasks: [...graph.tasks, created] };
   }
-  if (task.status === "sched") {return stamped;}
-  return withTask(stamped, task.id, (current) => {
-    const threads = current.threads.map((thread) =>
-      thread.id === threadId ? drop(thread, "resolvedAt") : thread,
-    );
-    const reopened = ["done", "todo", "stall"].includes(current.status);
-    const status = reopened ? "run" : current.status;
-    const single = threads.length === 1 && status === "run" && checklist.now !== undefined;
-    const now = single ? checklist.now : current.now;
-    const changed = reopened || (single && now !== current.now);
-    const base = reopened ? drop(current, "result", "ask", "since") : current;
-    return {
-      ...base,
-      threads,
-      status,
-      ...(now === undefined ? {} : { now }),
-      updatedAt: changed ? at : current.updatedAt,
-    };
+  return { base: current, status: current.status, reopened: false };
+};
+
+const stamped = (changed: boolean, at: string, previous: string): string => {
+  if (changed) {
+    return at;
+  }
+  return previous;
+};
+
+const refreshed = (current: GraphTask, update: ChecklistUpdate): GraphTask => {
+  const threads = reopenedThreads(current, update.threadId);
+  const { base, status, reopened } = refreshOf(current);
+  const single = pipe(
+    update.checklist.now,
+    Option.filter(() => threads.length === ONE && status === "run"),
+  );
+  const now = Option.orElse(single, () => Option.fromUndefinedOr(current.now));
+  const changed = reopened || Option.exists(single, (value) => value !== current.now);
+  return {
+    ...withoutNow(base),
+    threads,
+    status,
+    ...nowField(now),
+    updatedAt: stamped(changed, update.at, current.updatedAt),
+  };
+};
+
+export const applyChecklist = (graph: Graph, update: ChecklistUpdate): Graph => {
+  const dated = { ...graph, generatedAt: update.at };
+  return Option.match(taskOf(graph, update.threadId), {
+    onNone: () => ({ ...dated, tasks: [...graph.tasks, created(graph, update)] }),
+    onSome: (task) => {
+      if (task.status === "sched") {
+        return dated;
+      }
+      return withTask(dated, task.id, (current) => refreshed(current, update));
+    },
   });
+};
+
+export const isResolved = (graph: Graph, threadId: string): boolean =>
+  pipe(
+    taskOf(graph, threadId),
+    Option.flatMap((task) =>
+      pipe(
+        task.threads,
+        Arr.findFirst((thread) => thread.id === threadId),
+      ),
+    ),
+    Option.exists((thread) => Predicate.isString(thread.resolvedAt)),
+  );
+
+export interface ResolveUpdate {
+  readonly threadId: string;
+  readonly result: string;
+  readonly at: string;
 }
 
-export function isResolved(graph: Graph, threadId: string): boolean {
-  const task = graph.tasks.find((candidate) =>
-    candidate.threads.some((thread) => thread.id === threadId),
+const closed = (current: GraphTask, update: ResolveUpdate): GraphTask => {
+  const threads = pipe(
+    current.threads,
+    Arr.map((thread) => {
+      if (thread.id === update.threadId) {
+        return { ...thread, resolvedAt: update.at };
+      }
+      return thread;
+    }),
   );
-  return task?.threads.find((thread) => thread.id === threadId)?.resolvedAt !== undefined;
-}
+  const finished = pipe(
+    threads,
+    Arr.every((thread) => Predicate.isString(thread.resolvedAt)),
+  );
+  if (!finished || current.status === "done") {
+    return { ...current, threads };
+  }
+  const { now: _now, ask: _ask, since: _since, ...rest } = current;
+  return {
+    ...rest,
+    threads,
+    status: "done",
+    result: update.result,
+    updatedAt: update.at,
+  };
+};
 
-export function applyResolved(
-  graph: Graph,
-  input: { threadId: string; result: string; at: string },
-): Graph | undefined {
-  const { threadId, result, at } = input;
-  const task = graph.tasks.find((candidate) =>
-    candidate.threads.some((thread) => thread.id === threadId),
+export const applyResolved = (graph: Graph, update: ResolveUpdate): Option.Option<Graph> =>
+  pipe(
+    taskOf(graph, update.threadId),
+    Option.filter((task) => task.status !== "sched" && !isResolved(graph, update.threadId)),
+    Option.map((task) =>
+      withTask({ ...graph, generatedAt: update.at }, task.id, (current) => closed(current, update)),
+    ),
   );
-  if (task === undefined || task.status === "sched" || isResolved(graph, threadId))
-    {return undefined;}
-  return withTask({ ...graph, generatedAt: at }, task.id, (current) => {
-    const threads = current.threads.map((thread) =>
-      thread.id === threadId ? { ...thread, resolvedAt: at } : thread,
-    );
-    const finished = threads.every((thread) => thread.resolvedAt !== undefined);
-    if (!finished || current.status === "done") {return { ...current, threads };}
-    return {
-      ...drop(current, "now", "ask", "since"),
-      threads,
-      status: "done",
-      result,
-      updatedAt: at,
-    };
-  });
-}

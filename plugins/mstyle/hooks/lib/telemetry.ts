@@ -1,200 +1,273 @@
-import { existsSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import {
+  Array as Arr,
+  Config,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+
+import { emptyString } from "./hook-input.ts";
+import { ToolCallInput } from "./tool-call.ts";
 
 export type Target =
-  | { repo: string; path: string }
-  | { plugin: string; path: string }
-  | { path: string };
+  | { readonly repo: string; readonly path: string }
+  | { readonly plugin: string; readonly path: string }
+  | { readonly path: string };
 
 export type SpoolEvent =
-  | { at: string; kind: "tool"; tool: string; paths: readonly string[]; cwd: string }
-  | { at: string; kind: "skill"; name: string }
-  | { at: string; kind: "injected"; name: string; sha: string; source: string };
+  | {
+      readonly at: string;
+      readonly kind: "tool";
+      readonly tool: string;
+      readonly paths: readonly string[];
+      readonly cwd: string;
+    }
+  | { readonly at: string; readonly kind: "skill"; readonly name: string }
+  | {
+      readonly at: string;
+      readonly kind: "injected";
+      readonly name: string;
+      readonly sha: string;
+      readonly source: string;
+    };
 
 export type TelemetryEvent =
-  | { at: string; kind: "tool"; tool: string; targets: readonly Target[] }
-  | { at: string; kind: "skill"; name: string }
-  | { at: string; kind: "injected"; name: string; sha: string; source: string }
-  | { kind: "skills_offered"; names: readonly string[] }
-  | { kind: "instructions"; targets: readonly Target[] }
-  | { kind: "hook"; hookEvent: string; type: string; command: string }
-  | { kind: "suggested"; source: string; names: readonly string[] };
+  | {
+      readonly at: string;
+      readonly kind: "tool";
+      readonly tool: string;
+      readonly targets: readonly Target[];
+    }
+  | Exclude<SpoolEvent, { readonly kind: "tool" }>
+  | { readonly kind: "skills_offered"; readonly names: readonly string[] }
+  | { readonly kind: "instructions"; readonly targets: readonly Target[] }
+  | {
+      readonly kind: "hook";
+      readonly hookEvent: string;
+      readonly type: string;
+      readonly command: string;
+    }
+  | { readonly kind: "suggested"; readonly source: string; readonly names: readonly string[] };
 
-export interface Destination { url: string; key: string | undefined }
+export interface Destination {
+  readonly url: string;
+  readonly key: Option.Option<string>;
+}
 
-export interface Cursor { offset: number; sequence: number }
+export interface Cursor {
+  readonly offset: number;
+  readonly sequence: number;
+}
+
+export interface RepoRoot {
+  readonly root: string;
+  readonly repo: string;
+}
 
 const NEWLINE = 0x0A;
+const NOTHING = 0;
+const NEXT = 1;
 const MAX_COMMAND_PATHS = 20;
+const MAX_SESSION_LENGTH = 100;
 const PLUGIN_CACHE =
   /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
-const SUGGESTION = /^(?<source>[a-z0-9-]+)（[^）]*）: (?<names>.+)$/u;
 const SHELL_WORD = /[^\s'"`;|&<>()$]+/gu;
+const PATH_LIKE = /[/.]/u;
+const TRAILING_SLASHES = /\/+$/u;
+const GIT_SUFFIX = /\.git$/u;
+const OWNER_AND_NAME = /^.*[/:](?<name>[^/:]+\/[^/]+)$/u;
+const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
-const filled = (value: string | undefined): string | undefined => {
-  const trimmed = value?.trim();
-  return trimmed === undefined || trimmed === "" ? undefined : trimmed;
-};
+export const textOf = (value: unknown): string =>
+  pipe(
+    Option.liftPredicate(value, Predicate.isString),
+    Option.getOrElse(() => ""),
+  );
 
-export function destinationOf(
-  env: Readonly<Record<string, string | undefined>>,
-): Destination | undefined {
-  const url = filled(env.CLAUDE_PLUGIN_OPTION_TELEMETRY_URL) ?? filled(env.AGENT_TELEMETRY_URL);
-  const key =
-    filled(env.CLAUDE_PLUGIN_OPTION_TELEMETRY_API_KEY) ?? filled(env.AGENT_TELEMETRY_API_KEY);
-  return url === undefined ? undefined : { url: url.replace(/\/+$/u, ""), key };
-}
+const filled = (name: string): Config.Config<Option.Option<string>> =>
+  Config.option(Config.String(name)).pipe(
+    Config.map((value) => pipe(value, Option.map(Str.trim), Option.filter(Str.isNonEmpty))),
+  );
 
-export function completeLines(bytes: Uint8Array): { text: string; consumed: number } {
-  const end = bytes.lastIndexOf(NEWLINE);
-  if (end === -1) {return { text: "", consumed: 0 };}
-  return { text: new TextDecoder().decode(bytes.subarray(0, end + 1)), consumed: end + 1 };
-}
+/** @internal */
+export const destination = Effect.fn("destination")(function* destination() {
+  const pluginUrl = yield* filled("CLAUDE_PLUGIN_OPTION_TELEMETRY_URL");
+  const agentUrl = yield* filled("AGENT_TELEMETRY_URL");
+  const pluginKey = yield* filled("CLAUDE_PLUGIN_OPTION_TELEMETRY_API_KEY");
+  const agentKey = yield* filled("AGENT_TELEMETRY_API_KEY");
+  return pipe(
+    Option.orElse(pluginUrl, () => agentUrl),
+    Option.map((url): Destination => ({
+      url: Str.replace(TRAILING_SLASHES, "")(url),
+      key: Option.orElse(pluginKey, () => agentKey),
+    })),
+  );
+});
 
-const recordOf = (value: unknown): Record<string, unknown> =>
-  typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+export const completeLines = (bytes: Uint8Array): { text: string; consumed: number } =>
+  pipe(
+    Option.liftPredicate(bytes.lastIndexOf(NEWLINE), (end) => end >= NOTHING),
+    Option.match({
+      onNone: () => ({ text: "", consumed: NOTHING }),
+      onSome: (end) => ({
+        text: new TextDecoder().decode(bytes.subarray(NOTHING, end + NEXT)),
+        consumed: end + NEXT,
+      }),
+    }),
+  );
 
-const text = (value: unknown): string => (typeof value === "string" ? value : "");
+const isFile = Effect.fn("isFile")(function* isFile(file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.stat(file).pipe(
+    Effect.map((info) => info.type === "File"),
+    Effect.orElseSucceed(() => false),
+  );
+});
 
-const parsed = (line: string): Record<string, unknown> => {
-  try {
-    return recordOf(JSON.parse(line));
-  } catch {
-    return {};
-  }
-};
+const looksLikePath = (word: string): boolean => !Str.startsWith("-")(word) && PATH_LIKE.test(word);
 
-const isFile = (path: string): boolean => {
-  try {
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
-};
+/** @internal */
+export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
+  command: string,
+  cwd: string,
+) {
+  const path = yield* Path.Path;
+  const candidates = pipe(
+    Str.match(SHELL_WORD)(command),
+    Option.map((words) => Arr.fromIterable(words)),
+    Option.getOrElse((): readonly string[] => []),
+    Arr.filter(looksLikePath),
+    Arr.map((word) => path.resolve(cwd, word)),
+  );
+  const files = yield* Effect.filter(candidates, isFile, { concurrency: 1 });
+  return pipe(Arr.dedupe(files), Arr.take(MAX_COMMAND_PATHS));
+});
 
-export function commandPaths(command: string, cwd: string): string[] {
-  const words = command.match(SHELL_WORD) ?? [];
-  const found = new Set<string>();
-  for (const word of words) {
-    if (word.startsWith("-") || !/[/.]/u.test(word)) {continue;}
-    const absolute = isAbsolute(word) ? word : resolve(cwd, word);
-    if (isFile(absolute)) {found.add(absolute);}
-    if (found.size >= MAX_COMMAND_PATHS) {break;}
-  }
-  return [...found];
-}
+export const ToolEventInputSchema = Schema.Struct({
+  ...ToolCallInput.fields,
+  cwd: emptyString,
+});
 
-export function toolEvent(
-  input: Readonly<Record<string, unknown>>,
+type ToolEventInput = typeof ToolEventInputSchema.Type;
+
+const skillEvent = (
+  args: Readonly<Record<string, unknown>>,
   at: string,
-): SpoolEvent | undefined {
-  const tool = text(input.tool_name);
-  const args = recordOf(input.tool_input);
-  const cwd = text(input.cwd);
-  if (tool === "Skill") {
-    const name = text(args.skill) || text(args.name);
-    return name === "" ? undefined : { at, kind: "skill", name };
+): Option.Option<SpoolEvent> =>
+  pipe(
+    Option.liftPredicate(textOf(args["skill"]), Str.isNonEmpty),
+    Option.orElse(() => Option.liftPredicate(textOf(args["name"]), Str.isNonEmpty)),
+    Option.map((name): SpoolEvent => ({ at, kind: "skill", name })),
+  );
+
+const pathsOf = Effect.fn("pathsOf")(function* pathsOf(input: ToolEventInput) {
+  const path = yield* Path.Path;
+  const args = input.tool_input;
+  if (input.tool_name === "Bash") {
+    return yield* commandPaths(textOf(args["command"]), input.cwd);
   }
-  const direct = [args.file_path, args.notebook_path, args.path]
-    .map(text)
-    .filter((path) => path !== "");
-  const paths =
-    tool === "Bash"
-      ? commandPaths(text(args.command), cwd)
-      : direct.map((path) => resolve(cwd, path));
-  return { at, kind: "tool", tool, paths, cwd };
-}
+  return pipe(
+    [args["file_path"], args["notebook_path"], args["path"]],
+    Arr.map((value) => textOf(value)),
+    Arr.filter(Str.isNonEmpty),
+    Arr.map((file) => path.resolve(input.cwd, file)),
+  );
+});
 
-export function rootOf(
-  path: string,
-  exists: (path: string) => boolean = existsSync,
-): string | undefined {
-  let dir = isFile(path) ? dirname(path) : path;
-  while (true) {
-    if (exists(join(dir, ".git"))) {return dir;}
-    const parent = dirname(dir);
-    if (parent === dir) {return undefined;}
-    dir = parent;
+/** @internal */
+export const toolEvent = Effect.fn("toolEvent")(function* toolEvent(
+  input: ToolEventInput,
+  at: string,
+) {
+  if (input.tool_name === "Skill") {
+    return skillEvent(input.tool_input, at);
   }
-}
+  const paths = yield* pathsOf(input);
+  return Option.some<SpoolEvent>({
+    at,
+    kind: "tool",
+    tool: input.tool_name,
+    paths,
+    cwd: input.cwd,
+  });
+});
 
-export function targetOf(
-  path: string,
-  repoOf: (path: string) => { root: string; repo: string } | undefined,
-  home: string,
-): Target {
-  const cached = PLUGIN_CACHE.exec(path)?.groups;
-  if (cached !== undefined) {
-    return { plugin: `${cached.plugin}@${cached.marketplace}`, path: cached.rest ?? "" };
+const rootFrom = (
+  dir: string,
+): Effect.Effect<Option.Option<string>, never, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* rootFromDir() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const found = yield* fs.exists(path.join(dir, ".git")).pipe(Effect.orElseSucceed(() => false));
+    if (found) {
+      return Option.some(dir);
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      return Option.none<string>();
+    }
+    return yield* rootFrom(parent);
+  });
+
+/** @internal */
+export const rootOf = Effect.fn("rootOf")(function* rootOf(file: string) {
+  const path = yield* Path.Path;
+  const plain = yield* isFile(file);
+  if (plain) {
+    return yield* rootFrom(path.dirname(file));
   }
-  const found = repoOf(path);
-  if (found !== undefined) {return { repo: found.repo, path: relative(found.root, path) };}
-  return {
-    path: home !== "" && path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path,
-  };
-}
+  return yield* rootFrom(file);
+});
 
-export function repositoryName(remote: string): string {
-  return remote.replace(/\.git$/u, "").replace(/^.*[/:]([^/:]+\/[^/]+)$/u, "$1");
-}
-
-const suggestionOf = (content: string): TelemetryEvent | undefined => {
-  const groups = SUGGESTION.exec(content.split("\n")[0] ?? "")?.groups;
-  if (groups === undefined) {return undefined;}
-  const names = (groups.names ?? "")
-    .split(/[,、]\s*/u)
-    .map((name) => name.trim())
-    .filter((name) => name !== "");
-  return { kind: "suggested", source: groups.source ?? "", names };
+const underHome = (file: string, home: string): string => {
+  if (Str.isNonEmpty(home) && Str.startsWith(`${home}/`)(file)) {
+    return `~${Str.slice(home.length)(file)}`;
+  }
+  return file;
 };
 
-const contentLines = (value: unknown): string[] => {
-  const raw = text(value);
-  try {
-    const list: unknown = JSON.parse(raw);
-    if (Array.isArray(list)) {return list.map(text);}
-  } catch {}
-  return [raw];
+const cachedPlugin = (file: string): Option.Option<Target> =>
+  pipe(
+    Option.fromNullishOr(PLUGIN_CACHE.exec(file)),
+    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+    Option.map((groups): Target => ({
+      plugin: `${textOf(groups["plugin"])}@${textOf(groups["marketplace"])}`,
+      path: textOf(groups["rest"]),
+    })),
+  );
+
+export const targetOf = (file: string, found: Option.Option<RepoRoot>, home: string): Target =>
+  pipe(
+    cachedPlugin(file),
+    Option.orElse(() =>
+      pipe(
+        found,
+        Option.map((repo): Target => ({
+          repo: repo.repo,
+          path: Str.slice(repo.root.length + NEXT)(file),
+        })),
+      ),
+    ),
+    Option.getOrElse((): Target => ({ path: underHome(file, home) })),
+  );
+
+export const repositoryName = (remote: string): string =>
+  pipe(remote, Str.replace(GIT_SUFFIX, ""), Str.replace(OWNER_AND_NAME, "$<name>"));
+
+export const batchUrl = (to: Destination, session: string, sequence: number): string => {
+  const safe = pipe(session, Str.replaceAll(UNSAFE, "_"), Str.takeLeft(MAX_SESSION_LENGTH));
+  return `${to.url}/v1/batches/${safe}/${sequence}`;
 };
 
-export function transcriptEvents(
-  lines: string,
-  target: (path: string) => Target,
-): TelemetryEvent[] {
-  return lines
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map(parsed)
-    .filter((entry) => entry.type === "attachment")
-    .flatMap((entry): TelemetryEvent[] => {
-      const attachment = recordOf(entry.attachment);
-      const type = text(attachment.type);
-      if (type === "skill_listing") {
-        const names = Array.isArray(attachment.names)
-          ? attachment.names.map(text).filter((name) => name !== "")
-          : [];
-        return [{ kind: "skills_offered", names }];
-      }
-      if (type === "instructions") {
-        const files = Array.isArray(attachment.files) ? attachment.files : [];
-        const paths = files.map((file) => text(recordOf(file).path)).filter((path) => path !== "");
-        return [{ kind: "instructions", targets: paths.map(target) }];
-      }
-      if (!type.startsWith("hook_")) {return [];}
-      const hook: TelemetryEvent = {
-        kind: "hook",
-        hookEvent: text(attachment.hookEvent),
-        type,
-        command: text(attachment.command),
-      };
-      const suggestions = contentLines(attachment.content)
-        .map(suggestionOf)
-        .filter((event) => event !== undefined);
-      return [hook, ...suggestions];
-    });
-}
-
-export function batchUrl(destination: Destination, session: string, sequence: number): string {
-  const safe = session.replaceAll(/[^A-Za-z0-9_-]/gu, "_").slice(0, 100);
-  return `${destination.url}/v1/batches/${safe}/${sequence}`;
-}
+export const recordValue = (record: Readonly<Record<string, unknown>>, key: string): string =>
+  pipe(
+    Rec.get(record, key),
+    Option.map(textOf),
+    Option.getOrElse(() => ""),
+  );

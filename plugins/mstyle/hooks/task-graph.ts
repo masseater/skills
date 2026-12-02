@@ -1,133 +1,193 @@
+import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
 import {
-  appendFileSync,
-  closeSync,
-  existsSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  readSync,
-  renameSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
+  Array as Arr,
+  Config,
+  DateTime,
+  Duration,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
-import { applyChecklist, applyResolved, CHECKLIST_TOOL, GRAPH_PATH, isResolved, lastReportLine, parseChecklist, RESOLVE_TOOL, threadIdFromTranscript } from './lib/task-graph.ts';
-import type { Graph } from './lib/task-graph.ts';
+import { readGraph, updateGraph } from "./lib/graph-file.ts";
+import { emptyString, quietly } from "./lib/hook-input.ts";
+import {
+  CHECKLIST_TOOL,
+  GRAPH_PATH,
+  RESOLVE_TOOL,
+  applyChecklist,
+  applyResolved,
+  isResolved,
+  parseChecklist,
+} from "./lib/task-graph.ts";
+import type { Graph } from "./lib/task-graph.ts";
+import { lastReportLine, threadIdFromTranscript } from "./lib/thread-transcript.ts";
 
 const TRANSCRIPT_HEAD_BYTES = 262_144;
-const LOCK_WAIT_MS = 3000;
-const LOCK_STALE_MS = 10_000;
-const VERIFY_AFTER_MS = 10_000;
+const VERIFY_AFTER_SECONDS = 10;
+const FRACTION = /\.\d+Z$/u;
 
-const record = (value: unknown): Record<string, unknown> =>
-  typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+const noFields = Effect.succeed({});
+const FieldsSchema = Schema.Record(Schema.String, Schema.Unknown);
 
-const sleep = (ms: number): void => {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-};
+const TaskGraphInput = Schema.Struct({
+  transcript_path: emptyString,
+  hook_event_name: emptyString,
+  tool_name: emptyString,
+  tool_input: FieldsSchema.pipe(Schema.withDecodingDefaultKey(noFields)),
+});
 
-const readHead = (path: string): string => {
-  const fd = openSync(path, "r");
-  try {
-    const buffer = Buffer.alloc(TRANSCRIPT_HEAD_BYTES);
-    return buffer.toString("utf8", 0, readSync(fd, buffer, 0, TRANSCRIPT_HEAD_BYTES, 0));
-  } finally {
-    closeSync(fd);
-  }
-};
+type Input = typeof TaskGraphInput.Type;
 
-const withLock = (path: string, run: () => void): boolean => {
-  const lock = `${path}.lock`;
-  const deadline = Date.now() + LOCK_WAIT_MS;
-  for (;;) {
-    try {
-      mkdirSync(lock);
-      break;
-    } catch {
-      if (existsSync(lock) && Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS)
-        {rmSync(lock, { recursive: true, force: true });}
-      else if (Date.now() > deadline) {return false;}
-      else {sleep(50);}
-    }
-  }
-  try {
-    run();
-    return true;
-  } finally {
-    rmSync(lock, { recursive: true, force: true });
-  }
-};
-
-const input = record(JSON.parse(readFileSync(0, "utf8")));
-const path = process.env.TASK_GRAPH_PATH ?? GRAPH_PATH;
-const transcriptPath =
-  typeof input.transcript_path === "string" && existsSync(input.transcript_path)
-    ? input.transcript_path
-    : undefined;
-const toolInput = record(input.tool_input);
-const timestamp = (): string => new Date().toISOString().replace(/\.\d+Z$/, "Z");
-
-if (existsSync(path)) {
-  const threadId =
-    transcriptPath === undefined ? undefined : threadIdFromTranscript(readHead(transcriptPath));
-  const log = (outcome: string): void => {
-    try {
-      const directory = join(dirname(path), "hook-log");
-      mkdirSync(directory, { recursive: true });
-      appendFileSync(
-        join(directory, `${threadId ?? "unknown"}.log`),
-        `${timestamp()} ${String(input.hook_event_name)} ${String(input.tool_name)} ${outcome}\n`,
-      );
-    } catch {
-      return;
-    }
-  };
-  const update = (change: (graph: Graph, id: string) => Graph | undefined): boolean => {
-    if (threadId === undefined) {return false;}
-    return withLock(path, () => {
-      const next = change(JSON.parse(readFileSync(path, "utf8")) as Graph, threadId);
-      if (next === undefined) {return;}
-      writeFileSync(`${path}.tmp`, JSON.stringify(next));
-      renameSync(`${path}.tmp`, path);
-    });
-  };
-
-  if (input.tool_name === CHECKLIST_TOOL && typeof toolInput.text === "string") {
-    const checklist = parseChecklist(toolInput.text);
-    if (checklist !== undefined)
-      {log(
-        update((graph, id) => applyChecklist(graph, { threadId: id, checklist, at: timestamp() }))
-          ? "checklist written"
-          : "checklist skipped",
-      );}
-  } else if (
-    input.tool_name === RESOLVE_TOOL &&
-    toolInput.resolved === true &&
-    threadId !== undefined
-  ) {
-    const report =
-      transcriptPath === undefined
-        ? undefined
-        : lastReportLine(readFileSync(transcriptPath, "utf8"));
-    const resolve = (graph: Graph, id: string): Graph | undefined => {
-      const title =
-        graph.tasks.find((task) => task.threads.some((thread) => thread.id === id))?.title ?? "";
-      return applyResolved(graph, {
-        threadId: id,
-        result: report ?? `${title}を終えた。`,
-        at: timestamp(),
-      });
-    };
-    log(update(resolve) ? "resolve written" : "resolve skipped");
-    sleep(VERIFY_AFTER_MS);
-    const lost = !isResolved(JSON.parse(readFileSync(path, "utf8")) as Graph, threadId);
-    if (lost)
-      {log(
-        update(resolve)
-          ? "resolve written again after it was overwritten"
-          : "resolve skipped again",
-      );}
-  }
+interface Context {
+  readonly input: Input;
+  readonly path: string;
+  readonly threadId: string;
 }
+
+const timestamp = DateTime.now.pipe(
+  Effect.map((now) => now.pipe(DateTime.formatIso, Str.replace(FRACTION, "Z"))),
+);
+
+const readHead = Effect.fn("readHead")(
+  function* readHead(file: string) {
+    const fs = yield* FileSystem.FileSystem;
+    const handle = yield* fs.open(file, { flag: "r" });
+    const bytes = yield* handle.readAlloc(TRANSCRIPT_HEAD_BYTES);
+    return new TextDecoder().decode(Option.getOrElse(bytes, () => new Uint8Array()));
+  },
+  Effect.scoped,
+  Effect.orElseSucceed(() => ""),
+);
+
+const logged = Effect.fn("logged")(function* logged(context: Context, outcome: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = path.join(path.dirname(context.path), "hook-log");
+  const at = yield* timestamp;
+  const { hook_event_name: event, tool_name: tool } = context.input;
+  yield* fs.makeDirectory(directory, { recursive: true });
+  yield* fs.writeFileString(
+    path.join(directory, `${context.threadId}.log`),
+    `${at} ${event} ${tool} ${outcome}\n`,
+    { flag: "a" },
+  );
+}, Effect.ignore());
+
+const outcomeOf = (written: boolean, done: string, skipped: string): string => {
+  if (written) {
+    return done;
+  }
+  return skipped;
+};
+
+const checklistRecorded = Effect.fn("checklistRecorded")(function* checklistRecorded(
+  context: Context,
+  text: string,
+) {
+  const checklist = parseChecklist(text);
+  if (Option.isNone(checklist)) {
+    return;
+  }
+  const at = yield* timestamp;
+  const written = yield* updateGraph(context.path, (graph) =>
+    Option.some(
+      applyChecklist(graph, { threadId: context.threadId, checklist: checklist.value, at }),
+    ),
+  );
+  yield* logged(context, outcomeOf(written, "checklist written", "checklist skipped"));
+});
+
+const titleOf = (graph: Graph, threadId: string): string =>
+  pipe(
+    graph.tasks,
+    Arr.findFirst((task) =>
+      pipe(
+        task.threads,
+        Arr.some((thread) => thread.id === threadId),
+      ),
+    ),
+    Option.map((task) => task.title),
+    Option.getOrElse(() => ""),
+  );
+
+const resolveWith =
+  (report: Option.Option<string>, threadId: string, at: string) =>
+  (graph: Graph): Option.Option<Graph> =>
+    applyResolved(graph, {
+      threadId,
+      result: Option.getOrElse(report, () => `${titleOf(graph, threadId)}を終えた。`),
+      at,
+    });
+
+const verified = Effect.fn("verified")(function* verified(
+  context: Context,
+  resolve: (graph: Graph) => Option.Option<Graph>,
+) {
+  yield* Effect.sleep(Duration.seconds(VERIFY_AFTER_SECONDS));
+  const graph = yield* readGraph(context.path);
+  if (isResolved(graph, context.threadId)) {
+    return;
+  }
+  const again = yield* updateGraph(context.path, resolve);
+  const outcome = outcomeOf(
+    again,
+    "resolve written again after it was overwritten",
+    "resolve skipped again",
+  );
+  yield* logged(context, outcome);
+});
+
+const resolveRecorded = Effect.fn("resolveRecorded")(function* resolveRecorded(context: Context) {
+  const fs = yield* FileSystem.FileSystem;
+  const transcript = yield* fs
+    .readFileString(context.input.transcript_path)
+    .pipe(Effect.orElseSucceed(() => ""));
+  const at = yield* timestamp;
+  const resolve = resolveWith(lastReportLine(transcript), context.threadId, at);
+  const written = yield* updateGraph(context.path, resolve);
+  yield* logged(context, outcomeOf(written, "resolve written", "resolve skipped"));
+  yield* verified(context, resolve);
+});
+
+const recorded = Effect.fn("recorded")(function* recorded(context: Context) {
+  const { tool_name: tool, tool_input: fields } = context.input;
+  const text = pipe(Rec.get(fields, "text"), Option.filter(Predicate.isString));
+  if (tool === CHECKLIST_TOOL && Option.isSome(text)) {
+    yield* checklistRecorded(context, text.value);
+    return;
+  }
+  if (tool === RESOLVE_TOOL && Option.contains(Rec.get(fields, "resolved"), true)) {
+    yield* resolveRecorded(context);
+  }
+});
+
+const graphPath = Effect.gen(function* graphPathOf() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Config.String("TASK_GRAPH_PATH").pipe(Config.withDefault(GRAPH_PATH));
+  const present = yield* fs.exists(path);
+  return Option.liftPredicate(path, () => present);
+});
+
+const taskGraph = Effect.gen(function* taskGraphHook() {
+  const input = yield* readHookInput(TaskGraphInput);
+  const found = yield* graphPath;
+  if (Option.isNone(found)) {
+    return;
+  }
+  const path = found.value;
+  const head = yield* readHead(input.transcript_path);
+  const threadId = threadIdFromTranscript(head);
+  if (Option.isNone(threadId)) {
+    return;
+  }
+  yield* recorded({ input, path, threadId: threadId.value });
+});
+
+taskGraph.pipe(quietly, runHook("mstyle"));

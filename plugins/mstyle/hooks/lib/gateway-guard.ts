@@ -1,13 +1,13 @@
+import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
+
+import { denial } from "./tool-call.ts";
+import type { HookOutput, ToolCall } from "./tool-call.ts";
+
 export const AI_RUN = "/ai/run";
 
 export const GATEWAY_HEADER = "cf-aig-gateway-id";
 
 export const REASON = `Workers AI の REST \`${AI_RUN}\` を ${GATEWAY_HEADER} なしで呼ぶと AI Gateway を通らず、支出の上限が掛からない。headers に \`${GATEWAY_HEADER}: default\` と \`cf-aig-metadata\`（呼び出し元の名前）を付けてから実行すること。`;
-
-export interface ToolCall {
-  readonly toolName: string;
-  readonly toolInput: Readonly<Record<string, unknown>>;
-}
 
 const TEXT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   Bash: ["command"],
@@ -24,31 +24,30 @@ const CODE_CLIENT = /\b(?:fetch|axios(?:\.\w+)?|got|ky)\s*\(|HttpClientRequest\.
 const NOT_A_CALL_PATH = /\.(?:md|mdx|txt)$|\.(?:test|spec)\.[cm]?[jt]sx?$/u;
 
 const textOf = ({ toolName, toolInput }: ToolCall): string =>
-  (TEXT_FIELDS[toolName] ?? [])
-    .map((field) => toolInput[field])
-    .filter((value): value is string => typeof value === "string")
-    .join("\n");
+  pipe(
+    Rec.get(TEXT_FIELDS, toolName),
+    Option.getOrElse((): readonly string[] => []),
+    Arr.map((field) => toolInput[field]),
+    Arr.filter(Predicate.isString),
+    Arr.join("\n"),
+  );
 
-const isSkippedFile = ({ toolInput }: ToolCall): boolean =>
-  typeof toolInput["file_path"] === "string" && NOT_A_CALL_PATH.test(toolInput["file_path"]);
+const isSkippedFile = ({ toolInput }: ToolCall): boolean => {
+  const file = toolInput["file_path"];
+  return Predicate.isString(file) && NOT_A_CALL_PATH.test(file);
+};
 
 const makesRequest = (text: string): boolean => SHELL_CLIENT.test(text) || CODE_CLIENT.test(text);
 
-export function decide(call: ToolCall): { hookSpecificOutput: Record<string, string> } | undefined {
+const callsWithoutGateway = (call: ToolCall): boolean => {
   const text = textOf(call);
-  if (
-    !REST_ENDPOINT.test(text) ||
-    text.includes(GATEWAY_HEADER) ||
-    !makesRequest(text) ||
-    isSkippedFile(call)
-  ) {
-    return undefined;
-  }
-  return {
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: REASON,
-    },
-  };
-}
+  return (
+    REST_ENDPOINT.test(text) &&
+    !Str.includes(GATEWAY_HEADER)(text) &&
+    makesRequest(text) &&
+    !isSkippedFile(call)
+  );
+};
+
+export const decide = (call: ToolCall): Option.Option<HookOutput> =>
+  Option.liftPredicate(denial(REASON), () => callsWithoutGateway(call));

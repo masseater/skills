@@ -1,31 +1,37 @@
-import { existsSync } from "node:fs";
-
-import { describe, expect, it } from "vite-plus/test";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Effect, FileSystem, Layer } from "effect";
+import { Digest } from "effect/crypto";
 
 import { MISSING } from "./principles-present.ts";
-import { ENTRY_SKILL_FILE, INSTRUCTION, readEntry, startOutput } from "./session-start.ts";
+import { INSTRUCTION, entrySkillFile, readEntry, startOutput } from "./session-start.ts";
 
-describe("readEntry", () => {
-  it("tells the agent to read the entry skill instead of injecting its body", () => {
-    expect(existsSync(ENTRY_SKILL_FILE)).toBe(true);
-    const { context, sha } = readEntry();
-    expect(context).toBe(INSTRUCTION);
-    expect(context).not.toContain("## 作業の種類と playbook");
-    expect(sha).toMatch(/^[0-9a-f]{12}$/u);
-  });
+const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
+
+layer(TestServices)("readEntry", (test) => {
+  test.effect("tells the agent to read the entry skill instead of injecting its body", () =>
+    Effect.gen(function* instructs() {
+      const fs = yield* FileSystem.FileSystem;
+      const file = yield* entrySkillFile();
+      const exists = yield* fs.exists(file);
+      const { context, sha } = yield* readEntry(file);
+      expect([exists, context]).toStrictEqual([true, INSTRUCTION]);
+      expect(sha).toMatch(/^[0-9a-f]{12}$/u);
+    }),
+  );
 });
 
-describe("startOutput", () => {
-  const entry = { context: "本文", sha: "000000000000" };
+const ENTRY = { context: "本文", sha: "000000000000" };
 
+describe("startOutput", () => {
   it("adds the instruction", () => {
-    expect(startOutput(true, entry)).toEqual({
+    expect(startOutput(true, ENTRY)).toStrictEqual({
       hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: "本文" },
     });
   });
 
   it("warns the owner and the agent when the principles are missing", () => {
-    expect(startOutput(false, entry)).toEqual({
+    expect(startOutput(false, ENTRY)).toStrictEqual({
       systemMessage: MISSING,
       hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: MISSING },
     });
