@@ -28,12 +28,7 @@ function main(): void {
   );
   if (hits.length === 0) return;
   for (const hit of hits) shown.add(hit.item.listed);
-  recordShown(directory, session, shown, {
-    at: new Date().toISOString(),
-    session,
-    trigger: query.trigger,
-    skills: hits.map((hit) => ({ name: hit.item.listed, score: Number(hit.score.toFixed(2)) })),
-  });
+  recordShown(directory, session, shown);
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {

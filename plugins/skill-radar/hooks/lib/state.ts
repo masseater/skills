@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -23,12 +23,10 @@ export function recordShown(
   directory: string,
   session: string,
   shown: ReadonlySet<string>,
-  event: Record<string, unknown>,
 ): void {
   try {
     mkdirSync(path.join(directory, "sessions"), { recursive: true });
     writeFileSync(fileOf(directory, session), JSON.stringify([...shown]));
-    appendFileSync(path.join(directory, "suggestions.jsonl"), `${JSON.stringify(event)}\n`);
   } catch {
     return;
   }
