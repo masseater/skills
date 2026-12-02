@@ -4,7 +4,8 @@ import { ChildProcess } from "effect/process";
 import { isServerUp } from "./plamo.ts";
 import { installRuntime, isLocalUrl, startRuntime } from "./runtime.ts";
 
-const POLL = Duration.seconds(1);
+const POLL_SECONDS = 1;
+const POLL = Duration.seconds(POLL_SECONDS);
 const DEFAULT_PORT = "80";
 
 const startCommand = Effect.fn("startCommand")(function* startCommand(command: string) {
@@ -42,11 +43,15 @@ const startLocal = Effect.fn("startLocal")(function* startLocal(url: string) {
   return true;
 });
 
-const started = (url: string, command: Option.Option<string>) =>
-  Option.match(command, {
-    onNone: () => startLocal(url),
-    onSome: startCommand,
-  });
+const started = Effect.fn("started")(function* started(
+  url: string,
+  command: Option.Option<string>,
+) {
+  if (Option.isSome(command)) {
+    return yield* startCommand(command.value);
+  }
+  return yield* startLocal(url);
+});
 
 /** @internal */
 export const ensureServer = Effect.fn("ensureServer")(function* ensureServer(

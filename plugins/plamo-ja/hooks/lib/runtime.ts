@@ -82,7 +82,7 @@ const sha256Of = Effect.fn("sha256Of")(function* sha256Of(file: string) {
   const digest = yield* Digest.Digest;
   const bytes = yield* fs.readFile(file);
   return yield* digest.digestHex(Digest.sha256, bytes);
-}, Effect.provide(Digest.layerWebCrypto));
+});
 
 const succeeded = Effect.fn("succeeded")(function* succeeded(
   command: string,
@@ -91,9 +91,10 @@ const succeeded = Effect.fn("succeeded")(function* succeeded(
   const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
   const output = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
   const code = yield* handle.exitCode;
-  if (Number(code) !== SUCCESS) {
-    return yield* RuntimeFailed.make({ message: `${command} exited with ${code}: ${output}` });
-  }
+  yield* Effect.when(
+    RuntimeFailed.make({ message: `${command} exited with ${code}: ${output}` }),
+    Effect.succeed(Number(code) !== SUCCESS),
+  );
 }, Effect.scoped);
 
 const isVerified = Effect.fn("isVerified")(function* isVerified(file: string, sha256: string) {
@@ -104,38 +105,62 @@ const isVerified = Effect.fn("isVerified")(function* isVerified(file: string, sh
   return (yield* sha256Of(file)) === sha256;
 });
 
-const fetchPinned = Effect.fn("fetchPinned")(function* fetchPinned(
-  url: string,
+const CURL_ARGS = [
+  "--fail",
+  "--silent",
+  "--show-error",
+  "--location",
+  "--retry",
+  "3",
+  "--continue-at",
+  "-",
+] as const;
+
+const verifiedPart = Effect.fn("verifiedPart")(function* verifiedPart(
   file: string,
   sha256: string,
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  if (yield* isVerified(file, sha256)) {
+  const partial = `${file}.part`;
+  const actual = yield* sha256Of(partial);
+  if (actual === sha256) {
+    return yield* fs.rename(partial, file);
+  }
+  yield* fs.remove(partial, { force: true });
+  return yield* RuntimeFailed.make({
+    message: `plamo-ja: ${path.basename(file)} has sha256 ${actual}, expected ${sha256}`,
+  });
+});
+
+interface Download {
+  readonly url: string;
+  readonly file: string;
+  readonly sha256: string;
+}
+
+const fetchPinned = Effect.fn("fetchPinned")(function* fetchPinned(download: Download) {
+  if (yield* isVerified(download.file, download.sha256)) {
     return;
   }
-  const partial = `${file}.part`;
-  yield* succeeded("curl", [
-    "--fail",
-    "--silent",
-    "--show-error",
-    "--location",
-    "--retry",
-    "3",
-    "--continue-at",
-    "-",
-    "--output",
-    partial,
-    url,
-  ]);
-  const actual = yield* sha256Of(partial);
-  if (actual !== sha256) {
-    yield* fs.remove(partial, { force: true });
-    return yield* RuntimeFailed.make({
-      message: `plamo-ja: ${path.basename(file)} has sha256 ${actual}, expected ${sha256}`,
-    });
-  }
-  yield* fs.rename(partial, file);
+  yield* succeeded("curl", [...CURL_ARGS, "--output", `${download.file}.part`, download.url]);
+  yield* verifiedPart(download.file, download.sha256);
+});
+
+const unpacked = Effect.fn("unpacked")(function* unpacked(
+  root: string,
+  archive: string,
+  dir: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const staging = path.join(root, "staging");
+  yield* fs.remove(staging, { recursive: true, force: true });
+  yield* fs.makeDirectory(staging, { recursive: true });
+  yield* succeeded("tar", ["-xzf", archive, "-C", staging]);
+  yield* fs.rename(path.join(staging, `llama-${LLAMA_TAG}`), dir);
+  yield* fs.remove(staging, { recursive: true, force: true });
+  yield* fs.remove(archive, { force: true });
 });
 
 const installServer = Effect.fn("installServer")(function* installServer(
@@ -150,14 +175,8 @@ const installServer = Effect.fn("installServer")(function* installServer(
     return server;
   }
   const file = path.join(root, archive.name);
-  yield* fetchPinned(`${LLAMA_RELEASES}/${archive.name}`, file, archive.sha256);
-  const staging = path.join(root, "staging");
-  yield* fs.remove(staging, { recursive: true, force: true });
-  yield* fs.makeDirectory(staging, { recursive: true });
-  yield* succeeded("tar", ["-xzf", file, "-C", staging]);
-  yield* fs.rename(path.join(staging, `llama-${LLAMA_TAG}`), dir);
-  yield* fs.remove(staging, { recursive: true, force: true });
-  yield* fs.remove(file, { force: true });
+  yield* fetchPinned({ url: `${LLAMA_RELEASES}/${archive.name}`, file, sha256: archive.sha256 });
+  yield* unpacked(root, file, dir);
   return server;
 });
 
@@ -169,7 +188,11 @@ const installModel = Effect.fn("installModel")(function* installModel(root: stri
   yield* Effect.forEach(
     MODEL_FILES,
     (pinned) =>
-      fetchPinned(`${MODEL_BASE}/${pinned.name}`, path.join(dir, pinned.name), pinned.sha256),
+      fetchPinned({
+        url: `${MODEL_BASE}/${pinned.name}`,
+        file: path.join(dir, pinned.name),
+        sha256: pinned.sha256,
+      }),
     { concurrency: "unbounded", discard: true },
   );
   return dir;
@@ -186,9 +209,7 @@ export const installRuntime = Effect.fn("installRuntime")(function* installRunti
   yield* fs.makeDirectory(root, { recursive: true });
   const [server, modelDir] = yield* Effect.all(
     [installServer(root, archive.value), installModel(root)],
-    {
-      concurrency: "unbounded",
-    },
+    { concurrency: "unbounded" },
   );
   return Option.some<Runtime>({ server, modelDir, root });
 });

@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMainWith } from "@r_masseater/masseater-utils/node-main";
 import {
   Array as Arr,
   Console,
@@ -9,8 +9,10 @@ import {
   Ref,
   Runtime,
   Schema,
+  pipe,
 } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
+import { Digest } from "effect/crypto";
 
 import { dataDirOf, serverCommand, settingsIn } from "#/hooks/lib/config.ts";
 import type { Settings } from "#/hooks/lib/config.ts";
@@ -19,7 +21,8 @@ import { ensureServer } from "#/hooks/lib/server.ts";
 import { translateSources } from "#/hooks/lib/translator.ts";
 
 const VERSION = "0.0.0";
-const SERVER_WAIT = Duration.minutes(1);
+const SERVER_WAIT_MINUTES = 1;
+const SERVER_WAIT = Duration.minutes(SERVER_WAIT_MINUTES);
 const NO_SERVER = 1;
 const UNTRANSLATED = 3;
 
@@ -58,9 +61,10 @@ const translatedText = Effect.fn("translatedText")(function* translatedText(
 ) {
   const failures = yield* Ref.make<readonly string[]>([]);
   const rendered = yield* renderLines(splitLines(text), Option.none(), (sources) =>
-    translateSources(sources, [], settings, (failure) =>
-      Ref.update(failures, Arr.append(failure.en)),
-    ).pipe(
+    translateSources(sources, [], {
+      settings,
+      onFailure: (failure) => Ref.update(failures, Arr.append(failure.en)),
+    }).pipe(
       Effect.map((results) =>
         Arr.map(Arr.zip(sources, results), ([en, ja]) => Option.getOrElse(ja, () => en)),
       ),
@@ -77,27 +81,41 @@ const written = Effect.fn("written")(function* written(out: Option.Option<string
   });
 });
 
+const servedSettings = Effect.fn("servedSettings")(function* servedSettings(
+  data: Option.Option<string>,
+) {
+  const dataDir = yield* dataDirOf(data);
+  const stored = yield* settingsIn(dataDir);
+  const settings = documentSettings(stored);
+  const command = yield* serverCommand;
+  if (yield* ensureServer(settings.url, command, SERVER_WAIT)) {
+    return settings;
+  }
+  return yield* failWith(
+    NO_SERVER,
+    `No PLaMo server answers at ${settings.url}. Run \`plamo-ja.ts install\` first.`,
+  );
+});
+
+const reported = (failures: readonly string[]): Effect.Effect<void, TranslateFailed> => {
+  if (Arr.isReadonlyArrayEmpty(failures)) {
+    return Effect.void;
+  }
+  const lines = pipe(
+    failures,
+    Arr.map((en) => `untranslated: ${en}`),
+    Arr.join("\n"),
+  );
+  return failWith(UNTRANSLATED, lines);
+};
+
 const translateFile = Effect.fn("translateFile")(function* translateFile(options: Options) {
   const fs = yield* FileSystem.FileSystem;
-  const dataDir = yield* dataDirOf(options.data);
-  const settings = documentSettings(yield* settingsIn(dataDir));
-  const command = yield* serverCommand;
-  if (!(yield* ensureServer(settings.url, command, SERVER_WAIT))) {
-    return yield* failWith(
-      NO_SERVER,
-      `No PLaMo server answers at ${settings.url}. Run \`plamo-ja.ts install\` first.`,
-    );
-  }
+  const settings = yield* servedSettings(options.data);
   const source = yield* fs.readFileString(options.input);
   const result = yield* translatedText(source, settings);
   yield* written(options.out, result.text);
-  if (Arr.isReadonlyArrayNonEmpty(result.failures)) {
-    const lines = Arr.join(
-      Arr.map(result.failures, (en) => `untranslated: ${en}`),
-      "\n",
-    );
-    return yield* failWith(UNTRANSLATED, lines);
-  }
+  yield* reported(result.failures);
 });
 
 const command = Command.make(
@@ -115,4 +133,6 @@ const command = Command.make(
   translateFile,
 );
 
-runMain("plamo-ja")(Command.run(command, { version: VERSION }));
+runMainWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
+  Command.run(command, { version: VERSION }),
+);

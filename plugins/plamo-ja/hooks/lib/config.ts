@@ -9,6 +9,7 @@ export const DEFAULT_URL = "http://127.0.0.1:8000";
 
 const DEFAULT_HISTORY_BUDGET = 8000;
 const NONE = 0;
+const TIMEOUT_MINUTES = 1;
 const TRAILING_SLASHES = /\/+$/u;
 const CACHE_SEGMENTS = ["plamo-ja"];
 
@@ -60,9 +61,11 @@ const glossaryIn = Effect.fn("glossaryIn")(function* glossaryIn(dataDir: string)
   if (!(yield* fs.exists(file))) {
     return [];
   }
-  return yield* decodeGlossary(yield* fs.readFileString(file));
+  const text = yield* fs.readFileString(file);
+  return yield* decodeGlossary(text);
 });
 
+/** @internal */
 export const settingsIn = Effect.fn("settingsIn")(function* settingsIn(dataDir: string) {
   const glossary = yield* glossaryIn(dataDir);
   return {
@@ -70,7 +73,7 @@ export const settingsIn = Effect.fn("settingsIn")(function* settingsIn(dataDir: 
     context: DEFAULT_CONTEXT,
     glossary,
     form: yield* form,
-    timeout: Duration.minutes(1),
+    timeout: Duration.minutes(TIMEOUT_MINUTES),
     historyBudget: yield* historyBudget,
   } satisfies Settings;
 });

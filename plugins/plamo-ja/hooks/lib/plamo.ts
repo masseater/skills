@@ -1,4 +1,4 @@
-import { Array as Arr, Duration, Effect, Option, Schema, pipe } from "effect";
+import { Array as Arr, Duration, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 
 import { Completion } from "./schema.ts";
@@ -18,7 +18,8 @@ const STOP_TOKENS = ["<|plamo:tag|>", "<|plamo:bos|>"];
 const MAX_TOKENS = 8192;
 const TOKENS_PER_CHARACTER = 3;
 const TOKEN_MARGIN = 256;
-const HEALTH_TIMEOUT = Duration.seconds(3);
+const HEALTH_TIMEOUT_SECONDS = 3;
+const HEALTH_TIMEOUT = Duration.seconds(HEALTH_TIMEOUT_SECONDS);
 
 export const MODEL_ALIAS = "plamo-3-translate";
 
@@ -76,6 +77,7 @@ const requestOf = (
   chat_template_kwargs: kwargsOf(options),
 });
 
+/** @internal */
 export const translate = Effect.fn("translate")(function* translate(
   en: string,
   history: readonly TranslationPair[],
@@ -88,9 +90,10 @@ export const translate = Effect.fn("translate")(function* translate(
   const response = yield* client.execute(request).pipe(Effect.timeout(options.timeout));
   const body = yield* response.json;
   const completion = yield* decodeCompletion(body);
-  return Arr.headNonEmpty(completion.choices).message.content.trim();
+  return Str.trim(Arr.headNonEmpty(completion.choices).message.content);
 });
 
+/** @internal */
 export const isServerUp = (url: string): Effect.Effect<boolean, never, HttpClient.HttpClient> =>
   HttpClient.HttpClient.pipe(
     Effect.flatMap((client) => HttpClient.filterStatusOk(client).get(`${url}/health`)),

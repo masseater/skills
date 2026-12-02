@@ -1,4 +1,5 @@
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import type { FileSystem, Path, PlatformError } from "effect";
 import type { HttpClient } from "effect/http";
 
 import type { Settings } from "./config.ts";
@@ -6,8 +7,8 @@ import { translate } from "./plamo.ts";
 import { looksBroken } from "./render.ts";
 import type { TranslateBatch } from "./render.ts";
 import type { TranslationPair } from "./schema.ts";
-import type { Store } from "./store.ts";
 import { appendHistory, history } from "./store.ts";
+import type { Store } from "./store.ts";
 
 export const SERVER_SLOTS = 4;
 
@@ -25,12 +26,17 @@ export interface Untranslated {
 
 export type OnFailure = (failure: Untranslated) => Effect.Effect<void>;
 
+export interface Translation {
+  readonly settings: Settings;
+  readonly onFailure: OnFailure;
+}
+
 const checked = (
   en: string,
-  history: readonly TranslationPair[],
+  previous: readonly TranslationPair[],
   settings: Settings,
 ): Effect.Effect<string, unknown, HttpClient.HttpClient> =>
-  translate(en, history, settings).pipe(
+  translate(en, previous, settings).pipe(
     Effect.filterOrFail(
       (ja) => !looksBroken(en, ja),
       (ja) => BrokenTranslation.make({ ja }),
@@ -39,28 +45,28 @@ const checked = (
 
 const translatedOrNone = (
   en: string,
-  history: readonly TranslationPair[],
-  settings: Settings,
-  onFailure: OnFailure,
+  previous: readonly TranslationPair[],
+  translation: Translation,
 ): Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient> =>
-  checked(en, history, settings).pipe(
+  checked(en, previous, translation.settings).pipe(
     Effect.matchEffect({
-      onFailure: () => checked(en, [], settings),
+      onFailure: () => checked(en, [], translation.settings),
       onSuccess: Effect.succeed,
     }),
     Effect.matchEffect({
-      onFailure: (cause) => onFailure({ en, cause }).pipe(Effect.as(Option.none<string>())),
-      onSuccess: (ja) => Effect.succeed(Option.some(ja)),
+      onFailure: (cause) =>
+        translation.onFailure({ en, cause }).pipe(Effect.as(Option.none<string>())),
+      onSuccess: Effect.succeedSome,
     }),
   );
 
+/** @internal */
 export const translateSources = (
   sources: readonly string[],
-  history: readonly TranslationPair[],
-  settings: Settings,
-  onFailure: OnFailure,
+  previous: readonly TranslationPair[],
+  translation: Translation,
 ): Effect.Effect<readonly Option.Option<string>[], never, HttpClient.HttpClient> =>
-  Effect.forEach(sources, (en) => translatedOrNone(en, history, settings, onFailure), {
+  Effect.forEach(sources, (en) => translatedOrNone(en, previous, translation), {
     concurrency: SERVER_SLOTS,
   });
 
@@ -70,21 +76,39 @@ export interface Batch {
   readonly settings: Settings;
 }
 
+type BatchNeeds = HttpClient.HttpClient | FileSystem.FileSystem | Path.Path;
+
+const pairsOf = (
+  sources: readonly string[],
+  results: readonly Option.Option<string>[],
+): readonly TranslationPair[] =>
+  pipe(
+    Arr.zip(sources, results),
+    Arr.flatMap(([en, ja]) =>
+      Option.match(ja, { onNone: () => [], onSome: (done) => [{ en, ja: done }] }),
+    ),
+  );
+
+const shownOf = (
+  sources: readonly string[],
+  results: readonly Option.Option<string>[],
+): readonly string[] =>
+  pipe(
+    Arr.zip(sources, results),
+    Arr.map(([en, ja]) => Option.getOrElse(ja, () => en)),
+  );
+
+/** @internal */
 export const batchTranslator =
-  (batch: Batch, onFailure: OnFailure): TranslateBatch<unknown, HttpClient.HttpClient> =>
+  (
+    batch: Batch,
+    onFailure: OnFailure,
+  ): TranslateBatch<PlatformError.PlatformError | Schema.SchemaError, BatchNeeds> =>
   (sources) =>
     Effect.gen(function* translateBatch() {
       const previous = yield* history(batch.store, batch.sessionId, batch.settings.historyBudget);
-      const results = yield* translateSources(sources, previous, batch.settings, onFailure);
-      const pairs = pipe(
-        Arr.zip(sources, results),
-        Arr.flatMap(([en, ja]) =>
-          Option.match(ja, { onNone: () => [], onSome: (done) => [{ en, ja: done }] }),
-        ),
-      );
-      yield* appendHistory(batch.store, batch.sessionId, pairs);
-      return pipe(
-        Arr.zip(sources, results),
-        Arr.map(([en, ja]) => Option.getOrElse(ja, () => en)),
-      );
+      const translation = { settings: batch.settings, onFailure };
+      const results = yield* translateSources(sources, previous, translation);
+      yield* appendHistory(batch.store, batch.sessionId, pairsOf(sources, results));
+      return shownOf(sources, results);
     });

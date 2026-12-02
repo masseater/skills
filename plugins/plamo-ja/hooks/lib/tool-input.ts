@@ -13,12 +13,32 @@ export const TRANSLATED_FIELDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 const LIST = "[]";
+const NONE = 0;
+
+type Node = Readonly<Record<string, unknown>>;
 
 type Replaced = readonly [unknown, readonly string[]];
 
 const segmentsOf = (path: string): readonly string[] => Str.split(path, ".");
 
-const listName = (segment: string): string => Str.slice(0, segment.length - LIST.length)(segment);
+const listName = (segment: string): string =>
+  Str.slice(NONE, segment.length - LIST.length)(segment);
+
+const itemsOf = (node: Node, segment: string): readonly unknown[] => {
+  const items = node[listName(segment)];
+  if (Arr.isArray(items)) {
+    return items;
+  }
+  return [];
+};
+
+const leafTexts = (node: Node, segment: string): readonly string[] => {
+  const value = node[segment];
+  if (Predicate.isString(value)) {
+    return [value];
+  }
+  return [];
+};
 
 const textsAt = (node: unknown, segments: readonly string[]): readonly string[] => {
   if (!isRecord(node)) {
@@ -28,23 +48,15 @@ const textsAt = (node: unknown, segments: readonly string[]): readonly string[] 
     onEmpty: (): readonly string[] => [],
     onNonEmpty: ([segment, ...rest]) => {
       if (Str.endsWith(LIST)(segment)) {
-        const items = node[listName(segment)];
-        if (!Arr.isArray(items)) {
-          return [];
-        }
         return pipe(
-          items,
+          itemsOf(node, segment),
           Arr.flatMap((item) => textsAt(item, rest)),
         );
       }
       if (Arr.isReadonlyArrayNonEmpty(rest)) {
         return textsAt(node[segment], rest);
       }
-      const value = node[segment];
-      if (Predicate.isString(value)) {
-        return [value];
-      }
-      return [];
+      return leafTexts(node, segment);
     },
   });
 };
@@ -55,28 +67,7 @@ export const fieldTexts = (input: unknown, paths: readonly string[]): readonly s
     Arr.flatMap((path) => textsAt(input, segmentsOf(path))),
   );
 
-const replacedList = (
-  node: Readonly<Record<string, unknown>>,
-  name: string,
-  rest: readonly string[],
-  supply: readonly string[],
-): Replaced => {
-  const items = node[name];
-  if (!Arr.isArray(items)) {
-    return [node, supply];
-  }
-  const [left, replaced] = Arr.mapAccum(items, supply, (remaining, item: unknown) => {
-    const [next, after] = replacedAt(item, rest, remaining);
-    return [after, next];
-  });
-  return [{ ...node, [name]: replaced }, left];
-};
-
-const replacedLeaf = (
-  node: Readonly<Record<string, unknown>>,
-  segment: string,
-  supply: readonly string[],
-): Replaced => {
+const replacedLeaf = (node: Node, segment: string, supply: readonly string[]): Replaced => {
   if (!Predicate.isString(node[segment])) {
     return [node, supply];
   }
@@ -94,11 +85,21 @@ const replacedAt = (
   if (!isRecord(node)) {
     return [node, supply];
   }
+  const replacedItems = (segment: string, rest: readonly string[]): Replaced => {
+    if (!Arr.isArray(node[listName(segment)])) {
+      return [node, supply];
+    }
+    const [left, items] = Arr.mapAccum(itemsOf(node, segment), supply, (remaining, item) => {
+      const [next, after] = replacedAt(item, rest, remaining);
+      return [after, next];
+    });
+    return [{ ...node, [listName(segment)]: items }, left];
+  };
   return Arr.match(segments, {
     onEmpty: (): Replaced => [node, supply],
     onNonEmpty: ([segment, ...rest]): Replaced => {
       if (Str.endsWith(LIST)(segment)) {
-        return replacedList(node, listName(segment), rest, supply);
+        return replacedItems(segment, rest);
       }
       if (!Arr.isReadonlyArrayNonEmpty(rest)) {
         return replacedLeaf(node, segment, supply);

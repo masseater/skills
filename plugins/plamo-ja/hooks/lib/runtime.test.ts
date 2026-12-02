@@ -1,13 +1,18 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Option } from "effect";
+import { Array as Arr, Option, pipe } from "effect";
 
 import { isLocalUrl, serverArchive, serverArgs } from "./runtime.ts";
 
 const nameOf = (platform: string, arch: string): Option.Option<string> =>
   Option.map(serverArchive(platform, arch), (archive) => archive.name);
 
-const valueAfter = (args: readonly string[], flag: string): string | undefined =>
-  args[args.indexOf(flag) + 1];
+const NEXT = 1;
+
+const valueAfter = (args: readonly string[], flag: string): Option.Option<string> =>
+  pipe(
+    Arr.findFirstIndex(args, (arg) => arg === flag),
+    Option.flatMap((index) => Arr.get(args, index + NEXT)),
+  );
 
 describe("serverArchive", () => {
   it("pins a llama.cpp build for Linux x64 and macOS arm64", () => {
@@ -33,8 +38,8 @@ describe("isLocalUrl", () => {
 describe("serverArgs", () => {
   it("binds to loopback on the configured port", () => {
     const args = serverArgs("8123");
-    expect(valueAfter(args, "--host")).toBe("127.0.0.1");
-    expect(valueAfter(args, "--port")).toBe("8123");
+    expect(valueAfter(args, "--host")).toStrictEqual(Option.some("127.0.0.1"));
+    expect(valueAfter(args, "--port")).toStrictEqual(Option.some("8123"));
   });
 
   it("exposes llama.cpp's Prometheus metrics so that translation time can be read", () => {

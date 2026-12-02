@@ -1,4 +1,4 @@
-import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { readHookInput, runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
 import {
   Array as Arr,
   Console,
@@ -8,19 +8,24 @@ import {
   Record as Rec,
   Ref,
   Schema,
+  pipe,
 } from "effect";
+import type { Stdio } from "effect";
+import { Digest } from "effect/crypto";
 
 import { serverCommand, settingsIn } from "./lib/config.ts";
 import type { Settings } from "./lib/config.ts";
 import { ToolInput, emit, isActive, openStore } from "./lib/hook.ts";
 import { renderLines, splitLines, translatableUnits } from "./lib/render.ts";
 import { ensureServer } from "./lib/server.ts";
-import type { RewriteMode, Store } from "./lib/store.ts";
-import { fieldTexts, translateToolInput, TRANSLATED_FIELDS } from "./lib/tool-input.ts";
-import { batchTranslator } from "./lib/translator.ts";
 import { markIssued, rewriteMode, setRewriteMode, wasIssued } from "./lib/store.ts";
+import type { RewriteMode, Store } from "./lib/store.ts";
+import { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./lib/tool-input.ts";
+import { batchTranslator } from "./lib/translator.ts";
+import type { OnFailure } from "./lib/translator.ts";
 
-const SERVER_WAIT = Duration.seconds(30);
+const SERVER_WAIT_SECONDS = 30;
+const SERVER_WAIT = Duration.seconds(SERVER_WAIT_SECONDS);
 
 const RESEND =
   "call the same tool again with exactly this input. plamo-ja lets an input it translated " +
@@ -42,33 +47,68 @@ interface Call {
   readonly store: Store;
 }
 
-const deny = (reason: string) =>
+interface Translated {
+  readonly value: unknown;
+  readonly json: string;
+}
+
+const deny = (reason: string): Effect.Effect<void, never, Stdio.Stdio> =>
   emit({
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
     permissionDecisionReason: reason,
   });
 
-const untranslatedReason = (failed: readonly string[], json: string): string =>
-  `plamo-ja could not translate these lines into Japanese:\n${Arr.join(
-    Arr.map(failed, (en) => `- ${en}`),
-    "\n",
-  )}\nCall the same tool again with the input below, after rewriting only those lines ` +
-  `in Japanese yourself:\n${json}`;
+const untranslatedReason = (failed: readonly string[], json: string): string => {
+  const lines = pipe(
+    failed,
+    Arr.map((en) => `- ${en}`),
+    Arr.join("\n"),
+  );
+  return (
+    `plamo-ja could not translate these lines into Japanese:\n${lines}\n` +
+    "Call the same tool again with the input below, after rewriting only those lines " +
+    `in Japanese yourself:\n${json}`
+  );
+};
 
-const rewriteOutput = (call: Call, value: unknown, mode: RewriteMode, json: string) => ({
+const rewriteOutput = (
+  call: Call,
+  translated: Translated,
+  mode: RewriteMode,
+): Readonly<Record<string, unknown>> => ({
   hookEventName: "PreToolUse",
   ...(PROMPTLESS_TOOLS.has(call.input.tool_name) && {
     permissionDecision: "allow",
     permissionDecisionReason: "plamo-ja translated the user-facing text into Japanese",
   }),
-  updatedInput: value,
+  updatedInput: translated.value,
   ...(mode === "unknown" && {
     additionalContext:
       "plamo-ja replaced the user-facing text of this call with a Japanese translation. " +
       "If the call ran, do not send it again. If it was refused because a hook changed its " +
-      `input, ${RESEND}\n${json}`,
+      `input, ${RESEND}\n${translated.json}`,
   }),
+});
+
+const recordingFailures =
+  (failed: Ref.Ref<readonly string[]>): OnFailure =>
+  (failure) => {
+    const reported = Console.error(`plamo-ja: translation failed: ${String(failure.cause)}`);
+    return Ref.update(failed, Arr.append(failure.en)).pipe(Effect.andThen(reported));
+  };
+
+const issued = Effect.fn("issued")(function* issued(call: Call, translated: Translated) {
+  const sessionId = call.input.session_id;
+  yield* markIssued(call.store, sessionId, fieldTexts(translated.value, call.paths));
+  const mode = yield* rewriteMode(call.store, sessionId);
+  if (mode === "refused") {
+    return yield* deny(
+      "plamo-ja translated the user-facing text into Japanese. Hooks cannot change this " +
+        `call's input in this environment, so ${RESEND}\n${translated.json}`,
+    );
+  }
+  return yield* emit(rewriteOutput(call, translated, mode));
 });
 
 const translatedCall = Effect.fn("translatedCall")(function* translatedCall(
@@ -78,57 +118,58 @@ const translatedCall = Effect.fn("translatedCall")(function* translatedCall(
   const failed = yield* Ref.make<readonly string[]>([]);
   const batch = batchTranslator(
     { store: call.store, sessionId: call.input.session_id, settings },
-    (failure) =>
-      Ref.update(failed, Arr.append(failure.en)).pipe(
-        Effect.andThen(Console.error(`plamo-ja: translation failed: ${String(failure.cause)}`)),
-      ),
+    recordingFailures(failed),
   );
-  const { value, changed } = yield* translateToolInput(call.input.tool_input, call.paths, (text) =>
+  const translation = yield* translateToolInput(call.input.tool_input, call.paths, (text) =>
     renderLines(splitLines(text), Option.none(), batch).pipe(Effect.map((done) => done.text)),
   );
-  const json = yield* Effect.orDie(encodeJson(value));
+  const json = yield* Effect.orDie(encodeJson(translation.value));
   const untranslated = yield* Ref.get(failed);
   if (Arr.isReadonlyArrayNonEmpty(untranslated)) {
     return yield* deny(untranslatedReason(untranslated, json));
   }
-  if (!changed) {
-    return;
+  if (!translation.changed) {
+    return yield* Effect.void;
   }
-  const sessionId = call.input.session_id;
-  yield* markIssued(call.store, sessionId, fieldTexts(value, call.paths));
-  const mode = yield* rewriteMode(call.store, sessionId);
-  if (mode === "refused") {
-    return yield* deny(
-      "plamo-ja translated the user-facing text into Japanese. Hooks cannot change this " +
-        `call's input in this environment, so ${RESEND}\n${json}`,
-    );
-  }
-  yield* emit(rewriteOutput(call, value, mode, json));
+  return yield* issued(call, { value: translation.value, json });
 });
+
+const alreadyIssued = Effect.fn("alreadyIssued")(function* alreadyIssued(
+  call: Call,
+  texts: readonly string[],
+) {
+  const sessionId = call.input.session_id;
+  if (!(yield* wasIssued(call.store, sessionId, texts))) {
+    return false;
+  }
+  if ((yield* rewriteMode(call.store, sessionId)) === "unknown") {
+    yield* setRewriteMode(call.store, sessionId, "refused");
+  }
+  return true;
+});
+
+const hasProse = (texts: readonly string[]): boolean =>
+  pipe(
+    texts,
+    Arr.some((text) => Arr.isReadonlyArrayNonEmpty(translatableUnits(text))),
+  );
 
 const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* translatedWhenNeeded(
   call: Call,
 ) {
-  const sessionId = call.input.session_id;
   const texts = fieldTexts(call.input.tool_input, call.paths);
-  if (yield* wasIssued(call.store, sessionId, texts)) {
-    if ((yield* rewriteMode(call.store, sessionId)) === "unknown") {
-      yield* setRewriteMode(call.store, sessionId, "refused");
-    }
-    return;
-  }
-  if (!Arr.some(texts, (text) => Arr.isReadonlyArrayNonEmpty(translatableUnits(text)))) {
-    return;
+  if ((yield* alreadyIssued(call, texts)) || !hasProse(texts)) {
+    return yield* Effect.void;
   }
   const settings = yield* settingsIn(call.store.dataDir);
   const command = yield* serverCommand;
   if (!(yield* ensureServer(settings.url, command, SERVER_WAIT))) {
     return yield* deny(UNREACHABLE);
   }
-  yield* translatedCall(call, settings);
+  return yield* translatedCall(call, settings);
 });
 
-runHook("plamo-ja")(
+runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
   Effect.gen(function* translateToolInputHook() {
     const input = yield* readHookInput(ToolInput);
     const paths = Rec.get(TRANSLATED_FIELDS, input.tool_name);

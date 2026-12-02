@@ -27,6 +27,7 @@ const LINE = /[^\n]*\n|[^\n]+$/gu;
 const NEWLINE = "\n";
 const LINE_END = /\n$/u;
 const NONE = 0;
+const MARK_LENGTH = 1;
 const JAPANESE_WEIGHT = 3;
 const LONG_LATIN = 40;
 const FEW_JAPANESE = 5;
@@ -105,7 +106,7 @@ const closesFence = (line: string, fence: string): boolean => {
   const closing = Str.trim(line);
   return (
     CLOSING_FENCE.test(closing) &&
-    Str.takeLeft(closing, 1) === Str.takeLeft(fence, 1) &&
+    Str.takeLeft(closing, MARK_LENGTH) === Str.takeLeft(fence, MARK_LENGTH) &&
     closing.length >= fence.length
   );
 };
@@ -198,17 +199,13 @@ const pushed = (fold: Fold, raw: string): Fold => {
   return prose(fold, line, newline);
 };
 
-const segmented = (lines: readonly string[], fence: Option.Option<string>): Fold =>
-  flushed(
-    pipe(
-      lines,
-      Arr.mapAccum<Fold, string, string>({ fence, out: [], unit: Option.none() }, (fold, raw) => [
-        pushed(fold, raw),
-        raw,
-      ]),
-      ([fold]) => fold,
-    ),
-  );
+const step = (fold: Fold, raw: string): [Fold, string] => [pushed(fold, raw), raw];
+
+const segmented = (lines: readonly string[], fence: Option.Option<string>): Fold => {
+  const start: Fold = { fence, out: [], unit: Option.none() };
+  const [done] = Arr.mapAccum(lines, start, step);
+  return flushed(done);
+};
 
 const sourcesOf = (segments: readonly Segment[]): readonly string[] =>
   pipe(
@@ -264,5 +261,7 @@ export const renderLines = <Failure, Needs>(
     }
     return translateBatch(sources);
   });
-  return Effect.map(translations, (done) => ({ text: joined(fold.out, done), fence: fold.fence }));
+  return translations.pipe(
+    Effect.map((done) => ({ text: joined(fold.out, done), fence: fold.fence })),
+  );
 };

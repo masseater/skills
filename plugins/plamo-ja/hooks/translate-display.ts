@@ -1,13 +1,14 @@
-import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { readHookInput, runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
 import { Console, Effect, Option, Record as Rec } from "effect";
+import { Digest } from "effect/crypto";
 
 import { settingsIn } from "./lib/config.ts";
 import { DisplayInput, emit, isActive, openStore } from "./lib/hook.ts";
+import { readMessage, writeMessage } from "./lib/messages.ts";
 import { renderLines, splitLines } from "./lib/render.ts";
 import type { MessageState } from "./lib/schema.ts";
 import type { Store } from "./lib/store.ts";
 import { batchTranslator } from "./lib/translator.ts";
-import { readMessage, writeMessage } from "./lib/store.ts";
 
 type Input = typeof DisplayInput.Type;
 
@@ -30,7 +31,7 @@ const translated = Effect.fn("translated")(function* translated(
   return rendered.text;
 });
 
-runHook("plamo-ja")(
+runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
   Effect.gen(function* translateDisplay() {
     const input = yield* readHookInput(DisplayInput);
     const store = yield* openStore(Option.none());

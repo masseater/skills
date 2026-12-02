@@ -1,6 +1,6 @@
 import { writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
-import { Effect, Option, Schema } from "effect";
-import type { Stdio } from "effect";
+import { Effect, Schema } from "effect";
+import type { Stdio, Option } from "effect";
 
 import { autoOn, dataDirOf } from "./config.ts";
 import { isOn } from "./store.ts";
@@ -33,8 +33,10 @@ const HookOutput = Schema.Struct({
 
 const writeOutput = writeHookOutput(HookOutput);
 
-export const emit = (output: Readonly<Record<string, unknown>>): Effect.Effect<void, never, Stdio.Stdio> =>
-  writeOutput({ hookSpecificOutput: output });
+/** @internal */
+export const emit = (
+  output: Readonly<Record<string, unknown>>,
+): Effect.Effect<void, never, Stdio.Stdio> => writeOutput({ hookSpecificOutput: output });
 
 /** @internal */
 export const openStore = Effect.fn("openStore")(function* openStore(

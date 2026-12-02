@@ -1,11 +1,12 @@
-import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { readHookInput, runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
 import { Array as Arr, Duration, Effect, Option, Record as Rec } from "effect";
+import { Digest } from "effect/crypto";
 
 import { serverCommand, settingsIn } from "./lib/config.ts";
 import { SessionInput, emit, isActive, openStore } from "./lib/hook.ts";
+import { pruneMessages } from "./lib/messages.ts";
 import { ensureServer } from "./lib/server.ts";
 import { TRANSLATED_FIELDS } from "./lib/tool-input.ts";
-import { pruneMessages } from "./lib/store.ts";
 
 const REMINDER =
   "Japanese display mode (plamo-ja) is on for this session. Write every message to the user in plain, " +
@@ -21,7 +22,8 @@ const SERVER_DOWN =
   "Japanese display mode (plamo-ja) is on, but its PLaMo server is not running, so nothing is " +
   "translated. Write in the user's language as usual.";
 
-const SERVER_WAIT = Duration.minutes(1);
+const SERVER_WAIT_MINUTES = 1;
+const SERVER_WAIT = Duration.minutes(SERVER_WAIT_MINUTES);
 
 const contextOf = (up: boolean): string => {
   if (up) {
@@ -30,11 +32,11 @@ const contextOf = (up: boolean): string => {
   return SERVER_DOWN;
 };
 
-runHook("plamo-ja")(
+runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
   Effect.gen(function* sessionStart() {
     const input = yield* readHookInput(SessionInput);
     const store = yield* openStore(Option.none());
-    yield* pruneMessages(store, );
+    yield* pruneMessages(store);
     if (!(yield* isActive(store, input.session_id))) {
       return;
     }

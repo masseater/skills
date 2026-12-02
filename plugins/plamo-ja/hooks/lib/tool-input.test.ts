@@ -1,6 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
-import { Effect, FileSystem, Option, Path, Record as Rec, Schema, String as Str } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Record as Rec,
+  Schema,
+  String as Str,
+} from "effect";
 
 import { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./tool-input.ts";
 
@@ -8,48 +17,48 @@ const upper = (text: string): Effect.Effect<string> => Effect.succeed(Str.toUppe
 
 const QUESTIONS = Option.getOrThrow(Rec.get(TRANSLATED_FIELDS, "AskUserQuestion"));
 
-const HooksFile = Schema.fromJsonString(
-  Schema.Struct({
-    hooks: Schema.Struct({
-      PreToolUse: Schema.NonEmptyArray(Schema.Struct({ matcher: Schema.String })),
-    }),
-  }),
-);
+const Matcher = Schema.Struct({ matcher: Schema.String });
+const Hooks = Schema.Struct({ PreToolUse: Schema.NonEmptyArray(Matcher) });
+const HooksFile = Schema.fromJsonString(Schema.Struct({ hooks: Hooks }));
+
+const questionsInput = (): unknown => ({
+  questions: [
+    {
+      question: "Which one?",
+      header: "Pick",
+      options: [
+        { label: "a", description: "first" },
+        { label: "b", description: "second" },
+      ],
+    },
+  ],
+});
+
+const TRANSLATED = {
+  changed: true,
+  value: {
+    questions: [
+      {
+        question: "WHICH ONE?",
+        header: "Pick",
+        options: [
+          { label: "A", description: "FIRST" },
+          { label: "B", description: "SECOND" },
+        ],
+      },
+    ],
+  },
+};
 
 const decodeHooks = Schema.decodeUnknownEffect(HooksFile);
 
 describe("translateToolInput", () => {
   it.effect("決まった場所の文字列だけを訳し、元の入力は書き換えない", () =>
     Effect.gen(function* translates() {
-      const input = {
-        questions: [
-          {
-            question: "Which one?",
-            header: "Pick",
-            options: [
-              { label: "a", description: "first" },
-              { label: "b", description: "second" },
-            ],
-          },
-        ],
-      };
+      const input = questionsInput();
       const result = yield* translateToolInput(input, QUESTIONS, upper);
-      expect(result).toStrictEqual({
-        changed: true,
-        value: {
-          questions: [
-            {
-              question: "WHICH ONE?",
-              header: "Pick",
-              options: [
-                { label: "A", description: "FIRST" },
-                { label: "B", description: "SECOND" },
-              ],
-            },
-          ],
-        },
-      });
-      expect(input.questions[0]?.question).toBe("Which one?");
+      expect(result).toStrictEqual(TRANSLATED);
+      expect(input).toStrictEqual(questionsInput());
     }),
   );
 
@@ -61,14 +70,14 @@ describe("translateToolInput", () => {
   );
 });
 
-layer(nodeServices)("hooks.json", (it) => {
-  it.effect("matcher は訳すツールと同じ並び", () =>
+layer(nodeServices)("hooks.json", (test) => {
+  test.effect("matcher は訳すツールと同じ並び", () =>
     Effect.gen(function* matcher() {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const text = yield* fs.readFileString(path.join(import.meta.dirname, "../hooks.json"));
       const hooks = yield* decodeHooks(text);
-      const pattern = new RegExp(hooks.hooks.PreToolUse[0].matcher, "u");
+      const pattern = new RegExp(Arr.headNonEmpty(hooks.hooks.PreToolUse).matcher, "u");
       for (const tool of Rec.keys(TRANSLATED_FIELDS)) {
         expect(pattern.test(tool)).toBe(true);
       }

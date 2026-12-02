@@ -1,7 +1,5 @@
 import {
   Array as Arr,
-  Clock,
-  Duration,
   Effect,
   FileSystem,
   Number as Num,
@@ -13,17 +11,15 @@ import {
 } from "effect";
 import { Digest } from "effect/crypto";
 
-import { MessageStateSchema, TranslationPairSchema, emptyMessageState } from "./schema.ts";
-import type { MessageState, TranslationPair } from "./schema.ts";
+import { TranslationPairSchema } from "./schema.ts";
+import type { TranslationPair } from "./schema.ts";
 
-const MESSAGE_LIFETIME_DAYS = 1;
-const MESSAGE_LIFETIME = Duration.days(MESSAGE_LIFETIME_DAYS);
 const UNSAFE = /[^\w-]/gu;
 const HALF = 2;
 const NONE = 0;
 const LINE_BREAK = "\n";
 
-type Area = "sessions" | "messages";
+export type Area = "sessions" | "messages";
 
 export type RewriteMode = "unknown" | "ok" | "refused";
 
@@ -34,12 +30,9 @@ export interface Store {
 const PairLine = Schema.fromJsonString(TranslationPairSchema);
 const decodePair = Schema.decodeUnknownEffect(PairLine);
 const encodePair = Schema.encodeEffect(PairLine);
-const MessageFile = Schema.fromJsonString(MessageStateSchema);
-const decodeMessage = Schema.decodeUnknownEffect(MessageFile);
-const encodeMessage = Schema.encodeEffect(MessageFile);
 const encodeTexts = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
 
-const safeName = (id: string): string => {
+export const safeName = (id: string): string => {
   const safe = Str.replaceAll(UNSAFE, "_")(id);
   if (Str.isEmpty(safe)) {
     return "default";
@@ -85,19 +78,21 @@ const digestOf = Effect.fn("digestOf")(function* digestOf(texts: readonly string
   return yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(json));
 });
 
-const fileOf = Effect.fn("fileOf")(function* fileOf(
-  store: Store,
-  area: Area,
-  name: string,
-) {
+/** @internal */
+export const fileOf = Effect.fn("fileOf")(function* fileOf(store: Store, area: Area, name: string) {
   const path = yield* Path.Path;
   return path.join(store.dataDir, area, name);
 });
 
-const sessionFile = (store: Store, sessionId: string, ext: string) =>
+const sessionFile = (
+  store: Store,
+  sessionId: string,
+  ext: string,
+): Effect.Effect<string, never, Path.Path> =>
   fileOf(store, "sessions", `${safeName(sessionId)}${ext}`);
 
-const writableFile = Effect.fn("writableFile")(function* writableFile(
+/** @internal */
+export const writableFile = Effect.fn("writableFile")(function* writableFile(
   store: Store,
   area: Area,
   name: string,
@@ -128,15 +123,24 @@ const removeSession = Effect.fn("removeSession")(function* removeSession(
   yield* fs.remove(target, { force: true });
 });
 
+interface SessionFile {
+  readonly sessionId: string;
+  readonly ext: string;
+}
+
+interface Content {
+  readonly text: string;
+  readonly flag: "a" | "w";
+}
+
 const writeSession = Effect.fn("writeSession")(function* writeSession(
   store: Store,
-  file: { readonly sessionId: string; readonly ext: string },
-  text: string,
-  flag: "a" | "w",
+  file: SessionFile,
+  content: Content,
 ) {
   const fs = yield* FileSystem.FileSystem;
   const target = yield* writableFile(store, "sessions", `${safeName(file.sessionId)}${file.ext}`);
-  yield* fs.writeFileString(target, text, { flag });
+  yield* fs.writeFileString(target, content.text, { flag: content.flag });
 });
 
 const linesOf = Effect.fn("linesOf")(function* linesOf(target: string) {
@@ -157,6 +161,7 @@ const pairLines = Effect.fn("pairLines")(function* pairLines(pairs: readonly Tra
   );
 });
 
+/** @internal */
 export const isOn = Effect.fn("isOn")(function* isOn(
   store: Store,
   sessionId: string,
@@ -175,16 +180,18 @@ const switchesOf = (on: boolean): readonly [string, string] => {
   return [".off", ".on"];
 };
 
+/** @internal */
 export const setOn = Effect.fn("setOn")(function* setOn(
   store: Store,
   sessionId: string,
   on: boolean,
 ) {
   const [set, unset] = switchesOf(on);
-  yield* writeSession(store, { sessionId, ext: set }, "", "w");
+  yield* writeSession(store, { sessionId, ext: set }, { text: "", flag: "w" });
   yield* removeSession(store, sessionId, unset);
 });
 
+/** @internal */
 export const clearHistory = Effect.fn("clearHistory")(function* clearHistory(
   store: Store,
   sessionId: string,
@@ -193,6 +200,7 @@ export const clearHistory = Effect.fn("clearHistory")(function* clearHistory(
   yield* removeSession(store, sessionId, ".issued");
 });
 
+/** @internal */
 export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
   store: Store,
   sessionId: string,
@@ -202,9 +210,10 @@ export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
     return;
   }
   const text = yield* pairLines(pairs);
-  yield* writeSession(store, { sessionId, ext: ".jsonl" }, text, "a");
+  yield* writeSession(store, { sessionId, ext: ".jsonl" }, { text, flag: "a" });
 });
 
+/** @internal */
 export const history = Effect.fn("history")(function* history(
   store: Store,
   sessionId: string,
@@ -217,21 +226,29 @@ export const history = Effect.fn("history")(function* history(
     onNone: () => Effect.succeed(all),
     onSome: (kept) =>
       pairLines(kept).pipe(
-        Effect.flatMap((text) => writeSession(store, { sessionId, ext: ".jsonl" }, text, "w")),
+        Effect.flatMap((text) =>
+          writeSession(store, { sessionId, ext: ".jsonl" }, { text, flag: "w" }),
+        ),
         Effect.as(kept),
       ),
   });
 });
 
+/** @internal */
 export const markIssued = Effect.fn("markIssued")(function* markIssued(
   store: Store,
   sessionId: string,
   texts: readonly string[],
 ) {
   const digest = yield* digestOf(texts);
-  yield* writeSession(store, { sessionId, ext: ".issued" }, `${digest}${LINE_BREAK}`, "a");
+  yield* writeSession(
+    store,
+    { sessionId, ext: ".issued" },
+    { text: `${digest}${LINE_BREAK}`, flag: "a" },
+  );
 });
 
+/** @internal */
 export const wasIssued = Effect.fn("wasIssued")(function* wasIssued(
   store: Store,
   sessionId: string,
@@ -243,6 +260,7 @@ export const wasIssued = Effect.fn("wasIssued")(function* wasIssued(
   return Arr.contains(issued, digest);
 });
 
+/** @internal */
 export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
   store: Store,
   sessionId: string,
@@ -256,58 +274,10 @@ export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
   return "unknown" satisfies RewriteMode;
 });
 
+/** @internal */
 export const setRewriteMode = (
   store: Store,
   sessionId: string,
   mode: "ok" | "refused",
 ): ReturnType<typeof writeSession> =>
-  writeSession(store, { sessionId, ext: `.rewrite-${mode}` }, "", "w");
-
-export const readMessage = Effect.fn("readMessage")(function* readMessage(
-  store: Store,
-  messageId: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const target = yield* fileOf(store, "messages", `${safeName(messageId)}.json`);
-  if (!(yield* fs.exists(target))) {
-    return emptyMessageState;
-  }
-  const text = yield* fs.readFileString(target);
-  return yield* decodeMessage(text);
-});
-
-export const writeMessage = Effect.fn("writeMessage")(function* writeMessage(
-  store: Store,
-  messageId: string,
-  state: MessageState,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const target = yield* writableFile(store, "messages", `${safeName(messageId)}.json`);
-  const text = yield* encodeMessage(state);
-  yield* fs.writeFileString(target, text);
-});
-
-const pruneOne = Effect.fn("pruneOne")(function* pruneOne(target: string, now: number) {
-  const fs = yield* FileSystem.FileSystem;
-  const info = yield* fs.stat(target);
-  const old = Option.exists(
-    info.mtime,
-    (mtime) => now - mtime.getTime() > Duration.toMillis(MESSAGE_LIFETIME),
-  );
-  yield* Effect.when(fs.remove(target, { force: true }), Effect.succeed(old));
-});
-
-export const pruneMessages = Effect.fn("pruneMessages")(function* pruneMessages(store: Store) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const dir = path.join(store.dataDir, "messages");
-  if (!(yield* fs.exists(dir))) {
-    return;
-  }
-  const now = yield* Clock.currentTimeMillis;
-  const names = yield* fs.readDirectory(dir);
-  yield* Effect.forEach(names, (name) => pruneOne(path.join(dir, name), now), {
-    concurrency: 1,
-    discard: true,
-  });
-});
+  writeSession(store, { sessionId, ext: `.rewrite-${mode}` }, { text: "", flag: "w" });
