@@ -1,8 +1,11 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { choose } from "#/hooks/choose.ts";
+import { batchesWhile } from "#/jevgrep/batches.ts";
+import type { Batch } from "#/jevgrep/batches.ts";
 import { SOURCE_UNIT_BYTES } from "#/jevgrep/excerpts.ts";
-import { MAX_PARSE_BYTES, inspect } from "#/jevgrep/source.ts";
+import { WHOLE_FILE_CONTEXT_BYTES } from "#/jevgrep/selection-context.ts";
+import { DEFAULT_BOUNDS, MAX_PARSE_BYTES, inspect } from "#/jevgrep/source.ts";
 import type { Inspection } from "#/jevgrep/source.ts";
 import { byteLength, lineAt, lineEnd, lineStart, linesIn, sourceText } from "#/jevgrep/text.ts";
 import type { SourceText } from "#/jevgrep/text.ts";
@@ -94,21 +97,8 @@ const fits = (text: SourceText, group: readonly SourceUnit[], unit: SourceUnit):
 export const groupsOf = (
   text: SourceText,
   units: readonly SourceUnit[],
-): readonly Arr.NonEmptyReadonlyArray<SourceUnit>[] => {
-  const groups: Arr.NonEmptyReadonlyArray<SourceUnit>[] = [];
-  let pending: readonly SourceUnit[] = [];
-  for (const unit of units) {
-    if (Arr.isReadonlyArrayNonEmpty(pending) && !fits(text, pending, unit)) {
-      groups.push(pending);
-      pending = [];
-    }
-    pending = [...pending, unit];
-  }
-  if (Arr.isReadonlyArrayNonEmpty(pending)) {
-    groups.push(pending);
-  }
-  return groups;
-};
+): readonly Batch<SourceUnit>[] =>
+  batchesWhile(units, (pending, unit) => fits(text, pending, unit));
 
 export const inspectedUnits = Effect.fn("inspectedUnits")(function* inspectedUnits(
   snapshot: Snapshot,
@@ -121,4 +111,18 @@ export const inspectedUnits = Effect.fn("inspectedUnits")(function* inspectedUni
   );
   const inspection = yield* inspect(snapshot, { maxUnitBytes, maxParseBytes: MAX_PARSE_BYTES });
   return { text, inspection, units: selectionUnits({ snapshot, text, inspection }) };
+});
+
+export const probeLimit = (final: boolean): number =>
+  choose(final, MAX_PARSE_BYTES, WHOLE_FILE_CONTEXT_BYTES);
+
+export const unfitForProbe = Effect.fn("unfitForProbe")(function* unfitForProbe(
+  snapshot: Snapshot,
+  final: boolean,
+) {
+  if (final || byteLength(snapshot.source) > WHOLE_FILE_CONTEXT_BYTES) {
+    return byteLength(snapshot.source) > probeLimit(final);
+  }
+  const inspection = yield* inspect(snapshot, DEFAULT_BOUNDS);
+  return inspection.units.length > SOURCE_BATCH_SIZE;
 });
