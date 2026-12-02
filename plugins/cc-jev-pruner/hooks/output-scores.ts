@@ -1,0 +1,63 @@
+import { JevFailed, noulOf } from "./jev.ts";
+import type { Answers, Ask } from "./jev.ts";
+import type { OutputChunk } from "./output-chunks.ts";
+import type { ScoringRequest } from "./output-requests.ts";
+import { Array as Arr, Effect, Ref, pipe } from "./vendor/effect.js";
+
+const NONE = 0;
+const ONE = 1;
+
+const BUDGET_EXHAUSTED = JevFailed.make({ reason: "Jev request budget exhausted" });
+
+const takeRequest = (remaining: number): readonly [boolean, number] => {
+  if (remaining === NONE) {
+    return [false, NONE];
+  }
+  return [true, remaining - ONE];
+};
+
+export const limitedAsk =
+  (ask: Ask, budget: Ref.Ref<number>): Ask =>
+  (state, questions) =>
+    Effect.flatMap(
+      Ref.modify(budget, (remaining) => takeRequest(remaining)),
+      (allowed) => {
+        if (allowed) {
+          return ask(state, questions);
+        }
+        return Effect.fail(BUDGET_EXHAUSTED);
+      },
+    );
+
+export interface Scored {
+  readonly scores: readonly number[];
+  readonly omitted: ReadonlySet<number>;
+}
+
+export const scoredOf = Effect.fn("scoredOf")(function* scoredOf(
+  chunks: readonly OutputChunk[],
+  requests: readonly ScoringRequest[],
+  answered: readonly Answers[],
+) {
+  const scores = new Map<number, number>();
+  for (const [offset, request] of requests.entries()) {
+    const answers = Arr.getUnsafe(answered, offset);
+    for (const chunk of request.batch) {
+      const index = chunks.indexOf(chunk);
+      const score = yield* noulOf(answers, chunk.id);
+      scores.set(index, Math.max(scores.get(index) ?? NONE, score));
+    }
+  }
+  const all = Arr.range(NONE, chunks.length - ONE);
+  const omitted = pipe(
+    all,
+    Arr.filter((index) => !scores.has(index)),
+  );
+  return {
+    scores: pipe(
+      all,
+      Arr.map((index) => scores.get(index) ?? NONE),
+    ),
+    omitted: new Set(omitted),
+  } satisfies Scored;
+});

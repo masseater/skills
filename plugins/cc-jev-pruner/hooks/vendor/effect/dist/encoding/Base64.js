@@ -1,0 +1,216 @@
+import { decodeNative, encodeBuffer, stripCrlf } from "../internal/base64.js";
+import { fail, map, succeed } from "../Result.js";
+import { EncodingError } from "./EncodingError.js";
+// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/encoding/Base64.js
+/**
+* Base64 encoding and decoding helpers.
+*
+* @stability stable
+* @since 4.0.0
+*/
+/**
+* Encodes the given value into a Base64 (RFC 4648) string.
+*
+* **When to use**
+*
+* Use to encode text or bytes as a standard padded Base64 string for storage or
+* transport.
+*
+* **Details**
+*
+* String inputs are encoded as UTF-8 bytes before Base64 encoding.
+* Each unpaired UTF-16 surrogate is replaced with U+FFFD (�).
+* `Uint8Array` inputs are encoded directly. The output uses the standard
+* RFC 4648 alphabet with `=` padding.
+*
+* **Example** (Encoding Base64 strings and bytes)
+*
+* ```ts import.meta.vitest
+* import { Base64 } from "effect/encoding"
+*
+* Base64.encode("hello") // => "aGVsbG8="
+*
+* const bytes = new Uint8Array([72, 101, 108, 108, 111])
+* Base64.encode(bytes) // => "SGVsbG8="
+* ```
+*
+* @see {@link decode} for decoding standard Base64 to bytes
+* @see {@link decodeString} for decoding standard Base64 to UTF-8 text
+*
+* @stability stable
+* @category encoding
+* @since 4.0.0
+*/
+const encode = (input) => encodeBytes(typeof input === "string" ? encoder.encode(input) : input);
+/**
+* Decodes a Base64 (RFC 4648) string into bytes safely.
+*
+* **When to use**
+*
+* Use to decode a standard padded Base64 string into bytes without throwing on
+* invalid input.
+*
+* **Details**
+*
+* Returns `Result.succeed` with a `Uint8Array` when decoding succeeds, or
+* `Result.fail` with an `EncodingError` when the input is not valid Base64.
+*
+* **Example** (Decoding Base64 bytes)
+*
+* ```ts import.meta.vitest
+* import { Result } from "effect"
+* import { Base64 } from "effect/encoding"
+*
+* Base64.decode("SGVsbG8=") // => Result.succeed(new Uint8Array([72, 101, 108, 108, 111]))
+* ```
+*
+* @stability stable
+* @category decoding
+* @since 4.0.0
+*/
+const decode = (str) => {
+	const stripped = stripCrlf(str);
+	const length = stripped.length;
+	if (length % 4 !== 0) return fail(new EncodingError({
+		kind: "Decode",
+		module: "Base64",
+		input: stripped,
+		message: `Length must be a multiple of 4, but is ${length}`
+	}));
+	const index = stripped.indexOf("=");
+	if (index !== -1 && (index < length - 2 || index === length - 2 && stripped[length - 1] !== "=")) return fail(new EncodingError({
+		kind: "Decode",
+		module: "Base64",
+		input: stripped,
+		message: "Found a '=' character, but it is not at the end"
+	}));
+	const missingOctets = stripped.endsWith("==") ? 2 : stripped.endsWith("=") ? 1 : 0;
+	const decodedLength = 3 * (length / 4) - missingOctets;
+	const native = decodeNative(stripped, decodedLength, void 0);
+	if (native) return succeed(native);
+	if (native === null) {
+		const invalid = invalidCharacter.exec(stripped);
+		if (invalid !== null) return fail(new EncodingError({
+			kind: "Decode",
+			module: "Base64",
+			input: stripped,
+			message: `Invalid character ${invalid[0]}`
+		}));
+	}
+	try {
+		const result = new Uint8Array(decodedLength);
+		for (let i = 0, j = 0; i < length; i += 4, j += 3) {
+			const buffer = getCode(stripped.charCodeAt(i)) << 18 | getCode(stripped.charCodeAt(i + 1)) << 12 | getCode(stripped.charCodeAt(i + 2)) << 6 | getCode(stripped.charCodeAt(i + 3));
+			result[j] = buffer >> 16;
+			result[j + 1] = buffer >> 8 & 255;
+			result[j + 2] = buffer & 255;
+		}
+		return succeed(result);
+	} catch (cause) {
+		return fail(new EncodingError({
+			kind: "Decode",
+			module: "Base64",
+			input: stripped,
+			message: cause instanceof Error ? cause.message : "Invalid input"
+		}));
+	}
+};
+/**
+* Decodes a Base64 (RFC 4648) string into UTF-8 text safely.
+*
+* **When to use**
+*
+* Use to decode a standard padded Base64 string into UTF-8 text without
+* throwing on invalid input.
+*
+* **Details**
+*
+* Returns `Result.succeed` with the decoded text when decoding succeeds, or
+* `Result.fail` with an `EncodingError` when the input is not valid Base64.
+*
+* **Example** (Decoding Base64 strings)
+*
+* ```ts import.meta.vitest
+* import { Result } from "effect"
+* import { Base64 } from "effect/encoding"
+*
+* Base64.decodeString("aGVsbG8=") // => Result.succeed("hello")
+* ```
+*
+* @stability stable
+* @category decoding
+* @since 4.0.0
+*/
+const decodeString = (str) => map(decode(str), (_) => decoder.decode(_));
+const encodeBytes = (bytes) => {
+	const length = bytes.length;
+	const toBase64 = Uint8Array.prototype.toBase64;
+	if (length >= 32) {
+		if (typeof toBase64 === "function") return toBase64.call(bytes);
+		const encoded = encodeBuffer(bytes, "base64");
+		if (encoded !== void 0) return encoded;
+	}
+	return length < 128 ? encodeShort(bytes) : encodeLong(bytes);
+};
+const encodeShort = (bytes) => {
+	const length = bytes.length;
+	let result = "";
+	let i = 2;
+	for (; i < length; i += 3) {
+		result += alphabet[bytes[i - 2] >> 2];
+		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result += alphabet[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
+		result += alphabet[bytes[i] & 63];
+	}
+	if (i === length + 1) {
+		result += alphabet[bytes[i - 2] >> 2];
+		result += alphabet[(bytes[i - 2] & 3) << 4];
+		result += "==";
+	}
+	if (i === length) {
+		result += alphabet[bytes[i - 2] >> 2];
+		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result += alphabet[(bytes[i - 1] & 15) << 2];
+		result += "=";
+	}
+	return result;
+};
+const encodeLong = (bytes) => {
+	const length = bytes.length;
+	const result = new Uint8Array(Math.ceil(length / 3) * 4);
+	let i;
+	let j = 0;
+	for (i = 2; i < length; i += 3, j += 4) {
+		result[j] = alphabetCodes[bytes[i - 2] >> 2];
+		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
+		result[j + 3] = alphabetCodes[bytes[i] & 63];
+	}
+	if (i === length + 1) {
+		result[j] = alphabetCodes[bytes[i - 2] >> 2];
+		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4];
+		result[j + 2] = paddingCode;
+		result[j + 3] = paddingCode;
+	}
+	if (i === length) {
+		result[j] = alphabetCodes[bytes[i - 2] >> 2];
+		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2];
+		result[j + 3] = paddingCode;
+	}
+	return decoder.decode(result);
+};
+const encoder = /*#__PURE__*/ new TextEncoder();
+const decoder = /*#__PURE__*/ new TextDecoder("utf-8", { ignoreBOM: true });
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const alphabetCodes = /*#__PURE__*/ encoder.encode(alphabet);
+const paddingCode = /*#__PURE__*/ "=".charCodeAt(0);
+const invalidCharacter = /[^A-Za-z0-9+/=]/;
+const codes = /*#__PURE__*/ (/* @__PURE__ */ new Uint8Array(123)).fill(255);
+for (let i = 0; i < 64; i++) codes[/*#__PURE__*/ alphabet.charCodeAt(i)] = i;
+codes[/*#__PURE__*/ "=".charCodeAt(0)] = 0;
+const getCode = (charCode) => {
+	if (charCode >= codes.length || codes[charCode] === 255) throw new TypeError(`Invalid character ${String.fromCharCode(charCode)}`);
+	return codes[charCode];
+};
+export { decode, decodeString, encode };
