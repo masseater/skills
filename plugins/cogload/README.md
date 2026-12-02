@@ -49,6 +49,7 @@ Claude Code の持ち主が読む量、覚えておく量、手で打つ量を�
 | `/cogload:gitbook-pages` | Markdown で書いた資料を GitBook 風の複数ページの HTML に変換し、Artifact で公開する。 |  |
 | `/cogload:gitbook-slides` | スライドを 1 枚 1 ページの GitBook 風単一 HTML に組み立て、Artifact と PDF で渡す。 |  |
 | `/cogload:infographic` | 説明に使う図を主役中心の 1 つの場面として HTML とインライン SVG で描き、PNG に書き出す。 |  |
+| `/cogload:skill-reach` | スキルやルールを書き換える前後に、持ち主の指摘がスキル一覧を通じてモデルに届く割合を測るときに使う。 |  |
 | `/cogload:slide-content` | スライドの構成、各スライドの中身、スピーカーノートを聞き手の問いに答える順で書く。 |  |
 | `/cogload:work-proposal-deck` | 業務の提案、見積もり、契約条件をすり合わせる資料を作る。 |  |
 
