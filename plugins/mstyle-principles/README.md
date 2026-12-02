@@ -4,12 +4,6 @@ masseater の原則だけを入れたプラグインである。`/plugin install
 
 原則は持ち主の判断なので、持ち主だけが変える。このプラグインの中身は、持ち主が `/do-principle` で始めたセッションの外では追加も編集も削除もできない。原則に基づく作業の手順（playbook）と手段の一覧は mstyle にあり、AI が自由に直して main へ入れる。
 
-## 守り方
-
-- `UserPromptSubmit` フックが、持ち主の打った `/do-principle` を見てそのセッションに印を付ける。
-- `PreToolUse` フックが、印のないセッションでこのプラグインの中や `principle-` で始まるスキルを書き換える操作と、`Owner-Said:` トレーラー付きのコミットを止める。
-- msch の `owner-principle-changed` が、原則を変えたのに `Owner-Said:` トレーラーのないブランチを落とす。
-
 ## スキル
 
 <!-- skills:generated -->
