@@ -8,7 +8,7 @@ export const CACHE_SEGMENTS = ["cross-similar-code"];
 
 const LOCK_STALE_MINUTES = 30;
 const LOCK_STALE = Duration.minutes(LOCK_STALE_MINUTES);
-const READY = /^\s*Ready:\s*yes\s*$/mu;
+export const MODEL_READY = /^\s*Ready:\s*yes\s*$/mu;
 const SUCCESS = 0;
 
 const taggedError = Schema.TaggedError;
@@ -21,8 +21,6 @@ export class CommandFailed extends taggedError<CommandFailed, { readonly brand: 
 export const fallowDir = (root: string): string => `${root}/fallow-${FALLOW_VERSION}`;
 
 export const fallowBin = (root: string): string => `${fallowDir(root)}/node_modules/.bin/fallow`;
-
-export const isModelReady = (status: string): boolean => READY.test(status);
 
 const outputOf = Effect.fn("outputOf")(function* outputOf(
   command: string,
@@ -49,7 +47,7 @@ const modelReady = (
   bin: string,
 ): Effect.Effect<boolean, never, ChildProcessSpawner.ChildProcessSpawner> =>
   succeeded(bin, ["similar-code", "status"]).pipe(
-    Effect.map((status) => isModelReady(status)),
+    Effect.map((status) => MODEL_READY.test(status)),
     Effect.orElseSucceed(() => false),
   );
 

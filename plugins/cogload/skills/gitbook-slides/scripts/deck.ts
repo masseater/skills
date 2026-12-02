@@ -13,7 +13,7 @@ import { Base64 } from "effect/encoding";
 import { field, groupsOf } from "#/skills/gitbook-pages/scripts/inline.ts";
 import {
   DocumentError,
-  isExternalLink,
+  EXTERNAL_LINK,
   requireFile,
   resolveInside,
   safeLink,
@@ -82,7 +82,7 @@ const replacementOf = Effect.fn("replacementOf")(function* replacementOf(
   const groups = Option.getOrElse(Option.fromUndefinedOr(match.groups), () => ({}));
   const ref = field(groups, "ref");
   yield* safeLink(ref, asset.source);
-  if (isExternalLink(ref) || LOCAL.test(ref)) {
+  if (EXTERNAL_LINK.test(ref) || LOCAL.test(ref)) {
     return whole;
   }
   return yield* inlined(asset, field(groups, "attr"), ref);

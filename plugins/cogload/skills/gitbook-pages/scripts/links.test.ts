@@ -4,7 +4,7 @@ import type { Path } from "effect";
 import { Array as Arr, Effect, pipe } from "effect";
 
 import type { DocumentError } from "./links.ts";
-import { isExternalLink, resolveInside, safeLink } from "./links.ts";
+import { EXTERNAL_LINK, resolveInside, safeLink } from "./links.ts";
 
 const sequential = { concurrency: 1 } as const;
 
@@ -63,7 +63,7 @@ layer(nodeServices)("links", (test) => {
       );
       expect(joined).toBe("img/a.png");
       expect(allRefused(outside)).toBe(true);
-      expect([isExternalLink("https://a"), isExternalLink("a/b:c.png")]).toStrictEqual([
+      expect([EXTERNAL_LINK.test("https://a"), EXTERNAL_LINK.test("a/b:c.png")]).toStrictEqual([
         true,
         false,
       ]);

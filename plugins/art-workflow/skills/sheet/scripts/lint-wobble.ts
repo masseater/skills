@@ -135,16 +135,14 @@ const openPage = Effect.acquireRelease(
   (browser) => Effect.promise(() => browser.close()),
 ).pipe(Effect.flatMap((browser) => inBrowser(() => browser.newPage())));
 
-const lengthOf = (lengths: readonly number[]): number => Num.sumAll(lengths);
-
 const summaryOf = (sampled: Sampled, wobbles: readonly Wobble[]): unknown => {
-  const total = lengthOf(
+  const total = Num.sumAll(
     pipe(
       sampled.shapes,
       Arr.map((shape) => shape.length),
     ),
   );
-  const wobbly = lengthOf(
+  const wobbly = Num.sumAll(
     pipe(
       wobbles,
       Arr.map((wobble) => wobble.length),

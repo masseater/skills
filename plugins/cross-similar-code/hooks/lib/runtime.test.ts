@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
 import { Effect, FileSystem, Option } from "effect";
 
-import { FALLOW_VERSION, fallowBin, isModelReady, withInstallLock } from "./runtime.ts";
+import { FALLOW_VERSION, MODEL_READY, fallowBin, withInstallLock } from "./runtime.ts";
 
 describe("fallowBin", () => {
   it("sits under a directory named after the pinned version", () => {
@@ -12,10 +12,10 @@ describe("fallowBin", () => {
   });
 });
 
-describe("isModelReady", () => {
+describe("MODEL_READY", () => {
   it("reads the Ready line of fallow similar-code status", () => {
-    expect(isModelReady("Similar-code local provider\n  Ready: yes\n")).toBe(true);
-    expect(isModelReady("Similar-code local provider\n  Ready: no\n")).toBe(false);
+    expect(MODEL_READY.test("Similar-code local provider\n  Ready: yes\n")).toBe(true);
+    expect(MODEL_READY.test("Similar-code local provider\n  Ready: no\n")).toBe(false);
   });
 });
 

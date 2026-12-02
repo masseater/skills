@@ -2,7 +2,7 @@ import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect"
 
 import { hrefsOf } from "./hrefs.ts";
 import type { Block } from "./lines.ts";
-import { DocumentError, decodePath, isExternalLink, resolveInside, safeLink } from "./links.ts";
+import { DocumentError, EXTERNAL_LINK, decodePath, resolveInside, safeLink } from "./links.ts";
 
 export interface Resolved {
   readonly href: string;
@@ -67,7 +67,7 @@ export const resolveHref = Effect.fn("resolveHref")(function* resolveHref(
   href: string,
 ) {
   yield* safeLink(href, place.source);
-  if (isExternalLink(href) || LOCAL.test(href)) {
+  if (EXTERNAL_LINK.test(href) || LOCAL.test(href)) {
     return { href, target: href, asset: Option.none() } satisfies Resolved;
   }
   const parts = Str.split("#")(href);

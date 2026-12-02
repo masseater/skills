@@ -1,6 +1,6 @@
 import { Effect, FileSystem, Path, Schema, String as Str } from "effect";
 
-const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
+export const EXTERNAL_LINK = /^[a-z][a-z0-9+.-]*:/iu;
 const SAFE_LINK = /^(?:https?:|mailto:|tel:|data:image\/(?:png|jpe?g|gif|webp|svg\+xml);)/iu;
 
 const taggedError = Schema.TaggedError;
@@ -23,10 +23,8 @@ export const requireFile = Effect.fn("requireFile")(function* requireFile(
   return file;
 });
 
-export const isExternalLink = (href: string): boolean => SCHEME.test(href);
-
 export const safeLink = Effect.fn("safeLink")(function* safeLink(href: string, source: string) {
-  if (SCHEME.test(href) && !SAFE_LINK.test(href)) {
+  if (EXTERNAL_LINK.test(href) && !SAFE_LINK.test(href)) {
     return yield* DocumentError.make({
       reason: `${source} links ${href}; only http, https, mailto, tel and image data links are allowed`,
     });

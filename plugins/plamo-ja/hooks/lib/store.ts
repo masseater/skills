@@ -278,6 +278,6 @@ export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
 export const setRewriteMode = (
   store: Store,
   sessionId: string,
-  mode: "ok" | "refused",
+  mode: Exclude<RewriteMode, "unknown">,
 ): ReturnType<typeof writeSession> =>
   writeSession(store, { sessionId, ext: `.rewrite-${mode}` }, { text: "", flag: "w" });
