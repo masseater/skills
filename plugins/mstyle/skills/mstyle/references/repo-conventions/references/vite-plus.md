@@ -1,6 +1,6 @@
 # Vite+ の `vp` でインストール・実行・検査・テストを行う
 
-Vite+ の公式案内は `vp create` 時に `AGENTS.md` へ書き写される仕組みで公式スキルがないため（[#2781](https://github.com/voidzero-dev/vite-plus/issues/2781)、[#560](https://github.com/voidzero-dev/vite-plus/issues/560)）、各リポジトリの写しは版が上がるたびに古くなる。基本的な使い方はインストール済みの `node_modules/vite-plus/AGENTS.md`（詳細引数は `vp help` や `node_modules/vite-plus/docs`）から直接読み、ここでは masseater のリポジトリ共通の運用規則だけを定める。
+Vite+ の公式案内は `vp create` のときに `AGENTS.md` へ書き写される仕組みで、公式スキルはない（[#2781](https://github.com/voidzero-dev/vite-plus/issues/2781) と [#560](https://github.com/voidzero-dev/vite-plus/issues/560)）。そのため各リポジトリの写しは、バージョンが上がるたびに古くなる。基本的な使い方はインストール済みの `node_modules/vite-plus/AGENTS.md` から直接読む。詳しい引数は `vp help` や `node_modules/vite-plus/docs` にある。ここでは masseater のリポジトリに共通する運用規則だけを定める。
 
 手元・フック・CI のどこでも同じ `vp` の入口から同じ結果を出し、`vp run verify` が通った時点で作業完了とする（`pnpm`・`pnpx`・`npx` は直接叩かず、`--no-verify` で pre-push フックを飛ばさない）。
 
@@ -20,11 +20,11 @@ Vite+ の公式案内は `vp create` 時に `AGENTS.md` へ書き写される仕
 
 ### モノレポ全体ツールのルート集約
 
-Vitest（ルート `test.projects` に `pnpm-workspace` と同じ glob を置き、非パッケージは `!` で除外し、ワークスペース直下に `.gitkeep` 等を置かない）や `fallow` はルートで 1 回だけ動かし、各パッケージに同じ検査タスクを複製しない。
+Vitest や `fallow` はルートで 1 回だけ動かし、各パッケージに同じ検査タスクを複製しない。Vitest はルートの `test.projects` に `pnpm-workspace` と同じ glob を置き、パッケージでないものは `!` で除外する。ワークスペースの直下に `.gitkeep` などは置かない。
 
 ### `verify` と `fallow` の接続
 
-新しい検査はルート `vite.config.ts` のタスクとして書いて `verify` の `dependsOn` に入れる（`run` 設定を別ファイルへ切り出すと `fallow` がバイナリ使用箇所を拾えなくなるため切り出さない。タスクからしか呼ばれないファイルは `.fallowrc.jsonc` の `entry` に足す）。
+新しい検査はルートの `vite.config.ts` のタスクとして書き、`verify` の `dependsOn` に入れる。`run` の設定を別ファイルへ切り出すと `fallow` がバイナリの使用箇所を拾えなくなるので、切り出さない。タスクからしか呼ばれないファイルは `.fallowrc.jsonc` の `entry` に足す。
 
 ## タスクキャッシュの境界
 

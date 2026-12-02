@@ -33,7 +33,7 @@
 
 ## データ・信頼性・配信
 
-正本の一本化と本番への配信経路（[The Twelve-Factor App](https://12factor.net/)）、および障害時の復旧手段（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) 信頼性の柱）を確認する。
+元データの一本化と本番への配信経路（[The Twelve-Factor App](https://12factor.net/)）、および障害時の復旧手段（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) 信頼性の柱）を確認する。
 
 | 領域   | 確認項目                   | 現状の確認方法                                                                   | 充足条件                                                                         |
 | ------ | -------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@
 
 ## 描画・性能・アクセシビリティ・検索と共有
 
-レンダリング方式（[Rendering on the Web](https://web.dev/articles/rendering-on-the-web)）、実測速度（[Web Vitals](https://web.dev/articles/vitals)）、支援技術・キーボード対応（[WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA）、検索・共有メタデータ（[Google 検索の基本事項](https://developers.google.com/search/docs/essentials)、[Open Graph protocol](https://ogp.me/)）を確認する。
+レンダリング方式（[Rendering on the Web](https://web.dev/articles/rendering-on-the-web)）と実測速度（[Web Vitals](https://web.dev/articles/vitals)）を確認する。支援技術とキーボードへの対応（[WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA）と、検索・共有のメタデータ（[Google 検索の基本事項](https://developers.google.com/search/docs/essentials)・[Open Graph protocol](https://ogp.me/)）も確認する。
 
 | 領域             | 確認項目                 | 現状の確認方法                                                                                                                                                              | 充足条件                                                                                                                                                                   |
 | ---------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@
 
 ## 観測・テスト・依存・費用
 
-外からの追跡可能性（[Google SRE の Production Readiness Review](https://sre.google/sre-book/evolving-sre-engagement-model/)）、再現可能な検証、依存と素材の許諾、アクセス急増時の費用上限（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) コスト最適化の柱）を確認する。
+外からの追跡可能性（[Google SRE の Production Readiness Review](https://sre.google/sre-book/evolving-sre-engagement-model/)）と再現可能な検証を確認する。依存と素材の許諾、アクセス急増時の費用上限（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) コスト最適化の柱）を確認する。
 
 | 領域       | 確認項目                       | 現状の確認方法                                                                                                            | 充足条件                                                                                                                                       |
 | ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -63,7 +63,7 @@ const colo = /^colo=(\w+)$/m.exec(trace)?.[1];
 
 ## C. cron とキューの通信を日本から出す
 
-日本に作られた Durable Object に、cron やキューのハンドラに代わって外部へリクエストを送らせる。Durable Object は自分の `colo` を確かめ、日本でなければ `421` で断る。呼び出し側は次の世代番号で作り直して送り直す。断った時点では外部へ何も送っていないため、再送しても二重送信にはならない。
+cron やキューのハンドラの代わりに、日本に作られた Durable Object から外部へリクエストを送らせる。Durable Object は自分の `colo` を確かめ、日本でなければ `421` で断る。呼び出し側は次の世代番号で作り直して送り直す。断った時点では外部へ何も送っていないため、再送しても二重送信にはならない。
 
 1. `src/egress-gate.ts` を作る。
 
@@ -121,7 +121,7 @@ const colo = /^colo=(\w+)$/m.exec(trace)?.[1];
    }
    ```
 
-5. cron とキューのハンドラにある外部向け `fetch` を、すべて `fetchFromJapan(env, new Request(url))` に置き換える。Effect の `HttpClient` を使っている場合は呼び出し箇所を変えず、`FetchHttpClient.Fetch` を `(input, init) => fetchFromJapan(env, new Request(input, init))` に差し替えた Layer を渡す。
+5. cron とキューのハンドラにある外部向け `fetch` を、すべて `fetchFromJapan(env, new Request(url))` に置き換える。Effect の `HttpClient` を使っているときは呼び出し箇所を変えない。`FetchHttpClient.Fetch` を `(input, init) => fetchFromJapan(env, new Request(input, init))` に差し替えた Layer を渡す。
 
 6. デプロイして cron の発火を待つか同じ処理を呼ぶルートを叩き、Worker のログから `egress_misplaced` を探す。
    - `egress_misplaced` が出ず応答も正常なら完了である。
@@ -144,9 +144,9 @@ C の Durable Object 内から `/cdn-cgi/trace` を叩き、`ip=` と `loc=` を
 
 送信元 IP を日本に揃えることは、コードの変更だけではできない。
 
-- [Dedicated CDN Egress IPs](https://developers.cloudflare.com/smart-shield/configuration/dedicated-egress-ips/) を使うと、Worker の `fetch()` を専用 IP から出せる（`connect()` は対象外）。日本の IP を割り当てられるかは Cloudflare への問い合わせと Enterprise の追加契約が要る。
+- [Dedicated CDN Egress IPs](https://developers.cloudflare.com/smart-shield/configuration/dedicated-egress-ips/) を使うと、Worker の `fetch()` を専用 IP から出せる。`connect()` は対象外である。日本の IP を割り当てられるかは Cloudflare への問い合わせと Enterprise の追加契約が要る。
 - [Regional Services](https://developers.cloudflare.com/data-localization/regional-services/) を使うと、自分のドメインへの着信リクエストを Japan や ISMAP などの指定地域内だけで処理できるが、外部へ出ていく通信の IP まで日本にするには上の専用 IP も併せて要る。Enterprise の [Data Localization Suite](https://developers.cloudflare.com/data-localization/) が必要になる。
-- AWS 東京リージョンなど日本のクラウド上に置いた固定 IP の中継サーバーなら、Cloudflare のプランを問わず使える。Worker から外部への通信をその中継経由にし、第三者に踏み台にされないよう必ず認証を掛ける。
+- AWS 東京リージョンなど日本のクラウド上に置いた固定 IP の中継サーバーなら、Cloudflare のプランを問わず使える。Worker から外部への通信はその中継を通し、第三者の踏み台にされないよう必ず認証を掛ける。
 
 Enterprise 契約がなければ中継サーバーを使う。
 

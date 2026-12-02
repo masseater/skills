@@ -1,8 +1,11 @@
 # ステップごとに AI を 1 回ずつ呼んで検証する
 
-1. モデルの判断が要る境界で工程を区切り、間の処理（ファイル読み書き、ツール実行、比較）はすべてコードで書く。
-2. 各ステップの指示はコマンドの隣にコミットした自然言語ファイルに分け、1 ステップ 1 ゴールと返却仕様を明記する。
-3. 誤りや文脈ずれを持ち越さないよう、各ステップには前段が書き出したファイルだけを渡し会話履歴は渡さない（前段の推論過程そのものが不可欠な場合のみ `resume` に前回の `session_id` を渡す）。
-4. `@anthropic-ai/claude-agent-sdk` の `query()` を `outputFormat: { type: "json_schema", schema }`・最小限の `tools`・`settingSources: []`・`maxTurns` 付きで呼ぶ（既存ログイン情報で動くため API キー不要。シェルスクリプト 1 行で済む場合は `claude -p --output-format json --json-schema` でもよい。実装例は [agentJudge](github:masseater/ecosystems/libs/msch/src/features/judge-documents/model/agent-judge.ts#agentJudge)）。例外送出・`is_error`・`structured_output` 欠落はすべて失敗扱いにする。
-5. 直後にスキーマ適合・期待ファイルの存在・引用文の実在・測定値の範囲をコードで検査し、落ちたら失敗理由を追記して上限回数までそのステップだけ再試行する（上限超過時はステップ名を出して停止する）。
-6. 各ステップの入出力と検査結果をステートファイルに保存し、持ち主の判断待ちで一旦終了した後や失敗後も完了済みステップを飛ばして再開できるようにする。
+モデルの判断が要る境界で工程を区切り、間の処理（ファイルの読み書き・ツールの実行・比較）はすべてコードで書く。各ステップの指示は、コマンドの隣にコミットした自然言語のファイルに分ける。1 ステップに 1 つのゴールと返す値の仕様を書く。
+
+誤りや文脈のずれを持ち越さないよう、各ステップには前段が書き出したファイルだけを渡し、会話履歴は渡さない。前段の推論過程そのものが欠かせないときだけ、`resume` に前回の `session_id` を渡す。
+
+モデルは `@anthropic-ai/claude-agent-sdk` の `query()` で呼ぶ。`outputFormat: { type: "json_schema", schema }` と最小限の `tools`、`settingSources: []`、`maxTurns` を付ける。既存のログイン情報で動くので API キーは要らない。シェルスクリプト 1 行で済むときは `claude -p --output-format json --json-schema` でもよい。実装例は [agentJudge](github:masseater/ecosystems/libs/msch/src/features/judge-documents/model/agent-judge.ts#agentJudge) にある。例外の送出・`is_error`・`structured_output` の欠落は、すべて失敗として扱う。
+
+呼んだ直後に、スキーマへの適合・期待するファイルの存在・引用文の実在・測定値の範囲をコードで検査する。落ちたら失敗理由を書き足し、上限回数までそのステップだけを再試行する。上限を超えたら、ステップ名を出して止まる。
+
+各ステップの入出力と検査結果はステートファイルに保存する。持ち主の判断待ちで一度終わった後や失敗した後も、完了済みのステップを飛ばして再開できるようにする。
