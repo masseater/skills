@@ -1,9 +1,9 @@
 ---
-name: principles-one-place
+name: principle-one-place
 description: コード・設定・文書・スキルを新しく置くとき、同じものを 2 か所目に書こうとしたとき、写しや同期の仕組みを作りたくなったときに読む。
 ---
 
-# principles-one-place
+# principle-one-place
 
 同じものを 2 か所に持つと、片方だけが直されて食い違う。どちらが正しいかを読み手が毎回判断することになり、同期の仕組みそのものも保守の対象になる。
 

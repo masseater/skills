@@ -1,9 +1,9 @@
 ---
-name: principles-split-on-facts
+name: principle-split-on-facts
 description: リポジトリ・パッケージ・抽象化・設定を分けたくなったとき、共通処理を `libs/` へ切り出すとき、npm へ公開するとき、リポジトリを分割するときに読む。
 ---
 
-# principles-split-on-facts
+# principle-split-on-facts
 
 AI は「いつか要りそう」「分けた方がきれい」を理由に、リポジトリやパッケージ、抽象化、設定を先回りして分ける。分けた境界をまたぐ変更は手間が増え、分割後は単一リポジトリから重複が見えなくなる。
 

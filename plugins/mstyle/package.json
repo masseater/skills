@@ -4,6 +4,7 @@
   "description": "masseater のリポジトリで共通に使うエージェントスキル",
   "type": "module",
   "dependencies": {
+    "@r_masseater/masseater-utils": "0.1.4",
     "block-no-verify": "1.4.6",
     "effect": "4.1.7",
     "shell-quote": "1.12.0"
