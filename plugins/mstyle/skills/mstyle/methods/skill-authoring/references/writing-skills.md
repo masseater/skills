@@ -1,13 +1,4 @@
----
-name: principle-skill-authoring
-description: スキルを作る・直す・減量するときに読む。
-metadata:
-  derived-from: >-
-    https://github.com/cursor/plugins/blob/bebaffe14f8f442b98e9c409e960aedad59b5fc8/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md
-    https://github.com/nicobailon/skill-diet/tree/5f41df1220eb5759c413390206f1b9e6c63be754
----
-
-# principle-skill-authoring
+# スキルの書き方
 
 スキルを書く AI は持ち主の判断を持っていないため、書かれていない部分を自分の知識や一般的な文書の型で埋めがちである。一度書き込まれた埋め草は持ち主の判断と見分けがつかなくなり、あとから読む AI がそのまま持ち主の指示として実行し続ける。
 
@@ -94,7 +85,3 @@ metadata:
 ## `metadata.derived-from` の扱い
 
 外部のスキルや記事の内容を取り込んで翻案した場合のみ、コミット固定のパーマリンクを空白区切りで `metadata.derived-from` に並べ、本文や `references/` には原典の URL・作者・版を書かない。執筆時に読んだだけの資料や、根拠として引用する資料は原典ではないため、本文の該当箇所からリンクする。
-
-## ユースケース
-
-- [`principle`](usecases/principle.md)。持ち主が `/do-principle` で始めたセッションで、持ち主と原則を書く
