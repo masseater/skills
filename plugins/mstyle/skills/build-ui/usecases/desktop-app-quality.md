@@ -8,7 +8,7 @@
 
 ### 基準と技術背景の参照
 
-設計・開発・レビュー時は [`criteria`](../references/desktop-criteria.md) の該当項目をすべて満たす。OS の直近変更・法規制・検証手段・ネイティブ実装なしでは Tauri で埋まらない穴は [`background`](../references/desktop-background.md) も読むこと。
+設計・開発・レビュー時は [`criteria`](../references/desktop-criteria.md) の該当項目をすべて満たす。OS の直近変更・法規制・検証手段と、ネイティブ実装なしの Tauri で埋まらない穴について、[`background`](../references/desktop-background.md) も読むこと。
 
 ### 出荷先 OS での実機確認
 
@@ -16,4 +16,4 @@
 
 ### 仕様鮮度の確認
 
-各基準は `2026-11-14` 時点の調査に基づく。特定バージョンの仕様や挙動に頼る前に最新のリリースノートを確かめる。
+各基準は `2026-11-14` 時点の調査による。特定バージョンの仕様や挙動を頼る前に最新のリリースノートを確かめる。

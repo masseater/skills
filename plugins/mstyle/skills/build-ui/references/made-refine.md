@@ -4,7 +4,7 @@
 
 ## 導入
 
-`npx made-refine@latest init` を実行すると対話式で Vite 設定にプラグイン `madeRefine()` と Babel 設定が足されるが、Vite 8 と `@vitejs/plugin-react` 6 の組み合わせでは `madeRefine()` の先行スクリプトが原因で画面が白紙になる（`@vitejs/plugin-react can't detect preamble`）。さらに plugin-react 6 は `babel` オプションを受け付けない。
+`npx made-refine@latest init` を実行すると対話式で Vite 設定にプラグイン `madeRefine()` と Babel 設定が足される。ただし Vite 8 と `@vitejs/plugin-react` 6 の組み合わせでは `madeRefine()` の先行スクリプトのせいで画面が白紙になる。エラーは `@vitejs/plugin-react can't detect preamble` である。さらに plugin-react 6 は `babel` オプションを受け付けない。
 
 そのため `init` は使わず、`vite.config.ts` にも made-refine 固有の設定は入れずに、`App` へ次の 1 行だけを足す。
 

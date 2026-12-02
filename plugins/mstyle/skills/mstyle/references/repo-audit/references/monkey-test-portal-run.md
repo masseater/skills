@@ -4,56 +4,65 @@ Access 配下や独自 OAuth を持つ MCP サーバーは、持ち主がログ�
 
 ## 手順
 
-1. `portal_list_servers` が返すサーバーから持ち主運用の全サーバーを対象に選ぶ（第三者 API を叩いて外部に費用や副作用が出る上流は除く）。`portal_codemode_search` で `codemode.tools()` を呼び、`annotations.readOnlyHint` が真のツールだけの `name`・`inputSchema`・`annotations` を JSON 配列として作業ファイルに書き出す。
-2. `tools/monkey-test` でシード固定の呼び出し計画を生成する（対象サーバーを `--portal-server` に 1 つずつ渡す）。
+### 対象のツールを書き出す
 
-   ```sh
-   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server <サーバー> ... --seed <n> > <計画のファイル>
-   ```
+`portal_list_servers` が返すサーバーから持ち主運用の全サーバーを対象に選ぶ。第三者 API を叩いて外部に費用や副作用が出る上流は除く。`portal_codemode_search` で `codemode.tools()` を呼ぶ。`annotations.readOnlyHint` が真のツールだけについて、 `name`・`inputSchema`・`annotations` を JSON 配列として作業ファイルに書き出す。
 
-3. 計画ファイルの JSON 配列で `__PLAN__` を置き換え、`portal_codemode_execute` で実行する（トークン等の値は一切返さない）。
+### 呼び出し計画を作る
 
-   ```js
-   async () => {
-     const plan = __PLAN__;
-     const expand = (value) =>
-       Array.isArray(value)
-         ? value.map(expand)
-         : value && typeof value === "object"
-           ? "$repeat" in value
-             ? value.$repeat.repeat(value.times)
-             : Object.fromEntries(Object.entries(value).map(([key, item]) => [key, expand(item)]))
-           : value;
-     const run = async ({ tool, arguments: args }) => {
-       let timer;
-       const late = new Promise((_, reject) => {
-         timer = setTimeout(() => reject(new Error("monkey-timeout")), 30000);
-       });
-       try {
-         await Promise.race([codemode[tool](expand(args)), late]);
-         return { kind: "answered" };
-       } catch (error) {
-         const message = String(error && error.message !== undefined ? error.message : error);
-         return message === "monkey-timeout"
-           ? { kind: "timeout" }
-           : { kind: "error", message: message.slice(0, 200) };
-       } finally {
-         clearTimeout(timer);
-       }
-     };
-     const outcomes = [];
-     for (let at = 0; at < plan.length; at += 8) {
-       outcomes.push(...(await Promise.all(plan.slice(at, at + 8).map(run))));
-     }
-     return outcomes;
-   };
-   ```
+`tools/monkey-test` でシード固定の呼び出し計画を生成する。対象サーバーは `--portal-server` に 1 つずつ渡す。
 
-4. 返った配列を結果ファイルに保存し、`--portal-outcomes` を付けて判定行（`monkey.finding mcp-... portal <ツール> <ラベル>: <詳細>`）を出す。
+```sh
+node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server <サーバー> ... --seed <n> > <計画のファイル>
+```
 
-   ```sh
-   node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server <サーバー> ... --seed <n> --portal-outcomes <結果のファイル>
-   ```
+### ポータルで実行する
+
+計画ファイルの JSON 配列で `__PLAN__` を置き換え、`portal_codemode_execute` で実行する。トークン等の値は一切返さない。
+
+```js
+async () => {
+  const plan = __PLAN__;
+  const expand = (value) =>
+    Array.isArray(value)
+      ? value.map(expand)
+      : value && typeof value === "object"
+        ? "$repeat" in value
+          ? value.$repeat.repeat(value.times)
+          : Object.fromEntries(Object.entries(value).map(([key, item]) => [key, expand(item)]))
+        : value;
+  const run = async ({ tool, arguments: args }) => {
+    let timer;
+    const late = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("monkey-timeout")), 30000);
+    });
+    try {
+      await Promise.race([codemode[tool](expand(args)), late]);
+      return { kind: "answered" };
+    } catch (error) {
+      const message = String(error && error.message !== undefined ? error.message : error);
+      return message === "monkey-timeout"
+        ? { kind: "timeout" }
+        : { kind: "error", message: message.slice(0, 200) };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const outcomes = [];
+  for (let at = 0; at < plan.length; at += 8) {
+    outcomes.push(...(await Promise.all(plan.slice(at, at + 8).map(run))));
+  }
+  return outcomes;
+};
+```
+
+### 判定行を出す
+
+返った配列を結果ファイルに保存し、`--portal-outcomes` を付けて判定行（`monkey.finding mcp-... portal <ツール> <ラベル>: <詳細>`）を出す。
+
+```sh
+node bin/monkey-test.ts --portal-tools <ツールのファイル> --portal-server <サーバー> ... --seed <n> --portal-outcomes <結果のファイル>
+```
 
 ## 判定の見方と制約
 

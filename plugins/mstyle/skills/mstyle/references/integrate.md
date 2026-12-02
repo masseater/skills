@@ -10,8 +10,8 @@
 
 ### 手書きリストではなくコード検索で利用側を洗い出す
 
-コードのパッケージ移動・サブパス削除・破壊的更新の際、手書きの移行リストでは利用側が漏れて公開や `main` が壊れる（`masseater-utils` 統合後に 4 回発生）。リリース前にパッケージ名・削除サブパス・インポート指定子で全リポジトリを横断検索し（例：`gh api -X GET search/code -f q='"@r_masseater/masseater-utils" user:masseater'`、未追加リポジトリは先にセッションへ足す）、全ヒットを移行するか不要な理由を書き出す。
+コードのパッケージ移動・サブパス削除・破壊的更新の際、手書きの移行リストでは利用側が漏れて公開や `main` が壊れる（`masseater-utils` 統合後に 4 回発生）。リリース前にパッケージ名・削除サブパス・インポート指定子で全リポジトリを横断検索し、全ヒットを移行するか不要な理由を書き出す。検索は `gh api -X GET search/code -f q='"@r_masseater/masseater-utils" user:masseater'` のように行い、未追加リポジトリは先にセッションへ足す。
 
 ### サブパス依存の明示宣言
 
-optional peer dependency やプラグインキャッシュ外の依存は利用側に入らないため、読み込む全サブパスの依存を利用側自身の `package.json`（プラグインは `bun.lock` も）に明記する（プッシュ前に msch の `compat` と `plugin-dependencies` が検査する）。
+optional peer dependency やプラグインキャッシュ外の依存は利用側に入らないため、読み込む全サブパスの依存を利用側自身の `package.json`（プラグインは `bun.lock` も）に明記する。プッシュ前に msch の `compat` と `plugin-dependencies` が検査する。
