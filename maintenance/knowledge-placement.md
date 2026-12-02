@@ -3,7 +3,7 @@
 ## 本文を直す
 
 1. 英語の原本 `maintenance/knowledge-placement/en/` を直す。日本語の本文は原本を PLaMo で訳したものである。
-2. 直した原本を `plamo-ja:translate` のスクリプトで `plugins/masseater-skills/skills/knowledge-placement/` の同じ相対パスに訳す（`en/knowledge-placement.md` は `SKILL.md` になり、先頭に frontmatter を付ける）。表は訳されないため、原本では表を使わず箇条書きにする。
+2. 直した原本を `plamo-ja:translate` のスクリプトで `plugins/mstyle/skills/knowledge-placement/` の同じ相対パスに訳す（`en/knowledge-placement.md` は `SKILL.md` になり、先頭に frontmatter を付ける）。表は訳されないため、原本では表を使わず箇条書きにする。
 3. 訳語が明らかに間違っている箇所だけ手で直す。言い回しの好みでは直さない。直した語は `/root/.claude/plugins/data/plamo-ja-masseater/glossary.json` にも登録する。
 4. 訳のあとに `skills-ref validate` と `vp exec msch` を通す。
 

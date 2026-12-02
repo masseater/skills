@@ -21,8 +21,8 @@
       "description": "リポジトリ横断の類似コード検出。セッション開始時に fallow とローカルモデルを用意し、複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける"
     },
     {
-      "name": "masseater-skills",
-      "source": "./plugins/masseater-skills",
+      "name": "mstyle",
+      "source": "./plugins/mstyle",
       "description": "masseater のリポジトリで共通に使うエージェントスキル"
     },
     {

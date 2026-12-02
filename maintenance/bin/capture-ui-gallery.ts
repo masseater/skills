@@ -18,7 +18,7 @@ const outDir = path.resolve(
   "..",
   "..",
   "plugins",
-  "masseater-skills",
+  "mstyle",
   "skills",
   "build-ui",
   "assets",
