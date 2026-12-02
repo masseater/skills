@@ -586,7 +586,7 @@ const main = (): void => {
       cases: { type: "string" },
       probe: { type: "string" },
       "take-probe": { type: "string" },
-      workspace: { type: "string", default: path.resolve(import.meta.dirname, "..", "..", "..") },
+      workspace: { type: "string", default: process.cwd() },
       repositories: { type: "string", default: "" },
       "plugin-dir": { type: "string", multiple: true, default: [] },
       json: { type: "boolean", default: false },
