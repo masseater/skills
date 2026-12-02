@@ -1,6 +1,6 @@
 ---
 name: project-operations
-description: claude.ai Project のスレッドと定期タスクを運用するときに使う。止まっているスレッドの点検、外部から積まれた依頼の受け渡し、スレッドをまたぐ統合監査、定期タスクの指示文の作成が対象である。これらの定期タスクが発火したときにも使う。
+description: claude.ai Project のスレッドと定期タスクを運用するときに読む。
 argument-hint: "[運用の種類と追加の指示]"
 ---
 

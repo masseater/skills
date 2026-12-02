@@ -1,6 +1,6 @@
 ---
 name: do-audit-deep
-description: プロジェクトのスレッド、日次監査の報告、最近マージされた PR を、Opus で全体として見直す統合監査を動かす。
+description: プロジェクト全体を Opus で見直す統合監査を動かす。
 disable-model-invocation: true
 model: opus
 effort: high

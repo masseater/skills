@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Agent Skills のスキル（`SKILL.md` と配下のファイル）を作る・直す・減量するときに読む。必要な理由と目指す状態から本文全体を導き、修正時も継ぎ足さず導き直す。
+description: スキルを作る・直す・減量するときに読む。
 metadata:
   derived-from: >-
     https://github.com/cursor/plugins/blob/bebaffe14f8f442b98e9c409e960aedad59b5fc8/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md

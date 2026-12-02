@@ -1,6 +1,6 @@
 ---
 name: principle-proceed-without-asking
-description: 改善や移行を進めてよいか持ち主に確認したくなったとき、持ち主への報告に何を含めるか決めるときに読む。
+description: 持ち主に確認を取りたくなったときに読む。
 ---
 
 # principle-proceed-without-asking
