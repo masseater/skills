@@ -4,7 +4,6 @@
 
 - `principle-fix-root-cause`
 - `principle-measure`
-- `principle-recheck-after-fix`
 
 手順（そのままタスクの一覧に写す）:
 
