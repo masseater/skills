@@ -74,7 +74,7 @@ describe("contextOf", () => {
       new Set(["github"]),
     );
     const lines = text.split("\n");
-    expect(lines[0]).toMatch(/^skill-radar（.*）: db, github$/);
+    expect(lines[0]).toMatch(/^cogload（.*）: db, github$/);
     expect(lines.slice(1)).toEqual([`- db: ${"x".repeat(120)}…`]);
   });
 });

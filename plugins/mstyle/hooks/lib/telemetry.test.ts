@@ -114,7 +114,7 @@ describe("transcriptEvents", () => {
           type: "hook_additional_context",
           hookEvent: "UserPromptSubmit",
           command: "command hook 2",
-          content: JSON.stringify(["skill-radar（関係しそうなスキル）: writing, db\n説明"]),
+          content: JSON.stringify(["cogload（関係しそうなスキル）: writing, db\n説明"]),
         },
       }),
       line({ type: "assistant", message: { content: [{ type: "text", text: "secret" }] } }),
@@ -124,7 +124,7 @@ describe("transcriptEvents", () => {
       { kind: "skills_offered", names: ["mstyle", "writing"] },
       { kind: "instructions", targets: [{ path: "/r/CLAUDE.md" }] },
       { kind: "hook", hookEvent: "UserPromptSubmit", type: "hook_additional_context", command: "command hook 2" },
-      { kind: "suggested", source: "skill-radar", names: ["writing", "db"] },
+      { kind: "suggested", source: "cogload", names: ["writing", "db"] },
     ]);
   });
 });
