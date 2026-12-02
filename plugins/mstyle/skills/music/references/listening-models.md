@@ -6,13 +6,13 @@
 
 Workers AI で音声（WAV または MP3）を受け取れるモデルは `@cf/cloudflare/clef-omni` に限られる。Clef は決定モデルであり、yes・no（`noul`）、選択（`choice`）、段階評価（`score`）の問いに確率で答える。音声は base64 の data URL で渡し、上限は 1 本あたり 8 MiB・300 秒、1 回につき 4 本までとなっている。8 秒の音声で約 420 トークンを消費し、費用は 1 回あたり 0.0001 ドルに満たない。
 
-Gemini は Cloudflare の Unified Billing 経由なら既存の Cloudflare トークンだけで `google/gemini-3.8-flash` などを呼べる（`POST /accounts/<id>/ai/run`、Gemini 形式の `contents` に `inlineData` で音声を渡す）。ただし残高が 0 だと HTTP 402（`Insufficient unified billing credits`）で止まる。クレジットは AI Gateway のダッシュボードから持ち主がチャージする必要があり（手数料 5%、API 購入不可）、ゲートウェイ `default` の日次上限 0.11 ドルなら聴き比べ程度は収まる。
+Gemini は Cloudflare の Unified Billing 経由なら、既存の Cloudflare トークンだけで `google/gemini-3.8-flash` などを呼べる。`POST /accounts/<id>/ai/run` に、Gemini 形式の `contents` の `inlineData` で音声を渡す。ただし残高が 0 だと HTTP 402（`Insufficient unified billing credits`）で止まる。クレジットは AI Gateway のダッシュボードから持ち主がチャージする。手数料は 5% で、API からは買えない。ゲートウェイ `default` の日次上限 0.11 ドルでも、聴き比べ程度なら収まる。
 
 Flovia の `flovia_openai` と `flovia_minimax` はテキスト専用で音声を入れられない。ほかの Flovia ツールや portal サーバーにも音声対応のものはない。ゲートウェイに BYOK のプロバイダーキーは未登録で、gcloud も未ログインである。
 
 ## 校正の結果
 
-モデルに聴かせる前に、正解が分かっている音で回答が正解に追従するか必ず確かめる。条件を変えたループは `/mnt/project-files/luna-ukg/` の `render.mjs` でサンプルから書き出せる。
+モデルへ聴かせる前に、正解の分かっている音で回答が正解を追えるか必ず確かめる。条件を変えたループは `/mnt/project-files/luna-ukg/` の `render.mjs` でサンプルから書き出せる。
 
 ハットのみのループで 1 拍あたり 2 発・4 発・8 発の 3 種類を聴かせたところ、いずれも「4 発より多い」に 0.6〜0.83 の確率を付けた。
 
@@ -29,7 +29,7 @@ Flovia の `flovia_openai` と `flovia_minimax` はテキスト専用で音声�
 1. 聴かせる音は書き出した 16 ビットのモノラル WAV とし、8 秒前後の区間に切る。
 2. 質問する前に正解を変えた対照音を作って同じ質問を投げ、回答が正解に追従するか確かめる。追従しない質問の回答は報告に使わない。
 3. 追従しなかった項目は「推定のまま」と報告し、持ち主が聴いて決める項目として残す。
-4. Gemini のクレジットがチャージされるなど音声対応モデルが使えるようになったら、同じ対照音で校正してから使う。ハットの並びとスウィングはモデルに聴かせる前に [`separate-drums`](separate-drums.md) の手順で測っておくこと。
+4. Gemini のクレジットをチャージするなどで音声対応モデルが使えるようになったら、同じ対照音で校正してから使う。ハットの並びとスウィングはモデルへ聴かせる前に [`separate-drums`](separate-drums.md) の手順で測っておくこと。
 
 ## 持ち主の PC の GPU で聴く
 

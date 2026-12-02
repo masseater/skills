@@ -2,11 +2,11 @@
 
 2026-11-28 に SDK 3.1.2（ベータ版）と LUNA の組み合わせで確かめた結果である。
 
-`ua-builder` は Add On 向けコマンド（`new`、`serve`、`test`、`install`、`pack`、`probe`、`doctor`、`tree`）に限られ、セッションを編集するサブコマンドを持たない。
+`ua-builder` は Add On 向けコマンド（`new`・`serve`・`test`・`install`・`pack`・`probe`・`doctor`・`tree`）に限られ、セッションを編集するサブコマンドを持たない。
 
 `Luna.connect()` は素の Node 22 で動作し、LUNA 起動中は `127.0.0.1:4718` のエンジンへつながる。`luna.sessions.items` は配列ではないため `luna.session()` を使うこと。
 
-`luna.plugins.items` にはそのマシンへ導入済みのプラグインだけが並ぶ。Windows 版 LUNA のインストゥルメントは Polymax のみで、サンプラーもドラムマシンも入っていなかった。
+`luna.plugins.items` にはそのマシンへ導入済みのプラグインだけが並ぶ。Windows 版 LUNA のインストゥルメントは Polymax だけで、サンプラーとドラムマシンは入っていなかった。
 
 `session.visibleTracks` ではクリックとカウントインのトラックが除外される。新規セッションのトラック数は 0 本である。
 
@@ -14,9 +14,9 @@
 
 `session.exportMain` は name 引数を無視し、`<セッション名> - Main Output.wav` というファイル名で MP3 ストリームを書き出す。本物の WAV ステムをセッションのソースを汚さず書き出すには、`outputPaths` を指定した `session.bounce` を使う。
 
-ソースをそのまま再生しているクリップでも `renderSourceUid` が返る。タイムストレッチの有無は `post <セッションのパス>/get_clip_info { session_uid, clip_uid }` の `compiled_clips[0].has_tce` で判定でき、未使用なら `false` になる（`session_uid` を省くと `invalid_property` で失敗する）。
+ソースをそのまま再生しているクリップでも `renderSourceUid` が返る。タイムストレッチの有無は、`post <セッションのパス>/get_clip_info { session_uid, clip_uid }` の `compiled_clips[0].has_tce` で判定できる。使っていなければ `false` になる。`session_uid` を省くと `invalid_property` で失敗する。
 
-クリップの `gain.set(dB)` は保存・読み戻しこそできるものの、`session.bounce` の出音には効かない（-20 dB にしても音量が変わらず、`get_clip_info` の `compiled_clips[0].gain` も 0 のまま残る）。1 発ごとの音量はソース側で変えること。
+クリップの `gain.set(dB)` は保存と読み戻しこそできるが、`session.bounce` の出音には効かない。-20 dB にしても音量は変わらず、`get_clip_info` の `compiled_clips[0].gain` も 0 のまま残る。1 発ごとの音量はソース側で変えること。
 
 トラックの `gain.real` は正確に効き、バウンスしたステムへ変更分がそのまま反映される。
 
@@ -46,7 +46,13 @@ LUNA を長時間動かしていると、オーディオトラックは正常に
 
 以下も 2026-11-28 に実機で確かめた。
 
-`luna.presets.trackSelection({ category: 'Instrument', includeInstrumentPresets: true })` の `presets.items` から `isInstrumentPreset` の項目を名前で選び、`session.newTrackFromPreset(preset, { name })` で MIDI トラックを作ったあと `await track.loadStrip()` を呼ぶ。
+次の呼び出しが返す `presets.items` から、`isInstrumentPreset` の項目を名前で選ぶ。
+
+```js
+luna.presets.trackSelection({ category: 'Instrument', includeInstrumentPresets: true })
+```
+
+`session.newTrackFromPreset(preset, { name })` で MIDI トラックを作り、そのあと `await track.loadStrip()` を呼ぶ。
 
 ノート配置には `session.playlistFor(track).createNotes([{ pitch, startTick, stopTick, velocity }])` を使う。`session.transaction` 内で呼ぶと `busy` で失敗するため、外に出してトラックごとに 600 ms 空けながら順に呼ぶこと。
 
