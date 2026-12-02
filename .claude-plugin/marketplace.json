@@ -39,6 +39,11 @@
       "name": "plamo-ja",
       "source": "./plugins/plamo-ja",
       "description": "日本語表示モード。Claude に英語で書かせ、ローカルの PLaMo 3 Translate で訳した日本語を画面に出す"
+    },
+    {
+      "name": "skill-radar",
+      "source": "./plugins/skill-radar",
+      "description": "作業中のプロンプトや触ったファイルから、関係しそうなスキルをローカルの全文検索で見つけてモデルに知らせる"
     }
   ]
 }
