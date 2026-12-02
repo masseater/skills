@@ -4,14 +4,15 @@ export const ENTRY_COMMANDS: readonly string[] = ["/mstyle:do-principle", "/do-p
 
 export const TRAILER = "Owner-Said";
 
-export const REASON = `原則（\`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。`;
+export const REASON = `原則（\`principle-\` で始まるスキルと、ライブラリごとの原則 \`.claude/rules/principles/\`）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。`;
 
 export type ToolCall = {
   readonly toolName: string;
   readonly toolInput: Readonly<Record<string, unknown>>;
 };
 
-const PRINCIPLE_PATH = /(?:^|[\s/"'=])skills\/principle-[a-z0-9-]+(?:\/|\b)/u;
+const PRINCIPLE_PATH =
+  /(?:^|[\s/"'=])(?:skills\/principle-[a-z0-9-]+(?:\/|\b)|\.claude\/rules\/principles(?:\/|\b))/u;
 
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
