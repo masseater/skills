@@ -2,9 +2,17 @@
 
 2026-12-01時点、https://code.claude.com/docs/en/memory より。
 
-- **メモリ**: `~/.claude/projects/<project>/memory/` の自動メモリ。メモリごとに1つのトピックファイルが用意され、索引 `MEMORY.md` が付与される。マシンローカルであり、ファイルはマシン間やクラウド環境間で共有されない。`<project>` はGitリポジトリ由来であるため、すべてのワークツリーで1つのディレクトリを共有する。`settings.json` の `autoMemoryDirectory` で場所を変更する。
-- **リポジトリ**: `CLAUDE.md` と `.claude/rules/`。`AGENTS.md` は v2.1.277 から直接読み込まれるが、作業ディレクトリまたはその上位に `CLAUDE.md` がない場合に限る。ファイルを 1 つに保つには、`CLAUDE.md` から `@AGENTS.md` で取り込む。
-- **仕組み**: フックは固定イベントでシェルコマンドとして実行され、モデルの判断に従って適用される。`permissions.deny` などの設定ルールはクライアントによって強制される。
+## メモリ
+
+`~/.claude/projects/<project>/memory/` の自動メモリ。メモリごとに1つのトピックファイルが用意され、索引 `MEMORY.md` が付与される。マシンローカルであり、ファイルはマシン間やクラウド環境間で共有されない。`<project>` はGitリポジトリ由来であるため、すべてのワークツリーで1つのディレクトリを共有する。`settings.json` の `autoMemoryDirectory` で場所を変更する。
+
+## リポジトリ
+
+`CLAUDE.md` と `.claude/rules/`。`AGENTS.md` は v2.1.277 から直接読み込まれるが、作業ディレクトリまたはその上位に `CLAUDE.md` がない場合に限る。ファイルを 1 つに保つには、`CLAUDE.md` から `@AGENTS.md` で取り込む。
+
+## 仕組み
+
+フックは固定イベントでシェルコマンドとして実行され、モデルの判断に従って適用される。`permissions.deny` などの設定ルールはクライアントによって強制される。
 
 制限とフィールド：
 

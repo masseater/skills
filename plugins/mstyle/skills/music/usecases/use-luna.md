@@ -6,5 +6,10 @@ LUNA は持ち主の Windows PC 上で動き、ベータ版の Luna Builder SDK 
 
 ## 接続と音源の制約
 
-- **SSH 経由の Node スクリプト実行**：持ち主が用意済みの SSH 経路で PC へつなぎ、不要と指定されている Remote Control は起動しない。SDK にセッション編集 CLI はないため、`Luna.connect()` を呼ぶ Node スクリプトを PC 上で動かす。
-- **Windows 版の同梱音源**：同梱インストゥルメントは Polymax のみのため、ドラムはワンショット WAV をクリップとして並べる。
+### SSH 経由の Node スクリプト実行
+
+持ち主が用意済みの SSH 経路で PC へつなぎ、不要と指定されている Remote Control は起動しない。SDK にセッション編集 CLI はないため、`Luna.connect()` を呼ぶ Node スクリプトを PC 上で動かす。
+
+### Windows 版の同梱音源
+
+同梱インストゥルメントは Polymax のみのため、ドラムはワンショット WAV をクリップとして並べる。

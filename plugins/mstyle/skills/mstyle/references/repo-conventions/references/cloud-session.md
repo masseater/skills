@@ -32,5 +32,10 @@
 - セッションを読む公開 API は無い。クラウドのセッション内の `claude-code-remote` MCP は、ほかのセッションを一覧し読める。
 - プロジェクトのスレッドが作った routine はプロジェクトに属し、発火のたびにそのプロジェクトの新しいスレッドとして動く。公開の fire API は、プロジェクトの routine を `403 this project is paused` で断り、有効化も web の画面でしかできない。したがって、外部の API から指示文つきでプロジェクトのスレッドを直接立てる手段は無い。動く形は、プロジェクトの外の routine を Worker が発火し、その受付セッションがプロジェクトのチャットへ 1 行投稿して、コーディネーターが `list_events` で原文を読む形である。
 
-- **`github:` 依存を足さない**：クラウドの外向きプロキシは `codeload.github.com` に 403 を返し、pnpm は `github:owner/repo#sha` をその tarball で解決するため、1 つでもあると `vp install` と全フックが壊れる。プロキシの制限を回避しようとせず、再試行もしない。公開リポジトリの匿名の `git clone` は通る。
-- **ecosystems へクラウドから push する前**：`tako` の描画テストは Typst のパッケージをダウンロードし、クラウドのプロキシでは `TYPST_CERT=/root/.ccr/ca-bundle.crt` が無いと失敗するため、`TYPST_CERT=/root/.ccr/ca-bundle.crt git push` で pre-push の `vp run verify` を通す。新しく clone したら `vp install` を短いタイムアウトなしで最後まで走らせ（prepare がクレートを取り込む）、`libs/h56m` で `node bin/build-native.ts` を実行しないと pre-commit の h56m が `.node` ファイルの欠落で落ちる。コミットメッセージの検査は `origin/main..HEAD` を対象にし、浅い clone では `origin/main` が古くて過去の squash コミットまで検査して落ちるため、push の前に `git fetch origin main` を実行する。
+### `github:` 依存を足さない
+
+クラウドの外向きプロキシは `codeload.github.com` に 403 を返し、pnpm は `github:owner/repo#sha` をその tarball で解決するため、1 つでもあると `vp install` と全フックが壊れる。プロキシの制限を回避しようとせず、再試行もしない。公開リポジトリの匿名の `git clone` は通る。
+
+### ecosystems へクラウドから push する前
+
+`tako` の描画テストは Typst のパッケージをダウンロードし、クラウドのプロキシでは `TYPST_CERT=/root/.ccr/ca-bundle.crt` が無いと失敗するため、`TYPST_CERT=/root/.ccr/ca-bundle.crt git push` で pre-push の `vp run verify` を通す。新しく clone したら `vp install` を短いタイムアウトなしで最後まで走らせ（prepare がクレートを取り込む）、`libs/h56m` で `node bin/build-native.ts` を実行しないと pre-commit の h56m が `.node` ファイルの欠落で落ちる。コミットメッセージの検査は `origin/main..HEAD` を対象にし、浅い clone では `origin/main` が古くて過去の squash コミットまで検査して落ちるため、push の前に `git fetch origin main` を実行する。

@@ -11,7 +11,9 @@ Workers Paid プランを前提に設計してよい。クラウド認証は Alc
 | **ログインを持たない公開静的ページ**     | `masseater.dev/<名前>/`（別 Worker を `routes` でゾーンに当て、TanStack Start で事前 HTML 化して `main` なしの `Website.StaticSite` で配信） | Worker SSR・`runWorkerFirst`・R2 配信・CSP nonce は使わず、インラインスクリプトは Vite プラグインで外部化して `security-headers` の `STATIC_PAGE_HEADERS` を `_headers` で付ける     |
 | **独自ログイン・セッションを持つアプリ** | `<名前>.masseater.dev`（独立サブドメイン）                                                                                                   | サブドメインからパス配下へ移すときは新パスの配信確認後に旧 Worker のカスタムドメインを外し、zone スタック（`Dynamic URL Redirects Write` 権限が必要）でパス・クエリ維持の 301 を張る |
 
-- **Web Analytics**：既定で有効にする。サイトは Alchemy の `Rum.Site` でホストごとに宣言し、`siteToken` をトークンとして渡す。ホストを持つスタックは `adopt(true)` と `RemovalPolicy.protect()` を付け、計測データを残したまま既存のサイトを引き継ぐ。同じホストを共有する別のスタックは `Rum.Site.lookup({ host })` で読むだけにする。SSR アプリは `start.ts` で `CF_BEACON_TOKEN` から、静的サイトはビルド時に `VITE_CF_BEACON_TOKEN` から `<head>` へ埋め込む（ゾーン自動挿入は Workers 応答に効かないため）。作成と更新に要る `Account Settings Write` は、broker が deploy 権限に含めて CI に渡す。トークンをコードに書かず、API で手作業のサイトを作らない。
+### Web Analytics
+
+既定で有効にする。サイトは Alchemy の `Rum.Site` でホストごとに宣言し、`siteToken` をトークンとして渡す。ホストを持つスタックは `adopt(true)` と `RemovalPolicy.protect()` を付け、計測データを残したまま既存のサイトを引き継ぐ。同じホストを共有する別のスタックは `Rum.Site.lookup({ host })` で読むだけにする。SSR アプリは `start.ts` で `CF_BEACON_TOKEN` から、静的サイトはビルド時に `VITE_CF_BEACON_TOKEN` から `<head>` へ埋め込む（ゾーン自動挿入は Workers 応答に効かないため）。作成と更新に要る `Account Settings Write` は、broker が deploy 権限に含めて CI に渡す。トークンをコードに書かず、API で手作業のサイトを作らない。
 
 ## 全リソースの日本リージョン配置
 

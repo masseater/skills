@@ -14,5 +14,6 @@ export default defineConfig({
     workspace,
     usage: { endpoint: "https://telemetry.masseater.dev" },
     markdown: { docs: { skills: { usecases: ["ユースケース"] } } },
+    textlint: { properNouns: ["個人情報保護法", "電気通信事業法"] },
   }),
 });

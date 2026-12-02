@@ -1,13 +1,15 @@
 # 減らす、まとめる
 
-基づく原則:
+## 基づく原則
 
 - `principle-one-place`
 - `principle-split-on-facts`
 - `principle-remove-unused-mechanism`
 - `principle-do-everything-at-once`
 
-手順（そのままタスクの一覧に写す）:
+## 手順
+
+そのままタスクの一覧に写す。
 
 1. 対象を決める。コードと設定なら [リポジトリの簡素化](../references/repo-conventions/usecases/simplify-repo.md)、スキル、検査、定期タスク、フックなら [仕組みの簡素化](../references/repo-audit/usecases/simplify-mechanisms.md) を読む。
 2. 各要素が防いでいる問題を書き出す。問題が今もあるかを実物で確かめる。
@@ -16,4 +18,6 @@
 5. 上限を置かず、見つけたものはすべて一度に片付ける。
 6. `vp run verify` を通し、PR を出して main へ入れる。
 
-返事: 消したもの、まとめたもの、試しに消したもの。
+## 返事
+
+消したものとまとめたものを伝え、試しに消したものを添える。

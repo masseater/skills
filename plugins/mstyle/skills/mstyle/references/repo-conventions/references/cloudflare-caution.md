@@ -41,16 +41,35 @@ Cloudflare はリクエスト数・CPU 時間・読み書き行数・稼働秒�
 
 障害調査用の生ログを 7 日超残すときは、`workers_trace_events` データセットの Logpush ジョブで R2 へ送り、次の設定をすべて満たす。
 
-- **サンプリングとバケット掃除**：失敗（`ok` 以外の `Outcome`）は全件残し、正常分はサンプリングする。Logpush はジョブごとに毎分 1 個の小さな gzip（作成時の疎通確認では `00010101/test.txt.gz`）を書くため、未完了マルチパートアップロードの中断ルールと保持期限削除のライフサイクルルールを R2 バケットへ付ける。
-- **Worker 側設定と失効検知**：フレームワークが既定値を `logpush: false` で上書きすることがあるため、デプロイ後に API で全 Worker の `script-settings` が `logpush: true` か確かめる。連続失敗でジョブが自動無効化された際に気づけるよう、`failing_logpush_job_disabled_alert` の通知ポリシーを作る（2026-11-19 時点で Pipelines / Iceberg テーブル宛ての Logpush はダッシュボードからしか作れない）。
-- **無期限・最小権限の R2 キー**：有効期限切れでジョブがエラーなく黙って止まるのを防ぐため、対象バケットの `Workers R2 Storage Bucket Item Write` スコープのみ・有効期限なしの API トークンを権限側で発行し、アクセスキー ID＝トークン `id`、シークレット＝トークン `value` の SHA-256 ハッシュに変換したキーだけをデプロイ側へ渡す。
-- **取得時の展開回避**：R2 REST API は gzip を展開した上で `content-type: application/json` を返すため、そのまま JSON パースして NDJSON で落ちないよう `response-content-type=application/octet-stream` を付けて取得する。
+### サンプリングとバケット掃除
+
+失敗（`ok` 以外の `Outcome`）は全件残し、正常分はサンプリングする。Logpush はジョブごとに毎分 1 個の小さな gzip（作成時の疎通確認では `00010101/test.txt.gz`）を書くため、未完了マルチパートアップロードの中断ルールと保持期限削除のライフサイクルルールを R2 バケットへ付ける。
+
+### Worker 側設定と失効検知
+
+フレームワークが既定値を `logpush: false` で上書きすることがあるため、デプロイ後に API で全 Worker の `script-settings` が `logpush: true` か確かめる。連続失敗でジョブが自動無効化された際に気づけるよう、`failing_logpush_job_disabled_alert` の通知ポリシーを作る（2026-11-19 時点で Pipelines / Iceberg テーブル宛ての Logpush はダッシュボードからしか作れない）。
+
+### 無期限・最小権限の R2 キー
+
+有効期限切れでジョブがエラーなく黙って止まるのを防ぐため、対象バケットの `Workers R2 Storage Bucket Item Write` スコープのみ・有効期限なしの API トークンを権限側で発行し、アクセスキー ID＝トークン `id`、シークレット＝トークン `value` の SHA-256 ハッシュに変換したキーだけをデプロイ側へ渡す。
+
+### 取得時の展開回避
+
+R2 REST API は gzip を展開した上で `content-type: application/json` を返すため、そのまま JSON パースして NDJSON で落ちないよう `response-content-type=application/octet-stream` を付けて取得する。
 
 ## 日次の請求確認
 
-- **事前見積もりと予算アラート**：設計を固める前に「想定アクセス数 × 1 回あたりの Worker 呼び出し数・読み書き行数・操作数・ログ件数」で月額を見積もり、早期検知用にアカウントへ[予算アラート](https://developers.cloudflare.com/billing/manage/optimize-costs/)を設定する（自動停止はしない）。
-- **0 ドル超の全件調査**：デプロイ後はダッシュボードの Billable Usage か GraphQL Analytics API で毎日使用量を確かめ、見積もりとずれていれば設計を見直す。**請求額が 0 を超えた日はすべて調査対象**とし、プロダクトからスクリプト・コンテナアプリ・モデルまで掘り下げて原因を特定する。
-- **ゲートウェイ漏れ検査**：`aiInferenceAdaptiveGroups` のモデル別リクエスト数と `aiGatewayRequestsAdaptiveGroups` のモデル別リクエスト数を突き合わせ、推論側だけにあるモデル（ゲートウェイ未経由で支出制限が効いていない呼び出し）を洗い出す。
+### 事前見積もりと予算アラート
+
+設計を固める前に「想定アクセス数 × 1 回あたりの Worker 呼び出し数・読み書き行数・操作数・ログ件数」で月額を見積もり、早期検知用にアカウントへ[予算アラート](https://developers.cloudflare.com/billing/manage/optimize-costs/)を設定する（自動停止はしない）。
+
+### 0 ドル超の全件調査
+
+デプロイ後はダッシュボードの Billable Usage か GraphQL Analytics API で毎日使用量を確かめ、見積もりとずれていれば設計を見直す。**請求額が 0 を超えた日はすべて調査対象**とし、プロダクトからスクリプト・コンテナアプリ・モデルまで掘り下げて原因を特定する。
+
+### ゲートウェイ漏れ検査
+
+`aiInferenceAdaptiveGroups` のモデル別リクエスト数と `aiGatewayRequestsAdaptiveGroups` のモデル別リクエスト数を突き合わせ、推論側だけにあるモデル（ゲートウェイ未経由で支出制限が効いていない呼び出し）を洗い出す。
 
 課金単位と Paid プランの単価は次の通り（Workers ほか全般は `2026-10-27` に[Workers 料金ページ](https://developers.cloudflare.com/workers/platform/pricing/)等、Workers AI は `2026-11-16` に[Workers AI 料金ページ](https://developers.cloudflare.com/workers-ai/platform/pricing/)、Containers は `2026-11-17` に Workers 料金ページで確認。見積もり前に最新の料金ページを確かめること）。
 
@@ -71,10 +90,30 @@ Cloudflare はリクエスト数・CPU 時間・読み書き行数・稼働秒�
 
 ## 請求の読み方と既知の例外
 
-- **請求期間**：請求期間は毎月 21 日に始まる（`GET /accounts/{id}/billing/spend-policies` の `current_state.billing_period_start`）。無料枠の使用率は 21 日起点で数える。日次監査が 1 日から合算して Workers の CPU を 77% と誤読したが、実際は 17% だった。そのせいで、スレッドが稼働中のアプリを止めかけた。Worker を止める提案の前に、期間の起点と、誰がそれをデプロイしているかを確かめる。（2026-11-28 時点）
-- **上限を付けられない既知の例外**：`alchemy-state-store` は CPU の約 3 分の 1 を使う。デプロイのたびに全リソースを読むためである。Alchemy の StateStore には `limits` を設定する手段がないので、上流が用意するまでそのままにする。
-- **ゲートウェイの上限の単位**：AI Gateway の `spend_limits` はドルで指定する。11 を渡すと 1 日 11 ドルになったので、上限は `DAILY_SPEND_DOLLARS = 0.11` のように単位が名前に出る定数で書く。ゲートウェイを変えたら、実際のゲートウェイを読んで `spend_limits` を確かめる。作りたてのゲートウェイは、上限に達すると 429 を返す（2026-11-28 に確認）。
-- **ニューロンは UTC 日ごと**：Workers AI のニューロンは、請求期間で 1 つのプールではなく、UTC の日ごとに 10,000 を超えた分が課金される。`requestSource` が `rest api` の呼び出しはゲートウェイを迂回しており、`aig binding` がゲートウェイ経由である。
-- **Containers**：Containers は spend policy の対象外である。無料の月 25 GiB-時間は、ホスト型 plamo-translate が起き続けて 2026-11-15 に使い切った。持ち主はそのサービスを削除すると決めた。使用量は GraphQL の `containersUsageAdaptiveGroups` と `containersMetricsAdaptiveGroups` を `applicationId` ごとに読む。
-- **Rate Limiting**：Workers の Rate Limiting バインディングは近似で、1 分間に 600 回では 429 が 1 件も出ず、24 秒間に 3,000 回で 1,852 回が 429 になった。洪水の歯止めにだけ使う。
-- **請求の読み方**：請求は MCP ポータルの Cloudflare 読み取り用トークンで GET して読む。`/subscriptions` が契約中のプラン、`/billing/history` が請求書、引数なしの `/billable-usage` が今の請求期間の日ごと・指標ごとの使用量と費用（FOCUS 形式で行数が多いので、サンドボックスで集計する）である。このトークンでは `/billable/usage` の POST は 405 になる。Worker ごとの内訳は GraphQL の `workersInvocationsAdaptive` を読む。
+### 請求期間
+
+請求期間は毎月 21 日に始まる（`GET /accounts/{id}/billing/spend-policies` の `current_state.billing_period_start`）。無料枠の使用率は 21 日起点で数える。日次監査が 1 日から合算して Workers の CPU を 77% と誤読したが、実際は 17% だった。そのせいで、スレッドが稼働中のアプリを止めかけた。Worker を止める提案の前に、期間の起点と、誰がそれをデプロイしているかを確かめる。（2026-11-28 時点）
+
+### 上限を付けられない既知の例外
+
+`alchemy-state-store` は CPU の約 3 分の 1 を使う。デプロイのたびに全リソースを読むためである。Alchemy の StateStore には `limits` を設定する手段がないので、上流が用意するまでそのままにする。
+
+### ゲートウェイの上限の単位
+
+AI Gateway の `spend_limits` はドルで指定する。11 を渡すと 1 日 11 ドルになったので、上限は `DAILY_SPEND_DOLLARS = 0.11` のように単位が名前に出る定数で書く。ゲートウェイを変えたら、実際のゲートウェイを読んで `spend_limits` を確かめる。作りたてのゲートウェイは、上限に達すると 429 を返す（2026-11-28 に確認）。
+
+### ニューロンは UTC 日ごと
+
+Workers AI のニューロンは、請求期間で 1 つのプールではなく、UTC の日ごとに 10,000 を超えた分が課金される。`requestSource` が `rest api` の呼び出しはゲートウェイを迂回しており、`aig binding` がゲートウェイ経由である。
+
+### Containers
+
+Containers は spend policy の対象外である。無料の月 25 GiB-時間は、ホスト型 plamo-translate が起き続けて 2026-11-15 に使い切った。持ち主はそのサービスを削除すると決めた。使用量は GraphQL の `containersUsageAdaptiveGroups` と `containersMetricsAdaptiveGroups` を `applicationId` ごとに読む。
+
+### Rate Limiting
+
+Workers の Rate Limiting バインディングは近似で、1 分間に 600 回では 429 が 1 件も出ず、24 秒間に 3,000 回で 1,852 回が 429 になった。洪水の歯止めにだけ使う。
+
+### 請求の読み方
+
+請求は MCP ポータルの Cloudflare 読み取り用トークンで GET して読む。`/subscriptions` が契約中のプラン、`/billing/history` が請求書、引数なしの `/billable-usage` が今の請求期間の日ごと・指標ごとの使用量と費用（FOCUS 形式で行数が多いので、サンドボックスで集計する）である。このトークンでは `/billable/usage` の POST は 405 になる。Worker ごとの内訳は GraphQL の `workersInvocationsAdaptive` を読む。

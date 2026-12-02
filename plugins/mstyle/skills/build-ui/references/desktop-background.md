@@ -2,9 +2,9 @@
 
 ## 17. OS の直近変更 (2026-08〜2026-11)
 
-### macOS 27 (`2026-09-14`; `10-26` に 27.2、`11-09` に 27.2.1、`11-03` に 27.3 beta 1)
+### macOS 27 (`2026-09-14` 公開。27.2 が `10-26`・27.2.1 が `11-09`・27.3 beta 1 が `11-03`)
 
-出典：[macOS 27 リリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)、[27.2 リリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27_2-release-notes)、[Developer News](https://developer.apple.com/news/)。
+出典は [macOS 27 リリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)、[27.2 リリースノート](https://developer.apple.com/documentation/macos-release-notes/macos-27_2-release-notes)、[Developer News](https://developer.apple.com/news/) である。
 
 | 変化                                                                                                                                                                           | 利用者への影響                                          | Tauri で要る対応                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@
 | OS 再導入なしで Smart App Control を切替可能に（`2026-04` 以降）                                                                                                                                                         | 有効化端末が増え未署名ソフトが遮断される       | 全 `exe`・`DLL`・サイドカーに署名する                                    |
 | 管理者保護が一般提供され 10 月更新でセキュリティベースライン既定に                                                                                                                                                       | 昇格のたびに Windows Hello を要求される        | ユーザー単位インストールにする                                           |
 | Windows Update 連携のアプリ更新（オプトイン）                                                                                                                                                                            | −                                              | −                                                                        |
-| 非パッケージアプリのカメラ・マイク・位置情報権限管理と署名必須の Baseline Security Mode（Insider 検証中、時期未定）                                                                                                      | 未署名アプリが「未署名」や誤名で警告表示される | 署名と発行元情報を揃える                                                 |
+| 非パッケージアプリのカメラ・マイク・位置情報の権限管理と署名必須の Baseline Security Mode（Insider 検証中、時期未定）                                                                                                      | 未署名アプリが「未署名」や誤名で警告表示される | 署名と発行元情報を揃える                                                 |
 | WebView2 が 152 から 2 週間周期になり Beta 検証期間が約 21 日に短縮（[告知](https://github.com/MicrosoftEdge/WebView2Announcements/issues/137)）                                                                         | 退行が早期に表面化する                         | Edge Beta・Dev で CI を回す（固定版同梱は更新頻度が倍増）                |
 | Windows MCP はプレリリース継続。Microsoft Execution Containers が一般提供（[2026-10-07](https://blogs.windows.com/windowsdeveloper/2026/10/07/microsoft-execution-containers-policy-driven-containment-for-ai-agents/)） | −                                              | OS へ MCP コネクタを公開するには MSIX または MCPB のパッケージ ID が要る |
 | `2026-10-22` 施行 Microsoft Store ポリシー 7.20                                                                                                                                                                          | −                                              | [`criteria`](desktop-criteria.md) の 1 章を参照                          |
@@ -55,10 +55,10 @@
 | EU サイバーレジリエンス法（CRA, 2024/2847）                                                     | `2026-09-11` から悪用中脆弱性・重大インシデント報告義務（24h / 72h / 14 日）、`2027-12-11` 全面適用（最低 5 年サポート・更新 10 年提供・SBOM・脆弱性窓口・安全更新・CE マーク、[欧州委員会](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)）                                                  | 商業活動のみ対象で非収益化 FLOSS は対象外（有料版・サービス収益化・セキュリティ/互換性目的外の個人データ要求で対象化。寄付の扱いは解釈が割れている） |
 | 欧州 EN 301 549                                                                                 | `2026-09-02` 公開の v4.1.1（条項 11.7）が WCAG 2.2 AA を引用。EU 官報掲載（2026 年末見込み）までは v3.2.1 (WCAG 2.1) が法的効力を持つ（[AccessibleEU](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en)）                       | 個人の非営利アプリは義務対象外                                                                                                                       |
 | EU AI 法第 50 条                                                                                | `2026-08-02` 適用。チャットボット・エージェント・ディープフェイク・未確認の公益 AI 生成文に開示義務（誤字修正・整形・翻訳・人間確認済み文は除外）                                                                                                                                                                      | [`criteria`](desktop-criteria.md) の 12 章を参照                                                                                                     |
-| 改正個人情報保護法（令和 8 年法律第 56 号）                                                     | `2026-07-17` 公布、2 年以内施行（政令は `2026-10-14` 時点で未定）。課徴金、16 歳未満の法定代理人同意、顔特徴データ規定、AI 開発を含む統計作成の同意例外を追加（[個人情報保護委員会](https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/)）                                                                       | クラッシュレポート・テレメトリへの適用は未調査                                                                                                       |
-| 電気通信事業法 外部送信規律（第 27 条の 12、`2023-06-16` 施行）                                 | メッセージ媒介・SNS・検索・オンライン情報提供の 4 類型で Cookie やテレメトリ・解析 SDK の外部送信に通知/公表・同意・オプトアウトを要求（不可欠通信と提供者自身への送信は除外、[総務省 FAQ](https://www.soumu.go.jp/main_sosiki/joho_tsusin/d_syohi/gaibusoushin_kiritsu_00002.html)。2026 年作業部会で対象拡大議論中） | 端末内完結アプリは対象外とみられる（FAQ からの推察）                                                                                                 |
+| 個人情報保護法の改正（令和 8 年法律第 56 号）                                                     | `2026-07-17` 公布、2 年以内施行（政令は `2026-10-14` 時点で未定）。課徴金、16 歳未満の法定代理人の同意、顔特徴データ規定、AI 開発を含む統計作成の同意例外を追加（[個人情報保護委員会](https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/)）                                                                       | クラッシュレポート・テレメトリへの適用は未調査                                                                                                       |
+| 電気通信事業法 外部送信規律（第 27 条の 12、`2023-06-16` 施行）                                 | メッセージ媒介・SNS・検索・オンライン情報提供の 4 類型で Cookie やテレメトリ・解析 SDK の外部送信に通知/公表・同意・オプトアウトを要求（不可欠通信と提供者自身への送信は除外、[総務省 FAQ](https://www.soumu.go.jp/main_sosiki/joho_tsusin/d_syohi/gaibusoushin_kiritsu_00002.html)。2026 年作業部会で対象拡大を議論中） | 端末内完結アプリは対象外とみられる（FAQ からの推察）                                                                                                 |
 | JIS X 8341                                                                                      | 第 3 部は 2016 年版（WCAG 2.0 相当、WCAG 2.2 改訂中）。デスクトップ UI の第 2 部は現行版未確認                                                                                                                                                                                                                         | −                                                                                                                                                    |
-| AGPL-3.0 / GPL-3.0 第 6 条                                                                      | バイナリ配布時はソース提供（同梱・3 年有効の書面申出・同一配布場所公開のいずれか）が必須。AGPL 第 13 条はローカルアプリには不適用（[OSI](https://opensource.org/license/agpl-v3)）                                                                                                                                     | −                                                                                                                                                    |
+| AGPL-3.0 / GPL-3.0 第 6 条                                                                      | バイナリ配布時はソース提供（同梱・3 年有効の書面申出・同一配布場所での公開のいずれか）が必須。AGPL 第 13 条はローカルアプリには不適用（[OSI](https://opensource.org/license/agpl-v3)）                                                                                                                                     | −                                                                                                                                                    |
 | LGPL-3.0 第 4 条                                                                                | Rust は既定で静的リンクのため、LGPL クレート利用時は再リンク可能形式か動的リンクが要る（[OSI](https://opensource.org/license/lgpl-3-0)）。`cargo-about` で一覧生成、`cargo-deny` で照合可能                                                                                                                            | 依存ライセンス一覧未同梱なら未確認                                                                                                                   |
 | WebView2 配布                                                                                   | Evergreen は共有ランタイム利用。固定版は 250 MB 超同梱＋自前パッチ更新が必須。`WebView2Loader` は同梱か静的リンクが必要（[Learn](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution), `2026-10`）                                                                                         | Evergreen なら追加負担なし                                                                                                                           |
 
@@ -79,21 +79,26 @@
 
 ## 20. Tauri 2.12.5 ではネイティブ実装が要る穴
 
-Tauri 2.12.5 単体では次の項目が未対応または不具合を抱えており、OS の作法に合わせるには自前のネイティブコードかサードパーティ製プラグインが要る（Tauri 3.0 `alpha.6`［`2026-11-06`、[移行ガイド](https://v3.tauri.app/start/migrate/from-tauri-2/)］では数百 MB 増と引き換えに CEF 同梱を選べる）。
+Tauri 2.12.5 単体では次の項目が未対応か不具合を抱えている。OS の作法に合わせるには、自前のネイティブコードかサードパーティ製プラグインが要る（Tauri 3.0 `alpha.6`［`2026-11-06`、[移行ガイド](https://v3.tauri.app/start/migrate/from-tauri-2/)］では数百 MB 増と引き換えに CEF 同梱を選べる）。
 
-- **印刷・PDF**：印刷設定・PDF 書き出し・サイレント印刷（#4917, #12284）、iframe 印刷（#13451）
-- **ドラッグ＆ドロップ**：アプリ外ドラッグでの実ファイル生成（#2593）、Windows でのファイルドロップと HTML5 DnD の併用（#15138）
-- **シェル統合**：ジャンプリスト・Dock メニュー（#9916, #14460, #14699）、Quick Look・Windows プレビュー・Spotlight・Windows Search 登録、共有シート
-- **Linux / Wayland**：WebKitGTK のスクリーンリーダー対応、Wayland のグローバルショートカット（plugins-workspace #3267）・ウィンドウ位置復元（GTK3）・分数スケーリング（GTK3）、Linux トレイクリック
-- **配布・更新・管理**：段階的ロールアウト・差分更新・更新チャネル、NSIS 更新停止不具合（#16277）、再現可能ビルド（#13612）、管理者ポリシー（ADMX 等）
-- **認証・通信・状態**：秘密情報保存（公式キーリングなし、v3 で Stronghold 廃止予定）、プロキシ PAC 解釈・認証、`window-state` の不具合（#3289, #3521, #3474, #3350）
-- **IME 不具合**：Windows（#16391, #15436）、macOS（#15924）、Linux（#11412, wry #1724）
+| 分野 | 未対応や不具合の項目 |
+| --- | --- |
+| 印刷・PDF | 印刷設定・PDF 書き出し・サイレント印刷（#4917, #12284）、iframe 印刷（#13451） |
+| ドラッグ＆ドロップ | アプリ外ドラッグでの実ファイル生成（#2593）、Windows でのファイルドロップと HTML5 DnD の併用（#15138） |
+| シェル統合 | ジャンプリスト・Dock メニュー（#9916, #14460, #14699）、Quick Look・Windows プレビュー・Spotlight・Windows Search 登録、共有シート |
+| Linux / Wayland | WebKitGTK のスクリーンリーダー対応、Wayland のグローバルショートカット（plugins-workspace #3267）・ウィンドウ位置復元（GTK3）・分数スケーリング（GTK3）、Linux トレイクリック |
+| 配布・更新・管理 | 段階的ロールアウト・差分更新・更新チャネル、NSIS の更新停止の不具合（#16277）、再現可能ビルド（#13612）、管理者ポリシー（ADMX 等） |
+| 認証・通信・状態 | 秘密情報保存（公式キーリングなし、v3 で Stronghold 廃止予定）、プロキシ PAC 解釈・認証、`window-state` の不具合（#3289, #3521, #3474, #3350） |
+| IME 不具合 | Windows（#16391, #15436）、macOS（#15924）、Linux（#11412, wry #1724） |
 
 ## 21. 未確認事項
 
-- Azure Artifact Signing の対象国に関する Microsoft 文書間の食い違い（クイックスタートには日本があるがコード署名オプションには米・加・EU・英のみ。日本在住の個人が対象外である点は一致）
-- 改正個人情報保護法のクラッシュレポート・テレメトリへの適用範囲
-- EU CRA における寄付の商業活動該当性（ガイダンス本文と引用前文の不整合）
-- macOS での Liquid Glass 採用必須化の有無、および macOS 26 のシステム全体文字サイズ設定と WKWebView の追従有無
-- 日本語スペルチェックが動作する WebView の有無、JIS X 8341-2 の現行版、オフライン競合時の Notion 公式仕様、デスクトップアプリの公開クラッシュ率ベンチマーク
-- anthropics の issue #92196・#94205 の本文（検索要約まで確認）
+Azure Artifact Signing の対象国は Microsoft の文書間で食い違う。クイックスタートには日本があるが、コード署名オプションには米・加・EU・英しかない。日本在住の個人が対象外である点はどちらも同じである。
+
+個人情報保護法の改正がクラッシュレポートとテレメトリにどこまで及ぶかは確かめていない。EU CRA で寄付が商業活動に当たるかも、ガイダンス本文と引用前文が食い違うため決まっていない。
+
+macOS で Liquid Glass の採用が必須になるかは分からない。macOS 26 のシステム全体の文字サイズ設定に WKWebView が追従するかも確かめていない。
+
+次の 3 点は調べきれていない。日本語スペルチェックの動く WebView の有無と、JIS X 8341-2 の現行版と、オフラインで競合したときの Notion の公式仕様である。デスクトップアプリのクラッシュ率を公開したベンチマークも見つけていない。
+
+anthropics の issue #92196 と #94205 は、本文を読まず検索の要約までしか確かめていない。
