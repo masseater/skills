@@ -3,6 +3,9 @@
   "private": true,
   "description": "日本語表示モード。Claude に英語で書かせ、ローカルの PLaMo 3 Translate で訳した日本語を画面に出す",
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "dependencies": {
     "@effect/platform-node": "4.2.0",
     "@r_masseater/masseater-utils": "0.4.0",

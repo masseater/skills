@@ -1,66 +1,86 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Effect, FileSystem, Option, Path, Record as Rec, Schema, String as Str } from "effect";
 
-import { describe, expect, it } from "vite-plus/test";
+import { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./tool-input.ts";
 
-import { fieldTexts, TRANSLATED_FIELDS, translateToolInput } from "./tool-input.ts";
+const upper = (text: string): Effect.Effect<string> => Effect.succeed(Str.toUpperCase(text));
 
-const upper = async (text: string) => text.toUpperCase();
+const QUESTIONS = Option.getOrThrow(Rec.get(TRANSLATED_FIELDS, "AskUserQuestion"));
+
+const HooksFile = Schema.fromJsonString(
+  Schema.Struct({
+    hooks: Schema.Struct({
+      PreToolUse: Schema.NonEmptyArray(Schema.Struct({ matcher: Schema.String })),
+    }),
+  }),
+);
+
+const decodeHooks = Schema.decodeUnknownEffect(HooksFile);
 
 describe("translateToolInput", () => {
-  it("決まった場所の文字列だけを訳し、元の入力は書き換えない", async () => {
-    const input = {
-      questions: [
-        {
-          question: "Which one?",
-          header: "Pick",
-          options: [
-            { label: "a", description: "first" },
-            { label: "b", description: "second" },
+  it.effect("決まった場所の文字列だけを訳し、元の入力は書き換えない", () =>
+    Effect.gen(function* translates() {
+      const input = {
+        questions: [
+          {
+            question: "Which one?",
+            header: "Pick",
+            options: [
+              { label: "a", description: "first" },
+              { label: "b", description: "second" },
+            ],
+          },
+        ],
+      };
+      const result = yield* translateToolInput(input, QUESTIONS, upper);
+      expect(result).toStrictEqual({
+        changed: true,
+        value: {
+          questions: [
+            {
+              question: "WHICH ONE?",
+              header: "Pick",
+              options: [
+                { label: "A", description: "FIRST" },
+                { label: "B", description: "SECOND" },
+              ],
+            },
           ],
         },
-      ],
-    };
-    const { value, changed } = await translateToolInput(
-      input,
-      TRANSLATED_FIELDS.AskUserQuestion ?? [],
-      upper,
-    );
-    expect(changed).toBe(true);
-    expect(value).toEqual({
-      questions: [
-        {
-          question: "WHICH ONE?",
-          header: "Pick",
-          options: [
-            { label: "A", description: "FIRST" },
-            { label: "B", description: "SECOND" },
-          ],
-        },
-      ],
-    });
-    expect(input.questions[0]?.question).toBe("Which one?");
-  });
+      });
+      expect(input.questions[0]?.question).toBe("Which one?");
+    }),
+  );
 
-  it("訳が変わらなければ changed は false", async () => {
-    const { changed } = await translateToolInput({ text: "済み" }, ["text"], async (t) => t);
-    expect(changed).toBe(false);
-  });
+  it.effect("訳が変わらなければ changed は false", () =>
+    Effect.gen(function* unchanged() {
+      const result = yield* translateToolInput({ text: "済み" }, ["text"], Effect.succeed);
+      expect(result.changed).toBe(false);
+    }),
+  );
+});
 
-  it("hooks.json の matcher は訳すツールと同じ並び", () => {
-    const hooks = JSON.parse(
-      readFileSync(path.join(import.meta.dirname, "../hooks.json"), "utf8"),
-    ) as { hooks: { PreToolUse: { matcher: string }[] } };
-    const matcher = new RegExp(hooks.hooks.PreToolUse[0]?.matcher ?? "");
-    for (const tool of Object.keys(TRANSLATED_FIELDS)) {expect(matcher.test(tool)).toBe(true);}
-    expect(matcher.test("mcp__hearthbot__request_decision")).toBe(false);
-    expect(matcher.test("Bash")).toBe(false);
-  });
+layer(nodeServices)("hooks.json", (it) => {
+  it.effect("matcher は訳すツールと同じ並び", () =>
+    Effect.gen(function* matcher() {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const text = yield* fs.readFileString(path.join(import.meta.dirname, "../hooks.json"));
+      const hooks = yield* decodeHooks(text);
+      const pattern = new RegExp(hooks.hooks.PreToolUse[0].matcher, "u");
+      for (const tool of Rec.keys(TRANSLATED_FIELDS)) {
+        expect(pattern.test(tool)).toBe(true);
+      }
+      expect(pattern.test("mcp__hearthbot__request_decision")).toBe(false);
+      expect(pattern.test("Bash")).toBe(false);
+    }),
+  );
 });
 
 describe("fieldTexts", () => {
   it("訳す場所の文字列を順に返す", () => {
-    expect(fieldTexts({ text: "Hi.", attached_outputs: [] }, ["text"])).toEqual(["Hi."]);
-    expect(fieldTexts({}, ["text"])).toEqual([]);
+    expect(fieldTexts({ text: "Hi.", attached_outputs: [] }, ["text"])).toStrictEqual(["Hi."]);
+    expect(fieldTexts({}, ["text"])).toStrictEqual([]);
   });
 });

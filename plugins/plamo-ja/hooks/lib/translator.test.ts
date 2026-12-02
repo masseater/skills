@@ -1,129 +1,228 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { Digest } from "effect/crypto";
+import { expect, layer } from "@effect/vitest";
+import {
+  Array as Arr,
+  Duration,
+  Effect,
+  FileSystem,
+  Layer,
+  Option,
+  Ref,
+  Schema,
+  pipe,
+} from "effect";
+import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
+import type { HttpClientRequest } from "effect/http";
 
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import type { Settings } from "./config.ts";
+import { DEFAULT_CONTEXT } from "./plamo.ts";
+import { appendHistory, history } from "./store.ts";
+import type { Store } from "./store.ts";
+import { SERVER_SLOTS, batchTranslator } from "./translator.ts";
+import type { OnFailure } from "./translator.ts";
 
-import { loadConfig } from "./config.ts";
-import { Store } from "./store.ts";
-import { createBatchTranslator, SERVER_SLOTS } from "./translator.ts";
+const SETTINGS: Settings = {
+  url: "http://127.0.0.1:8000",
+  context: DEFAULT_CONTEXT,
+  glossary: [],
+  form: Option.none(),
+  timeout: Duration.minutes(1),
+  historyBudget: 1000,
+};
 
-const dirs: string[] = [];
-function setup() {
-  const dir = mkdtempSync(path.join(tmpdir(), "plamo-ja-"));
-  dirs.push(dir);
-  const store = new Store(dir);
-  return { store, config: loadConfig(dir, {}) };
+const SENT = Schema.fromJsonString(
+  Schema.Struct({
+    messages: Schema.Array(Schema.Struct({ role: Schema.String, content: Schema.String })),
+    chat_template_kwargs: Schema.Record(Schema.String, Schema.Unknown),
+  }),
+);
+
+type Sent = typeof SENT.Type;
+
+const decodeSent = Schema.decodeUnknownEffect(SENT);
+const encodeReply = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+const LONG_EN = "This sentence is long enough to need a Japanese translation here.";
+const MANY = 10;
+const SECOND = 1;
+const ONLY = 1;
+
+type Answer = Option.Option<string>;
+
+interface Server {
+  readonly sent: Ref.Ref<readonly Sent[]>;
+  readonly active: Ref.Ref<number>;
+  readonly peak: Ref.Ref<number>;
 }
 
-interface RequestBody {
-  messages: { role: string; content: string }[];
-  chat_template_kwargs: Record<string, unknown>;
-}
+const bodyOf = (request: HttpClientRequest.HttpClientRequest): string => {
+  if (request.body._tag === "Uint8Array") {
+    return new TextDecoder().decode(request.body.body);
+  }
+  return "";
+};
 
-function requestBody(fetchMock: { mock: { calls: unknown[][] } }, call: number): RequestBody {
-  const init = fetchMock.mock.calls[call]?.[1] as { body: string };
-  return JSON.parse(init.body) as RequestBody;
-}
+const respond = (request: HttpClientRequest.HttpClientRequest, answer: Answer) =>
+  Option.match(answer, {
+    onNone: () =>
+      Effect.fail(
+        new HttpClientError.HttpClientError({
+          reason: new HttpClientError.TransportError({ request, description: "ECONNREFUSED" }),
+        }),
+      ),
+    onSome: (content) =>
+      encodeReply({ choices: [{ message: { content } }] }).pipe(
+        Effect.orDie,
+        Effect.map((json) => HttpClientResponse.fromWeb(request, new Response(json))),
+      ),
+  });
 
-function reply(content: string): Response {
-  return new Response(JSON.stringify({ choices: [{ message: { content } }] }));
-}
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  for (const dir of dirs.splice(0)) {rmSync(dir, { recursive: true, force: true });}
+const serving = Effect.fn("serving")(function* serving(
+  answers: readonly Answer[],
+  fallback: Answer,
+) {
+  const queue = yield* Ref.make(answers);
+  const server: Server = {
+    sent: yield* Ref.make<readonly Sent[]>([]),
+    active: yield* Ref.make(0),
+    peak: yield* Ref.make(0),
+  };
+  const client = HttpClient.make((request) =>
+    Effect.gen(function* handle() {
+      const sent = yield* Effect.orDie(decodeSent(bodyOf(request)));
+      yield* Ref.update(server.sent, Arr.append(sent));
+      const active = yield* Ref.updateAndGet(server.active, (count) => count + ONLY);
+      yield* Ref.update(server.peak, (peak) => Math.max(peak, active));
+      yield* Effect.yieldNow;
+      yield* Ref.update(server.active, (count) => count - ONLY);
+      const answer = yield* Ref.modify(queue, (left) =>
+        Arr.match(left, {
+          onEmpty: () => [fallback, left] as const,
+          onNonEmpty: ([next, ...rest]) => [next, rest] as const,
+        }),
+      );
+      return yield* respond(request, answer);
+    }),
+  );
+  return { server, client };
 });
 
-describe("createBatchTranslator", () => {
-  it("訳を返し、履歴に足す", async () => {
-    const fetchMock = vi.fn(async () => reply("テストは通った。"));
-    vi.stubGlobal("fetch", fetchMock);
-    const { store, config } = setup();
-    const batch = createBatchTranslator(store, "s", config, vi.fn());
+const ignored: OnFailure = () => Effect.void;
 
-    await expect(batch(["The test passed."])).resolves.toEqual(["テストは通った。"]);
-    expect(store.history("s", 1000)).toEqual([{ en: "The test passed.", ja: "テストは通った。" }]);
+const setup = Effect.fn("setup")(function* setup(answers: readonly Answer[], fallback: Answer) {
+  const fs = yield* FileSystem.FileSystem;
+  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "plamo-ja-" });
+  const store: Store = { dataDir: dir };
+  const { server, client } = yield* serving(answers, fallback);
+  return { store, server, layer: Layer.succeed(HttpClient.HttpClient, client) };
+});
 
-    await batch(["Next."]);
-    const body = requestBody(fetchMock, 1);
-    expect(body.messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
-    expect(body.chat_template_kwargs).toMatchObject({ source_lang: "en", target_lang: "ja" });
-  });
+const messagesAt = (sent: readonly Sent[], index: number): readonly string[] =>
+  pipe(
+    Arr.get(sent, index),
+    Option.match({
+      onNone: (): readonly string[] => [],
+      onSome: (one) => Arr.map(one.messages, (message) => message.role),
+    }),
+  );
 
-  it("壊れた訳は履歴なしで訳し直す", async () => {
-    const en = "This sentence is long enough to need a Japanese translation here.";
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(reply(en))
-      .mockResolvedValueOnce(reply("この文は日本語に訳す必要がある。"));
-    vi.stubGlobal("fetch", fetchMock);
-    const { store, config } = setup();
-    store.appendHistory("s", [{ en: "Old.", ja: "古い。" }]);
-
-    await expect(createBatchTranslator(store, "s", config, vi.fn())([en])).resolves.toEqual([
-      "この文は日本語に訳す必要がある。",
-    ]);
-    expect(requestBody(fetchMock, 1).messages).toHaveLength(1);
-  });
-
-  it("同じバッチの本文は同じ履歴で並列に訳し、順に履歴へ足す", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(reply("一つ目。"))
-      .mockResolvedValueOnce(reply("二つ目。"));
-    vi.stubGlobal("fetch", fetchMock);
-    const { store, config } = setup();
-
-    await expect(createBatchTranslator(store, "s", config, vi.fn())(["One.", "Two."])).resolves.toEqual([
-      "一つ目。",
-      "二つ目。",
-    ]);
-    expect(requestBody(fetchMock, 1).messages).toHaveLength(1);
-    expect(store.history("s", 1000).map((pair) => pair.en)).toEqual(["One.", "Two."]);
-  });
-
-  it("サーバーに届かなければ英文を返し、エラーを渡す", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
-    const { store, config } = setup();
-    const onError = vi.fn();
-
-    await expect(createBatchTranslator(store, "s", config, onError)(["Hello."])).resolves.toEqual([
-      "Hello.",
-    ]);
-    expect(onError).toHaveBeenCalledOnce();
-    expect(onError.mock.calls[0]?.[1]).toBe("Hello.");
-    expect(store.history("s", 1000)).toEqual([]);
-  });
-
-  it("サーバーの枠より多くは同時に送らない", async () => {
-    let active = 0;
-    let peak = 0;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        active++;
-        peak = Math.max(peak, active);
-        await new Promise((resolve) => setTimeout(resolve, 5));
-        active--;
-        return reply("訳。");
+layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("batchTranslator", (it) => {
+  it.effect("訳を返し、履歴に足す", () =>
+    Effect.scoped(
+      Effect.gen(function* returns() {
+        const { store, server, layer: http } = yield* setup([], Option.some("テストは通った。"));
+        const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, ignored);
+        expect(yield* batch(["The test passed."]).pipe(Effect.provide(http))).toStrictEqual([
+          "テストは通った。",
+        ]);
+        expect(yield* history(store, "s", SETTINGS.historyBudget)).toStrictEqual([
+          { en: "The test passed.", ja: "テストは通った。" },
+        ]);
+        yield* batch(["Next."]).pipe(Effect.provide(http));
+        const sent = yield* Ref.get(server.sent);
+        expect(messagesAt(sent, SECOND)).toStrictEqual(["user", "assistant", "user"]);
+        expect(
+          Arr.get(sent, SECOND).pipe(Option.map((one) => one.chat_template_kwargs)),
+        ).toMatchObject(Option.some({ source_lang: "en", target_lang: "ja" }));
       }),
-    );
-    const { store, config } = setup();
-    const sources = Array.from({ length: 10 }, (_, i) => `Line ${i}.`);
-    await expect(createBatchTranslator(store, "s", config, vi.fn())(sources)).resolves.toHaveLength(10);
-    expect(peak).toBe(SERVER_SLOTS);
-  });
+    ),
+  );
 
-  it("失敗した本文は履歴なしでもう一度送る", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("timeout"))
-      .mockResolvedValueOnce(reply("やあ。"));
-    vi.stubGlobal("fetch", fetchMock);
-    const { store, config } = setup();
-    store.appendHistory("s", [{ en: "Old.", ja: "古い。" }]);
-    await expect(createBatchTranslator(store, "s", config, vi.fn())(["Hi."])).resolves.toEqual(["やあ。"]);
-    expect(requestBody(fetchMock, 1).messages).toHaveLength(1);
-  });
+  it.effect("壊れた訳は履歴なしで訳し直す", () =>
+    Effect.scoped(
+      Effect.gen(function* retries() {
+        const {
+          store,
+          server,
+          layer: http,
+        } = yield* setup([Option.some(LONG_EN)], Option.some("この文は日本語に訳す必要がある。"));
+        yield* appendHistory(store, "s", [{ en: "Old.", ja: "古い。" }]);
+        const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, ignored);
+        expect(yield* batch([LONG_EN]).pipe(Effect.provide(http))).toStrictEqual([
+          "この文は日本語に訳す必要がある。",
+        ]);
+        expect(messagesAt(yield* Ref.get(server.sent), SECOND)).toHaveLength(ONLY);
+      }),
+    ),
+  );
+
+  it.effect("同じバッチの本文は同じ履歴で並列に訳し、順に履歴へ足す", () =>
+    Effect.scoped(
+      Effect.gen(function* parallel() {
+        const {
+          store,
+          server,
+          layer: http,
+        } = yield* setup([Option.some("一つ目。"), Option.some("二つ目。")], Option.none());
+        const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, ignored);
+        expect(yield* batch(["One.", "Two."]).pipe(Effect.provide(http))).toStrictEqual([
+          "一つ目。",
+          "二つ目。",
+        ]);
+        expect(messagesAt(yield* Ref.get(server.sent), SECOND)).toHaveLength(ONLY);
+        const kept = yield* history(store, "s", SETTINGS.historyBudget);
+        expect(Arr.map(kept, (pair) => pair.en)).toStrictEqual(["One.", "Two."]);
+      }),
+    ),
+  );
+
+  it.effect("サーバーに届かなければ英文を返し、失敗を知らせる", () =>
+    Effect.scoped(
+      Effect.gen(function* unreachable() {
+        const { store, layer: http } = yield* setup([], Option.none());
+        const failed = yield* Ref.make<readonly string[]>([]);
+        const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, (failure) =>
+          Ref.update(failed, Arr.append(failure.en)),
+        );
+        expect(yield* batch(["Hello."]).pipe(Effect.provide(http))).toStrictEqual(["Hello."]);
+        expect(yield* Ref.get(failed)).toStrictEqual(["Hello."]);
+        expect(yield* history(store, "s", SETTINGS.historyBudget)).toStrictEqual([]);
+      }),
+    ),
+  );
+
+  it.effect("サーバーの枠より多くは同時に送らない", () =>
+    Effect.scoped(
+      Effect.gen(function* limits() {
+        const { store, server, layer: http } = yield* setup([], Option.some("訳。"));
+        const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, ignored);
+        const sources = Arr.makeBy(MANY, (index) => `Line ${index}.`);
+        expect(yield* batch(sources).pipe(Effect.provide(http))).toHaveLength(MANY);
+        expect(yield* Ref.get(server.peak)).toBe(SERVER_SLOTS);
+      }),
+    ),
+  );
+
+  it.effect("失敗した本文は履歴なしでもう一度送る", () =>
+    Effect.scoped(
+      Effect.gen(function* resends() {
+        const { store, server, layer: http } = yield* setup([Option.none()], Option.some("やあ。"));
+        yield* appendHistory(store, "s", [{ en: "Old.", ja: "古い。" }]);
+        const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, ignored);
+        expect(yield* batch(["Hi."]).pipe(Effect.provide(http))).toStrictEqual(["やあ。"]);
+        expect(messagesAt(yield* Ref.get(server.sent), SECOND)).toHaveLength(ONLY);
+      }),
+    ),
+  );
 });

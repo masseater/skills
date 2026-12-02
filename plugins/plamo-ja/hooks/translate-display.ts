@@ -1,26 +1,47 @@
-import { autoOn, loadConfig } from "./lib/config.ts";
-import { field, readHookInput, writeHookOutput } from "./lib/hook-io.ts";
+import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { Console, Effect, Option, Record as Rec } from "effect";
+
+import { settingsIn } from "./lib/config.ts";
+import { DisplayInput, emit, isActive, openStore } from "./lib/hook.ts";
 import { renderLines, splitLines } from "./lib/render.ts";
-import { resolveDataDir, Store } from "./lib/store.ts";
-import { createBatchTranslator } from "./lib/translator.ts";
+import type { MessageState } from "./lib/schema.ts";
+import type { Store } from "./lib/store.ts";
+import { batchTranslator } from "./lib/translator.ts";
+import { readMessage, writeMessage } from "./lib/store.ts";
 
-const input = readHookInput();
-const sessionId = field(input, "session_id");
-const store = new Store(resolveDataDir());
+type Input = typeof DisplayInput.Type;
 
-if (store.isOn(sessionId, autoOn())) {
-  const messageId = field(input, "message_id");
-  const key = String(input.index ?? 0);
-  const state = store.readMessage(messageId);
-  let shown = state.done[key];
-  if (shown === undefined) {
-    const config = loadConfig(store.dataDir);
-    const translateBatch = createBatchTranslator(store, sessionId, config, (error) => {
-      console.error(`plamo-ja: translation failed; showing the original text: ${String(error)}`);
+const translated = Effect.fn("translated")(function* translated(
+  store: Store,
+  input: Input,
+  state: MessageState,
+) {
+  const settings = yield* settingsIn(store.dataDir);
+  const batch = batchTranslator({ store, sessionId: input.session_id, settings }, (failure) =>
+    Console.error(
+      `plamo-ja: translation failed; showing the original text: ${String(failure.cause)}`,
+    ),
+  );
+  const rendered = yield* renderLines(splitLines(input.delta), state.fence, batch);
+  yield* writeMessage(store, input.message_id, {
+    fence: rendered.fence,
+    done: { ...state.done, [String(input.index)]: rendered.text },
+  });
+  return rendered.text;
+});
+
+runHook("plamo-ja")(
+  Effect.gen(function* translateDisplay() {
+    const input = yield* readHookInput(DisplayInput);
+    const store = yield* openStore(Option.none());
+    if (!(yield* isActive(store, input.session_id))) {
+      return;
+    }
+    const state = yield* readMessage(store, input.message_id);
+    const shown = yield* Option.match(Rec.get(state.done, String(input.index)), {
+      onNone: () => translated(store, input, state),
+      onSome: Effect.succeed,
     });
-    shown = await renderLines(splitLines(field(input, "delta")), state, translateBatch);
-    state.done[key] = shown;
-    store.writeMessage(messageId, state);
-  }
-  writeHookOutput({ hookEventName: "MessageDisplay", displayContent: shown });
-}
+    yield* emit({ hookEventName: "MessageDisplay", displayContent: shown });
+  }),
+);

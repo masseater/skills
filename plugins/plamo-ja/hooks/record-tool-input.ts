@@ -1,18 +1,23 @@
-import { autoOn } from "./lib/config.ts";
-import { field, readHookInput } from "./lib/hook-io.ts";
-import { resolveDataDir, Store } from "./lib/store.ts";
-import { fieldTexts, TRANSLATED_FIELDS } from "./lib/tool-input.ts";
+import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, Option, Record as Rec } from "effect";
 
-const input = readHookInput();
-const sessionId = field(input, "session_id");
-const paths = TRANSLATED_FIELDS[field(input, "tool_name")];
-const store = new Store(resolveDataDir());
+import { ToolInput, isActive, openStore } from "./lib/hook.ts";
+import { TRANSLATED_FIELDS, fieldTexts } from "./lib/tool-input.ts";
+import { rewriteMode, setRewriteMode, wasIssued } from "./lib/store.ts";
 
-if (
-  paths &&
-  store.isOn(sessionId, autoOn()) &&
-  store.rewriteMode(sessionId) === "unknown" &&
-  store.wasIssued(sessionId, fieldTexts(input.tool_input, paths))
-) {
-  store.setRewriteMode(sessionId, "ok");
-}
+runHook("plamo-ja")(
+  Effect.gen(function* recordToolInput() {
+    const input = yield* readHookInput(ToolInput);
+    const paths = Rec.get(TRANSLATED_FIELDS, input.tool_name);
+    if (Option.isNone(paths)) {
+      return;
+    }
+    const store = yield* openStore(Option.none());
+    const sessionId = input.session_id;
+    const unknown =
+      (yield* isActive(store, sessionId)) && (yield* rewriteMode(store, sessionId)) === "unknown";
+    if (unknown && (yield* wasIssued(store, sessionId, fieldTexts(input.tool_input, paths.value)))) {
+      yield* setRewriteMode(store, sessionId, "ok");
+    }
+  }),
+);
