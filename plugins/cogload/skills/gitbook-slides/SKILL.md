@@ -49,5 +49,6 @@ node <スキルのディレクトリ>/scripts/build.ts <デッキのディレク
 node <スキルのディレクトリ>/scripts/preview.ts <デッキのディレクトリ> preview.png
 ```
 
-- **実物画像での崩れ検査**：ビルド成功だけでは描画崩れを防げないため、渡す前に必ず `preview.ts` で書き出した一覧画像を目で見て、はみ出し・重なり・不自然な折り返しを直す。
-- **3 点セットでの受け渡し**：ビルド出力 JSON の `file_path` を Artifact に publish し（更新時は同じ出力先・同じ `file_path` を保つ）、Artifact 内では印刷できないため `--pdf` で出力された `slides.pdf` を直接添付し、JSON の `script`（全ノートの通し原稿）と合わせた **Artifact リンク・PDF・読み上げ原稿の 3 点**を渡す。
+ビルドが成功しても描画の崩れは防げない。渡す前に必ず `preview.ts` で書き出した一覧画像を目で見て、はみ出し、重なり、不自然な折り返しを直す。
+
+ビルドが出力する JSON の `file_path` を Artifact に publish し、更新時は同じ出力先と同じ `file_path` を保つ。Artifact の中では印刷できないので、`--pdf` で出力された `slides.pdf` を直接添付する。JSON の `script` は全ノートの通し原稿である。Artifact のリンク、PDF、読み上げ原稿の 3 点を揃えて渡す。
