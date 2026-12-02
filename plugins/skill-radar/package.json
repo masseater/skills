@@ -1,6 +1,0 @@
-{
-  "name": "skill-radar",
-  "private": true,
-  "description": "作業中のプロンプトや触ったファイルから、関係しそうなスキルをローカルの全文検索で見つけてモデルに知らせる",
-  "type": "module"
-}

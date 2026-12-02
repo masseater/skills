@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 export function stateDirectory(): string {
-  return process.env["CLAUDE_PLUGIN_DATA"] || path.join(tmpdir(), "skill-radar");
+  return process.env["CLAUDE_PLUGIN_DATA"] || path.join(tmpdir(), "cogload");
 }
 
 function fileOf(directory: string, session: string): string {
-  return path.join(directory, "sessions", `${session.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+  return path.join(directory, "related-skills", `${session.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
 }
 
 export function readShown(directory: string, session: string): Set<string> {
@@ -25,7 +25,7 @@ export function recordShown(
   shown: ReadonlySet<string>,
 ): void {
   try {
-    mkdirSync(path.join(directory, "sessions"), { recursive: true });
+    mkdirSync(path.join(directory, "related-skills"), { recursive: true });
     writeFileSync(fileOf(directory, session), JSON.stringify([...shown]));
   } catch {
     return;

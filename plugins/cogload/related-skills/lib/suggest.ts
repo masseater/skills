@@ -85,5 +85,5 @@ export function contextOf(hits: readonly Hit<Listed>[], described: ReadonlySet<s
   const lines = hits
     .filter((hit) => !described.has(hit.item.listed))
     .map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`);
-  return [`skill-radar（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines].join("\n");
+  return [`cogload（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines].join("\n");
 }

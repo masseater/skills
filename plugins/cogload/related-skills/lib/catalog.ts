@@ -123,7 +123,7 @@ export function skillRoots(cwd: string, home = homedir()): string[] {
     path.join(home, ".claude", "plugins", "synced"),
     ...pluginRoots(home),
   ];
-  const extra = process.env["SKILL_RADAR_ROOTS"];
+  const extra = process.env["COGLOAD_SKILL_ROOTS"];
   if (extra) roots.push(...extra.split(path.delimiter).filter(Boolean));
   return roots;
 }
