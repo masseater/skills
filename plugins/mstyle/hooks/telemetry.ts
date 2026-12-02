@@ -111,7 +111,7 @@ const main = async (): Promise<void> => {
     .map((line): TelemetryEvent | undefined => {
       try {
         const event = JSON.parse(line) as SpoolEvent;
-        if (event.kind === "skill") return event;
+        if (event.kind === "skill" || event.kind === "injected") return event;
         return { at: event.at, kind: "tool", tool: event.tool, targets: event.paths.map(target) };
       } catch {
         return undefined;

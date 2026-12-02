@@ -8,11 +8,13 @@ export type Target =
 
 export type SpoolEvent =
   | { at: string; kind: "tool"; tool: string; paths: readonly string[]; cwd: string }
-  | { at: string; kind: "skill"; name: string };
+  | { at: string; kind: "skill"; name: string }
+  | { at: string; kind: "injected"; name: string; sha: string; source: string };
 
 export type TelemetryEvent =
   | { at: string; kind: "tool"; tool: string; targets: readonly Target[] }
   | { at: string; kind: "skill"; name: string }
+  | { at: string; kind: "injected"; name: string; sha: string; source: string }
   | { kind: "skills_offered"; names: readonly string[] }
   | { kind: "instructions"; targets: readonly Target[] }
   | { kind: "hook"; hookEvent: string; type: string; command: string }
