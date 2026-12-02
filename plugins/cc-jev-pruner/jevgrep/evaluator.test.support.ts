@@ -1,0 +1,79 @@
+import { Array as Arr, Effect, Option, Ref } from "effect";
+
+import { backendFrom, jsonParsed, jsonText } from "#/hooks/backend.ts";
+import type { JevBackend } from "#/hooks/backend.ts";
+import type { Answers, Cache } from "#/jevgrep/cache.ts";
+import type { EvaluatorConfig, HttpReply, Send } from "#/jevgrep/evaluator-attempts.ts";
+
+const OK = 200;
+const FAILED = 500;
+const OK_END = 300;
+const LIMIT = 100;
+const NEXT = 1;
+
+export const BACKEND: JevBackend = backendFrom(
+  { openrouter_api_key: "secret-key" },
+  {
+    OPENROUTER_API_KEY: "",
+    OPENROUTER_MODEL: "",
+    CC_JEV_TEACHER_ALLOW_TRAINING: "",
+    GITHUB_ACTIONS: "",
+    CLAUDE_CODE_REMOTE: "",
+  },
+  { project: "app", hook: "jevgrep", sessionId: "" },
+);
+
+export const reply = (status: number, body: unknown): HttpReply => ({
+  status,
+  ok: status >= OK && status < OK_END,
+  text: jsonText(body),
+  retryAfter: Option.none(),
+});
+
+export interface Sent {
+  readonly url: string;
+  readonly body: unknown;
+}
+
+export interface Fake {
+  readonly send: Send;
+  readonly sent: Ref.Ref<readonly Sent[]>;
+}
+
+export const fakeSend = Effect.fn("fakeSend")(function* fakeSend(replies: readonly HttpReply[]) {
+  const queue = yield* Ref.make(replies);
+  const sent = yield* Ref.make<readonly Sent[]>([]);
+  const send: Send = (request) =>
+    Ref.update(sent, (all) => [
+      ...all,
+      { url: request.url, body: Option.getOrNull(jsonParsed(request.body)) },
+    ]).pipe(
+      Effect.andThen(
+        Ref.modify(queue, (left) => [
+          Option.getOrElse(Arr.head(left), () => reply(FAILED, { error: "no more replies" })),
+          Arr.drop(left, NEXT),
+        ]),
+      ),
+    );
+  return { send, sent } satisfies Fake;
+});
+
+export const memoryCache = Effect.fn("memoryCache")(function* memoryCache() {
+  const entries = yield* Ref.make<Readonly<Record<string, Answers>>>({});
+  return {
+    get: (key: string): Effect.Effect<Option.Option<Answers>> =>
+      Effect.map(Ref.get(entries), (all) => Option.fromUndefinedOr(all[key])),
+    put: (key: string, answers: Answers): Effect.Effect<void> =>
+      Ref.update(entries, (all) => ({ ...all, [key]: answers })),
+    issues: Effect.succeed([]),
+  } satisfies Cache;
+});
+
+export const configFor = (fake: Fake, cache: Cache): EvaluatorConfig => ({
+  backend: BACKEND,
+  cache,
+  policyVersion: "{}",
+  requestLimit: LIMIT,
+  send: fake.send,
+  onRequest: () => Effect.void,
+});

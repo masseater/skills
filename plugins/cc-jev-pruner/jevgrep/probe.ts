@@ -7,9 +7,10 @@ import type { Progress, Retrieval } from "#/jevgrep/retrieval-state.ts";
 import { SOURCE_CONFIDENCE_BOUNDARY } from "#/jevgrep/selection-file.ts";
 import { probeLimit, unfitForProbe } from "#/jevgrep/selection-units.ts";
 import { selectFile } from "#/jevgrep/selection.ts";
+import type { SelectionResult } from "#/jevgrep/selection.ts";
 import { MAX_PARSE_BYTES } from "#/jevgrep/source.ts";
 import { byteLength } from "#/jevgrep/text.ts";
-import type { FileEvidence, Snapshot } from "#/jevgrep/types.ts";
+import type { Candidate, FileEvidence, Snapshot } from "#/jevgrep/types.ts";
 
 const MAX_PROBES = 4;
 export const WEAK_SCORE_CEILING = 0.6;
@@ -32,7 +33,7 @@ export const selectSource = Effect.fn("selectSource")(function* selectSource(
 ) {
   if (byteLength(ask.snapshot.source) > MAX_PARSE_BYTES) {
     yield* issue(retrieval, "source_inspection_limit");
-    return Option.none();
+    return Option.none<SelectionResult>();
   }
   const selection = yield* selectFile({ ...ask, query: retrieval.query }, retrieval.evaluator);
   yield* noteAll(
@@ -45,10 +46,14 @@ export const selectSource = Effect.fn("selectSource")(function* selectSource(
   return Option.some(selection);
 });
 
-const byScore: Order.Order<Scored> = Order.combineAll([
+export const byScore: Order.Order<Scored> = Order.combineAll([
   Order.flip(Order.mapInput(Order.Number, (scored: Scored) => scored.score)),
   Order.mapInput(Order.String, (scored: Scored) => scored.path),
 ]);
+
+export const sortedCandidates = (
+  candidates: Readonly<Record<string, Candidate>>,
+): readonly Candidate[] => pipe(Rec.values(candidates), Arr.sortBy(byScore));
 
 const pickable =
   (progress: Progress, final: boolean) =>

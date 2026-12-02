@@ -136,7 +136,10 @@ const collectComments = (reading: Reading): readonly CommentRange[] => {
     return false;
   };
   visit(reading.file);
-  return found;
+  return pipe(
+    found,
+    Arr.dedupeWith((left, right) => left.pos === right.pos && left.end === right.end),
+  );
 };
 
 const hasSyntaxError = (
