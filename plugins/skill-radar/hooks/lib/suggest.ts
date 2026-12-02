@@ -76,8 +76,10 @@ function shorten(description: string): string {
 
 export function contextOf(hits: readonly Hit<Listed>[]): string {
   const lines = hits.map((hit) => `- \`${hit.item.listed}\`: ${shorten(hit.item.description)}`);
+  const names = hits.map((hit) => hit.item.listed).join(", ");
   return [
-    "skill-radar: 今の作業に関係しそうなスキルをローカル検索で見つけた。合うものだけ Skill ツールで読むこと。",
+    `skill-radar: ${names}`,
+    "今の作業に関係しそうなスキルをローカル検索で見つけた。合うものだけ Skill ツールで読むこと。",
     ...lines,
   ].join("\n");
 }

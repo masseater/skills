@@ -53,6 +53,7 @@ describe("pick", () => {
 describe("contextOf", () => {
   it("lists the listed name and a shortened description", () => {
     const text = contextOf([{ item: listed("db", "x".repeat(200)), score: 1 }]);
+    expect(text.split("\n")[0]).toBe("skill-radar: db");
     expect(text).toContain("- `db`: ");
     expect(text).toContain("…");
   });
