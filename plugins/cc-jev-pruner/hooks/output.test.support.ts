@@ -48,6 +48,11 @@ export const runTest = <Value, Failure>(
   effect: Effect.Effect<Value, Failure, Engine>,
 ): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, QUIET_ENGINE));
 
+export const withEngine =
+  (overrides: Partial<EngineShape>) =>
+  <Value, Failure>(effect: Effect.Effect<Value, Failure, Engine>): Effect.Effect<Value, Failure> =>
+    Effect.provideService(effect, Engine, { ...QUIET_ENGINE, ...overrides });
+
 export const answersFor = (questions: Questions, score: (id: string) => number): Answers =>
   Rec.fromEntries(
     pipe(
