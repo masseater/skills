@@ -5,6 +5,7 @@
 - `principle-make-reproducible`
 - `principle-knowledge-placement`
 - `principle-do-everything-at-once`
+- `principle-write-only-unknowns`
 
 手順（そのままタスクの一覧に写す）:
 
