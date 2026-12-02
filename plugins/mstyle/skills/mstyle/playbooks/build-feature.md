@@ -10,12 +10,12 @@
 手順（そのままタスクの一覧に写す）:
 
 1. 持ち主が欲しい状態を 1 文にし、持ち主以外の利用者や後方互換のための分岐を入れないと決める。
-2. 既存の公式機能、ライブラリ、手持ちのパッケージで済まないか探す。自作するなら、合わなかった候補をコミットメッセージに残す。
+2. 既存の公式機能、ライブラリ、手持ちのパッケージで済まないか、[既存の手段の探し方](../methods/find-before-build.md) に従って探す。自作するなら、合わなかった候補をコミットメッセージに残す。
 3. 置き場所を決める。リポジトリの棲み分けと FSD は [`fsd`](../methods/repo-conventions/references/fsd.md)、Cloudflare に置くものは [`cloudflare`](../methods/repo-conventions/references/cloudflare.md) と [`cloudflare-caution`](../methods/repo-conventions/references/cloudflare-caution.md) を読む。
 4. 成功を確かめる検査（テスト、E2E、ピクセル比較）を `vp run verify` に先に入れ、落ちることを確かめる。手法は [テスト手法の選び方](../methods/repo-conventions/usecases/choose-test-technique.md) で選ぶ。
 5. 計装を先に入れる。何をどう測るかは [計測する](measure.md) に従う。
 6. 実装する。従量課金が増えるなら、作る前と後に費用を見積もって測る。
-7. 本番で、持ち主と同じログイン経路から自分で動かして確かめる。
+7. 本番で、持ち主と同じログイン経路から自分で動かして確かめる。経路の組み方は [認証経路](../methods/auth-paths.md) にある。
 8. [設計項目の点検](../methods/repo-conventions/usecases/check-project.md) で、決め忘れた項目がないか実物で判定する。
 9. PR を出して main へ入れる。
 

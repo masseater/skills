@@ -1,6 +1,6 @@
 ---
 name: principle-naming
-description: プロダクトや概念に新しい名前を付けるときに読む。
+description: プロダクトや概念に新しい名前を付けたくなったときに読む。
 ---
 
 # principle-naming
