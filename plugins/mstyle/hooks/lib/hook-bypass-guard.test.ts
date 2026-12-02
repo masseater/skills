@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
@@ -157,8 +159,17 @@ describe("decide: ordinary work is let through", () => {
 
 describe("pre-tool-guard.ts: the hook command Claude Code runs", () => {
   const entry = path.join(import.meta.dirname, "..", "pre-tool-guard.ts");
-  const run = (input: unknown): string =>
-    execFileSync(process.execPath, [entry], { input: JSON.stringify(input), encoding: "utf8" });
+  const config = mkdtempSync(path.join(tmpdir(), "mstyle-config-"));
+  writeFileSync(
+    path.join(config, "settings.json"),
+    JSON.stringify({ enabledPlugins: { "mstyle-principles@masseater": true } }),
+  );
+  const run = (input: unknown, env: NodeJS.ProcessEnv = { CLAUDE_CONFIG_DIR: config }): string =>
+    execFileSync(process.execPath, [entry], {
+      input: JSON.stringify(input),
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PROJECT_DIR: config, ...env },
+    });
 
   it("prints a deny decision for a bypass", () => {
     const output: unknown = JSON.parse(
@@ -177,5 +188,15 @@ describe("pre-tool-guard.ts: the hook command Claude Code runs", () => {
 
   it("prints nothing for ordinary work", () => {
     expect(run({ tool_name: "Bash", tool_input: { command: "git push -u origin HEAD" } })).toBe("");
+  });
+
+  it("stops work while the principles plugin is off", () => {
+    const empty = mkdtempSync(path.join(tmpdir(), "mstyle-empty-"));
+    const output = run(
+      { tool_name: "Edit", tool_input: { file_path: "/r/a.ts" } },
+      { CLAUDE_CONFIG_DIR: empty },
+    );
+    expect(output).toContain("mstyle-principles");
+    expect(output).toContain('"permissionDecision":"deny"');
   });
 });

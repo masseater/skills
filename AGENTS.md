@@ -2,7 +2,7 @@
 
 This repository holds the agent skills shared by masseater's repositories. The root is a Claude Code plugin marketplace.
 
-Follow `mstyle`, which holds the principles and the judgments that span several skills. Each skill's `description` says when to load it, including the ones for creating a skill and for writing prose.
+Follow `mstyle`, which routes each kind of task to its playbook and the principles it rests on. Each skill's `description` says when to load it, including the ones for creating a skill and for writing prose.
 
 ## Tech stack
 
@@ -29,18 +29,20 @@ There is no build or lint. Tests do not run before a push: the `ci` workflow run
 
 ### Concepts and the entry point
 
-The `mstyle` plugin sorts its skills into four kinds. Put new content in the kind it belongs to.
+The principles live in a plugin of their own, the principles plugin, which only the owner changes. Everything an agent needs to act on them lives in the `mstyle` plugin, which agents change and merge freely. `mstyle` stops work when the principles plugin is not enabled, so install both.
 
 | Kind | Where it lives | What it holds | How it loads |
 | --- | --- | --- | --- |
-| Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the references that every task needs | a SessionStart hook tells the agent to read it at the start of every session, after `/clear` and after compaction |
-| Principles | one `principle-<name>` skill per principle | one judgment that applies across every domain, the reason for it, and the situations it covers in its `description` | the model picks one from its `description` when a situation matches; the entry point says they exist without listing them |
-| Domain skills | one skill per domain, with procedures in `usecases/` and details in `references/` | the standards of one domain and the procedures (playbooks) of its tasks | the model picks one from its `description` |
-| Owner entries | `do-<name>` skills with `disable-model-invocation: true` | an entry whose typing a hook acts on, and a pointer to the domain skill and use case that do it; a one-line request is typed by the owner, never made a skill | only when the owner types the slash command |
+| Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the table that routes each kind of task to its playbook | a SessionStart hook tells the agent to read it at the start of every session, after `/clear` and after compaction |
+| Principles | one `principle-<name>` skill per principle, in the principles plugin | one policy that applies across every domain, the reason for it, and the situations it covers in its `description`; no procedures | the model picks one from its `description`, and each playbook names the ones it rests on |
+| Playbooks | `playbooks/` of the entry skill, one per kind of task | the principles it rests on and steps the agent copies into its task list as they are | the entry point routes to one |
+| Methods | `methods/` of the entry skill | lists of means and when to choose each, details of steps, facts about repositories and tools | the steps of a playbook link to them |
+| Domain skills | one skill per domain, with procedures in `usecases/` and details in `references/` | the standards of one domain and the procedures of its tasks | the model picks one from its `description` |
+| Owner entries | `do-<name>` skills with `disable-model-invocation: true` | an entry whose typing a hook acts on, and a pointer to the skill and use case that do it; a one-line request is typed by the owner, never made a skill | only when the owner types the slash command |
 
-A judgment that applies to every domain is a principle, not a rule inside a domain skill. A procedure is a use case of the domain skill it belongs to, not a principle.
+A policy that applies to every domain is a principle. How to carry it out is a playbook, and the means to choose from are a method; neither belongs in a principle.
 
-Only the owner changes a principle. An agent edits `principle-*` only in a session the owner opened with `/do-principle`, and every commit that changes one carries an `Owner-Said: <the owner's words>` trailer. The `mstyle` PreToolUse hook denies the edit and such a commit outside that session, and msch fails a change to a principle whose branch has no such trailer. A principle that holds for one library only lives in `PRINCIPLE.md` at the root of that library. The first time in a session that the agent reads or edits a file under that library, a `mstyle` PostToolUse hook tells it to read that `PRINCIPLE.md`. The same guard covers it. An agent that finds a fact at odds with a principle records it as a lesson and goes on. History, pitfalls and procedures are the agent's to write and merge without review.
+Only the owner changes a principle. An agent changes anything in the principles plugin only in a session the owner opened with `/do-principle`, and every commit that changes a principle carries an `Owner-Said: <the owner's words>` trailer. The PreToolUse hook of the principles plugin denies any change to the plugin and such a commit outside that session, and msch fails a change to a principle whose branch has no such trailer. A principle that holds for one library only is kept and guarded by that library's repository, not by these plugins. An agent that finds a fact at odds with a principle records it as a lesson and goes on. History, pitfalls, playbooks and methods are the agent's to write and merge without review.
 
 ### Skills
 

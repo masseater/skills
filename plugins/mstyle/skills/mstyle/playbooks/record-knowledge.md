@@ -1,0 +1,16 @@
+# 学んだことや決定を残す
+
+基づく原則:
+
+- `principle-knowledge-placement`
+- `principle-make-reproducible`
+
+手順（そのままタスクの一覧に写す）:
+
+1. 学んだ時点で、[置き場所の決め方](../methods/knowledge-placement/usecases/record.md) に従って置き場所を決め、書く。タスクの終わりまで待たない。
+2. 機械が判定できるものは、文章でなく仕組みにする（[仕組みにする](mechanize.md)）。
+3. 作業中に踏んだ落とし穴は、lessons に書いて main へ入れる。
+4. メモリが溜まったら [昇格の手順](../methods/knowledge-placement/usecases/promote.md)、ストアを整理するなら [ストアの移行](../methods/knowledge-placement/usecases/migrate-store.md) に従う。
+5. ツールごとの事実は [Claude Code](../methods/knowledge-placement/references/claude-code.md) と [claude.ai](../methods/knowledge-placement/references/claude-ai.md) を読む。
+
+返事: 書いた先。

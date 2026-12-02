@@ -31,6 +31,11 @@
       "description": "masseater のリポジトリで共通に使うエージェントスキル"
     },
     {
+      "name": "mstyle-principles",
+      "source": "./plugins/mstyle-principles",
+      "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない"
+    },
+    {
       "name": "oneshot-prompts",
       "source": "./plugins/oneshot-prompts",
       "description": "ワンショットプロンプトの置き場。方針をどこまで示すかで 4 段階に分けたプロンプトを検索し、そのままコピーできる形でユーザーに見せる"

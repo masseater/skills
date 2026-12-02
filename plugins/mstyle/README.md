@@ -4,26 +4,23 @@ masseater のリポジトリで共通に使うエージェントスキルであ�
 
 ## 概念とエントリーポイント
 
-スキルは次の 4 種類に分かれる。1 行程度の依頼文は持ち主がその場で書くので、入口スキルにしない。
+原則は別のプラグイン mstyle-principles にあり、持ち主だけが変える。mstyle には、原則に基づいて作業するための入口、playbook、手法を置き、AI が自由に直して main へ入れる。mstyle は mstyle-principles が有効でないと作業を止めるので、2 つを一緒に入れる。
 
 | 種類 | 置き場所 | 中身 | 読まれ方 |
 | --- | --- | --- | --- |
-| エントリーポイント | `mstyle` スキル | 技術スタックの完成形、自作と借用の境目、どの作業でも要る参照 | SessionStart フックが毎回読ませる |
-| 原則 | `principle-` で始まるスキル（1 原則 1 本） | ドメインをまたいで効く判断 1 つと、その理由 | 場面が description に合うとモデルが読む |
+| エントリーポイント | `mstyle` スキル | 技術スタックの完成形、自作と借用の境目、作業の種類から playbook への振り分け | SessionStart フックが毎回読ませる |
+| 原則 | mstyle-principles の `principle-` で始まるスキル（1 原則 1 本） | ドメインをまたいで効く方針 1 つと、その理由 | 場面が description に合うとモデルが読む。playbook も名指しする |
+| playbook | `mstyle` の `playbooks/`（作業の種類ごとに 1 本） | 基づく原則と、タスクの一覧にそのまま写せるチェックリストの手順 | 入口の振り分け表から読む |
+| 手法 | `mstyle` の `methods/` | 手段の一覧と使い分け、手順の細部、環境やリポジトリの事実 | playbook の手順から読む |
 | ドメインのスキル | 1 ドメイン 1 本。手順は `usecases/`、詳細は `references/` | そのドメインの基準と、作業ごとの手順 | 場面が description に合うとモデルが読む |
-| 持ち主の入口 | `do-` で始まるスキル | 持ち主が打ったことでフックが動きを変える入口と、行うドメインのスキルへの参照 | 持ち主がスラッシュコマンドで呼んだときだけ |
 
-原則は持ち主だけが変える。原則を編集できるのは、持ち主が `/do-principle` で始めたセッションだけである。原則を変えたコミットには、持ち主の発言を引いた `Owner-Said:` トレーラーを付ける。PreToolUse フックはこのセッションの外での編集とトレーラー付きのコミットを拒否し、msch はトレーラーのない原則の変更を通さない。1 つのライブラリにだけ効く原則は、そのライブラリのルートの `PRINCIPLE.md` に置き、同じ守り方をする。AI が原則と食い違う事実に気づいたときは、lessons プラグインに記録する。
-
-最初に読むのは常に `mstyle` である。`mstyle` は原則があることだけを示し、一覧は持たない。どの原則とドメインのスキルを読むかは、各スキルの description が決める。
+AI が原則と食い違う事実に気づいたときは、原則を変えずに lessons プラグインに記録する。1 つのライブラリにだけ効く原則は、そのライブラリのリポジトリの側で守る。
 
 ## フック
 
 SessionStart フックは、セッションの開始時と再開時、`/clear` の後、およびコンパクション後に、コンテキストに `mstyle` を読み込む指示だけを追加する。スキル本文やスキルの一覧は追加しない。どのスキルを読み込むかは、各スキルの description によって決まる。
 
-UserPromptSubmit フックは、持ち主が `/do-principle` を打ったセッションを記録し、PreToolUse フックがそのセッションでだけ原則の編集を通す。
-
-PostToolUse フックは、セッションの中で初めてライブラリのファイルを読むか変えたとき、そのファイルから上へたどってリポジトリのルートまでに `PRINCIPLE.md` があれば、それを読むよう 1 回だけ指示する。
+同じフックは、ユーザー、プロジェクト、ローカル、管理の各設定の `enabledPlugins` から mstyle-principles が有効かを確かめる。有効でなければ、持ち主に見える警告を出し、エージェントには作業を始めず導入を頼むよう指示する。PreToolUse フックも同じ確認をして、mstyle-principles を入れるコマンド以外のファイルの変更とコマンドを止める。
 
 Stop フックは、masseater のリポジトリで差分が残っているとき、終える前に `mstyle` と照らし合わせるよう 1 回だけ促す。
 
@@ -35,31 +32,15 @@ PreToolUse フックは、git フックを迂回するツール呼び出しを�
 
 ## スキル
 
-スキルは 1 つのドメインごとに 1 本で、手順と詳細は各スキルの usecases と references にある。1 行程度の依頼文で済む作業に入口スキルは置かない。`do-` で始まるスキルは、持ち主が打ったことをフックが見て動きを変えるものだけである。
+スキルは 1 つのドメインごとに 1 本で、手順と詳細は各スキルの usecases と references にある。原則に基づく作業の手順は `mstyle` の playbooks にある。1 行程度の依頼文で済む作業に入口スキルは置かない。`do-` で始まるスキルは、持ち主が打ったことをフックが見て動きを変えるものだけである。
 
 <!-- skills:generated -->
 
 | 呼び出し | 使う場面 | 本体のスキル |
 | --- | --- | --- |
 | `/mstyle:build-ui [作る画面・調整したい要素]` | アプリの画面を作る・直す・レビューするときに読む。 |  |
-| `/mstyle:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle:principle-skill-authoring` |
 | `/mstyle:mstyle [作業の内容]` | masseater のリポジトリで作業を始めるときに最初に読む入口。 |  |
 | `/mstyle:music [作りたい曲やパートの内容]` | 曲やパートを作る・分析する・確かめるときに読む。 |  |
-| `/mstyle:principle-build-only-for-owner` | 後方互換や第三者向けの汎用化を入れたくなったときに読む。 |  |
-| `/mstyle:principle-debug-like-a-human` | ログインや Access の背後を確かめられないと止まりそうになったときに読む。 |  |
-| `/mstyle:principle-do-everything-at-once` | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。 |  |
-| `/mstyle:principle-find-before-build` | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書き始める前に読む。 |  |
-| `/mstyle:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定をどこに置くか決めるときに読む。 |  |
-| `/mstyle:principle-make-reproducible` | 手作業や使い捨てのスクリプトで済ませた手順を、しくみにするときに読む。 |  |
-| `/mstyle:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 推測で決めそうになったとき、何かを作る・直す前にどう測るかを決めるときに読む。 |  |
-| `/mstyle:principle-naming` | プロダクトや概念に新しい名前を付けるときに読む。 |  |
-| `/mstyle:principle-one-place` | 同じものを 2 か所目に置きたくなったときに読む。 |  |
-| `/mstyle:principle-proceed-without-asking` | 持ち主に確認を取りたくなったときに読む。 |  |
-| `/mstyle:principle-repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組みを監査するときに読む。 |  |
-| `/mstyle:principle-repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する開発の決まり。 |  |
-| `/mstyle:principle-skill-authoring` | スキルを作る・直す・減量するときに読む。 |  |
-| `/mstyle:principle-split-on-facts` | 何かを分けたくなったときに読む。 |  |
-| `/mstyle:principle-write-only-unknowns` | 文章を書くときに読む。 |  |
 | `/mstyle:project-operations [運用の種類と追加の指示]` | claude.ai Project のスレッドと定期タスクを運用するときに読む。 |  |
 | `/mstyle:writing [書きたい文書の種類と主題]` | 人間が読む文章を書く・直すときに読む。 |  |
 

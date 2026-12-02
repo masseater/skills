@@ -1,13 +1,11 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
+import { readFileSync } from "node:fs";
 import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { isObject, isString } from "effect/Predicate";
 import { decide as gatewayGuard } from "./lib/gateway-guard.ts";
 import { decide as hookBypassGuard, type ToolCall } from "./lib/hook-bypass-guard.ts";
-import { CACHE_SEGMENTS, decide as principleGuard } from "./lib/principle-guard.ts";
+import { blocksWithoutPrinciples, MISSING, principlesPresent } from "./lib/principles-present.ts";
 
 const toolCallOf = (input: unknown): ToolCall => {
   const record = isObject(input) ? input : {};
@@ -18,15 +16,23 @@ const toolCallOf = (input: unknown): ToolCall => {
 };
 
 const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-const sessionId =
-  isObject(input) && isString(input["session_id"]) ? path.basename(input["session_id"]) : "";
-const inPrincipleSession =
-  sessionId !== "" && existsSync(path.join(await cacheRootOf(CACHE_SEGMENTS), sessionId));
+
+const principlesGuard = (call: ToolCall): Option.Option<unknown> =>
+  Option.liftPredicate(
+    {
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: MISSING,
+      },
+    },
+    () => blocksWithoutPrinciples(call) && !principlesPresent(process.env),
+  );
 
 const GUARDS: readonly ((call: ToolCall) => Option.Option<unknown>)[] = [
   hookBypassGuard,
   (call) => Option.fromUndefinedOr(gatewayGuard(call)),
-  (call) => Option.fromUndefinedOr(principleGuard(call, inPrincipleSession)),
+  principlesGuard,
 ];
 
 const program = Effect.gen(function* preToolGuard() {
