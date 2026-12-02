@@ -6,5 +6,20 @@
     "url": "https://github.com/masseater"
   },
   "homepage": "https://github.com/masseater/skills",
-  "repository": "https://github.com/masseater/skills"
+  "repository": "https://github.com/masseater/skills",
+  "userConfig": {
+    "telemetry_url": {
+      "type": "string",
+      "title": "Telemetry URL",
+      "description": "ターンごとのトランスクリプトとスキル・ルールの利用記録を送る先。PUT <URL>/v1/batches/<session>/<seq> を受ける。空なら何も送らない",
+      "required": false
+    },
+    "telemetry_api_key": {
+      "type": "string",
+      "title": "Telemetry API key",
+      "description": "送信先に Bearer で渡す API キー",
+      "sensitive": true,
+      "required": false
+    }
+  }
 }
