@@ -16,7 +16,7 @@ const TOP = 3;
 const DESCRIPTION_CAP = 1536;
 const UNKNOWN_DESCRIPTION_CHARS = 550;
 const DEFAULT_BUDGET = 30000;
-const HUB = "masseater-style";
+const HUB = "mstyle";
 const ENTRY_OVERHEAD = 4;
 const MIN_CHUNK = 12;
 

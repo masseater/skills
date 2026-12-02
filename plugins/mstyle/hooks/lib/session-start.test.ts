@@ -6,6 +6,6 @@ describe("startOutput", () => {
     expect(startOutput()).toEqual({
       hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: START_CONTEXT },
     });
-    expect(START_CONTEXT).toBe("作業を開始する前に、スキル `masseater-style` を読んでおくこと。");
+    expect(START_CONTEXT).toBe("作業を開始する前に、スキル `mstyle` を読んでおくこと。");
   });
 });
