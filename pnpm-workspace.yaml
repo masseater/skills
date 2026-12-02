@@ -30,6 +30,9 @@ allowBuilds:
   "@r_masseater/vite-plus-adopt": true
   "@anthropic-ai/claude-code": true
   "@openrouter/sdk": false
+  tree-sitter-go: false
+  tree-sitter-python: false
+  tree-sitter-rust: false
 permissions:
   "@r_masseater/masseater-utils":
     skills: false
@@ -46,3 +49,11 @@ minimumReleaseAgeExclude:
   - "@r_masseater/*"
   - effect
   - "@effect/*"
+  - "@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-linux-arm@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-linux-x64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-win32-x64@7.1.0-dev.20261202.1"
+  - typescript@7.1.0-dev.20261202.1

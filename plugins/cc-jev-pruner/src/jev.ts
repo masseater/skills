@@ -1,0 +1,48 @@
+import type { Questions, SystemOneRequest, SystemOneResult } from "@typesafe-ai/sdk";
+
+type Result = SystemOneResult<Questions>;
+
+export type JevResponse = Pick<Result, "answers"> & Partial<Pick<Result, "model" | "usage">>;
+
+export interface JevAsker {
+  ask(state: SystemOneRequest["state"] | object, questions: Questions): Promise<JevResponse>;
+}
+
+function isJevResponse(value: unknown): value is JevResponse {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "answers" in value &&
+    value.answers !== null &&
+    typeof value.answers === "object"
+  );
+}
+
+export function parseJevResponse(status: number, ok: boolean, text: string): JevResponse {
+  if (!ok) {
+    throw new Error(`Jev request failed (${status}): ${text.slice(0, 200)}`);
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("Jev returned malformed JSON");
+  }
+  if (!isJevResponse(parsed)) {
+    throw new Error("Jev response is missing answers");
+  }
+  return parsed;
+}
+
+export function noulAnswer(answers: JevResponse["answers"], name: string): number {
+  const answer = answers[name];
+  if (
+    !answer ||
+    !("noul" in answer) ||
+    typeof answer.noul !== "number" ||
+    !Number.isFinite(answer.noul)
+  ) {
+    throw new Error(`Invalid Jev answer for ${name}`);
+  }
+  return answer.noul;
+}
