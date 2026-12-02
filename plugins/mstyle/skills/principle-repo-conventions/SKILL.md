@@ -1,10 +1,10 @@
 ---
-name: repo-conventions
+name: principle-repo-conventions
 description: masseater のリポジトリに共通する開発の決まり。コード・設定・CI・依存を変えるときに読む。
 argument-hint: "[行う作業と対象リポジトリ]"
 ---
 
-# repo-conventions
+# principle-repo-conventions
 
 masseater の全リポジトリは同じルールを共有しているため、各リポジトリの `AGENTS.md` に規則を書き写すと改定のたびに古い写しが取り残される。共通の決まりはここに集約し、各リポジトリの `AGENTS.md` / `CLAUDE.md`（このスキルより優先）にはそのリポジトリ固有の事柄だけを残す。
 
