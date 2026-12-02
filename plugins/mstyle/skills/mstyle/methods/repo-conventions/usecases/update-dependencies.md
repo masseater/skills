@@ -14,4 +14,5 @@
 - **完了報告**：マージ・リリースまで終えた PR と、理由があって開いたまま残した PR（理由つき）を報告し、全 PR の処理または理由記録が済んだ時点で完了とする。
 - **公開直後の自作パッケージに上げる**：カタログと `minimumReleaseAgeExclude` に `新 || 旧` の形で両方の版を書いて `vp install` し、旧版を外してもう一度 `vp install` する。ミラーが古い etag で 304 を返すと、公開直後の版が「No matching version」になる。その場合は `~/.cache/pnpm/v12/metadata/<registry>/` の該当パッケージのファイルを消す。
 - **Renovate の PR**：Renovate の PR は `verify` なしでマージし、壊れたら main で直す。(owner, 2026-11-17)
+- **Renovate の PR は 1 日 1 本**：Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめる。設定は `masseater/ecosystems` の `libs/msch/renovate.json` の preset にあり、待ち合わせが要る組（msch、fallow、`@effect/tsgo` と tsrs）だけが別の PR になる。merge queue のあるリポジトリでは Renovate 自身は自動マージせず、queue が入れる。赤い main の原因がこの PR なら、版を戻さずに main で直す。
 - **版を下げない**：版を下げず、`version-downgrade` の検査に例外も足さない。上流の食い違いで install が止まったら、原因を直す。(owner, 2026-11-29)

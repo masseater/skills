@@ -3,13 +3,15 @@
   "extends": [
     "config:recommended",
     "security:minimumReleaseAgeNpm",
-    "group:allNonMajor",
     "github>masseater/ecosystems//libs/msch/renovate"
   ],
-  "automerge": true,
-  "ignoreTests": true,
   "minimumReleaseAge": "3 days",
   "packageRules": [
+    {
+      "description": "Renovate 自身では自動マージしない。PR はほかの PR と同じく merge queue（credentials.masseater.dev）が入れる。Renovate が GitHub の自動マージで入れると queue を素通りし、queue が入れた PR の記録にも残らない。",
+      "matchPackageNames": ["*"],
+      "automerge": false
+    },
     {
       "description": "公開日時の無い種類の更新は待機期間を判定できず、掛けると止まったままになるので外す。",
       "matchUpdateTypes": [
