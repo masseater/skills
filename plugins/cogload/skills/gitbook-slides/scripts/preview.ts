@@ -3,7 +3,7 @@ import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } f
 import { Argument, Command } from "effect/cli";
 import { Base64 } from "effect/encoding";
 
-import { browserCall, pageScoped } from "./browser.ts";
+import { browserCall, printedDeck } from "./browser.ts";
 import type { BrowserPage } from "./browser.ts";
 import { readDeck } from "./deck.ts";
 import type { Deck } from "./deck.ts";
@@ -15,7 +15,6 @@ const TILE = 480;
 const GAP = 24;
 const SHEET_HEIGHT = 400;
 const NEXT = 1;
-const SLIDE = { width: 1920, height: 1080 } as const;
 const sequential = { concurrency: 1 } as const;
 
 const shotsOf = Effect.fn("shotsOf")(function* shotsOf(page: BrowserPage) {
@@ -46,9 +45,7 @@ const pictured = Effect.fn("pictured")(function* pictured(
   htmlPath: string,
   out: string,
 ) {
-  const page = yield* pageScoped(SLIDE);
-  yield* browserCall(() => page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" }));
-  yield* browserCall(() => page.emulateMedia({ media: "print" }));
+  const page = yield* printedDeck(htmlPath);
   const shots = yield* shotsOf(page);
   yield* browserCall(() => page.emulateMedia({ media: "screen" }));
   const width = COLUMNS * (TILE + GAP) + GAP;

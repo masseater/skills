@@ -1,6 +1,6 @@
 import "./Scheduler.js";
 import "./Tracer.js";
-import { CurrentLogAnnotations as CurrentLogAnnotations$1, CurrentLogSpans as CurrentLogSpans$1, CurrentStackFrame as CurrentStackFrame$1 } from "./internal/references.js";
+import { CurrentLogAnnotations as CurrentLogAnnotations$1, CurrentLogSpans as CurrentLogSpans$1 } from "./internal/references.js";
 // ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/References.js
 /**
 * Context reference for managing log annotations that are automatically added to all log entries.
@@ -127,26 +127,4 @@ const CurrentLogAnnotations = CurrentLogAnnotations$1;
 * @since 4.0.0
 */
 const CurrentLogSpans = CurrentLogSpans$1;
-/**
-* Context reference for the current captured stack-frame chain for the running
-* fiber.
-*
-* **When to use**
-*
-* Use when writing low-level tracing or diagnostic integrations that need direct
-* access to the stack-frame chain carried by the current fiber.
-*
-* **Details**
-*
-* Effect and Layer tracing use this reference to attach stack-frame information
-* to failures and interruption causes. It is normally managed by tracing APIs
-* rather than provided directly by application code.
-*
-* @see {@link StackFrame} for the frame node stored in this reference
-*
-* @stability stable
-* @category references
-* @since 4.0.0
-*/
-const CurrentStackFrame = CurrentStackFrame$1;
-export { CurrentLogAnnotations, CurrentLogSpans, CurrentStackFrame };
+export { CurrentLogAnnotations, CurrentLogSpans };

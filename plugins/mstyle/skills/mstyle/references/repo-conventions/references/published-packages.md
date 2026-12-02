@@ -44,15 +44,15 @@ npm に公開したパッケージは、持ち主の管理外にあるリポジ�
 
 このほかの検査は次の表のとおりである。
 
-| 検査 | 見るもの |
-| --- | --- |
-| `published-readme` | 英語の README |
-| `published-tests` | テスト |
-| `published-skills` | エージェント向けスキル |
-| `package-scope` | `@r_masseater` スコープへの限定 |
-| `pack-publint` | 厳格な publint |
-| `install-size` | インストールサイズの上限と、任意のピア依存への誘導 |
-| `node-version` | `engines.node` の宣言 |
+| 検査               | 見るもの                                           |
+| ------------------ | -------------------------------------------------- |
+| `published-readme` | 英語の README                                      |
+| `published-tests`  | テスト                                             |
+| `published-skills` | エージェント向けスキル                             |
+| `package-scope`    | `@r_masseater` スコープへの限定                    |
+| `pack-publint`     | 厳格な publint                                     |
+| `install-size`     | インストールサイズの上限と、任意のピア依存への誘導 |
+| `node-version`     | `engines.node` の宣言                              |
 
 実行時にモジュールが何をするかまでは msch で判定できない。リポジトリ内のファイルを読む処理、固有の名前を持った定数、持ち主のインフラへの依存、パッケージ境界の凝集度がこれに当たり、`rust-version` の両端を試す検査もまだない。これらはレビューで見つけること。
 

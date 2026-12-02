@@ -1,5 +1,9 @@
 import { collectToolCalls, fitState } from "@r_masseater/masseater-utils/plugin-kit";
-import type { HistoryEntry, HistoryTooLarge, Message } from "@r_masseater/masseater-utils/plugin-kit";
+import type {
+  HistoryEntry,
+  HistoryTooLarge,
+  Message,
+} from "@r_masseater/masseater-utils/plugin-kit";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 

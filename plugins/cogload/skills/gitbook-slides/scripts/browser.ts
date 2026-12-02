@@ -76,3 +76,12 @@ export const pageScoped = Effect.fn("pageScoped")(function* pageScoped(viewport:
   );
   return yield* browserCall(() => browser.newPage({ viewport }));
 });
+
+export const SLIDE = { width: 1920, height: 1080 } as const;
+
+export const printedDeck = Effect.fn("printedDeck")(function* printedDeck(htmlPath: string) {
+  const page = yield* pageScoped(SLIDE);
+  yield* browserCall(() => page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" }));
+  yield* browserCall(() => page.emulateMedia({ media: "print" }));
+  return page;
+});

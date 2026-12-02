@@ -49,7 +49,7 @@ LUNA を長時間動かしていると、オーディオトラックは正常に
 次の呼び出しが返す `presets.items` から、`isInstrumentPreset` の項目を名前で選ぶ。
 
 ```js
-luna.presets.trackSelection({ category: 'Instrument', includeInstrumentPresets: true })
+luna.presets.trackSelection({ category: "Instrument", includeInstrumentPresets: true });
 ```
 
 `session.newTrackFromPreset(preset, { name })` で MIDI トラックを作り、そのあと `await track.loadStrip()` を呼ぶ。

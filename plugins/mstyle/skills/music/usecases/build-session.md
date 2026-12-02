@@ -6,10 +6,11 @@
 4. 1 回の取り消しでパターン全体を戻せるよう、`session.transaction(name, fn)` の中でクリップを並べる。1 発ごとに次の呼び出しをする。
 
    ```js
-   session.insertClip({ trackUid, sourceUid, startTick, stopTick, sourceStartNs: 0, sourceStopNs })
+   session.insertClip({ trackUid, sourceUid, startTick, stopTick, sourceStartNs: 0, sourceStopNs });
    ```
 
    1 ステップは `Luna.TICKS_PER_BEAT / 4` ティックである。
+
 5. クリップ長がセッションのテンポでのサンプル長と一致しないと、LUNA がタイムストレッチを掛ける。そこで `stopTick` は `startTick + round(lengthNs / (60e9 / bpm) * Luna.TICKS_PER_BEAT)` とする。同一トラックの次の発が先に始まる箇所ではそこで切り、`sourceStopNs` も同じ比率で縮める。
 6. `clip.gain.set(dB)` は `bounce` の出音に効かないため、1 発ごとの音量差は音量を振ったサンプルソースの差し替えで表す。
 7. トラック全体のレベルは `track.gain.real.set(dB)` で設定する。

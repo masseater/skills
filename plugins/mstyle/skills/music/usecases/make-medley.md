@@ -15,9 +15,9 @@
 
 測定の道具は次の表のとおりである。
 
-| 測るもの | 使うもの |
-| --- | --- |
-| 小節線 | Beat This!（ISMIR 2024・ONNX・MIT） |
+| 測るもの     | 使うもの                            |
+| ------------ | ----------------------------------- |
+| 小節線       | Beat This!（ISMIR 2024・ONNX・MIT） |
 | 音の頭と音高 | GAME（CC BY-NC-SA、分析だけに使う） |
-| 音高の証人 | RMVPE（MIT）と YIN |
-| コード | basic-pitch |
+| 音高の証人   | RMVPE（MIT）と YIN                  |
+| コード       | basic-pitch                         |

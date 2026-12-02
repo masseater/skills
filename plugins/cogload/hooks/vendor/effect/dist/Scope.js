@@ -1,4 +1,4 @@
-import { provideScope, scopeClose, scopeForkUnsafe, scopeMakeUnsafe, scopeTag } from "./internal/effect.js";
+import { provideScope, scopeClose, scopeForkUnsafe, scopeMakeUnsafe } from "./internal/effect.js";
 // ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Scope.js
 /**
 * Controls how long resources stay open.
@@ -15,34 +15,6 @@ import { provideScope, scopeClose, scopeForkUnsafe, scopeMakeUnsafe, scopeTag } 
 * @stability stable
 * @since 2.0.0
 */
-/**
-* Service tag for the active resource lifetime.
-*
-* **When to use**
-*
-* Use to access the active lifetime when registering finalizers or sharing
-* resources with the surrounding scope.
-*
-* **Example** (Accessing the scope service)
-*
-* ```ts import.meta.vitest
-* import { Effect, Scope } from "effect"
-*
-* const cleanups: Array<string> = []
-* const program = Effect.gen(function*() {
-*   const scope = yield* Scope.Scope
-*   yield* Scope.addFinalizer(scope, Effect.sync(() => cleanups.push("Cleanup")))
-* })
-*
-* Effect.runSync(Effect.scoped(program))
-* cleanups // => ["Cleanup"]
-* ```
-*
-* @stability stable
-* @category services
-* @since 2.0.0
-*/
-const Scope = scopeTag;
 /**
 * Creates a new `Scope` synchronously without wrapping it in an `Effect`.
 * The finalizer strategy defaults to `"sequential"`.
@@ -196,4 +168,4 @@ const forkUnsafe = scopeForkUnsafe;
 * @since 2.0.0
 */
 const close = scopeClose;
-export { Scope, close, forkUnsafe, makeUnsafe, provide };
+export { close, forkUnsafe, makeUnsafe, provide };

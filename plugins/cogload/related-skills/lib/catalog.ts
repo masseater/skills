@@ -9,7 +9,6 @@ import {
   Path,
   Record as Rec,
   Ref,
-  Schema,
   String as Str,
   pipe,
 } from "effect";

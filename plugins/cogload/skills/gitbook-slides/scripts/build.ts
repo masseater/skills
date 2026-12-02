@@ -2,19 +2,16 @@ import { runMain } from "@r_masseater/masseater-utils/node-main";
 import { Console, Effect, FileSystem, Option, Path, Schema } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { browserCall, pageScoped } from "./browser.ts";
+import { SLIDE, browserCall, printedDeck } from "./browser.ts";
 import { readDeck } from "./deck.ts";
 import { render, script } from "./render.ts";
 
 const VERSION = "0.0.0";
 const INDENT = 2;
-const SLIDE = { width: 1920, height: 1080 } as const;
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
 const writePdf = Effect.fn("writePdf")(function* writePdf(htmlPath: string, pdfPath: string) {
-  const page = yield* pageScoped(SLIDE);
-  yield* browserCall(() => page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" }));
-  yield* browserCall(() => page.emulateMedia({ media: "print" }));
+  const page = yield* printedDeck(htmlPath);
   yield* browserCall(() =>
     page.pdf({
       path: pdfPath,

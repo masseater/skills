@@ -64,9 +64,9 @@ R2 などにログを溜めない。必要になった時点で GitHub API か�
 
 `https://api.github.com/...` を `Authorization: Bearer session-proxy` で呼ぶ（Node の `fetch` には `NODE_USE_ENV_PROXY=1` が要る）。run の一覧は `created` で絞っても 1,000 件で頭打ちになるので、4 時間ごとに区切る。ジョブのログは `/actions/jobs/<id>/logs`、run 全体は `/actions/runs/<id>/attempts/<n>/logs`（zip）にある。private リポジトリのジョブが steps 0 で落ちているときは、課金エラーが check run の annotations にしか出ないので、そちらを読む。
 
-| 項目 | 内容 |
-| --- | --- |
-| cache ジョブ | push のたびには動かさない。毎時の schedule と手動の dispatch だけで動く `cache.yml` に置き、push の CPU を `verify` に回す。Rust や依存を変えて main に入れたスレッドは、待たずに main の `cache.yml` を dispatch してよい。(owner, 2026-11-18) |
+| 項目            | 内容                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cache ジョブ    | push のたびには動かさない。毎時の schedule と手動の dispatch だけで動く `cache.yml` に置き、push の CPU を `verify` に回す。Rust や依存を変えて main に入れたスレッドは、待たずに main の `cache.yml` を dispatch してよい。(owner, 2026-11-18)                                                                                          |
 | CI のテレメトリ | Worker では受けない（費用がかかる）。ジョブの中で OpenTelemetry Collector を動かし、ファイルに書いて run の artifact に残す。計装は自動計装を基本にする。author のメールをそのまま出す `dash0hq/otel-cicd-action` は使わない。public リポジトリの artifact は公開になるので、計装を足す前に秘密が入らないか確かめる。(owner, 2026-11-18) |
 
 ### 目印のタスク

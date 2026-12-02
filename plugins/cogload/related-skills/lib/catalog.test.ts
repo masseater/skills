@@ -24,7 +24,7 @@ describe("frontmatterOf", () => {
 });
 
 const installed = (install: string): string =>
-  `{"plugins":{"cogload@m":[{"installPath":"${install}"}]}}`;
+  `{"plugins":{"cogload@m":[{"installPath":"${install}","version":"1","gitCommitSha":"a"}]}}`;
 
 const fixture = Effect.gen(function* fixture() {
   const fs = yield* FileSystem.FileSystem;
