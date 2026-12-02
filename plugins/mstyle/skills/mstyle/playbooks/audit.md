@@ -5,6 +5,7 @@
 - `principle-remove-unused-mechanism`
 - `principle-measure`
 - `principle-make-reproducible`
+- `principle-recheck-after-fix`
 
 手順（そのままタスクの一覧に写す）:
 
