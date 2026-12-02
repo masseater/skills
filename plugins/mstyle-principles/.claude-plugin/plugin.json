@@ -1,0 +1,11 @@
+{
+  "name": "mstyle-principles",
+  "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#mstyle-principles",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

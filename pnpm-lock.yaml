@@ -251,9 +251,6 @@ importers:
 
   plugins/mstyle:
     dependencies:
-      '@r_masseater/masseater-utils':
-        specifier: 0.1.4
-        version: 0.1.4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
       block-no-verify:
         specifier: 1.4.6
         version: 1.4.6
@@ -263,6 +260,15 @@ importers:
       shell-quote:
         specifier: 1.12.0
         version: 1.12.0
+
+  plugins/mstyle-principles:
+    dependencies:
+      '@r_masseater/masseater-utils':
+        specifier: 0.1.4
+        version: 0.1.4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.1.7)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
 
   plugins/oneshot-prompts: {}
 

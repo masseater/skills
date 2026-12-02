@@ -1,0 +1,36 @@
+# mstyle-principles
+
+masseater の原則だけを入れたプラグインである。`/plugin install mstyle-principles@masseater` で導入する。mstyle はこのプラグインが有効でないと作業を止めるので、2 つを一緒に入れる。
+
+原則は持ち主の判断なので、持ち主だけが変える。このプラグインの中身は、持ち主が `/do-principle` で始めたセッションの外では追加も編集も削除もできない。原則に基づく作業の手順（playbook）と手段の一覧は mstyle にあり、AI が自由に直して main へ入れる。
+
+## 守り方
+
+- `UserPromptSubmit` フックが、持ち主の打った `/do-principle` を見てそのセッションに印を付ける。
+- `PreToolUse` フックが、印のないセッションでこのプラグインの中や `principle-` で始まるスキルを書き換える操作と、`Owner-Said:` トレーラー付きのコミットを止める。
+- msch の `owner-principle-changed` が、原則を変えたのに `Owner-Said:` トレーラーのないブランチを落とす。
+
+## スキル
+
+<!-- skills:generated -->
+
+| 呼び出し | 使う場面 | 本体のスキル |
+| --- | --- | --- |
+| `/mstyle-principles:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle-principles:principle-skill-authoring` |
+| `/mstyle-principles:principle-build-only-for-owner` | 後方互換や第三者向けの汎用化を入れたくなったときに読む。 |  |
+| `/mstyle-principles:principle-debug-like-a-human` | ログインや Access の背後を確かめられないと止まりそうになったときに読む。 |  |
+| `/mstyle-principles:principle-do-everything-at-once` | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。 |  |
+| `/mstyle-principles:principle-find-before-build` | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書き始める前に読む。 |  |
+| `/mstyle-principles:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定をどこに置くか決めるときに読む。 |  |
+| `/mstyle-principles:principle-make-reproducible` | 手作業や使い捨てのスクリプトで済ませた手順や、やらかしを、しくみにするときに読む。 |  |
+| `/mstyle-principles:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 推測で決めそうになったとき、何かを作る・直す前にどう測るかを決めるときに読む。 |  |
+| `/mstyle-principles:principle-naming` | プロダクトや概念に新しい名前を付けるときに読む。 |  |
+| `/mstyle-principles:principle-one-place` | 同じものを 2 か所目に置きたくなったときに読む。 |  |
+| `/mstyle-principles:principle-proceed-without-asking` | 持ち主に確認を取りたくなったときに読む。 |  |
+| `/mstyle-principles:principle-repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組みを監査するときに読む。 |  |
+| `/mstyle-principles:principle-repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する開発の決まり。 |  |
+| `/mstyle-principles:principle-skill-authoring` | スキルを作る・直す・減量するときに読む。 |  |
+| `/mstyle-principles:principle-split-on-facts` | 何かを分けたくなったときに読む。 |  |
+| `/mstyle-principles:principle-write-only-unknowns` | 文章を書くときに読む。 |  |
+
+<!-- /skills:generated -->
