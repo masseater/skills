@@ -1,0 +1,11 @@
+{
+  "name": "lessons",
+  "description": "作業中に AI が見つけた落とし穴と経緯の置き場。AI が自分で書き足し、レビューを待たずに main へ入れる",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#lessons",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

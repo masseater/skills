@@ -25,6 +25,7 @@ There is no build or lint. Tests do not run before a push: the `ci` workflow run
 - Build every check of the repository, such as convention checks on skills and plugins, into msch. Do not create checks anywhere else. The tests under `plugins/` only run Claude Code itself (`claude plugin validate`, `install`, `details` and `test`), which msch does not.
 - Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exception and is written in English.
 - Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
+- Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principles-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner, 2026-12-02)
 
 ### Concepts and the entry point
 
