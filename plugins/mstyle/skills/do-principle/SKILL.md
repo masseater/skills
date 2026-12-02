@@ -7,6 +7,6 @@ disable-model-invocation: true
 
 # do-principle
 
-持ち主と壁打ちしながら原則を足す・直す・消す（`mstyle:skill-authoring` の `usecases/principle.md`）。考えが渡されなければ、持ち主に何を原則にしたいかを聞く。
+持ち主と壁打ちしながら原則を足す・直す・消す（`mstyle:principle-skill-authoring` の `usecases/principle.md`）。考えが渡されなければ、持ち主に何を原則にしたいかを聞く。
 
 持ち主の考え: $ARGUMENTS

@@ -1,5 +1,5 @@
 ---
-name: skill-authoring
+name: principle-skill-authoring
 description: スキルを作る・直す・減量するときに読む。
 metadata:
   derived-from: >-
@@ -7,7 +7,7 @@ metadata:
     https://github.com/nicobailon/skill-diet/tree/5f41df1220eb5759c413390206f1b9e6c63be754
 ---
 
-# skill-authoring
+# principle-skill-authoring
 
 スキルを書く AI は持ち主の判断を持っていないため、書かれていない部分を自分の知識や一般的な文書の型で埋めがちである。一度書き込まれた埋め草は持ち主の判断と見分けがつかなくなり、あとから読む AI がそのまま持ち主の指示として実行し続ける。
 

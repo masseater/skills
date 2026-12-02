@@ -42,7 +42,7 @@ PreToolUse フックは、git フックを迂回するツール呼び出しを�
 | 呼び出し | 使う場面 | 本体のスキル |
 | --- | --- | --- |
 | `/mstyle:build-ui [作る画面・調整したい要素]` | アプリの画面を作る・直す・レビューするときに読む。 |  |
-| `/mstyle:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle:skill-authoring` |
+| `/mstyle:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle:principle-skill-authoring` |
 | `/mstyle:mstyle [作業の内容]` | masseater のリポジトリで作業を始めるときに最初に読む入口。 |  |
 | `/mstyle:music [作りたい曲やパートの内容]` | 曲やパートを作る・分析する・確かめるときに読む。 |  |
 | `/mstyle:principle-build-only-for-owner` | 後方互換や第三者向けの汎用化を入れたくなったときに読む。 |  |
@@ -55,12 +55,12 @@ PreToolUse フックは、git フックを迂回するツール呼び出しを�
 | `/mstyle:principle-naming` | プロダクトや概念に新しい名前を付けるときに読む。 |  |
 | `/mstyle:principle-one-place` | 同じものを 2 か所目に置きたくなったときに読む。 |  |
 | `/mstyle:principle-proceed-without-asking` | 持ち主に確認を取りたくなったときに読む。 |  |
+| `/mstyle:principle-repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組みを監査するときに読む。 |  |
+| `/mstyle:principle-repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する開発の決まり。 |  |
+| `/mstyle:principle-skill-authoring` | スキルを作る・直す・減量するときに読む。 |  |
 | `/mstyle:principle-split-on-facts` | 何かを分けたくなったときに読む。 |  |
 | `/mstyle:principle-write-only-unknowns` | 文章を書くときに読む。 |  |
 | `/mstyle:project-operations [運用の種類と追加の指示]` | claude.ai Project のスレッドと定期タスクを運用するときに読む。 |  |
-| `/mstyle:repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組みを監査するときに読む。 |  |
-| `/mstyle:repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する開発の決まり。 |  |
-| `/mstyle:skill-authoring` | スキルを作る・直す・減量するときに読む。 |  |
 | `/mstyle:writing [書きたい文書の種類と主題]` | 人間が読む文章を書く・直すときに読む。 |  |
 
 <!-- /skills:generated -->
