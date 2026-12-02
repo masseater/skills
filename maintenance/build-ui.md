@@ -15,6 +15,6 @@
 
 1. 部品の変更が入った masseater.dev のコミットをチェックアウトする。
 2. 部品やバリアントを足し引きしたときは、`maintenance/build-ui/gallery/main.tsx` のエントリを更新する。部品ごとに 1 エントリを作り、表の行からリンクするアンカー名をキーにして、全バリアントにラベルを付ける。
-3. `node maintenance/bin/capture-ui-gallery.ts <チェックアウトのパス>` を実行する。スクリプトは Tailwind・React プラグイン・共有 UI を備えたチェックアウト先のアプリへエントリを一時コピーして開発サーバーを立て、同梱の Chromium で各エントリを描画し、スタイル込みの静的ページを `plugins/masseater-skills/skills/build-ui/assets/gallery.html` に書き出してから一時コピーを消す。
+3. `node maintenance/bin/capture-ui-gallery.ts <チェックアウトのパス>` を実行する。スクリプトは Tailwind・React プラグイン・共有 UI を備えたチェックアウト先のアプリへエントリを一時コピーして開発サーバーを立て、同梱の Chromium で各エントリを描画し、スタイル込みの静的ページを `plugins/mstyle/skills/build-ui/assets/gallery.html` に書き出してから一時コピーを消す。
 4. `assets/gallery.html` を開き、すべての部品が表の記述どおりに描画されているか確かめる。
 5. 生成したページをコミットし、追加した各エントリへ該当する場面の行からリンクを張る。
