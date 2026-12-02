@@ -18,7 +18,7 @@ vp dlx skills init <name>                   # scaffold a SKILL.md
 ./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
-There is no build or lint. Tests do not run before a push: the `ci` workflow runs them on main. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `mstyle` tells the agent to read `mstyle` with the Skill tool, while a PreToolUse hook blocks every other tool until it does. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `mstyle`.
+There is no build or lint. Tests do not run before a push: the `ci` workflow runs them on main. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `mstyle`.
 
 ## Rules
 
@@ -33,7 +33,7 @@ The principles live in a plugin of their own, the principles plugin, which only 
 
 | Kind | Where it lives | What it holds | How it loads |
 | --- | --- | --- | --- |
-| Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the table that routes each kind of task to its playbook | a SessionStart hook tells the agent to read it with the Skill tool at the start of every session, after `/clear` and after compaction, and a PreToolUse hook blocks every other tool until the agent has |
+| Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the table that routes each kind of task to its playbook | hooks of `mstyle` |
 | Principles | one `principle-<name>` skill per principle, in the principles plugin | one policy that applies across every domain, the reason for it, and the situations it covers in its `description`; no procedures | the model picks one from its `description`, and each playbook names the ones it rests on |
 | Playbooks | `playbooks/` of the entry skill, one per kind of task | the principles it rests on and steps the agent copies into its task list as they are | the entry point routes to one |
 | Methods | `methods/` of the entry skill | lists of means and when to choose each, details of steps, facts about repositories and tools | the steps of a playbook link to them |
