@@ -1,6 +1,6 @@
 ---
 name: principle-write-only-unknowns
-description: 文章を書くときに読む。
+description: 推測した理由や、調べれば分かることを書き足したくなったときに読む。
 ---
 
 # principle-write-only-unknowns
