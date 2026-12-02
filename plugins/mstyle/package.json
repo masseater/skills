@@ -5,7 +5,7 @@
   "type": "module",
   "dependencies": {
     "block-no-verify": "1.4.6",
-    "effect": "4.1.7",
+    "effect": "4.2.0",
     "shell-quote": "1.12.0"
   }
 }
