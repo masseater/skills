@@ -35,10 +35,10 @@ describe("touchesPrinciple", () => {
   });
 
   it("catches the principles of a library in path-scoped rules", () => {
-    const rule = "/home/user/ecosystems/.claude/rules/principles/msch.md";
+    const rule = "/home/user/ecosystems/libs/msch/.claude/rules/principle.md";
     expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: rule } })).toBe(true);
-    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: ".claude/rules/principles/msch.md" } })).toBe(true);
-    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `rm -r .claude/rules/principles` } })).toBe(true);
+    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "libs/msch/.claude/rules/principle.md" } })).toBe(true);
+    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `rm libs/msch/.claude/rules/principle.md` } })).toBe(true);
     expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${rule}` } })).toBe(false);
     expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "/r/.claude/rules/testing.md" } })).toBe(false);
   });
