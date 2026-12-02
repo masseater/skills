@@ -1,9 +1,7 @@
 {
   "compilerOptions": {
     "target": "es2023",
-    "lib": [
-      "es2023"
-    ],
+    "lib": ["es2023"],
     "types": [],
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -13,8 +11,5 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true
   },
-  "include": [
-    ".claude-plugin/types",
-    "hooks"
-  ]
+  "include": [".", "../.claude-plugin/types"]
 }
