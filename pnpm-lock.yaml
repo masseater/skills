@@ -187,8 +187,8 @@ catalogs:
       specifier: 2.1.332
       version: 2.1.332
     '@commitlint/config-conventional':
-      specifier: 21.2.4
-      version: 21.2.4
+      specifier: 21.3.0
+      version: 21.3.0
     '@r_masseater/msch':
       specifier: 0.95.0
       version: 0.95.0
@@ -220,7 +220,7 @@ importers:
         version: 2.1.332
       '@commitlint/config-conventional':
         specifier: 'catalog:'
-        version: 21.2.4
+        version: 21.3.0
       '@r_masseater/msch':
         specifier: 'catalog:'
         version: 0.95.0(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.24.0(89f9320ca9a671387f0d9257bead6002))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -417,8 +417,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@commitlint/config-conventional@21.2.4':
-    resolution: {integrity: sha512-IRldtwgNmR0SySR7wizFbhRmq45lPt6H3XCNTMyVN7jrPLgi8JlTRR6Eg1HLWUQt9P1Lh3k6eY25ilDa47EE6w==}
+  '@commitlint/config-conventional@21.3.0':
+    resolution: {integrity: sha512-jWTouDSbhDqlJyJCN3RW0v7nxhU28MsUb5Gsrp8An6W4Xqa3GkrvjMdRbnoVX7S8oVgHy12p8Pmq2r8PCPOQ7w==}
     engines: {node: '>=22.12.0'}
 
   '@commitlint/config-validator@21.2.3':
@@ -471,6 +471,10 @@ packages:
 
   '@commitlint/types@21.2.3':
     resolution: {integrity: sha512-sGEA473TlCvhCGNoTBY9OXZVWdscIXdGt0dm8EpB+2MRfmt8LNh/X56P/T3nCtEB+eH5qGEa3odphSAoUxSfSQ==}
+    engines: {node: '>=22.12.0'}
+
+  '@commitlint/types@21.3.0':
+    resolution: {integrity: sha512-3tg5Ea8vNvA1a1oBoyTcRXNJwVWZec9LBxud8XYmljNeYtya2ZToaGUyFlAfctiHIHDmf1Ijq5F8zXmnEY9r2w==}
     engines: {node: '>=22.12.0'}
 
   '@conventional-changelog/template@1.4.1':
@@ -4588,9 +4592,9 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@commitlint/config-conventional@21.2.4':
+  '@commitlint/config-conventional@21.3.0':
     dependencies:
-      '@commitlint/types': 21.2.3
+      '@commitlint/types': 21.3.0
       conventional-changelog-conventionalcommits: 10.4.1
 
   '@commitlint/config-validator@21.2.3':
@@ -4662,6 +4666,11 @@ snapshots:
   '@commitlint/to-lines@21.0.1': {}
 
   '@commitlint/types@21.2.3':
+    dependencies:
+      conventional-commits-parser: 7.1.4
+      picocolors: 1.1.1
+
+  '@commitlint/types@21.3.0':
     dependencies:
       conventional-commits-parser: 7.1.4
       picocolors: 1.1.1
@@ -5500,7 +5509,7 @@ snapshots:
 
   '@r_masseater/msch@0.95.0(@effect/tsgo@0.73.7)(@r_masseater/h56m@0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(redis@6.3.1)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(@r_masseater/vite-plus-adopt@0.24.0(89f9320ca9a671387f0d9257bead6002))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))(effect@4.1.7)(eslint@10.14.0(jiti@2.7.0))(markdownlint@0.42.1)(minimatch@11.0.9)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1)))(redis@6.3.1)(tsrs@7.1.0-beta.tsrs5)(vite-plus@1.8.0(@types/node@26.6.6)(@vitest/ui@5.1.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@commitlint/config-conventional': 21.2.4
+      '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.1)
       '@effect/platform-node-shared': 4.1.7(effect@4.1.7)
       '@effect/tsgo': 0.73.7
