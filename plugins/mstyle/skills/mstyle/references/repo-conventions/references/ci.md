@@ -4,11 +4,11 @@
 
 ### 共有アクションと固有セットアップ
 
-共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションを `masseater/ecosystems/actions/<名前>@<sha>` で参照する（SHA は Renovate が更新する）。リポジトリ固有のツール（Go、weaver、apt パッケージ等）は `.github/actions/setup` に置き、ジョブから `$/.github/actions/setup` で呼ぶ（`fu4` が `$/` を解釈するため追加設定は不要）。
+共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションを `masseater/ecosystems/actions/<名前>@<sha>` で参照する（SHA は Renovate が更新する）。リポジトリ固有のツール（Go・weaver・apt パッケージなど）は `.github/actions/setup` に置き、ジョブから `$/.github/actions/setup` で呼ぶ。`fu4` が `$/` を解釈するので、追加の設定は要らない。
 
 ### クレデンシャルブローカー
 
-Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credentials.masseater.dev` から `credentials` アクションで受け取る。ボットがブランチへ push するワークフロー（`autofix`、`update-branches`）もブローカー発行の GitHub App トークンを使う（`GITHUB_TOKEN` を使うと `pull_request` の `up-to-date` が `action_required` で止まるため。新規追加時は `masseater.dev` の `credential-grants.ts` 内 `WORKFLOW_GITHUB_GRANTS` にもファイル名を登録する）。
+Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credentials.masseater.dev` から `credentials` アクションで受け取る。ボットがブランチへ push するワークフロー（`autofix`・`update-branches`）も、ブローカーが発行した GitHub App トークンを使う。`GITHUB_TOKEN` を使うと、`pull_request` の `up-to-date` が `action_required` で止まるからである。新しく足すときは、`masseater.dev` の `credential-grants.ts` にある `WORKFLOW_GITHUB_GRANTS` にもファイル名を登録する。
 
 ## `concurrency` の使い分け
 
@@ -24,11 +24,11 @@ GitHub 公式のマージキューは Organization 所有リポジトリでし�
 
 ### 対象と準備完了条件
 
-ドラフト以外の全 PR が対象となる（人間が付けた自動マージはキューが解除し、ボット設定分は維持する）。競合がなく必須チェック通過済み（`CLEAN` / `UNSTABLE` / `HAS_HOOKS`）で、かつ自分より下の未マージ PR（自分のベースになっているブランチや、自分の head が含んでいる別 PR）がない時点で準備完了となる（デフォルトブランチで `verify` が赤の間はボット PR のみ待機する）。
+ドラフト以外の全 PR が対象となる（人間が付けた自動マージはキューが解除し、ボット設定分は維持する）。準備完了になるのは、競合がなく必須チェックを通り（`CLEAN` / `UNSTABLE` / `HAS_HOOKS`）、自分より下に未マージの PR がない時点である。下の PR とは、自分のベースのブランチや、自分の head が含む別の PR を指す。デフォルトブランチの `verify` が赤い間は、ボットの PR だけが待つ。
 
 ### バッチマージとフォールバック
 
-チェック中の PR が残っている間は最初の準備完了から最大 3 分待って合流させ、2 本以上揃えば開かれた順に `queue/batch` ブランチへスクワッシュコミットを積む。バッチ PR で `up-to-date` を通してからデフォルトブランチを 1 回だけ fast-forward し、各 PR ブランチを対応コミットへ付け替えて直線履歴のまま Merged にする（バッチ不可・検査失敗・ブランチ変動時は閉じて 1 本ずつのスクワッシュマージへ戻す）。マージ後は子 PR のベースをデフォルトブランチへ付け替えて連鎖的に処理し、一括マージした直近 20 件の PR を記憶して `main` の `verify` 失敗時の修正依頼に添える。
+チェック中の PR が残っている間は、最初の準備完了から最大 3 分待って合流させる。2 本以上揃えば、開かれた順に `queue/batch` ブランチへスクワッシュコミットを積む。バッチ PR で `up-to-date` を通してからデフォルトブランチを 1 回だけ fast-forward し、各 PR ブランチを対応するコミットへ付け替えて、直線の履歴のまま Merged にする。バッチにできないときや、検査が落ちたとき、ブランチが動いたときは閉じて、1 本ずつのスクワッシュマージへ戻す。マージ後は子 PR のベースをデフォルトブランチへ付け替えて連鎖的に処理する。一括マージした直近 20 件の PR を覚えておき、`main` の `verify` が落ちたときの修正依頼に添える。
 
 ### ルールセット条件と失敗通知
 
@@ -36,7 +36,7 @@ GitHub 公式のマージキューは Organization 所有リポジトリでし�
 
 ## PR とマージキューの使い方
 
-PR ごとの CI、レビュー、事前デプロイは行わず、手元で `vp run verify` を 1 回通して PR を開く。ドラフト以外の PR は開いた時点でマージキューに入り、開かれた順にまとめてマージされたあと、`main` で最新の 1 回だけ `verify` が走る（Free プランの非公開リポジトリも、チェックゲートなしで同じキューがマージする）。
+PR ごとの CI、レビュー、事前デプロイは行わず、手元で `vp run verify` を 1 回通して PR を開く。ドラフト以外の PR は開いた時点でマージキューに入り、開かれた順にまとめてマージされたあと、`main` で最新の 1 回だけ `verify` が走る（Free プランの非公開リポジトリでも、必須チェックなしで同じキューがマージする）。
 
 ### 自動マージを付けない
 
@@ -58,19 +58,16 @@ PR ごとの CI、レビュー、事前デプロイは行わず、手元で `vp 
 
 ### CI のログ
 
-R2 などにログを溜めない。必要になったときに GitHub API から取って読み、残すのは抽出した数値だけにする。目的は遅い・落ちる原因を見つけることだからである。(owner, 2026-11-18)
+R2 などにログを溜めない。必要になった時点で GitHub API から取って読み、残すのは抽出した数値だけにする。目的は遅い・落ちる原因を見つけることだからである。(owner, 2026-11-18)
 
 ### クラウドのセッションからログを読む
 
 `https://api.github.com/...` を `Authorization: Bearer session-proxy` で呼ぶ（Node の `fetch` には `NODE_USE_ENV_PROXY=1` が要る）。run の一覧は `created` で絞っても 1,000 件で頭打ちになるので、4 時間ごとに区切る。ジョブのログは `/actions/jobs/<id>/logs`、run 全体は `/actions/runs/<id>/attempts/<n>/logs`（zip）にある。private リポジトリのジョブが steps 0 で落ちているときは、課金エラーが check run の annotations にしか出ないので、そちらを読む。
 
-### cache ジョブ
-
-push のたびには動かさない。毎時の schedule と手動の dispatch だけで動く `cache.yml` に置き、push の CPU を `verify` に回す。Rust や依存を変えて main に入れたスレッドは、待たずに main の `cache.yml` を dispatch してよい。(owner, 2026-11-18)
-
-### CI のテレメトリ
-
-Worker では受けない（費用がかかる）。ジョブの中で OpenTelemetry Collector を動かし、ファイルに書いて run の artifact に残す。計装は自動計装を基本にする。author のメールをそのまま出す `dash0hq/otel-cicd-action` は使わない。public リポジトリの artifact は公開になるので、計装を足す前に秘密が入らないか確かめる。(owner, 2026-11-18)
+| 項目 | 内容 |
+| --- | --- |
+| cache ジョブ | push のたびには動かさない。毎時の schedule と手動の dispatch だけで動く `cache.yml` に置き、push の CPU を `verify` に回す。Rust や依存を変えて main に入れたスレッドは、待たずに main の `cache.yml` を dispatch してよい。(owner, 2026-11-18) |
+| CI のテレメトリ | Worker では受けない（費用がかかる）。ジョブの中で OpenTelemetry Collector を動かし、ファイルに書いて run の artifact に残す。計装は自動計装を基本にする。author のメールをそのまま出す `dash0hq/otel-cicd-action` は使わない。public リポジトリの artifact は公開になるので、計装を足す前に秘密が入らないか確かめる。(owner, 2026-11-18) |
 
 ### 目印のタスク
 

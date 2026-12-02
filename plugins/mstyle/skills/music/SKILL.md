@@ -28,7 +28,7 @@ AI は音を直接聴けないため、測りやすいテンポやドラム位�
 
 ### 1 拍目の明示
 
-指定された拍子を崩さないよう、全小節の 1 拍目にキック・ベース・コードを置き、バックビートを残し、ベースは小節線の手前で止め、コードは次の小節を先取りさせない。
+指定された拍子を崩さないよう、全小節の 1 拍目にキック・ベース・コードを置いてバックビートを残す。ベースは小節線の手前で止め、コードは次の小節を先取りさせない。
 
 ### 計画と独立した照合
 
@@ -47,14 +47,16 @@ DAW が計画どおり鳴らしたかではなく、原曲の読み取り（耳�
 
 ## ユースケース
 
-- [`analyze-reference`](usecases/analyze-reference.md)。リファレンス曲を分離・解析する
-- [`apply-genre-technique`](usecases/apply-genre-technique.md)。ジャンルの制作手法を調べて参照曲の実測値を当てはめる
-- [`make-medley`](usecases/make-medley.md)。持ち主が選んだ曲を打ち込み直して 1 本のメドレー（ニコメド）にする
-- [`make-pattern`](usecases/make-pattern.md)。ドラムパターンを組む
-- [`make-song`](usecases/make-song.md)。パターンに楽器を重ねて曲に仕上げる
-- [`verify-audio`](usecases/verify-audio.md)。書き出したステムを聴かずに数値で検証する
-- [`use-luna`](usecases/use-luna.md)。クラウドから SSH で持ち主の PC の LUNA へつなぎ、セッションにトラック・クリップ・ノートを置いてステムを書き出す。
-- [`import-new-medleys`](usecases/import-new-medleys.md)。ニコニコ動画に新しく投稿されたメドレーを、登録済みの行に触れず med-db に追加する。
-- [`connect-to-luna`](usecases/connect-to-luna.md)。クラウドから SSH で LUNA につなぐ
-- [`build-session`](usecases/build-session.md)。セッションにトラック・クリップ・ノートを配置する
-- [`export-stems`](usecases/export-stems.md)。ステムとメインを書き出す
+| ユースケース | 使う場面 |
+| --- | --- |
+| [`analyze-reference`](usecases/analyze-reference.md) | リファレンス曲を分離・解析する |
+| [`apply-genre-technique`](usecases/apply-genre-technique.md) | ジャンルの制作手法を調べて参照曲の実測値を当てはめる |
+| [`make-medley`](usecases/make-medley.md) | 持ち主が選んだ曲を打ち込み直して 1 本のメドレー（ニコメド）にする |
+| [`make-pattern`](usecases/make-pattern.md) | ドラムパターンを組む |
+| [`make-song`](usecases/make-song.md) | パターンに楽器を重ねて曲に仕上げる |
+| [`verify-audio`](usecases/verify-audio.md) | 書き出したステムを聴かずに数値で検証する |
+| [`use-luna`](usecases/use-luna.md) | クラウドから SSH で持ち主の PC の LUNA へつなぎ、セッションにトラック・クリップ・ノートを置いてステムを書き出す |
+| [`import-new-medleys`](usecases/import-new-medleys.md) | ニコニコ動画に新しく投稿されたメドレーを、登録済みの行に触れず med-db に追加する |
+| [`connect-to-luna`](usecases/connect-to-luna.md) | クラウドから SSH で LUNA につなぐ |
+| [`build-session`](usecases/build-session.md) | セッションにトラック・クリップ・ノートを配置する |
+| [`export-stems`](usecases/export-stems.md) | ステムとメインを書き出す |

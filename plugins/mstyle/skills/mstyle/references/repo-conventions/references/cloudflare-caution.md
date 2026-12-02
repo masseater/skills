@@ -1,6 +1,6 @@
 # Cloudflare の請求が膨らむ設計を避ける
 
-Cloudflare はリクエスト数・CPU 時間・読み書き行数・稼働秒数・ニューロンといった細かい単位の従量課金であり、アカウント全体の支出を強制停止する上限もない。1 回あたりの単価が安いため実装中は見過ごされやすいが、閲覧のたびに走る動的生成やループ・再試行のバグ、待機中も課金が続くインスタンスがあると、アクセス数や放置時間がそのまま請求額へ跳ね返る。
+Cloudflare はリクエスト数・CPU 時間・読み書き行数・稼働秒数・ニューロンといった細かい単位の従量課金であり、アカウント全体の支出を強制停止する上限もない。1 回あたりの単価が安いため、実装中は見過ごされやすい。閲覧のたびに走る動的生成やループ・再試行のバグ、待機中も課金の続くインスタンスがあると、アクセス数と放置時間がそのまま請求額へ跳ね返る。
 
 1 回のアクセスで消費する課金単位が設計時点で最小化され、ボットや無限ループが起きてもコードと設定の上限で自動的に止まり、日次の実測値で見積もりとのずれを即座に特定できる状態を保つ。
 
@@ -43,19 +43,19 @@ Cloudflare はリクエスト数・CPU 時間・読み書き行数・稼働秒�
 
 ### サンプリングとバケット掃除
 
-失敗（`ok` 以外の `Outcome`）は全件残し、正常分はサンプリングする。Logpush はジョブごとに毎分 1 個の小さな gzip（作成時の疎通確認では `00010101/test.txt.gz`）を書くため、未完了マルチパートアップロードの中断ルールと保持期限削除のライフサイクルルールを R2 バケットへ付ける。
+失敗（`ok` 以外の `Outcome`）は全件残し、正常分はサンプリングする。Logpush はジョブごとに毎分 1 個の小さな gzip を書く（作成時の疎通確認では `00010101/test.txt.gz`）。そこで R2 バケットには、未完了マルチパートアップロードの中断ルールと、保持期限で消すライフサイクルルールを付ける。
 
 ### Worker 側設定と失効検知
 
-フレームワークが既定値を `logpush: false` で上書きすることがあるため、デプロイ後に API で全 Worker の `script-settings` が `logpush: true` か確かめる。連続失敗でジョブが自動無効化された際に気づけるよう、`failing_logpush_job_disabled_alert` の通知ポリシーを作る（2026-11-19 時点で Pipelines / Iceberg テーブル宛ての Logpush はダッシュボードからしか作れない）。
+フレームワークが既定値を `logpush: false` で上書きすることがあるため、デプロイ後に API で全 Worker の `script-settings` が `logpush: true` か確かめる。連続して失敗したジョブが自動で止まったときに気づけるよう、`failing_logpush_job_disabled_alert` の通知ポリシーを作る。2026-11-19 時点で、Pipelines / Iceberg テーブル宛ての Logpush はダッシュボードからしか作れない。
 
 ### 無期限・最小権限の R2 キー
 
-有効期限切れでジョブがエラーなく黙って止まるのを防ぐため、対象バケットの `Workers R2 Storage Bucket Item Write` スコープのみ・有効期限なしの API トークンを権限側で発行し、アクセスキー ID＝トークン `id`、シークレット＝トークン `value` の SHA-256 ハッシュに変換したキーだけをデプロイ側へ渡す。
+有効期限が切れるとジョブはエラーを出さずに止まる。そこで権限側で、対象バケットの `Workers R2 Storage Bucket Item Write` スコープだけを持つ有効期限なしの API トークンを発行する。デプロイ側へ渡すのは変換したキーだけで、アクセスキー ID はトークンの `id`、シークレットはトークンの `value` の SHA-256 ハッシュにする。
 
 ### 取得時の展開回避
 
-R2 REST API は gzip を展開した上で `content-type: application/json` を返すため、そのまま JSON パースして NDJSON で落ちないよう `response-content-type=application/octet-stream` を付けて取得する。
+R2 REST API は gzip を展開したうえで `content-type: application/json` を返す。そのまま JSON として読むと NDJSON で落ちるので、`response-content-type=application/octet-stream` を付けて取得する。
 
 ## 日次の請求確認
 
@@ -69,9 +69,9 @@ R2 REST API は gzip を展開した上で `content-type: application/json` を�
 
 ### ゲートウェイ漏れ検査
 
-`aiInferenceAdaptiveGroups` のモデル別リクエスト数と `aiGatewayRequestsAdaptiveGroups` のモデル別リクエスト数を突き合わせ、推論側だけにあるモデル（ゲートウェイ未経由で支出制限が効いていない呼び出し）を洗い出す。
+`aiInferenceAdaptiveGroups` と `aiGatewayRequestsAdaptiveGroups` のモデル別リクエスト数を突き合わせる。推論側だけにあるモデルは、ゲートウェイを通らず支出制限が効いていない呼び出しである。
 
-課金単位と Paid プランの単価は次の通り（Workers ほか全般は `2026-10-27` に[Workers 料金ページ](https://developers.cloudflare.com/workers/platform/pricing/)等、Workers AI は `2026-11-16` に[Workers AI 料金ページ](https://developers.cloudflare.com/workers-ai/platform/pricing/)、Containers は `2026-11-17` に Workers 料金ページで確認。見積もり前に最新の料金ページを確かめること）。
+課金単位と Paid プランの単価は次の表のとおりである。Workers ほか全般は `2026-10-27` に [Workers 料金ページ](https://developers.cloudflare.com/workers/platform/pricing/) などで確かめた。Workers AI は `2026-11-16` に [Workers AI 料金ページ](https://developers.cloudflare.com/workers-ai/platform/pricing/) で、Containers は `2026-11-17` に Workers 料金ページで確かめた。見積もりの前に最新の料金ページを確かめる。
 
 | 対象                     | 課金単位                                                | Paid に含まれる枠と超過単価                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,4 +116,4 @@ Workers の Rate Limiting バインディングは近似で、1 分間に 600 �
 
 ### 請求の読み方
 
-請求は MCP ポータルの Cloudflare 読み取り用トークンで GET して読む。`/subscriptions` が契約中のプラン、`/billing/history` が請求書、引数なしの `/billable-usage` が今の請求期間の日ごと・指標ごとの使用量と費用（FOCUS 形式で行数が多いので、サンドボックスで集計する）である。このトークンでは `/billable/usage` の POST は 405 になる。Worker ごとの内訳は GraphQL の `workersInvocationsAdaptive` を読む。
+請求は MCP ポータルの Cloudflare 読み取り用トークンで GET して読む。`/subscriptions` は契約中のプランを、`/billing/history` は請求書を返す。引数なしの `/billable-usage` は今の請求期間の日ごと・指標ごとの使用量と費用を返す。FOCUS 形式で行数が多いので、サンドボックスで集計する。このトークンでは `/billable/usage` の POST は 405 になる。Worker ごとの内訳は GraphQL の `workersInvocationsAdaptive` を読む。

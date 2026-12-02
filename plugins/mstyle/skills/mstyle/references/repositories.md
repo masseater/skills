@@ -11,9 +11,14 @@
 
 ## 迷いやすい境目
 
-- 切り出したリポジトリでも、下の境目は変わらない。Claude の拡張は skills、共有ライブラリは ecosystems、検査は msch に置き、切り出したリポジトリはそれらを npm とプラグインで使う。
-- Claude のスキル、フック、Mod、エージェント、ルールは、特定のリポジトリのためのものでも skills のプラグインに置き、リポジトリでプラグインを有効にする。リポジトリの `.claude/` に置いてよいのは、プラグインを有効にする `settings.json` と、クラウド環境で依存を入れる SessionStart の準備スクリプトだけである。
-- 原則のうち全リポジトリに効くものは `mstyle-principles` に置く。1 つのディレクトリにしか効かない原則は、そのディレクトリの `PRINCIPLE.md` に置く。読ませる仕組みと守る仕組みは skills のプラグインが持つ。
-- 公開ライブラリは ecosystems に置く。新しいライブラリは `masseater-utils` のサブパスにし、新しい npm パッケージを作るのは `bin` を持つコマンドと、リンターのエンジンとプリセットだけにする。2 つ目のプラグインが要るコードは `masseater-utils/plugin-kit` に置く。
-- msch の検査は msch に置く。リポジトリの中や Claude のフックに検査を書かない。検査の理由が形式やツールの振る舞いなら、その形式のエンジン（fu4、y8、wism など）に置き、msch はそれを有効にする。
-- 依存の向きは `masseater.dev → ecosystems` の片方向である。masseater.dev のものを ecosystems から使いたくなったら、ecosystems へ移す。
+切り出したリポジトリでも、下の境目は変わらない。Claude の拡張は skills、共有ライブラリは ecosystems、検査は msch に置き、切り出したリポジトリはそれらを npm とプラグインで使う。
+
+Claude のスキル、フック、Mod、エージェント、ルールは、特定のリポジトリのためのものでも skills のプラグインに置き、リポジトリでプラグインを有効にする。リポジトリの `.claude/` に置いてよいのは、プラグインを有効にする `settings.json` と、クラウド環境で依存を入れる SessionStart の準備スクリプトだけである。
+
+原則のうち全リポジトリに効くものは `mstyle-principles` に置く。1 つのディレクトリにしか効かない原則は、そのディレクトリの `PRINCIPLE.md` に置く。読ませる仕組みと守る仕組みは skills のプラグインが持つ。
+
+公開ライブラリは ecosystems に置く。新しいライブラリは `masseater-utils` のサブパスにし、新しい npm パッケージを作るのは `bin` を持つコマンドと、リンターのエンジンとプリセットだけにする。2 つ目のプラグインが要るコードは `masseater-utils/plugin-kit` に置く。
+
+msch の検査は msch に置く。リポジトリの中や Claude のフックに検査を書かない。検査の理由が形式やツールの振る舞いなら、その形式のエンジン（fu4、y8、wism など）に置き、msch はそれを有効にする。
+
+依存の向きは `masseater.dev → ecosystems` の片方向である。masseater.dev のものを ecosystems から使いたくなったら、ecosystems へ移す。
