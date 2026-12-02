@@ -1,0 +1,37 @@
+{
+  "name": "cc-jev-pruner",
+  "description": "Keeps Claude Code's context small with a decision model on OpenRouter: compacts without a summary by dropping tool calls the task no longer needs, trims long Bash output to the parts that matter, and finds the code behind a behavior with Jevgrep",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "repository": "https://github.com/masseater/skills",
+  "license": "MIT",
+  "keywords": ["hooks", "jev", "openrouter", "compaction", "context", "search"],
+  "userConfig": {
+    "openrouter_api_key": {
+      "type": "string",
+      "title": "OpenRouter API key",
+      "description": "API key for https://openrouter.ai. Every compaction, output trim and search goes through OpenRouter",
+      "sensitive": true,
+      "required": false
+    },
+    "openrouter_model": {
+      "type": "string",
+      "title": "OpenRouter model",
+      "description": "Decision model on OpenRouter, such as respan/span-01-lite (default, free), respan/span-01 or typesafe/jev-1.13",
+      "required": false
+    }
+  },
+  "mcpServers": {
+    "jevgrep": {
+      "command": "bun",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/src/grep/server.ts"],
+      "env": {
+        "CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY": "${user_config.openrouter_api_key}",
+        "CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL": "${user_config.openrouter_model}",
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+      }
+    }
+  }
+}
