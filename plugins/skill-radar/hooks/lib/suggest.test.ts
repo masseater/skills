@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { Listed } from "./catalog.ts";
+import { contextOf, pick, queryOf } from "./suggest.ts";
+
+const listed = (name: string, description: string, body = ""): Listed => ({
+  name,
+  listed: name,
+  description,
+  body,
+  file: `/s/${name}/SKILL.md`,
+  invocable: true,
+});
+
+const skills = [
+  listed("db", "データベースのスキーマ定義とマイグレーション。D1 と Drizzle を使う", "drizzle config"),
+  listed("github", "PR の作成とマージ", "gh api"),
+  listed("music", "曲を作る", "DAW"),
+  listed("errorpage", "404 ページとエラー応答を設計する", "Not Found"),
+];
+
+describe("queryOf", () => {
+  it("reads the prompt and skips slash commands", () => {
+    expect(queryOf({ hook_event_name: "UserPromptSubmit", prompt: "D1 を使う" })).toEqual({
+      trigger: "prompt",
+      text: "D1 を使う",
+    });
+    expect(queryOf({ hook_event_name: "UserPromptSubmit", prompt: "/db" })).toBeNull();
+  });
+
+  it("reads paths and commands from tool input", () => {
+    expect(
+      queryOf({
+        hook_event_name: "PostToolUse",
+        tool_input: { file_path: "/a/drizzle.config.ts", command: "ls" },
+      }),
+    ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts ls" });
+    expect(queryOf({ hook_event_name: "PostToolUse", tool_input: {} })).toBeNull();
+  });
+});
+
+describe("pick", () => {
+  it("returns the matching skill and skips ones already shown", () => {
+    const query = { trigger: "prompt" as const, text: "D1 のマイグレーションを書きたい" };
+    expect(pick(skills, query, () => false).map((hit) => hit.item.name)).toEqual(["db"]);
+    expect(pick(skills, query, (skill) => skill.name === "db")).toEqual([]);
+  });
+
+  it("returns nothing below the minimum score", () => {
+    expect(pick(skills, { trigger: "tool", text: "ls" }, () => false)).toEqual([]);
+  });
+});
+
+describe("contextOf", () => {
+  it("lists the listed name and a shortened description", () => {
+    const text = contextOf([{ item: listed("db", "x".repeat(200)), score: 1 }]);
+    expect(text).toContain("- `db`: ");
+    expect(text).toContain("…");
+  });
+});
