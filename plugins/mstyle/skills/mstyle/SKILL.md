@@ -4,6 +4,9 @@ description: masseater のリポジトリで作業を始めるときに最初に
 argument-hint: "[作業の内容]"
 metadata:
   role: index
+  derived-from: >-
+    https://github.com/cursor/plugins/blob/bebaffe14f8f442b98e9c409e960aedad59b5fc8/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md
+    https://github.com/nicobailon/skill-diet/tree/5f41df1220eb5759c413390206f1b9e6c63be754
 ---
 
 # mstyle
@@ -18,7 +21,7 @@ masseater が「これが欲しい」と言うだけで、手作業なしに作�
 
 ## 原則
 
-判断に迷ったときに立ち返る原則は、mstyle-principles プラグインの `principle-` で始まるスキルに 1 つずつある。各スキルの description が効く場面を示すので、作業に合うものを読む。原則は方針だけを持ち、手順と手段はこのスキルの playbook と methods にある。
+判断に迷ったときに立ち返る原則は、mstyle-principles プラグインの `principle-` で始まるスキルに 1 つずつある。各スキルの description が効く場面を示すので、作業に合うものを読む。原則は持ち主の理由と方針だけを持ち、手順と手段はこのスキルの playbook と methods にある。原則に反する動きを AI がなぜ取りがちかは [`ai-habits`](methods/ai-habits.md) にある。
 
 原則は持ち主の思想であり、持ち主だけが変える。AI は原則を足さず、直さず、消さない。作業中に原則と食い違う事実に気づいたら、`record-lesson` に従って `lessons-` で始まるスキルに記録して作業を続ける。経緯、落とし穴、手順、手段の一覧は AI が書き、そのまま main に入れる。
 
