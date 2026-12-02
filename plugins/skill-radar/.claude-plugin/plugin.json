@@ -1,0 +1,10 @@
+{
+  "name": "skill-radar",
+  "description": "作業中のプロンプトや触ったファイルから、関係しそうなスキルをローカルの全文検索で見つけてモデルに知らせる",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#skill-radar",
+  "repository": "https://github.com/masseater/skills"
+}

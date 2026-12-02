@@ -4,7 +4,7 @@ export const ENTRY_COMMANDS: readonly string[] = ["/mstyle:do-principle", "/do-p
 
 export const TRAILER = "Owner-Said";
 
-export const REASON = `原則（\`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、masseater/skills の \`maintenance/lessons.md\` に記録する。`;
+export const REASON = `原則（\`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。`;
 
 export type ToolCall = {
   readonly toolName: string;

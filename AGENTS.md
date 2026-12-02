@@ -25,6 +25,7 @@ There is no build or lint. Tests do not run before a push: the `ci` workflow run
 - Build every check of the repository, such as convention checks on skills and plugins, into msch. Do not create checks anywhere else. The tests under `plugins/` only run Claude Code itself (`claude plugin validate`, `install`, `details` and `test`), which msch does not.
 - Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exception and is written in English.
 - Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
+- Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principle-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner, 2026-12-02)
 
 ### Concepts and the entry point
 
@@ -39,7 +40,7 @@ The `mstyle` plugin sorts its skills into four kinds. Put new content in the kin
 
 A judgment that applies to every domain is a principle, not a rule inside a domain skill. A procedure is a use case of the domain skill it belongs to, not a principle.
 
-Only the owner changes a principle. An agent edits `principle-*` only in a session the owner opened with `/do-principle`, and every commit that changes one carries an `Owner-Said: <the owner's words>` trailer. The `mstyle` PreToolUse hook denies the edit and such a commit outside that session, and msch fails a change to a principle whose branch has no such trailer. An agent that finds a fact at odds with a principle records it in `maintenance/lessons.md` and goes on. History, pitfalls and procedures are the agent's to write and merge without review.
+Only the owner changes a principle. An agent edits `principle-*` only in a session the owner opened with `/do-principle`, and every commit that changes one carries an `Owner-Said: <the owner's words>` trailer. The `mstyle` PreToolUse hook denies the edit and such a commit outside that session, and msch fails a change to a principle whose branch has no such trailer. An agent that finds a fact at odds with a principle records it as a lesson and goes on. History, pitfalls and procedures are the agent's to write and merge without review.
 
 ### Skills
 

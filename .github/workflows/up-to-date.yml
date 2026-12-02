@@ -39,6 +39,14 @@ jobs:
         run: vp exec msch --message "$TITLE (#$NUMBER)"
       - if: github.event_name == 'pull_request'
         env:
+          COMMITS: ${{ github.event.pull_request.commits }}
+        run: git fetch --no-tags --deepen="$COMMITS" origin "$GITHUB_REF"
+      - if: github.event_name == 'pull_request'
+        env:
+          VPA_BASE: HEAD^1
+        run: vp exec msch
+      - if: github.event_name == 'pull_request'
+        env:
           VPA_BASE: HEAD^1
         run: vp exec msch-unbumped
 
