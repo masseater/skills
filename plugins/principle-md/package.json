@@ -1,0 +1,6 @@
+{
+  "name": "principle-md",
+  "private": true,
+  "description": "ディレクトリごとの PRINCIPLE.md を読ませ、持ち主が /do-principle で始めたセッションの外では変えさせない",
+  "type": "module"
+}
