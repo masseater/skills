@@ -3,7 +3,7 @@
 基づく原則:
 
 - `principle-proceed-without-asking`
-- `principle-repo-conventions`
+- `principle-fix-root-cause`
 
 手順（そのままタスクの一覧に写す）:
 

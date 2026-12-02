@@ -2,7 +2,7 @@
 
 基づく原則:
 
-- `principle-repo-conventions`
+- `principle-fix-root-cause`
 - `principle-measure`
 
 手順（そのままタスクの一覧に写す）:

@@ -5,7 +5,7 @@
 - `principle-build-only-for-owner`
 - `principle-find-before-build`
 - `principle-measure`
-- `principle-repo-conventions`
+- `principle-split-on-facts`
 
 手順（そのままタスクの一覧に写す）:
 

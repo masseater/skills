@@ -3,7 +3,7 @@
 基づく原則:
 
 - `principle-find-before-build`
-- `principle-repo-conventions`
+- `principle-remove-unused-mechanism`
 
 手順（そのままタスクの一覧に写す）:
 

@@ -2,7 +2,7 @@
 
 基づく原則:
 
-- `principle-repo-audit`
+- `principle-remove-unused-mechanism`
 - `principle-measure`
 - `principle-make-reproducible`
 

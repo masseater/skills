@@ -28,7 +28,7 @@
 
 ## 名前と description
 
-- 名前は `principle-` に、方針そのものを表す動詞句を続ける（例 `principle-fix-root-cause`）。`repo-conventions` のような分野名にはしない。
+- 名前は `principle-` に、方針そのものを表す動詞句を続ける（例 `fix-root-cause`）。`repo-conventions` のような分野名にはしない。
 - description は「〜したくなったときに読む。」の 1 文にする。AI がその動きを取ろうとする瞬間を書き、話題や作業の種類は書かない。
 
 ## 手順

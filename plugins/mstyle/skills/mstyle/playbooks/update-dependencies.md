@@ -2,7 +2,7 @@
 
 基づく原則:
 
-- `principle-repo-conventions`
+- `principle-fix-root-cause`
 - `principle-do-everything-at-once`
 - `principle-find-before-build`
 
