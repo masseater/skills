@@ -27,15 +27,29 @@ describe("queryOf", () => {
     expect(queryOf({ hook_event_name: "UserPromptSubmit", prompt: "/db" })).toBeNull();
   });
 
+  it("drops harness notices and keeps the message text inside tags", () => {
+    expect(
+      queryOf({
+        hook_event_name: "UserPromptSubmit",
+        prompt:
+          "<system-reminder>PR の通知</system-reminder><wake><message id=\"1\">D1 を使う</message><!-- note --></wake>",
+      }),
+    ).toEqual({ trigger: "prompt", text: "D1 を使う" });
+    expect(
+      queryOf({ hook_event_name: "UserPromptSubmit", prompt: "<system-reminder>通知</system-reminder>" }),
+    ).toBeNull();
+  });
+
   it("reads paths and commands from tool input", () => {
     expect(
       queryOf({
         hook_event_name: "PostToolUse",
         tool_input: { file_path: "/a/drizzle.config.ts", command: "ls" },
       }),
-    ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts ls" });
+    ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts" });
     expect(queryOf({ hook_event_name: "PostToolUse", tool_input: {} })).toBeNull();
   });
+
 });
 
 describe("pick", () => {

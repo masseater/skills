@@ -25,6 +25,13 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+const HARNESS_BLOCKS =
+  /<(system-reminder|system-note|task-notification|local-command-stdout)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g;
+
+function promptWords(prompt: string): string {
+  return prompt.replace(HARNESS_BLOCKS, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export interface Query {
   readonly trigger: Trigger;
   readonly text: string;
@@ -33,7 +40,7 @@ export interface Query {
 export function queryOf(input: Record<string, unknown>): Query | null {
   const event = input["hook_event_name"];
   if (event === "UserPromptSubmit") {
-    const prompt = text(input["prompt"]).trim();
+    const prompt = promptWords(text(input["prompt"]));
     if (prompt === "" || prompt.startsWith("/")) return null;
     return { trigger: "prompt", text: prompt.slice(0, QUERY_CHARS) };
   }
@@ -44,7 +51,6 @@ export function queryOf(input: Record<string, unknown>): Query | null {
       text(tool["file_path"]),
       text(tool["notebook_path"]),
       text(tool["path"]),
-      text(tool["command"]).slice(0, 400),
     ].filter(Boolean);
     if (parts.length === 0) return null;
     return { trigger: "tool", text: parts.join(" ") };
