@@ -1,6 +1,6 @@
 ---
 name: principle-write-only-unknowns
-description: 文書・スキル・コメント・コミットメッセージ・PR 本文など、人間や AI が読む文章を書くとき、理由や背景や観点を書き足したくなったときに読む。
+description: 文章を書くときに読む。
 ---
 
 # principle-write-only-unknowns

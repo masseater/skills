@@ -1,6 +1,6 @@
 ---
 name: do-new-repo-check
-description: プロジェクトの設計で考慮すべき項目が満たされているかを実機で確かめる。新規リポジトリの作成後に使う。
+description: 新しいリポジトリの設計を実機で点検する。
 argument-hint: "[リポジトリ]"
 disable-model-invocation: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: principle-do-everything-at-once
-description: 作業の範囲を決めるとき、1 回の実行あたりの指摘数・変更数に上限を置きたくなったとき、安全のために段階的な小出しや一部だけの対応を選びかけたときに読む。
+description: 作業を小分けにしたり、上限を置いたりしたくなったときに読む。
 ---
 
 # principle-do-everything-at-once

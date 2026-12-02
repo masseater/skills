@@ -1,6 +1,6 @@
 ---
 name: repo-conventions
-description: masseater のリポジトリに共通する決まり。AGENTS.md がこのスキルを指しているリポジトリで作業を始めるとき、Vite+ の `vp` を使うとき、Cloudflare に載せるものを設計するとき、テスト手法を選ぶとき、npm へ書き込むとき、依存更新や赤い main に対応するとき、リポジトリの簡素化やプロジェクト設計の点検を求められたときに読む。
+description: masseater のリポジトリに共通する開発の決まり。コード・設定・CI・依存を変えるときに読む。
 argument-hint: "[行う作業と対象リポジトリ]"
 ---
 

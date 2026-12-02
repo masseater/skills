@@ -41,33 +41,33 @@ PreToolUse フックは、git フックを迂回するツール呼び出しを�
 | --- | --- | --- |
 | `/mstyle:build-ui [作る画面・調整したい要素]` | アプリの画面を作る・直す・レビューするときに読む。 |  |
 | `/mstyle:do-audit [チェック名。例: monkey-test]` | masseater の全リポジトリの日次監査を今すぐ動かす。 | `mstyle:repo-audit` |
-| `/mstyle:do-audit-deep` | プロジェクトのスレッド、日次監査の報告、最近マージされた PR を、Opus で全体として見直す統合監査を動かす。 | `mstyle:project-operations` |
+| `/mstyle:do-audit-deep` | プロジェクト全体を Opus で見直す統合監査を動かす。 | `mstyle:project-operations` |
 | `/mstyle:do-compose [作りたい曲やパートの内容]` | 曲やパートを作る。 | `mstyle:music` |
 | `/mstyle:do-green-main <リポジトリ> [失敗した run の URL]` | 指定したリポジトリの main の verify が赤いとき、緑に戻す。 | `mstyle:repo-conventions` |
-| `/mstyle:do-new-repo-check [リポジトリ]` | プロジェクトの設計で考慮すべき項目が満たされているかを実機で確かめる。 | `mstyle:repo-conventions` |
-| `/mstyle:do-npm-auth <やりたい操作とパッケージ名>` | npm の書き込み（新しい名前の確保、Trusted Publisher の登録、deprecate）を、持ち主の 2FA 承認リンクで通す。 | `mstyle:repo-conventions` |
-| `/mstyle:do-postmortem <PR の URL または番号>` | PR を読み、その修正が事前の計測で防げた、または見つけられたかを調べる。 | `mstyle:measure-everything` |
+| `/mstyle:do-new-repo-check [リポジトリ]` | 新しいリポジトリの設計を実機で点検する。 | `mstyle:repo-conventions` |
+| `/mstyle:do-npm-auth <やりたい操作とパッケージ名>` | npm への書き込みを、持ち主の 2FA 承認リンクで通す。 | `mstyle:repo-conventions` |
+| `/mstyle:do-postmortem <PR の URL または番号>` | 修正 PR が事前の計測で防げたかを調べる。 | `mstyle:measure-everything` |
 | `/mstyle:do-principle [足したい・直したい原則の考え]` | 原則を持ち主と壁打ちしながら足す・直す・消す。 | `mstyle:skill-authoring` |
-| `/mstyle:do-promote [対象のストアや絞り込み]` | メモリのエントリのうち外す条件を満たしたものを、次の置き場所へ移す。 | `mstyle:knowledge-placement` |
+| `/mstyle:do-promote [対象のストアや絞り込み]` | 外す条件を満たしたメモリを、次の置き場所へ移す。 | `mstyle:knowledge-placement` |
 | `/mstyle:do-reproducible [しくみにしたい手順]` | 手作業や使い捨てのスクリプトで行った手順を、再現できるしくみにする。 | `mstyle:mstyle` |
 | `/mstyle:do-slim-repo` | 今いるリポジトリ全体を簡素化する。 | `mstyle:repo-conventions` |
 | `/mstyle:do-slog [記事の主題]` | Slog の記事を書く。 | `mstyle:writing` |
 | `/mstyle:do-tweak [調整したい画面や要素]` | React アプリの見た目を、ブラウザで要素を直接動かして決める。 | `mstyle:build-ui` |
-| `/mstyle:knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 知識を学んだとき、メモリへ書く前、メモリを整理するとき、持ち主の決定を記録するとき、既存のメモリを移行するときに使う。 |  |
-| `/mstyle:measure-everything [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 何かを構築または修正する前に、どのように測定するかを決定する。 |  |
-| `/mstyle:mstyle [作業の内容]` | masseater のリポジトリで作業するときの入口。 |  |
-| `/mstyle:music [作りたい曲やパートの内容]` | 曲やパートを作るとき、既存曲をリファレンスとして分析する（ステム分離、MIDI 化、作曲者の癖、音色）とき、作ったものが意図どおりか音を聴かずに確かめるとき、クラウドから SSH で LUNA（UA の DAW）へつなぐとき、ニコニコ動画の新着メドレーを med-db に取り込むときに使う。 |  |
-| `/mstyle:principle-build-only-for-owner` | masseater のコードやパッケージを設計するとき、後方互換・別名・非推奨期間・第三者向けの汎用化を入れたくなったとき、公開パッケージに破壊的変更を入れるときに読む。 |  |
-| `/mstyle:principle-do-everything-at-once` | 作業の範囲を決めるとき、1 回の実行あたりの指摘数・変更数に上限を置きたくなったとき、安全のために段階的な小出しや一部だけの対応を選びかけたときに読む。 |  |
-| `/mstyle:principle-measure` | 原因・速さ・費用・要否を決めるとき、「たぶん」「おそらく」で判断を進めそうになったとき、記憶や一般論を根拠にしかけたときに読む。 |  |
-| `/mstyle:principle-one-place` | コード・設定・文書・スキルを新しく置くとき、同じものを 2 か所目に書こうとしたとき、写しや同期の仕組みを作りたくなったときに読む。 |  |
-| `/mstyle:principle-proceed-without-asking` | 改善や移行を進めてよいか持ち主に確認したくなったとき、持ち主への報告に何を含めるか決めるときに読む。 |  |
-| `/mstyle:principle-split-on-facts` | リポジトリ・パッケージ・抽象化・設定を分けたくなったとき、共通処理を `libs/` へ切り出すとき、npm へ公開するとき、リポジトリを分割するときに読む。 |  |
-| `/mstyle:principle-write-only-unknowns` | 文書・スキル・コメント・コミットメッセージ・PR 本文など、人間や AI が読む文章を書くとき、理由や背景や観点を書き足したくなったときに読む。 |  |
-| `/mstyle:project-operations [運用の種類と追加の指示]` | claude.ai Project のスレッドと定期タスクを運用するときに使う。 |  |
-| `/mstyle:repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組み（スキル・検査・定期タスク・フック・ワークフロー）を監査するときに使う。 |  |
-| `/mstyle:repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する決まり。 |  |
-| `/mstyle:skill-authoring` | Agent Skills のスキル（`SKILL.md` と配下のファイル）を作る・直す・減量するときに読む。 |  |
-| `/mstyle:writing [書きたい文書の種類と主題]` | 人間が読む文章を書く・推敲するときと、人間に判断を仰ぐときに読む。 |  |
+| `/mstyle:knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定をどこに置くか決めるときに読む。 |  |
+| `/mstyle:measure-everything [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 何かを作る・直す前に、どう測るかを決めるときに読む。 |  |
+| `/mstyle:mstyle [作業の内容]` | masseater のリポジトリで作業を始めるときに最初に読む入口。 |  |
+| `/mstyle:music [作りたい曲やパートの内容]` | 曲やパートを作る・分析する・確かめるときに読む。 |  |
+| `/mstyle:principle-build-only-for-owner` | 後方互換や第三者向けの汎用化を入れたくなったときに読む。 |  |
+| `/mstyle:principle-do-everything-at-once` | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。 |  |
+| `/mstyle:principle-measure` | 推測で決めそうになったときに読む。 |  |
+| `/mstyle:principle-one-place` | 同じものを 2 か所目に置きたくなったときに読む。 |  |
+| `/mstyle:principle-proceed-without-asking` | 持ち主に確認を取りたくなったときに読む。 |  |
+| `/mstyle:principle-split-on-facts` | 何かを分けたくなったときに読む。 |  |
+| `/mstyle:principle-write-only-unknowns` | 文章を書くときに読む。 |  |
+| `/mstyle:project-operations [運用の種類と追加の指示]` | claude.ai Project のスレッドと定期タスクを運用するときに読む。 |  |
+| `/mstyle:repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組みを監査するときに読む。 |  |
+| `/mstyle:repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する開発の決まり。 |  |
+| `/mstyle:skill-authoring` | スキルを作る・直す・減量するときに読む。 |  |
+| `/mstyle:writing [書きたい文書の種類と主題]` | 人間が読む文章を書く・直すときに読む。 |  |
 
 <!-- /skills:generated -->

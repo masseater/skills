@@ -1,6 +1,6 @@
 ---
 name: principle-one-place
-description: コード・設定・文書・スキルを新しく置くとき、同じものを 2 か所目に書こうとしたとき、写しや同期の仕組みを作りたくなったときに読む。
+description: 同じものを 2 か所目に置きたくなったときに読む。
 ---
 
 # principle-one-place

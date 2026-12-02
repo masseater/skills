@@ -1,6 +1,6 @@
 ---
 name: build-ui
-description: アプリの画面を作る・直す・レビューするときに読む。React 19.3 のコンポーネント・ローダー・サーバー処理、共有 UI 部品の選定、余白や色などの見た目の調整、デスクトップアプリの OS 適合と日本語入力を扱う。
+description: アプリの画面を作る・直す・レビューするときに読む。
 argument-hint: "[作る画面・調整したい要素]"
 metadata:
   derived-from: >-
@@ -25,5 +25,5 @@ metadata:
 - [`write-react`](usecases/write-react.md)。React のコンポーネント、ローダー、およびサーバーコードを記述、修正、またはレビューする。
 - [`choose-ui-component`](usecases/choose-ui-component.md)。フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠などの要素を作る前に、場面の一覧から共有部品を選ぶ。
 - [`tweak-visually`](usecases/tweak-visually.md)。React アプリの余白・角丸・影・色・文字を、持ち主がブラウザ上で要素を直接動かして決められるようにする。
-- [`desktop-app-quality`](usecases/desktop-app-quality.md)。デスクトップアプリを設計・開発・レビューする。
+- [`desktop-app-quality`](usecases/desktop-app-quality.md)。デスクトップアプリを設計・開発・レビューし、各 OS への適合と日本語入力を確かめる。
 - [`tweak-an-element`](usecases/tweak-an-element.md)。編集画面つきアーティファクトを公開し、確定値をソースへ反映する

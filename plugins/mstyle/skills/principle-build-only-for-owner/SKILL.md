@@ -1,6 +1,6 @@
 ---
 name: principle-build-only-for-owner
-description: masseater のコードやパッケージを設計するとき、後方互換・別名・非推奨期間・第三者向けの汎用化を入れたくなったとき、公開パッケージに破壊的変更を入れるときに読む。
+description: 後方互換や第三者向けの汎用化を入れたくなったときに読む。
 ---
 
 # principle-build-only-for-owner

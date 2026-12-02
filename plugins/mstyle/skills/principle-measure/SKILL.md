@@ -1,6 +1,6 @@
 ---
 name: principle-measure
-description: 原因・速さ・費用・要否を決めるとき、「たぶん」「おそらく」で判断を進めそうになったとき、記憶や一般論を根拠にしかけたときに読む。
+description: 推測で決めそうになったときに読む。
 ---
 
 # principle-measure

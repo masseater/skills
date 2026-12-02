@@ -1,6 +1,6 @@
 ---
 name: principle-split-on-facts
-description: リポジトリ・パッケージ・抽象化・設定を分けたくなったとき、共通処理を `libs/` へ切り出すとき、npm へ公開するとき、リポジトリを分割するときに読む。
+description: 何かを分けたくなったときに読む。
 ---
 
 # principle-split-on-facts

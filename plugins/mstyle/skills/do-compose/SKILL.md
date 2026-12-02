@@ -1,6 +1,6 @@
 ---
 name: do-compose
-description: 曲やパートを作る。既存曲の分析と、音を聴いての確認まで行う。
+description: 曲やパートを作る。
 argument-hint: "[作りたい曲やパートの内容]"
 disable-model-invocation: true
 ---
