@@ -10,5 +10,13 @@
     "@effect/platform-node": "4.2.0",
     "@r_masseater/masseater-utils": "0.6.1",
     "effect": "4.2.0"
+  },
+  "peerDependencies": {
+    "playwright": "*"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
   }
 }

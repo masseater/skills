@@ -1,8 +1,8 @@
 import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { decide as gatewayGuard } from "./lib/gateway-guard.ts";
-import { decide as hookBypassGuard } from "./lib/hook-bypass-guard.ts";
+import { gatewayGuard } from "./lib/gateway-guard.ts";
+import { hookBypassGuard } from "./lib/hook-bypass-guard.ts";
 import { MISSING, blocksWithoutPrinciples, principlesPresent } from "./lib/principles-present.ts";
 import { PreToolUseOutput, ToolCallInput, denial, toolCallOf } from "./lib/tool-call.ts";
 import type { HookOutput, ToolCall } from "./lib/tool-call.ts";

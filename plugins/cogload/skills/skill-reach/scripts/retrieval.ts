@@ -15,7 +15,7 @@ const NONE = 0;
 const CJK = /[぀-ヿ㐀-鿿]+/gu;
 const LATIN = /[a-z0-9][a-z0-9-]*/gu;
 
-type Weights = Readonly<Record<string, number>>;
+export type Weights = Readonly<Record<string, number>>;
 
 export interface Index {
   readonly idf: Weights;

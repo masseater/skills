@@ -1,5 +1,11 @@
 import { atom, read, update } from "claude-code";
-import type { EngineInterface, MatchedHook, Register } from "claude-code";
+import type {
+  EngineInterface,
+  MatchedHook,
+  Register,
+  ToolCallInput,
+  ToolCallResult,
+} from "claude-code";
 
 import { afterArtifactCall, succeeded } from "./artifact-review.ts";
 import { Engine } from "./engine.ts";
@@ -70,6 +76,25 @@ const run = <Value,>(
 
 type Options = Readonly<Record<string, unknown>>;
 
+const skillUsed = (event: ToolCallInput, result: ToolCallResult): Option.Option<string> =>
+  Option.filter(
+    Option.fromNullishOr(fieldsOf(event).skill),
+    () => event.tool === "Skill" && succeeded(result),
+  );
+
+const afterToolCall = Effect.fn("afterToolCall")(function* afterToolCall(
+  event: ToolCallInput,
+  result: ToolCallResult,
+) {
+  if (event.tool === "Artifact") {
+    yield* afterArtifactCall(event, result);
+  }
+  yield* Option.match(skillUsed(event, result), {
+    onNone: () => Effect.void,
+    onSome: recordSkill,
+  });
+});
+
 const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
   run(
     host,
@@ -79,13 +104,7 @@ const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
         return { deny: deny.value };
       }
       const result = yield* Effect.promise(() => next(event));
-      if (event.tool === "Artifact") {
-        yield* afterArtifactCall(event, result);
-      }
-      const skill = Option.fromNullishOr(fieldsOf(event).skill);
-      if (event.tool === "Skill" && succeeded(result) && Option.isSome(skill)) {
-        yield* recordSkill(skill.value);
-      }
+      yield* afterToolCall(event, result);
       return result;
     }),
   );

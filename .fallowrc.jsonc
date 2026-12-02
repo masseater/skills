@@ -17,6 +17,7 @@
     "**/fixtures/**",
     "**/upstream/**",
     "plugins/*/skills/*/assets/**",
+    "plugins/*/hooks/vendor/**",
   ],
   "audit": {
     "gate": "all",

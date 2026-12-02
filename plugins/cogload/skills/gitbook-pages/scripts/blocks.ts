@@ -11,7 +11,7 @@ export interface Context {
   readonly idOf: (heading: Block) => string;
 }
 
-type Table = Extract<Block, { readonly type: "table" }>;
+export type Table = Extract<Block, { readonly type: "table" }>;
 
 const CALLOUT_LABEL: Readonly<Record<CalloutKind, string>> = {
   note: "メモ",

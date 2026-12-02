@@ -2,7 +2,7 @@ import { artifactBlock } from "./artifact-review.ts";
 import { sourceBlock } from "./source-check.ts";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
-type Options = Readonly<Record<string, unknown>>;
+export type Options = Readonly<Record<string, unknown>>;
 
 export interface StopEvent {
   readonly stop_hook_active: boolean;

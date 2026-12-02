@@ -1,8 +1,8 @@
 import type { Point } from "./wobble.ts";
 
-type Matrix = Readonly<Record<"a" | "b", number>>;
+export type Matrix = Readonly<Record<"a" | "b", number>>;
 
-interface ScreenPoint extends Point {
+export interface ScreenPoint extends Point {
   readonly matrixTransform: (matrix: Matrix) => ScreenPoint;
 }
 
@@ -16,7 +16,7 @@ export interface Drawn {
   readonly getPointAtLength: (distance: number) => ScreenPoint;
 }
 
-interface Length {
+export interface Length {
   readonly baseVal: { readonly value: number };
 }
 

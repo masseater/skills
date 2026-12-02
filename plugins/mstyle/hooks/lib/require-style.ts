@@ -2,7 +2,7 @@ import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import { STYLE_SKILL } from "./style-check.ts";
 
-export const REASON = `${STYLE_SKILL} スキルを読むこと。`;
+export const STYLE_REASON = `${STYLE_SKILL} スキルを読むこと。`;
 
 const SKILL_TOOL = "Skill";
 
@@ -37,5 +37,5 @@ export const styleRead = (transcript: string): boolean =>
 
 export const isSkillTool = (toolName: string): boolean => toolName === SKILL_TOOL;
 
-export const decide = (toolName: string, read: boolean): Option.Option<string> =>
-  Option.liftPredicate(REASON, () => !isSkillTool(toolName) && !read);
+export const styleRequirement = (toolName: string, read: boolean): Option.Option<string> =>
+  Option.liftPredicate(STYLE_REASON, () => !isSkillTool(toolName) && !read);

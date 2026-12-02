@@ -8,7 +8,7 @@ const QUOTES = /^["']|["']$/gu;
 const SPACES = /\s+/gu;
 const HEADING = /^#{1,6}\s+(?<title>.*)$/u;
 
-type Groups = Readonly<Record<string, string>>;
+export type Groups = Readonly<Record<string, string>>;
 
 export const groupsOf = (pattern: RegExp, text: string): Option.Option<Groups> =>
   pipe(

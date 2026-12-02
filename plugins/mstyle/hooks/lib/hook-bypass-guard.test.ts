@@ -1,14 +1,15 @@
 import { Option, String as Str, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { decide, REASON_HEAD } from "./hook-bypass-guard.ts";
+import { hookBypassGuard, REASON_HEAD } from "./hook-bypass-guard.ts";
 
-type Output = ReturnType<typeof decide>;
+type Output = ReturnType<typeof hookBypassGuard>;
 
-const bash = (command: string): Output => decide({ toolName: "Bash", toolInput: { command } });
+const bash = (command: string): Output =>
+  hookBypassGuard({ toolName: "Bash", toolInput: { command } });
 
 const tool = (toolName: string, toolInput: Readonly<Record<string, unknown>>): Output =>
-  decide({ toolName, toolInput });
+  hookBypassGuard({ toolName, toolInput });
 
 const expectDenied = (output: Output): void => {
   const found = pipe(
@@ -28,7 +29,7 @@ const expectAllowed = (output: Output): void => {
 
 const NO_VERIFY = ["--no", "verify"].join("-");
 
-describe("decide: skipping hooks with git flags is denied", () => {
+describe("hookBypassGuard: skipping hooks with git flags is denied", () => {
   it.each([
     `git push ${NO_VERIFY}`,
     `git push -u origin claude/x ${NO_VERIFY}`,
@@ -43,7 +44,7 @@ describe("decide: skipping hooks with git flags is denied", () => {
   });
 });
 
-describe("decide: pointing git at other hooks is denied", () => {
+describe("hookBypassGuard: pointing git at other hooks is denied", () => {
   it.each([
     "git -c core.hooksPath=/dev/null push",
     "git config core.hooksPath /dev/null",
@@ -53,7 +54,7 @@ describe("decide: pointing git at other hooks is denied", () => {
   });
 });
 
-describe("decide: the hook managers' own off switches are denied", () => {
+describe("hookBypassGuard: the hook managers' own off switches are denied", () => {
   it.each([
     "HUSKY=0 git push",
     "VP_GIT_HOOKS=0 git push",
@@ -67,7 +68,7 @@ describe("decide: the hook managers' own off switches are denied", () => {
   });
 });
 
-describe("decide: removing or rewriting hook files from the shell is denied", () => {
+describe("hookBypassGuard: removing or rewriting hook files from the shell is denied", () => {
   it.each([
     "rm .vite-hooks/pre-push && git push",
     "rm -rf /home/user/skills/.vite-hooks",
@@ -83,7 +84,7 @@ describe("decide: removing or rewriting hook files from the shell is denied", ()
   });
 });
 
-describe("decide: writing to GitHub without going through git is denied", () => {
+describe("hookBypassGuard: writing to GitHub without going through git is denied", () => {
   it.each([
     "gh api -X PUT repos/o/r/contents/a.txt -f message=x -f content=eA==",
     "gh api --method PATCH repos/o/r/git/refs/heads/main -f sha=abc",
@@ -101,7 +102,7 @@ describe("decide: writing to GitHub without going through git is denied", () => 
   });
 });
 
-describe("decide: editing the generated hook runtime is denied", () => {
+describe("hookBypassGuard: editing the generated hook runtime is denied", () => {
   it.each([
     "/home/user/skills/.vite-hooks/_/pre-push",
     "/home/user/skills/.vite-hooks/_/h",
@@ -113,7 +114,7 @@ describe("decide: editing the generated hook runtime is denied", () => {
   });
 });
 
-describe("decide: ordinary work is let through", () => {
+describe("hookBypassGuard: ordinary work is let through", () => {
   it.each([
     "git push -u origin claude/project-thread-s8uskv",
     "git push -n origin HEAD",

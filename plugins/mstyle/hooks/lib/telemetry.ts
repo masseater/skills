@@ -6,7 +6,6 @@ import {
   Option,
   Path,
   Predicate,
-  Record as Rec,
   Schema,
   String as Str,
   pipe,
@@ -70,7 +69,7 @@ export interface RepoRoot {
   readonly repo: string;
 }
 
-const NEWLINE = 0x0a;
+const NEWLINE = 0x0A;
 const NOTHING = 0;
 const NEXT = 1;
 const MAX_COMMAND_PATHS = 20;
@@ -154,7 +153,7 @@ export const ToolEventInputSchema = Schema.Struct({
   cwd: emptyString,
 });
 
-type ToolEventInput = typeof ToolEventInputSchema.Type;
+export type ToolEventInput = typeof ToolEventInputSchema.Type;
 
 const skillEvent = (
   args: Readonly<Record<string, unknown>>,
@@ -264,10 +263,3 @@ export const batchUrl = (to: Destination, session: string, sequence: number): st
   const safe = pipe(session, Str.replaceAll(UNSAFE, "_"), Str.takeLeft(MAX_SESSION_LENGTH));
   return `${to.url}/v1/batches/${safe}/${sequence}`;
 };
-
-export const recordValue = (record: Readonly<Record<string, unknown>>, key: string): string =>
-  pipe(
-    Rec.get(record, key),
-    Option.map(textOf),
-    Option.getOrElse(() => ""),
-  );

@@ -61,7 +61,7 @@ const unquoted = (value: string): string =>
     Option.getOrElse(() => value),
   );
 
-interface Frontmatter {
+export interface Frontmatter {
   readonly fields: Readonly<Record<string, string>>;
   readonly body: string;
 }

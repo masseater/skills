@@ -49,5 +49,5 @@ const callsWithoutGateway = (call: ToolCall): boolean => {
   );
 };
 
-export const decide = (call: ToolCall): Option.Option<HookOutput> =>
+export const gatewayGuard = (call: ToolCall): Option.Option<HookOutput> =>
   Option.liftPredicate(denial(REASON), () => callsWithoutGateway(call));

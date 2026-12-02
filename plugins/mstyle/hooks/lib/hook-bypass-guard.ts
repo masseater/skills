@@ -211,7 +211,7 @@ export const findBypass = (call: ToolCall): Option.Option<string> =>
     Arr.findFirst((rule) => rule(call)),
   );
 
-export const decide = (call: ToolCall): Option.Option<HookOutput> =>
+export const hookBypassGuard = (call: ToolCall): Option.Option<HookOutput> =>
   pipe(
     findBypass(call),
     Option.map((detail) => denial(`${REASON_HEAD}\n${detail}`)),

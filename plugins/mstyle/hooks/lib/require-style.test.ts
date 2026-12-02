@@ -1,7 +1,7 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { REASON, decide, styleRead } from "./require-style.ts";
+import { STYLE_REASON, styleRequirement, styleRead } from "./require-style.ts";
 
 const skillCall = (skill: string): string =>
   `{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"${skill}"}}]}}`;
@@ -23,14 +23,16 @@ describe("styleRead", () => {
   });
 });
 
-describe("decide", () => {
+describe("styleRequirement", () => {
   it("lets the Skill tool through so the entry skill can be read", () => {
-    expect(decide("Skill", false)).toStrictEqual(Option.none());
+    expect(styleRequirement("Skill", false)).toStrictEqual(Option.none());
   });
 
   it("blocks every other tool until the entry skill is read", () => {
-    expect(decide("Bash", false)).toStrictEqual(Option.some(REASON));
-    expect(decide("mcp__hearthbot__post_message", false)).toStrictEqual(Option.some(REASON));
-    expect(decide("Bash", true)).toStrictEqual(Option.none());
+    expect(styleRequirement("Bash", false)).toStrictEqual(Option.some(STYLE_REASON));
+    expect(styleRequirement("mcp__hearthbot__post_message", false)).toStrictEqual(
+      Option.some(STYLE_REASON),
+    );
+    expect(styleRequirement("Bash", true)).toStrictEqual(Option.none());
   });
 });

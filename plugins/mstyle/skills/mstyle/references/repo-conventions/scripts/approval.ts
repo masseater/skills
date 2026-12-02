@@ -13,7 +13,7 @@ export interface Approval {
   readonly doneUrl: string;
 }
 
-interface Polled {
+export interface Polled {
   readonly status: number;
   readonly token: Option.Option<string>;
 }

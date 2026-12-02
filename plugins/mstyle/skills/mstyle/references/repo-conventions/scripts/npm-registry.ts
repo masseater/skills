@@ -22,13 +22,17 @@ export interface Response {
   readonly json: () => Promise<unknown>;
 }
 
-interface Fetch {
+export interface Fetch {
   (path: string, options: Options): Promise<Response>;
   readonly json: (path: string, options: Options) => Promise<unknown>;
 }
 
-type Publish = (manifest: unknown, tarball: Uint8Array, options: Options) => Promise<unknown>;
-type Tarball = (spec: string, options: Options) => Promise<Uint8Array>;
+export type Publish = (
+  manifest: unknown,
+  tarball: Uint8Array,
+  options: Options,
+) => Promise<unknown>;
+export type Tarball = (spec: string, options: Options) => Promise<Uint8Array>;
 
 export interface Session {
   readonly fetch: Fetch;

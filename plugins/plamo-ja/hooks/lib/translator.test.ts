@@ -11,8 +11,7 @@ import {
   Schema,
   pipe,
 } from "effect";
-import type { PlatformError ,
-  Path} from "effect";
+import type { PlatformError, Path } from "effect";
 import { Digest } from "effect/crypto";
 import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
 import type { HttpClientRequest } from "effect/http";

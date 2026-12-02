@@ -5,7 +5,7 @@ export interface Html {
 }
 
 export type Child = Html | string | number | readonly Child[];
-type AttrValue = string | number | boolean;
+export type AttrValue = string | number | boolean;
 export type Attrs = Readonly<Record<string, AttrValue>>;
 
 const VOID: ReadonlySet<string> = new Set(["br", "hr", "img", "meta", "link", "input"]);

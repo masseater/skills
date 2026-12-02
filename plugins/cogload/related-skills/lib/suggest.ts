@@ -6,7 +6,7 @@ import type { Listed, Skill } from "./catalog.ts";
 
 export type Trigger = "prompt" | "tool";
 
-interface Policy {
+export interface Policy {
   readonly limit: number;
   readonly minimum: number;
   readonly ratio: number;

@@ -179,7 +179,7 @@ const shorten = Effect.fn("shorten")(function* shorten(
 
 const keyOf = (text: string): string => `${text.length}:${Hash.string(text)}`;
 
-type Kept = readonly (readonly [string, string])[];
+export type Kept = readonly (readonly [string, string])[];
 
 export interface Seen {
   readonly messages: MutableRef.MutableRef<Kept>;
@@ -226,7 +226,7 @@ export const shortTextOf = Effect.fn("shortTextOf")(function* shortTextOf(
   return Rec.get(all, key);
 });
 
-type Options = Readonly<Record<string, unknown>>;
+export type Options = Readonly<Record<string, unknown>>;
 
 export const shortenAnswer = Effect.fn("shortenAnswer")(function* shortenAnswer(
   options: Options,

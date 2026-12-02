@@ -10,7 +10,7 @@ export type Inline =
   | { readonly type: "image"; readonly src: string; readonly alt: string }
   | { readonly type: "break" };
 
-type Groups = Readonly<Record<string, string>>;
+export type Groups = Readonly<Record<string, string>>;
 type Nested = (text: string) => readonly Inline[];
 
 interface Rule {

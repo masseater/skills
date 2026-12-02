@@ -13,7 +13,7 @@ export const isPagePublish = (input: unknown): boolean => {
   return isPublish && asset !== true;
 };
 
-interface Outcome {
+export interface Outcome {
   readonly deny?: unknown;
   readonly isError?: boolean | undefined;
 }

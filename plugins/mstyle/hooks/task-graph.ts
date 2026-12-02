@@ -156,11 +156,17 @@ const resolveRecorded = Effect.fn("resolveRecorded")(function* resolveRecorded(c
   yield* verified(context, resolve);
 });
 
+const checklistIn = Effect.fn("checklistIn")(function* checklistIn(context: Context) {
+  const text = pipe(Rec.get(context.input.tool_input, "text"), Option.filter(Predicate.isString));
+  if (Option.isSome(text)) {
+    yield* checklistRecorded(context, text.value);
+  }
+});
+
 const recorded = Effect.fn("recorded")(function* recorded(context: Context) {
   const { tool_name: tool, tool_input: fields } = context.input;
-  const text = pipe(Rec.get(fields, "text"), Option.filter(Predicate.isString));
-  if (tool === CHECKLIST_TOOL && Option.isSome(text)) {
-    yield* checklistRecorded(context, text.value);
+  if (tool === CHECKLIST_TOOL) {
+    yield* checklistIn(context);
     return;
   }
   if (tool === RESOLVE_TOOL && Option.contains(Rec.get(fields, "resolved"), true)) {

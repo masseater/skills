@@ -42,8 +42,8 @@ export interface Gateway {
   readonly gateway: string;
 }
 
-type Snippets = Readonly<Record<string, string>>;
-type Questions = Readonly<Record<string, ChoiceQuestion>>;
+export type Snippets = Readonly<Record<string, string>>;
+export type Questions = Readonly<Record<string, ChoiceQuestion>>;
 type Part = readonly (readonly [string, ChoiceQuestion])[];
 
 const taggedError = Schema.TaggedError;
@@ -174,7 +174,7 @@ export const decide = (
     onSome: (found) => decideWith({ gateway: found, snippets }, questions),
   });
 
-type Options = Readonly<Record<string, unknown>>;
+export type Options = Readonly<Record<string, unknown>>;
 
 const fromEnv = Effect.fn("fromEnv")(function* fromEnv(names: readonly EnvName[]) {
   const engine = yield* Engine;

@@ -177,7 +177,7 @@ const snippetsOf = (turn: Turn, candidates: readonly Page[]): Readonly<Record<st
     Rec.set("request", Str.slice(START, REQUEST_CHARS)(turn.request)),
   );
 
-type Options = Readonly<Record<string, unknown>>;
+export type Options = Readonly<Record<string, unknown>>;
 
 const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(
   candidates: readonly Page[],

@@ -1,7 +1,7 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { GATEWAY_HEADER, REASON, decide } from "./gateway-guard.ts";
+import { GATEWAY_HEADER, REASON, gatewayGuard } from "./gateway-guard.ts";
 import { denial } from "./tool-call.ts";
 import type { HookOutput } from "./tool-call.ts";
 
@@ -11,15 +11,15 @@ const url =
 const denied = Option.some(denial(REASON));
 
 const bash = (command: string): Option.Option<HookOutput> =>
-  decide({ toolName: "Bash", toolInput: { command } });
+  gatewayGuard({ toolName: "Bash", toolInput: { command } });
 
 const write = (file: string, content: string): Option.Option<HookOutput> =>
-  decide({ toolName: "Write", toolInput: { file_path: file, content } });
+  gatewayGuard({ toolName: "Write", toolInput: { file_path: file, content } });
 
 const edit = (file: string, text: string): Option.Option<HookOutput> =>
-  decide({ toolName: "Edit", toolInput: { file_path: file, new_string: text } });
+  gatewayGuard({ toolName: "Edit", toolInput: { file_path: file, new_string: text } });
 
-describe("decide: real REST calls without cf-aig-gateway-id are denied", () => {
+describe("gatewayGuard: real REST calls without cf-aig-gateway-id are denied", () => {
   it("denies a curl of the endpoint", () => {
     expect(bash(`curl -X POST ${url}`)).toStrictEqual(denied);
     expect(bash(`cd /tmp && curl -s -X POST ${url}`)).toStrictEqual(denied);
@@ -45,7 +45,7 @@ describe("decide: real REST calls without cf-aig-gateway-id are denied", () => {
   });
 });
 
-describe("decide: everything else is let through", () => {
+describe("gatewayGuard: everything else is let through", () => {
   it("lets a call with the gateway header through", () => {
     expect(bash(`curl -H '${GATEWAY_HEADER}: default' ${url}`)).toStrictEqual(Option.none());
     expect(
@@ -88,7 +88,7 @@ describe("decide: everything else is let through", () => {
 
   it("ignores other commands and tools", () => {
     expect(bash("ls")).toStrictEqual(Option.none());
-    expect(decide({ toolName: "Read", toolInput: { file_path: url } })).toStrictEqual(
+    expect(gatewayGuard({ toolName: "Read", toolInput: { file_path: url } })).toStrictEqual(
       Option.none(),
     );
   });

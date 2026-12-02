@@ -49,13 +49,16 @@ interface Search {
   readonly skip: (skill: Listed) => boolean;
 }
 
+type Vectors = Effect.Success<ReturnType<typeof readVectors>>;
+
+const readyFor = (search: Search, vectors: Vectors): boolean =>
+  search.query.trigger === "prompt" &&
+  vectors.size > NONE &&
+  Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
+
 const semantic = Effect.fn("semantic")(function* semantic(search: Search) {
   const vectors = yield* readVectors(search.directory);
-  const ready =
-    search.query.trigger === "prompt" &&
-    vectors.size > NONE &&
-    Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
-  if (!ready) {
+  if (!readyFor(search, vectors)) {
     return Option.none<readonly Hit<Listed>[]>();
   }
   const server = yield* fromServer(() => import("@r_masseater/masseater-utils/model-server"));

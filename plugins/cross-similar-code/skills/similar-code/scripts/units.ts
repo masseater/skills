@@ -142,7 +142,9 @@ const pairsOf = (units: readonly Unit[]): readonly (readonly Unit[])[] =>
     ),
   );
 
-type Capped<Failure, Needs> = (units: readonly Unit[]) => Effect.Effect<boolean, Failure, Needs>;
+export type Capped<Failure, Needs> = (
+  units: readonly Unit[],
+) => Effect.Effect<boolean, Failure, Needs>;
 
 export const plan = <Failure, Needs>(
   units: readonly Unit[],

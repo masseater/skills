@@ -2,7 +2,7 @@ import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-
 import { Effect, Option, Schema } from "effect";
 
 import { gitOutput } from "./lib/git.ts";
-import { decide } from "./lib/style-check.ts";
+import { styleCheckBlock } from "./lib/style-check.ts";
 
 const here = Effect.sync(() => process.cwd());
 const inactive = Effect.succeed(false);
@@ -28,7 +28,7 @@ runHook("mstyle")(
     const input = yield* readHookInput(StopHookInput);
     const remote = yield* gitOutput(input.cwd, ["remote", "get-url", "origin"]);
     const hasChanges = yield* hasChangesIn(input.cwd);
-    const output = decide({
+    const output = styleCheckBlock({
       stopHookActive: input.stop_hook_active,
       masseaterRepository: Option.exists(remote, (url) => MASSEATER_REMOTE.test(url)),
       hasChanges,

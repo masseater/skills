@@ -78,7 +78,8 @@ export interface Batch {
   readonly settings: Settings;
 }
 
-type BatchNeeds = HttpClient.HttpClient | FileSystem.FileSystem | Path.Path;
+/** @internal */
+export type BatchNeeds = HttpClient.HttpClient | FileSystem.FileSystem | Path.Path;
 
 const pairsOf = (
   sources: readonly string[],

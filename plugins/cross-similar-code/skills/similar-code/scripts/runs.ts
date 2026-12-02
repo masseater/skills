@@ -41,7 +41,7 @@ const NONE = 0;
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
-type Clones = ReadonlyMap<string, string>;
+export type Clones = ReadonlyMap<string, string>;
 
 type Needs = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
 

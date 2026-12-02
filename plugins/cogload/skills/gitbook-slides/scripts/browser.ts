@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 
 import { Effect, Predicate, Schema } from "effect";
 
-interface Viewport {
+export interface Viewport {
   readonly width: number;
   readonly height: number;
 }
