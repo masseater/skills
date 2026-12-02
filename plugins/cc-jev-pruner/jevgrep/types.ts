@@ -45,6 +45,7 @@ export interface FileEvidence {
   readonly roles: readonly string[];
   readonly leads: readonly ReadingLead[];
   readonly selected: readonly EvidenceRange[];
+  readonly rendered: readonly EvidenceRange[];
   readonly excerpts: readonly Excerpt[];
   readonly presentationExcerpts: Option.Option<readonly Excerpt[]>;
   readonly selectedPresentationExcerpts: Option.Option<readonly Excerpt[]>;
@@ -102,6 +103,7 @@ export const emptyEvidence = (candidate: Candidate): FileEvidence => ({
   roles: [],
   leads: [],
   selected: [],
+  rendered: [],
   excerpts: [],
   presentationExcerpts: Option.none(),
   selectedPresentationExcerpts: Option.none(),
