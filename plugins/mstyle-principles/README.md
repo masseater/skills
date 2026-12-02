@@ -21,14 +21,14 @@ masseater の原則だけを入れたプラグインである。`/plugin install
 | `/mstyle-principles:principle-debug-like-a-human` | ログインや Access の背後を確かめられないと止まりそうになったときに読む。 |  |
 | `/mstyle-principles:principle-do-everything-at-once` | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。 |  |
 | `/mstyle-principles:principle-find-before-build` | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書き始める前に読む。 |  |
+| `/mstyle-principles:principle-fix-root-cause` | 検査を黙らせたり、壊れたものを回避や巻き戻しで済ませたりしたくなったときに読む。 |  |
 | `/mstyle-principles:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定をどこに置くか決めるときに読む。 |  |
 | `/mstyle-principles:principle-make-reproducible` | 手作業や使い捨てのスクリプトで済ませた手順や、やらかしを、しくみにするときに読む。 |  |
 | `/mstyle-principles:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]` | 推測で決めそうになったとき、何かを作る・直す前にどう測るかを決めるときに読む。 |  |
 | `/mstyle-principles:principle-naming` | プロダクトや概念に新しい名前を付けるときに読む。 |  |
 | `/mstyle-principles:principle-one-place` | 同じものを 2 か所目に置きたくなったときに読む。 |  |
 | `/mstyle-principles:principle-proceed-without-asking` | 持ち主に確認を取りたくなったときに読む。 |  |
-| `/mstyle-principles:principle-repo-audit [チェック名。例: monkey-test]` | masseater の全リポジトリと、それを支える仕組みを監査するときに読む。 |  |
-| `/mstyle-principles:principle-repo-conventions [行う作業と対象リポジトリ]` | masseater のリポジトリに共通する開発の決まり。 |  |
+| `/mstyle-principles:principle-remove-unused-mechanism` | 規則・検査・定期タスク・フック・例外を足したくなったときに読む。 |  |
 | `/mstyle-principles:principle-skill-authoring` | スキルを作る・直す・減量するときに読む。 |  |
 | `/mstyle-principles:principle-split-on-facts` | 何かを分けたくなったときに読む。 |  |
 | `/mstyle-principles:principle-write-only-unknowns` | 文章を書くときに読む。 |  |

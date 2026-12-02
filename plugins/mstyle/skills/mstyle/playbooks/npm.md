@@ -2,7 +2,6 @@
 
 基づく原則:
 
-- `principle-repo-conventions`
 - `principle-proceed-without-asking`
 
 手順（そのままタスクの一覧に写す）:

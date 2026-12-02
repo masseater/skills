@@ -10,3 +10,6 @@
 - **生成物の更新**：skills の README のスキル一覧のような生成物は、GHA の bot コミットではなく、コミットフック（Vite+）で更新する。
 - **エージェント向けの仕組みの選び方**：skill、hook、AGENTS.md のようなエージェント向けの仕組みは、まっさらな文脈のサブエージェントにペルソナを与えて現実的なタスクで試させ、気づけた数を根拠に案を選ぶ。hook やルールを後から押し付ける案は好まない。
 - **不具合は計測から**：不具合を直すときは、実装より先に本番で何が起きているかを読める状態を作る。Worker なら observability が有効で、スパンとログが Workers Observability に実際に出ているかを最初に確かめ、足りなければ計装を足してから仮説を立てる。(owner, 2026-11-03)
+- **作業の始めと終わり**：コマンドは `vp` から実行する。作業の前に `vp exec msch` と `vp lint` を走らせて出力に従い、`vp run verify` が通った時点で作業を完了とする。対話セッションの開始時は、引数なしで `/loop`（`.claude/loop.md`）を起動する。
+- **スキルの置き場所**：複数のリポジトリに共通するスキルは masseater/skills に、1 つのリポジトリ専用のスキルはそのリポジトリ内のフォルダに置き、ルートの `vite.config.ts` の `skills` で宣言する。pnpm の `Packages awaiting approval` は、ルートの `pnpm-workspace.yaml` の `permissions` で `skills: true/false` を明示する（旧 `.intent/hooks` が残る環境だけ `vp exec intent` を使う）。
+- **ルートに置くもの**：ルートには、読むツールが要求する設定のほかは置かない。要らない `bin/` や `run.tasks`、原本と写しを同期するだけのタスクは消す。

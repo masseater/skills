@@ -4,7 +4,7 @@
 
 - `principle-one-place`
 - `principle-split-on-facts`
-- `principle-repo-audit`
+- `principle-remove-unused-mechanism`
 - `principle-do-everything-at-once`
 
 手順（そのままタスクの一覧に写す）:
