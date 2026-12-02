@@ -1,40 +1,68 @@
-import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
+import { Duration, Effect, FileSystem, Path, Schema } from "effect";
+import { ChildProcess } from "effect/process";
 
-const FRESH_MILLIS = 15 * 60 * 1000;
+const FRESH_MINUTES = 15;
+const FRESH = Duration.minutes(FRESH_MINUTES);
 
-function lockOf(directory: string): string {
+const lockOf = Effect.fn("lockOf")(function* lockOf(directory: string) {
+  const path = yield* Path.Path;
   return path.join(directory, "related-skills", "index.lock");
-}
+});
 
-export function isIndexing(directory: string, now = Date.now()): boolean {
-  try {
-    const started = Number(readFileSync(lockOf(directory), "utf8"));
-    return Number.isFinite(started) && now - started < FRESH_MILLIS;
-  } catch {
+const decodeStarted = Schema.decodeUnknownEffect(Schema.FiniteFromString);
+
+/** @internal */
+export const isIndexing = Effect.fn("isIndexing")(function* isIndexing(
+  directory: string,
+  now: number,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const lock = yield* lockOf(directory);
+  return yield* fs.readFileString(lock).pipe(
+    Effect.flatMap(decodeStarted),
+    Effect.map((started) => Number.isFinite(started) && now - started < Duration.toMillis(FRESH)),
+    Effect.orElseSucceed(() => false),
+  );
+});
+
+/** @internal */
+export const takeLock = Effect.fn("takeLock")(function* takeLock(directory: string, now: number) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  if (yield* isIndexing(directory, now)) {
     return false;
   }
-}
-
-export function takeLock(directory: string, now = Date.now()): boolean {
-  if (isIndexing(directory, now)) {return false;}
-  mkdirSync(path.dirname(lockOf(directory)), { recursive: true });
-  writeFileSync(lockOf(directory), String(now));
+  const lock = yield* lockOf(directory);
+  yield* fs.makeDirectory(path.dirname(lock), { recursive: true });
+  yield* fs.writeFileString(lock, String(now));
   return true;
-}
+});
 
-export function releaseLock(directory: string): void {
-  rmSync(lockOf(directory), { force: true });
-}
+/** @internal */
+export const releaseLock = Effect.fn("releaseLock")(function* releaseLock(directory: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const lock = yield* lockOf(directory);
+  yield* fs.remove(lock, { force: true });
+});
 
-export function startIndexing(directory: string, cwd: string): void {
-  if (isIndexing(directory)) {return;}
+/** @internal */
+export const startIndexing = Effect.fn("startIndexing")(function* startIndexing(
+  directory: string,
+  cwd: string,
+  now: number,
+) {
+  const path = yield* Path.Path;
+  if (yield* isIndexing(directory, now)) {
+    return;
+  }
   const script = path.join(import.meta.dirname, "..", "index-skills.ts");
-  const child = spawn(process.execPath, [script, cwd], {
+  const child = yield* ChildProcess.make(process.execPath, [script, cwd], {
     detached: true,
-    stdio: "ignore",
-    env: { ...process.env, CLAUDE_PLUGIN_DATA: directory },
+    stdin: "ignore",
+    stdout: "ignore",
+    stderr: "ignore",
+    extendEnv: true,
+    env: { CLAUDE_PLUGIN_DATA: directory },
   });
-  child.unref();
-}
+  yield* Effect.asVoid(child.unref);
+}, Effect.scoped);

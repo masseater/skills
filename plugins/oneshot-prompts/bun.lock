@@ -6,7 +6,7 @@
       "name": "oneshot-prompts",
       "dependencies": {
         "@effect/platform-node": "4.2.0",
-        "@r_masseater/masseater-utils": "0.4.0",
+        "@r_masseater/masseater-utils": "0.6.0",
         "effect": "4.2.0",
       },
     },
@@ -16,7 +16,7 @@
 
     "@effect/platform-node-shared": ["@effect/platform-node-shared@4.2.0", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.1" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-jDUwIMXXv+K0cGVg/3P/rFeDNbmPZw1gMwLBXIl8YWo4tExNtE2BI6fSpiFG2ivF8vQ80ee9IZZ0D2YMoTXIEg=="],
 
-    "@r_masseater/masseater-utils": ["@r_masseater/masseater-utils@0.4.0", "", { "peerDependencies": { "@alchemy.run/cloudflare": "^2.0.0-beta.85", "@bufbuild/protobuf": ">=2.17.0", "@effect/platform-node": ">=4.1.5", "@npmcli/package-json": ">=8.0.1", "@pnpm/deps.path": ">=1101.0.11", "@pnpm/lockfile.fs": ">=1100.2.20", "@pnpm/workspace.projects-reader": ">=1101.1.9", "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4", "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13", "@tanstack/react-start": "^1.169.4", "alchemy": "^2.0.0-beta.85", "effect": "^4.1.0", "elysia": "^1.4.30", "react": "^19.3.1", "ts-content-mapper": ">=0.1.1", "vite-plus": "^1.8.0" }, "optionalPeers": ["@alchemy.run/cloudflare", "@bufbuild/protobuf", "@effect/platform-node", "@npmcli/package-json", "@pnpm/deps.path", "@pnpm/lockfile.fs", "@pnpm/workspace.projects-reader", "@pnpm/workspace.workspace-manifest-reader", "@pnpm/workspace.workspace-manifest-writer", "@tanstack/react-start", "alchemy", "effect", "elysia", "react", "ts-content-mapper", "vite-plus"] }, "sha512-37gN752k5UoJJeTsID1ubsOoVCDTY1wnIq25TyMFgJo8XJcoHvecbXbe5CZmCe+7TCCRPbA7e4cvnTLOaejkjQ=="],
+    "@r_masseater/masseater-utils": ["@r_masseater/masseater-utils@0.6.0", "", { "peerDependencies": { "@alchemy.run/cloudflare": "^2.0.0-beta.85", "@bufbuild/protobuf": ">=2.17.0", "@effect/platform-node": ">=4.1.5", "@npmcli/package-json": ">=8.0.1", "@pnpm/deps.path": ">=1101.0.11", "@pnpm/lockfile.fs": ">=1100.2.20", "@pnpm/workspace.projects-reader": ">=1101.1.9", "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4", "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13", "@tanstack/react-start": "^1.169.4", "alchemy": "^2.0.0-beta.85", "effect": "^4.1.0", "elysia": "^1.4.30", "react": "^19.3.1", "ts-content-mapper": ">=0.1.1", "vite-plus": "^1.8.0" }, "optionalPeers": ["@alchemy.run/cloudflare", "@bufbuild/protobuf", "@effect/platform-node", "@npmcli/package-json", "@pnpm/deps.path", "@pnpm/lockfile.fs", "@pnpm/workspace.projects-reader", "@pnpm/workspace.workspace-manifest-reader", "@pnpm/workspace.workspace-manifest-writer", "@tanstack/react-start", "alchemy", "effect", "elysia", "react", "ts-content-mapper", "vite-plus"] }, "sha512-GCTlvQlNzXisKm7BfZYoc8BHkeSSPoE4D63FQ4bhpK/JpXGTQvx5r8T/N0Ga1pAsVSccI06HsbeA0kncX5+qUQ=="],
 
     "@redis/bloom": ["@redis/bloom@6.4.0", "", { "peerDependencies": { "@redis/client": "^6.4.0" } }, "sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ=="],
 

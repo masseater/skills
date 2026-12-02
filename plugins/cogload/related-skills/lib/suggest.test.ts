@@ -1,7 +1,14 @@
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Listed } from "./catalog.ts";
 import { contextOf, pick, queryOf } from "./suggest.ts";
+
+const prompted = (prompt: string): ReturnType<typeof queryOf> =>
+  queryOf({ hook_event_name: "UserPromptSubmit", prompt, tool_input: {} });
+
+const tooled = (input: Readonly<Record<string, unknown>>): ReturnType<typeof queryOf> =>
+  queryOf({ hook_event_name: "PostToolUse", prompt: "", tool_input: input });
 
 const listed = (name: string, description: string, body = ""): Listed => ({
   name,
@@ -11,6 +18,9 @@ const listed = (name: string, description: string, body = ""): Listed => ({
   file: `/s/${name}/SKILL.md`,
   invocable: true,
 });
+
+const DESCRIPTION = 120;
+const LONG = 200;
 
 const skills = [
   listed(
@@ -25,49 +35,43 @@ const skills = [
 
 describe("queryOf", () => {
   it("reads the prompt and skips slash commands", () => {
-    expect(queryOf({ hook_event_name: "UserPromptSubmit", prompt: "D1 を使う" })).toEqual({
-      trigger: "prompt",
-      text: "D1 を使う",
-    });
-    expect(queryOf({ hook_event_name: "UserPromptSubmit", prompt: "/db" })).toBeNull();
+    expect(prompted("D1 を使う")).toStrictEqual(
+      Option.some({ trigger: "prompt", text: "D1 を使う" }),
+    );
+    expect(prompted("/db")).toStrictEqual(Option.none());
   });
 
   it("drops harness notices and keeps the message text inside tags", () => {
     expect(
-      queryOf({
-        hook_event_name: "UserPromptSubmit",
-        prompt:
-          '<system-reminder>PR の通知</system-reminder><wake><message id="1">D1 を使う</message><!-- note --></wake>',
-      }),
-    ).toEqual({ trigger: "prompt", text: "D1 を使う" });
-    expect(
-      queryOf({
-        hook_event_name: "UserPromptSubmit",
-        prompt: "<system-reminder>通知</system-reminder>",
-      }),
-    ).toBeNull();
+      prompted(
+        '<system-reminder>PR の通知</system-reminder><wake><message id="1">D1 を使う</message><!-- note --></wake>',
+      ),
+    ).toStrictEqual(Option.some({ trigger: "prompt", text: "D1 を使う" }));
+    expect(prompted("<system-reminder>通知</system-reminder>")).toStrictEqual(Option.none());
   });
 
   it("reads paths and commands from tool input", () => {
-    expect(
-      queryOf({
-        hook_event_name: "PostToolUse",
-        tool_input: { file_path: "/a/drizzle.config.ts", command: "ls" },
-      }),
-    ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts" });
-    expect(queryOf({ hook_event_name: "PostToolUse", tool_input: {} })).toBeNull();
+    expect(tooled({ file_path: "/a/drizzle.config.ts", command: "ls" })).toStrictEqual(
+      Option.some({ trigger: "tool", text: "/a/drizzle.config.ts" }),
+    );
+    expect(tooled({})).toStrictEqual(Option.none());
   });
 });
 
 describe("pick", () => {
   it("returns the matching skill and skips ones already shown", () => {
     const query = { trigger: "prompt" as const, text: "D1 のマイグレーションを書きたい" };
-    expect(pick(skills, query, () => false).map((hit) => hit.item.name)).toEqual(["db"]);
-    expect(pick(skills, query, (skill) => skill.name === "db")).toEqual([]);
+    expect(
+      pipe(
+        pick(skills, query, () => false),
+        Arr.map((hit) => hit.item.name),
+      ),
+    ).toStrictEqual(["db"]);
+    expect(pick(skills, query, (skill) => skill.name === "db")).toStrictEqual([]);
   });
 
   it("returns nothing below the minimum score", () => {
-    expect(pick(skills, { trigger: "tool", text: "ls" }, () => false)).toEqual([]);
+    expect(pick(skills, { trigger: "tool", text: "ls" }, () => false)).toStrictEqual([]);
   });
 });
 
@@ -75,13 +79,13 @@ describe("contextOf", () => {
   it("names every hit and describes only the ones the listing left without a description", () => {
     const text = contextOf(
       [
-        { item: listed("db", "x".repeat(200)), score: 2 },
+        { item: listed("db", Str.repeat(LONG)("x")), score: 2 },
         { item: listed("github", "PR"), score: 1 },
       ],
       new Set(["github"]),
     );
-    const lines = text.split("\n");
-    expect(lines[0]).toMatch(/^cogload（.*）: db, github$/);
-    expect(lines.slice(1)).toEqual([`- db: ${"x".repeat(120)}…`]);
+    const [first, ...rest] = Str.split("\n")(text);
+    expect(first).toMatch(/^cogload（.*）: db, github$/u);
+    expect(rest).toStrictEqual([`- db: ${Str.repeat(DESCRIPTION)("x")}…`]);
   });
 });

@@ -1,6 +1,19 @@
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import path from "node:path";
+
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Record as Rec,
+  Ref,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+
+import { frontmatterOf } from "./frontmatter.ts";
 
 export interface Skill {
   readonly name: string;
@@ -12,160 +25,218 @@ export interface Skill {
 
 const SKIP = new Set([".git", "node_modules", "dist", "build", ".cache"]);
 const MAX_DEPTH = 5;
-
-export function frontmatterOf(text: string): { fields: Record<string, string>; body: string } {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
-  if (match === null) {return { fields: {}, body: text };}
-  const fields: Record<string, string> = {};
-  let key: string | null = null;
-  for (const line of (match[1] ?? "").split(/\r?\n/)) {
-    const head = /^([A-Za-z_-]+):\s*(.*)$/.exec(line);
-    if (head !== null) {
-      key = head[1] ?? "";
-      const value = head[2] ?? "";
-      fields[key] = /^[>|][-+]?$/.test(value) ? "" : value;
-    } else if (key !== null && /^\s+\S/.test(line)) {
-      fields[key] = `${fields[key] ?? ""} ${line.trim()}`.trim();
-    }
-  }
-  for (const [name, value] of Object.entries(fields)) {
-    fields[name] = value.replace(/^(["'])([\s\S]*)\1$/, "$2");
-  }
-  return { fields, body: text.slice(match[0].length) };
-}
-
-export function skillOf(file: string): Skill | null {
-  let text: string;
-  try {
-    text = readFileSync(file, "utf8");
-  } catch {
-    return null;
-  }
-  const { fields, body } = frontmatterOf(text);
-  const name = fields["name"] || path.basename(path.dirname(file));
+const START_DEPTH = 0;
+const NEXT = 1;
+const skillIn = (file: string, fallbackName: string, content: string): Skill => {
+  const { fields, body } = frontmatterOf(content);
+  const field = (key: string): Option.Option<string> =>
+    pipe(Rec.get(fields, key), Option.filter(Str.isNonEmpty));
   return {
-    name,
-    description: fields["description"] ?? "",
+    name: Option.getOrElse(field("name"), () => fallbackName),
+    description: Option.getOrElse(Rec.get(fields, "description"), () => ""),
     body,
     file,
-    invocable: fields["disable-model-invocation"] !== "true",
+    invocable: !Option.contains(Rec.get(fields, "disable-model-invocation"), "true"),
   };
+};
+
+/** @internal */
+export const skillOf = Effect.fn("skillOf")(function* skillOf(file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs.readFileString(file).pipe(Effect.option);
+  const fallbackName = path.basename(path.dirname(file));
+  return pipe(
+    text,
+    Option.map((content) => skillIn(file, fallbackName, content)),
+  );
+});
+
+type Seen = Ref.Ref<ReadonlySet<string>>;
+
+interface Walk {
+  readonly seen: Seen;
+  readonly depth: number;
 }
 
-function walk(directory: string, depth: number, seen: Set<string>, found: string[]): void {
-  let real: string;
-  try {
-    real = realpathSync(directory);
-  } catch {
-    return;
+const isDirectory = Effect.fn("isDirectory")(function* isDirectory(dir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.stat(dir).pipe(
+    Effect.map((info) => info.type === "Directory"),
+    Effect.orElseSucceed(() => false),
+  );
+});
+
+const firstVisit = Effect.fn("firstVisit")(function* firstVisit(seen: Seen, dir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const real = yield* fs.realPath(dir).pipe(Effect.option);
+  if (Option.isNone(real)) {
+    return false;
   }
-  if (seen.has(real)) {return;}
-  seen.add(real);
-  const skillFile = path.join(directory, "SKILL.md");
-  if (existsSync(skillFile)) {
-    found.push(skillFile);
-    return;
+  const known = yield* Ref.get(seen);
+  if (known.has(real.value)) {
+    return false;
   }
-  if (depth >= MAX_DEPTH) {return;}
-  let entries: string[];
-  try {
-    entries = readdirSync(directory);
-  } catch {
-    return;
+  yield* Ref.set(seen, new Set([...known, real.value]));
+  return true;
+});
+
+const childDirectories = Effect.fn("childDirectories")(function* childDirectories(dir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const entries = yield* fs.readDirectory(dir).pipe(Effect.orElseSucceed((): string[] => []));
+  const children = pipe(
+    entries,
+    Arr.filter((entry) => !SKIP.has(entry)),
+    Arr.map((entry) => path.join(dir, entry)),
+  );
+  return yield* Effect.filter(children, isDirectory, { concurrency: 1 });
+});
+
+const skillFileIn = Effect.fn("skillFileIn")(function* skillFileIn(dir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const skillFile = path.join(dir, "SKILL.md");
+  const isSkill = yield* fs.exists(skillFile).pipe(Effect.orElseSucceed(() => false));
+  return Option.liftPredicate(skillFile, () => isSkill);
+});
+
+const stopAt = Effect.fn("stopAt")(function* stopAt(dir: string, state: Walk) {
+  const first = yield* firstVisit(state.seen, dir);
+  if (!first) {
+    return Option.some<readonly string[]>([]);
   }
-  for (const entry of entries) {
-    if (SKIP.has(entry)) {continue;}
-    const child = path.join(directory, entry);
-    try {
-      if (statSync(child).isDirectory()) {walk(child, depth + 1, seen, found);}
-    } catch {
-      continue;
+  const skillFile = yield* skillFileIn(dir);
+  if (Option.isSome(skillFile)) {
+    return Option.some<readonly string[]>([skillFile.value]);
+  }
+  if (state.depth >= MAX_DEPTH) {
+    return Option.some<readonly string[]>([]);
+  }
+  return Option.none<readonly string[]>();
+});
+
+const walk = (
+  dir: string,
+  state: Walk,
+): Effect.Effect<readonly string[], never, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* walkDir() {
+    const stopped = yield* stopAt(dir, state);
+    if (Option.isSome(stopped)) {
+      return stopped.value;
     }
-  }
-}
+    const dirs = yield* childDirectories(dir);
+    const next = { ...state, depth: state.depth + NEXT };
+    const found = yield* Effect.forEach(dirs, (child) => walk(child, next), { concurrency: 1 });
+    return Arr.flatten(found);
+  });
 
-function pluginRoots(home: string): string[] {
-  const roots: string[] = [];
-  try {
-    const installed: unknown = JSON.parse(
-      readFileSync(path.join(home, ".claude", "plugins", "installed_plugins.json"), "utf8"),
-    );
-    const {plugins} = (installed as { plugins?: Record<string, { installPath?: unknown }[]> });
-    for (const entries of Object.values(plugins ?? {})) {
-      for (const entry of entries) {
-        if (typeof entry.installPath === "string")
-          {roots.push(path.join(entry.installPath, "skills"));}
-      }
-    }
-  } catch {
-    return roots;
-  }
-  return roots;
-}
+const Installs = Schema.Array(Schema.Struct({ installPath: Schema.String }));
+const InstalledPlugins = Schema.Struct({
+  plugins: Schema.Record(Schema.String, Installs),
+}).pipe(Schema.fromJsonString);
+const decodeInstalled = Schema.decodeUnknownEffect(InstalledPlugins);
 
-function projectRoots(directory: string): string[] {
-  const roots: string[] = [];
-  const candidates = [directory];
-  try {
-    for (const entry of readdirSync(directory)) {
-      if (!entry.startsWith(".")) {candidates.push(path.join(directory, entry));}
-    }
-  } catch {
-    return [path.join(directory, ".claude", "skills")];
-  }
-  for (const candidate of candidates) {roots.push(path.join(candidate, ".claude", "skills"));}
-  return roots;
-}
+const pluginRoots = Effect.fn("pluginRoots")(function* pluginRoots(home: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const file = path.join(home, ".claude", "plugins", "installed_plugins.json");
+  return yield* fs.readFileString(file).pipe(
+    Effect.flatMap(decodeInstalled),
+    Effect.map((installed) =>
+      pipe(
+        Rec.values(installed.plugins),
+        Arr.flatten,
+        Arr.map((entry) => path.join(entry.installPath, "skills")),
+      ),
+    ),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
+});
 
-export function skillRoots(cwd: string, home = homedir()): string[] {
-  const roots = [
-    ...projectRoots(cwd),
+const projectRoots = Effect.fn("projectRoots")(function* projectRoots(dir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const entries = yield* fs.readDirectory(dir).pipe(Effect.orElseSucceed((): string[] => []));
+  const children = pipe(
+    entries,
+    Arr.filter((entry) => !Str.startsWith(".")(entry)),
+    Arr.map((entry) => path.join(dir, entry)),
+  );
+  return pipe(
+    [dir, ...children],
+    Arr.map((candidate) => path.join(candidate, ".claude", "skills")),
+  );
+});
+
+/** @internal */
+export const skillRoots = Effect.fn("skillRoots")(function* skillRoots(
+  cwd: string,
+  home: string = homedir(),
+) {
+  const path = yield* Path.Path;
+  const projects = yield* projectRoots(cwd);
+  const plugins = yield* pluginRoots(home);
+  return [
+    ...projects,
     path.join(home, ".claude", "skills"),
     path.join(home, ".claude", "plugins", "synced"),
-    ...pluginRoots(home),
+    ...plugins,
   ];
-  const extra = process.env["COGLOAD_SKILL_ROOTS"];
-  if (extra) {roots.push(...extra.split(path.delimiter).filter(Boolean));}
-  return roots;
-}
+});
 
-export function findSkills(roots: readonly string[]): Skill[] {
-  const files: string[] = [];
-  const seen = new Set<string>();
-  for (const root of roots) {walk(root, 0, seen, files);}
-  const skills: Skill[] = [];
-  for (const file of files) {
-    const skill = skillOf(file);
-    if (skill !== null) {skills.push(skill);}
-  }
-  return skills;
-}
+/** @internal */
+export const findSkills = Effect.fn("findSkills")(function* findSkills(roots: readonly string[]) {
+  const seen: Seen = yield* Ref.make<ReadonlySet<string>>(new Set());
+  const files = yield* Effect.forEach(roots, (root) => walk(root, { seen, depth: START_DEPTH }), {
+    concurrency: 1,
+  });
+  const skills = yield* Effect.forEach(Arr.flatten(files), skillOf, { concurrency: 1 });
+  return Arr.getSomes(skills);
+});
 
-function baseName(listed: string): string {
-  const colon = listed.lastIndexOf(":");
-  return colon === -1 ? listed : listed.slice(colon + 1);
-}
+const baseName = (listed: string): string =>
+  pipe(
+    Str.split(":")(listed),
+    Arr.last,
+    Option.getOrElse(() => listed),
+  );
+
+const prefixOf = (listed: string): Option.Option<string> =>
+  pipe(
+    Str.lastIndexOf(":")(listed),
+    Option.map((colon) => Str.takeLeft(listed, colon)),
+  );
 
 export interface Listed extends Skill {
   readonly listed: string;
 }
 
-export function matchListing(skills: readonly Skill[], names: readonly string[]): Listed[] {
-  const byName = new Map<string, Skill[]>();
-  for (const skill of skills) {
-    const group = byName.get(skill.name) ?? [];
-    group.push(skill);
-    byName.set(skill.name, group);
-  }
-  const listed: Listed[] = [];
-  for (const name of names) {
-    const group = byName.get(baseName(name));
-    if (group === undefined) {continue;}
-    const prefix = name.includes(":") ? name.slice(0, name.lastIndexOf(":")) : null;
-    const pick =
-      (prefix === null ? undefined : group.find((skill) => skill.file.includes(`/${prefix}/`))) ??
-      group[0];
-    if (pick !== undefined) {listed.push({ ...pick, listed: name });}
-  }
-  return listed;
-}
+const chosen = (group: readonly Skill[], listed: string): Option.Option<Skill> =>
+  pipe(
+    prefixOf(listed),
+    Option.flatMap((prefix) =>
+      Arr.findFirst(group, (skill) => Str.includes(`/${prefix}/`)(skill.file)),
+    ),
+    Option.orElse(() => Arr.head(group)),
+  );
+
+const listedAs = (skill: Skill, listed: string): Listed => ({ ...skill, listed });
+
+export const matchListing = (
+  skills: readonly Skill[],
+  names: readonly string[],
+): readonly Listed[] => {
+  const byName = Arr.groupBy(skills, (skill) => skill.name);
+  return pipe(
+    names,
+    Arr.map((name) =>
+      pipe(
+        Rec.get(byName, baseName(name)),
+        Option.flatMap((group) => chosen(group, name)),
+        Option.map((skill) => listedAs(skill, name)),
+      ),
+    ),
+    Arr.getSomes,
+  );
+};

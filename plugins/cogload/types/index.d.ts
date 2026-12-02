@@ -1,4 +1,8 @@
-export interface Report { ask: string[]; full: string; dropped: number }
+export interface Report {
+  ask: string[];
+  full: string;
+  dropped: number;
+}
 
 declare module "claude-code" {
   interface PluginState {

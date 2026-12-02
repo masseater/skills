@@ -1,5 +1,7 @@
-import { rank } from './bm25.ts';
-import type { Hit } from './bm25.ts';
+import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
+
+import { rank } from "./bm25.ts";
+import type { Hit } from "./bm25.ts";
 import type { Listed, Skill } from "./catalog.ts";
 
 export type Trigger = "prompt" | "tool";
@@ -17,78 +19,126 @@ export const POLICIES: Readonly<Record<Trigger, Policy>> = {
 
 const DESCRIPTION_CHARS = 120;
 const QUERY_CHARS = 4000;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function text(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
+const NONE = 0;
 
 const HARNESS_BLOCKS =
-  /<(system-reminder|system-note|task-notification|local-command-stdout)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g;
+  /<(?<tag>system-reminder|system-note|task-notification|local-command-stdout)\b[\s\S]*?<\/\k<tag>>|<!--[\s\S]*?-->/gu;
+const TAG = /<[^>]+>/gu;
+const SPACES = /\s+/gu;
 
-function promptWords(prompt: string): string {
-  return prompt
-    .replaceAll(HARNESS_BLOCKS, " ")
-    .replaceAll(/<[^>]+>/g, " ")
-    .replaceAll(/\s+/g, " ")
-    .trim();
-}
+const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
+
+const toolInput = Schema.Record(Schema.String, Schema.Unknown).pipe(
+  Schema.withDecodingDefaultKey(Effect.succeed({})),
+);
+
+export const RelatedInputSchema = Schema.Struct({
+  hook_event_name: emptyString,
+  prompt: emptyString,
+  cwd: emptyString,
+  session_id: emptyString,
+  transcript_path: emptyString,
+  tool_input: toolInput,
+});
+
+export type RelatedInput = typeof RelatedInputSchema.Type;
+
+const promptWords = (prompt: string): string =>
+  pipe(
+    prompt,
+    Str.replaceAll(HARNESS_BLOCKS, " "),
+    Str.replaceAll(TAG, " "),
+    Str.replaceAll(SPACES, " "),
+    Str.trim,
+  );
 
 export interface Query {
   readonly trigger: Trigger;
   readonly text: string;
 }
 
-export function queryOf(input: Record<string, unknown>): Query | null {
-  const event = input["hook_event_name"];
-  if (event === "UserPromptSubmit") {
-    const prompt = promptWords(text(input["prompt"]));
-    if (prompt === "" || prompt.startsWith("/")) {return null;}
-    return { trigger: "prompt", text: prompt.slice(0, QUERY_CHARS) };
-  }
-  if (event === "PostToolUse" || event === "PreToolUse") {
-    const tool = input["tool_input"];
-    if (!isRecord(tool)) {return null;}
-    const parts = [text(tool["file_path"]), text(tool["notebook_path"]), text(tool["path"])].filter(
-      Boolean,
-    );
-    if (parts.length === 0) {return null;}
-    return { trigger: "tool", text: parts.join(" ") };
-  }
-  return null;
-}
+const promptQuery = (input: Pick<RelatedInput, "prompt">): Option.Option<Query> =>
+  pipe(
+    Option.liftPredicate(promptWords(input.prompt), Str.isNonEmpty),
+    Option.filter((prompt) => !Str.startsWith("/")(prompt)),
+    Option.map((prompt): Query => ({ trigger: "prompt", text: Str.takeLeft(prompt, QUERY_CHARS) })),
+  );
 
-export function pick<T extends Skill>(
-  skills: readonly T[],
+const toolQuery = (input: Pick<RelatedInput, "tool_input">): Option.Option<Query> =>
+  pipe(
+    [input.tool_input["file_path"], input.tool_input["notebook_path"], input.tool_input["path"]],
+    Arr.filter(Predicate.isString),
+    Arr.filter(Str.isNonEmpty),
+    Option.liftPredicate(Arr.isReadonlyArrayNonEmpty),
+    Option.map((parts): Query => ({ trigger: "tool", text: Arr.join(parts, " ") })),
+  );
+
+const TOOL_EVENTS = new Set(["PostToolUse", "PreToolUse"]);
+
+export const queryOf = (
+  input: Pick<RelatedInput, "hook_event_name" | "prompt" | "tool_input">,
+): Option.Option<Query> => {
+  if (input.hook_event_name === "UserPromptSubmit") {
+    return promptQuery(input);
+  }
+  if (TOOL_EVENTS.has(input.hook_event_name)) {
+    return toolQuery(input);
+  }
+  return Option.none();
+};
+
+export const firstOfEachName = <Item extends Skill>(
+  hits: readonly Hit<Item>[],
+): readonly Hit<Item>[] =>
+  Arr.dedupeWith(hits, (left, right) => left.item.name === right.item.name);
+
+export const pick = <Item extends Skill>(
+  skills: readonly Item[],
   query: Query,
-  skip: (skill: T) => boolean,
-): Hit<T>[] {
+  skip: (skill: Item) => boolean,
+): readonly Hit<Item>[] => {
   const policy = POLICIES[query.trigger];
-  const names = new Set<string>();
-  const hits = rank(skills, query.text).filter((hit) => {
-    if (skip(hit.item) || names.has(hit.item.name)) {return false;}
-    names.add(hit.item.name);
-    return true;
-  });
-  const top = hits[0]?.score ?? 0;
-  if (top < policy.minimum) {return [];}
-  return hits.filter((hit) => hit.score >= top * policy.ratio).slice(0, policy.limit);
-}
+  const hits = pipe(
+    rank(skills, query.text),
+    Arr.filter((hit) => !skip(hit.item)),
+    firstOfEachName,
+  );
+  const top = pipe(
+    Arr.head(hits),
+    Option.map((hit) => hit.score),
+    Option.getOrElse(() => NONE),
+  );
+  if (top < policy.minimum) {
+    return [];
+  }
+  return pipe(
+    hits,
+    Arr.filter((hit) => hit.score >= top * policy.ratio),
+    Arr.take(policy.limit),
+  );
+};
 
-function shorten(description: string): string {
-  const flat = description.replaceAll(/\s+/g, " ").trim();
-  return flat.length <= DESCRIPTION_CHARS ? flat : `${flat.slice(0, DESCRIPTION_CHARS)}…`;
-}
+const shorten = (description: string): string => {
+  const flat = pipe(description, Str.replaceAll(SPACES, " "), Str.trim);
+  if (flat.length <= DESCRIPTION_CHARS) {
+    return flat;
+  }
+  return `${Str.takeLeft(flat, DESCRIPTION_CHARS)}…`;
+};
 
-export function contextOf(hits: readonly Hit<Listed>[], described: ReadonlySet<string>): string {
-  const names = hits.map((hit) => hit.item.listed).join(", ");
-  const lines = hits
-    .filter((hit) => !described.has(hit.item.listed))
-    .map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`);
-  return [`cogload（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines].join(
+export const contextOf = (hits: readonly Hit<Listed>[], described: ReadonlySet<string>): string => {
+  const names = pipe(
+    hits,
+    Arr.map((hit) => hit.item.listed),
+    Arr.join(", "),
+  );
+  const lines = pipe(
+    hits,
+    Arr.filter((hit) => !described.has(hit.item.listed)),
+    Arr.map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`),
+  );
+  return Arr.join(
+    [`cogload（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines],
     "\n",
   );
-}
+};

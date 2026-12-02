@@ -1,14 +1,13 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-
-import { describe, expect, it } from "vite-plus/test";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Array as Arr, Effect, FileSystem, Layer, Option, pipe } from "effect";
+import { Digest } from "effect/crypto";
 
 import type { Skill } from "./catalog.ts";
-import { keyOf, missing, pickSemantic, readVectors, writeVectors } from './vectors.ts';
-import type { Vectors } from './vectors.ts';
+import { keyed, missing, pickSemantic, readVectors, writeVectors } from "./vectors.ts";
+import type { Keyed, Vectors } from "./vectors.ts";
 
-const skill = (name: string, description = name): Skill => ({
+const skillNamed = (name: string, description: string = name): Skill => ({
   name,
   description,
   body: "",
@@ -16,53 +15,101 @@ const skill = (name: string, description = name): Skill => ({
   invocable: true,
 });
 
-const unit = (index: number): number[] => [0, 1, 2].map((axis) => (axis === index ? 1 : 0));
+const ONE = 1;
+const ZERO = 0;
+const UNITS: readonly (readonly number[])[] = [
+  [ONE, ZERO, ZERO],
+  [ZERO, ONE, ZERO],
+  [ZERO, ZERO, ONE],
+];
 
-function vectorsOf(entries: readonly [Skill, readonly number[]][]): Vectors {
-  return new Map(entries.map(([item, vector]) => [keyOf(item), vector]));
-}
+const unit = (index: number): readonly number[] =>
+  Option.getOrElse(Arr.get(UNITS, index), (): readonly number[] => []);
 
-describe("keyOf", () => {
-  it("changes when the description changes", () => {
-    expect(keyOf(skill("db", "a"))).not.toBe(keyOf(skill("db", "b")));
-    expect(keyOf(skill("db", "a"))).toBe(keyOf(skill("db", "a")));
-  });
+const vectorsOf = (entries: readonly (readonly [Keyed<Skill>, readonly number[]])[]): Vectors =>
+  new Map(
+    pipe(
+      entries,
+      Arr.map(([item, vector]) => [item.key, vector] as const),
+    ),
+  );
+
+const namesOf = (hits: readonly { readonly item: Skill }[]): readonly string[] =>
+  pipe(
+    hits,
+    Arr.map((hit) => hit.item.name),
+  );
+
+const keyOf = (one: Skill): Effect.Effect<Keyed<Skill>, never, Digest.Digest> =>
+  keyed([one]).pipe(
+    Effect.map((all) => Option.getOrElse(Arr.head(all), () => ({ item: one, key: "" }))),
+  );
+
+const FIRST = 0;
+const SECOND = 1;
+const THIRD = 2;
+const STRONG = 0.8;
+const FAINT = 0.1;
+const EVEN = 0.5;
+const NEAR_EVEN = 0.49;
+const BELOW_EVEN = 0.48;
+const CLOSE = [STRONG, FAINT, FAINT];
+const BLURRED = [EVEN, NEAR_EVEN, BELOW_EVEN];
+const PRECISE = 0.123456789;
+const ROUNDED = 0.12346;
+const never = (): boolean => false;
+
+layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => {
+  test.effect("keys change only when the description changes", () =>
+    Effect.gen(function* keys() {
+      const first = yield* keyOf(skillNamed("db", "a"));
+      const again = yield* keyOf(skillNamed("db", "a"));
+      const changed = yield* keyOf(skillNamed("db", "b"));
+      expect([first.key === again.key, first.key === changed.key]).toStrictEqual([true, false]);
+    }),
+  );
+
+  test.effect("round-trips vectors and lists the skills still missing", () =>
+    Effect.gen(function* roundTrips() {
+      const fs = yield* FileSystem.FileSystem;
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "related-vectors-" });
+      const before = yield* readVectors(directory);
+      const db = yield* keyOf(skillNamed("db"));
+      const github = yield* keyOf(skillNamed("github"));
+      yield* writeVectors(directory, vectorsOf([[db, [PRECISE, ONE]]]));
+      const read = yield* readVectors(directory);
+      const left = pipe(
+        missing([db, github], read),
+        Arr.map((item) => item.item.name),
+      );
+      expect([before.size, read.get(db.key), left]).toStrictEqual([
+        ZERO,
+        [ROUNDED, ONE],
+        ["github"],
+      ]);
+    }),
+  );
 });
 
-describe("readVectors and writeVectors", () => {
-  it("round-trips vectors and lists the skills still missing", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "related-vectors-"));
-    expect(readVectors(directory).size).toBe(0);
-    const db = skill("db");
-    writeVectors(directory, vectorsOf([[db, [0.123456789, 1]]]));
-    const read = readVectors(directory);
-    expect(read.get(keyOf(db))).toEqual([0.12346, 1]);
-    expect(missing([db, skill("github")], read).map((item) => item.name)).toEqual(["github"]);
-  });
-});
-
-describe("pickSemantic", () => {
-  const db = skill("db");
-  const github = skill("github");
-  const music = skill("music");
-  const vectors = vectorsOf([
-    [db, unit(0)],
-    [github, unit(1)],
-    [music, unit(2)],
-  ]);
-
-  it("returns the close skill when it stands out", () => {
-    const hits = pickSemantic([db, github, music], vectors, [0.8, 0.1, 0.1], () => false);
-    expect(hits.map((hit) => hit.item.name)).toEqual(["db"]);
-  });
-
-  it("returns nothing when no skill is close enough", () => {
-    expect(pickSemantic([db, github, music], vectors, [0.5, 0.49, 0.48], () => false)).toEqual([]);
-  });
-
-  it("drops skipped skills", () => {
-    expect(
-      pickSemantic([db, github, music], vectors, [0.8, 0.1, 0.1], (item) => item === db),
-    ).toEqual([]);
-  });
+layer(Digest.layerWebCrypto)("pickSemantic", (test) => {
+  test.effect("picks the close skill only when it stands out and is not skipped", () =>
+    Effect.gen(function* picks() {
+      const db = yield* keyOf(skillNamed("db"));
+      const github = yield* keyOf(skillNamed("github"));
+      const music = yield* keyOf(skillNamed("music"));
+      const skills = [db, github, music];
+      const vectors = vectorsOf([
+        [db, unit(FIRST)],
+        [github, unit(SECOND)],
+        [music, unit(THIRD)],
+      ]);
+      const close = pickSemantic(skills, vectors, { vector: CLOSE, skip: never });
+      const blurred = pickSemantic(skills, vectors, { vector: BLURRED, skip: never });
+      const skipped = pickSemantic(skills, vectors, {
+        vector: CLOSE,
+        skip: (item) => item === db.item,
+      });
+      expect([namesOf(close), blurred, skipped]).toStrictEqual([["db"], [], []]);
+    }),
+  );
 });

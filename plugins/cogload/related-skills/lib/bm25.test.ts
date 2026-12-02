@@ -1,3 +1,4 @@
+import { Array as Arr, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { rank } from "./bm25.ts";
@@ -14,13 +15,14 @@ const items = [
 
 describe("rank", () => {
   it("ranks a description match above a body-only match", () => {
-    const names = rank(items, "マイグレーションを書いて").map((hit) => hit.item.name);
-    expect(names[0]).toBe("db");
-    expect(names).toContain("writing");
-    expect(names).not.toContain("github");
+    const names = pipe(
+      rank(items, "マイグレーションを書いて"),
+      Arr.map((hit) => hit.item.name),
+    );
+    expect(names).toStrictEqual(["db", "writing"]);
   });
 
   it("returns nothing for a query without tokens", () => {
-    expect(rank(items, "を に")).toEqual([]);
+    expect(rank(items, "を に")).toStrictEqual([]);
   });
 });
