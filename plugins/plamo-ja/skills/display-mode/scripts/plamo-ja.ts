@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 
-import { autoOn, type Config, loadConfig } from "../../../hooks/lib/config.ts";
+import { autoOn, loadConfig } from '../../../hooks/lib/config.ts';
+import type { Config } from '../../../hooks/lib/config.ts';
 import { isServerUp } from "../../../hooks/lib/plamo.ts";
 import { installRuntime } from "../../../hooks/lib/runtime.ts";
 import { ensureServer } from "../../../hooks/lib/server.ts";
@@ -8,7 +9,7 @@ import { resolveDataDir, Store } from "../../../hooks/lib/store.ts";
 
 const SERVER_WAIT_MS = 60_000;
 
-type Context = { store: Store; sessionId: string };
+interface Context { store: Store; sessionId: string }
 
 function configOf(store: Store): Config {
   return loadConfig(store.dataDir);
@@ -73,7 +74,7 @@ async function main(args: string[]): Promise<number> {
     return 2;
   }
   const name = parsed.positionals[0] ?? "on";
-  if (name === "install") return install();
+  if (name === "install") {return install();}
   const command = COMMANDS[name];
   const sessionId = parsed.values.session;
   if (!command || !sessionId) {

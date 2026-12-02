@@ -10,7 +10,7 @@ describe("assertSafeLink", () => {
     "data:text/html;base64,AAAA",
     "file:///etc/passwd",
   ])("refuses %s", (href) => {
-    expect(() => assertSafeLink(href, "a.md")).toThrow(
+    expect(() =>{  assertSafeLink(href, "a.md"); }).toThrow(
       "only http, https, mailto, tel and image data links",
     );
   });
@@ -24,7 +24,7 @@ describe("assertSafeLink", () => {
     "#part",
     "/a",
   ])("keeps %s", (href) => {
-    expect(() => assertSafeLink(href, "a.md")).not.toThrow();
+    expect(() =>{  assertSafeLink(href, "a.md"); }).not.toThrow();
   });
 });
 

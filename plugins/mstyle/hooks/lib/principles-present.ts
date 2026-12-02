@@ -58,7 +58,7 @@ export function blocksWithoutPrinciples(call: {
   if (FILE_TOOLS.has(call.toolName)) {
     return true;
   }
-  const command = call.toolInput["command"];
+  const {command} = call.toolInput;
   return (
     call.toolName === "Bash" &&
     !(typeof command === "string" && command.includes(PRINCIPLES_PLUGIN))

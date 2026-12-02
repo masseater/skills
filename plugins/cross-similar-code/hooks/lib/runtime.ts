@@ -48,7 +48,7 @@ export async function ensureRuntime(root: string): Promise<string> {
       `fallow-similar-code@${FALLOW_VERSION}`,
     ]);
   }
-  if (!(await modelReady(bin))) await run(bin, ["similar-code", "setup", "--local", "--yes"]);
+  if (!(await modelReady(bin))) {await run(bin, ["similar-code", "setup", "--local", "--yes"]);}
   return bin;
 }
 
@@ -63,5 +63,5 @@ export function takeLock(root: string, now: number = Date.now()): (() => void) |
   } catch {
     return undefined;
   }
-  return () => rmSync(lock, { recursive: true, force: true });
+  return () =>{  rmSync(lock, { recursive: true, force: true }); };
 }

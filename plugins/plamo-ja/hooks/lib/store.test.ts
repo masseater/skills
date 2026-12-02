@@ -13,7 +13,7 @@ function makeStore(): Store {
   return new Store(dir);
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) {rmSync(dir, { recursive: true, force: true });}
 });
 
 describe("Store", () => {
@@ -58,7 +58,7 @@ describe("Store", () => {
 
   it("落とした後は、上限を超えるまで先頭を変えない", () => {
     const store = makeStore();
-    for (let i = 0; i < 4; i++) store.appendHistory("s", [{ en: "aaaa", ja: "bbbb" }]);
+    for (let i = 0; i < 4; i++) {store.appendHistory("s", [{ en: "aaaa", ja: "bbbb" }]);}
     expect(store.history("s", 20)).toHaveLength(1);
     store.appendHistory("s", [{ en: "cccc", ja: "dddd" }]);
     expect(store.history("s", 20)).toEqual([
@@ -80,9 +80,9 @@ describe("Store", () => {
 describe("履歴の切り出し", () => {
   it("上限に収まれば全部を返し、超えたら上限の半分まで一度に落とす", () => {
     const store = makeStore();
-    for (let i = 0; i < 6; i++) store.appendHistory("s", [{ en: "12345", ja: "12345" }]);
+    for (let i = 0; i < 6; i++) {store.appendHistory("s", [{ en: "12345", ja: "12345" }]);}
     expect(store.history("s", 60)).toHaveLength(6);
-    for (let i = 0; i < 4; i++) store.appendHistory("s", [{ en: "12345", ja: "12345" }]);
+    for (let i = 0; i < 4; i++) {store.appendHistory("s", [{ en: "12345", ja: "12345" }]);}
     expect(store.history("s", 60)).toHaveLength(3);
   });
 

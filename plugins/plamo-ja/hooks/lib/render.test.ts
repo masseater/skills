@@ -47,28 +47,28 @@ describe("renderLines", () => {
 
   it("コードフェンスと表は訳さない", async () => {
     const text = "```ts\nconst a = 1;\n```\n| a | b |\n";
-    expect(await renderLines(splitLines(text), fresh(), fake)).toBe(text);
+    await expect(renderLines(splitLines(text), fresh(), fake)).resolves.toBe(text);
   });
 
   it("フェンスが開いたままの状態をバッチをまたいで持ち越す", async () => {
     const state = fresh();
     await renderLines(splitLines("```\n"), state, fake);
     expect(state.fence).toBe("```");
-    expect(await renderLines(splitLines("echo hi\n```\nDone.\n"), state, fake)).toBe(
+    await expect(renderLines(splitLines("echo hi\n```\nDone.\n"), state, fake)).resolves.toBe(
       "echo hi\n```\nJA(Done.)\n",
     );
     expect(state.fence).toBeNull();
   });
 
   it("末尾に改行の無い行も改行を足さずに出す", async () => {
-    expect(await renderLines(splitLines("Partial"), fresh(), fake)).toBe("JA(Partial)");
+    await expect(renderLines(splitLines("Partial"), fresh(), fake)).resolves.toBe("JA(Partial)");
   });
 });
 
 describe("訳すかどうかの判定", () => {
   it("英文は訳し、コードだけの行と日本語の行は訳さない", async () => {
     const text = "The test passed.\n\n`vp run check`\n\nテストは `vp check` で通った\n";
-    expect(await renderLines(splitLines(text), fresh(), fake)).toBe(
+    await expect(renderLines(splitLines(text), fresh(), fake)).resolves.toBe(
       "JA(The test passed.)\n\n`vp run check`\n\nテストは `vp check` で通った\n",
     );
   });

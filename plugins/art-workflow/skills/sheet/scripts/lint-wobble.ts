@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readFileSync,existsSync } from "node:fs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
-import { existsSync } from "node:fs";
 const args = process.argv.slice(2);
 const [input, output] = args.filter((a) => !a.startsWith("--"));
 const cfgPath =
@@ -10,10 +9,10 @@ const cfgPath =
   (existsSync("wobble.config.json") ? "wobble.config.json" : undefined);
 const user = cfgPath ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
 for (const ig of user.ignore ?? [])
-  if (!ig.reason) {
+  {if (!ig.reason) {
     console.error(`ignore entry "${ig.selector}" has no reason`);
     process.exit(2);
-  }
+  }}
 const cfg = {
   window: user.window ?? 40,
   alt: user.alternations ?? 3,
@@ -35,7 +34,7 @@ const res = await page.evaluate((cfg: any) => {
   const ignored: { what: string; reason: string }[] = [];
   const errors: string[] = [];
   for (const el of root.querySelectorAll('[data-wobble="ignore"]')) {
-    const reason = el.getAttribute("data-wobble-reason");
+    const reason = el.dataset.wobbleReason;
     if (!reason) {
       errors.push(
         `<${el.tagName} id="${el.id}"> has data-wobble="ignore" without data-wobble-reason`,
@@ -65,10 +64,10 @@ const res = await page.evaluate((cfg: any) => {
   for (const el of els) {
     const L = el.getTotalLength();
     const m = el.getScreenCTM();
-    if (!m || L === 0) continue;
+    if (!m || L === 0) {continue;}
     const scale = Math.hypot(m.a, m.b);
     const Ls = L * scale;
-    if (Ls < cfg.minLen) continue;
+    if (Ls < cfg.minLen) {continue;}
     checked++;
     totalLen += Ls;
     const n = Math.floor(Ls / cfg.step);
@@ -79,39 +78,39 @@ const res = await page.evaluate((cfg: any) => {
     }
     const th: number[] = [];
     for (let i = 1; i < P.length; i++)
-      th.push(Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]));
+      {th.push(Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]));}
     const dt: number[] = [];
     for (let i = 1; i < th.length; i++) {
       let d = th[i] - th[i - 1];
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
+      while (d > Math.PI) {d -= 2 * Math.PI;}
+      while (d < -Math.PI) {d += 2 * Math.PI;}
       dt.push(d);
     }
     const runs: { s: number; e: number; sum: number }[] = [];
     for (let i = 0; i < dt.length; i++) {
-      if (Math.abs(dt[i]) > Math.PI * 0.75) continue;
+      if (Math.abs(dt[i]) > Math.PI * 0.75) {continue;}
       const sg = Math.sign(dt[i]);
-      if (sg === 0) continue;
-      const r = runs[runs.length - 1];
+      if (sg === 0) {continue;}
+      const r = runs.at(-1);
       if (r && Math.sign(r.sum) === sg) {
         r.e = i;
         r.sum += dt[i];
-      } else runs.push({ s: i, e: i, sum: dt[i] });
+      } else {runs.push({ s: i, e: i, sum: dt[i] });}
     }
     const kept = runs.filter((r) => Math.abs(r.sum) >= cfg.turn);
     const alts: { s: number; e: number }[] = [];
     for (let i = 1; i < kept.length; i++) {
-      if (Math.abs(kept[i].sum) > cfg.maxTurn || Math.abs(kept[i - 1].sum) > cfg.maxTurn) continue;
+      if (Math.abs(kept[i].sum) > cfg.maxTurn || Math.abs(kept[i - 1].sum) > cfg.maxTurn) {continue;}
       if (Math.sign(kept[i].sum) !== Math.sign(kept[i - 1].sum))
-        alts.push({ s: kept[i - 1].s, e: kept[i].e });
+        {alts.push({ s: kept[i - 1].s, e: kept[i].e });}
     }
     const half = Math.max(2, Math.round(cfg.window / cfg.step / 2));
     const amp = (s: number, e: number) => {
       let mx = 0;
       for (let i = s; i <= e && i < P.length; i++) {
-        let sx = 0,
-          sy = 0,
-          c = 0;
+        let c = 0,
+          sx = 0,
+          sy = 0;
         for (let j = Math.max(0, i - half); j <= Math.min(P.length - 1, i + half); j++) {
           sx += P[j][0];
           sy += P[j][1];
@@ -124,15 +123,15 @@ const res = await page.evaluate((cfg: any) => {
     const win = cfg.window / cfg.step;
     let elBad = false;
     for (let i = 0; i + cfg.alt - 1 < alts.length; i++) {
-      const a = alts[i],
-        b = alts[i + cfg.alt - 1];
+      const a = alts[i];
+        const b = alts[i + cfg.alt - 1];
       if (b.e - a.s <= win && amp(a.s, b.e + 1) <= cfg.amp) {
         elBad = true;
         flagged.push(P.slice(a.s, b.e + 2));
         badLen += (b.e - a.s) * cfg.step;
       }
     }
-    if (elBad) badEls++;
+    if (elBad) {badEls++;}
   }
   return {
     ignored,
@@ -147,14 +146,14 @@ const res = await page.evaluate((cfg: any) => {
   };
 }, cfg);
 const pct = (100 * res.badLen) / Math.max(res.totalLen, 1);
-for (const e of res.errors) console.error(e);
+for (const e of res.errors) {console.error(e);}
 console.log(
   JSON.stringify({
     ignored: res.ignored,
     checked: res.checked,
     wobblyElements: res.badEls,
     wobblyWindows: res.flagged.length,
-    wobblyPercentOfLength: +pct.toFixed(2),
+    wobblyPercentOfLength: Number(pct.toFixed(2)),
   }),
 );
 if (output) {
@@ -171,4 +170,4 @@ if (output) {
   await page.screenshot({ path: output });
 }
 await browser.close();
-process.exit(res.errors.length ? 2 : res.flagged.length > 0 ? 1 : 0);
+process.exit(res.errors.length > 0 ? 2 : (res.flagged.length > 0 ? 1 : 0));

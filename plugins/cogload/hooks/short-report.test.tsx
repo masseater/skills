@@ -70,7 +70,7 @@ const drawing = (on: On): void => {
       return <Text>{event.props.text}</Text>;
     }
 
-    return <Text></Text>;
+    return <Text />;
   });
 };
 

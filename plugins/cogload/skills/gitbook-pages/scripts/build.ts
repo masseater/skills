@@ -2,15 +2,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import {
-  Blocks,
-  type Context,
-  type Link,
-  type NavGroup,
-  type NavItem,
-  Page,
-  type TocEntry,
-} from "./components.ts";
+import { Blocks, Page } from './components.ts';
+import type { Context, Link, NavGroup, NavItem, TocEntry } from './components.ts';
 import { assertSafeLink, isExternalLink, resolveInside } from "./links.ts";
 import { parseMarkdown, plainText } from "./markdown.ts";
 import { FONTS, SCRIPT, STYLE } from "./theme.ts";
@@ -18,9 +11,9 @@ import { FONTS, SCRIPT, STYLE } from "./theme.ts";
 const USAGE =
   "usage: build.ts <source-dir> <out-dir>\n  <source-dir> holds SUMMARY.md and the pages it links";
 
-type Entry = { title: string; source: string; children: Entry[] };
-type Summary = { title: string; groups: { title: string | null; entries: Entry[] }[] };
-type Flat = { entry: Entry; file: string; trail: string[] };
+interface Entry { title: string; source: string; children: Entry[] }
+interface Summary { title: string; groups: { title: string | null; entries: Entry[] }[] }
+interface Flat { entry: Entry; file: string; trail: string[] }
 
 function decodePath(encoded: string): string {
   try {
@@ -40,46 +33,46 @@ export function parseSummary(text: string): Summary {
   for (const line of text.replaceAll("\r\n", "\n").split("\n")) {
     const heading = /^(#{1,3})\s+(.+?)\s*$/.exec(line);
     if (heading !== null) {
-      if (heading[1] === "#" && summary.title === "") summary.title = heading[2] ?? "";
-      else summary.groups.push({ title: heading[2] ?? "", entries: [] });
+      if (heading[1] === "#" && summary.title === "") {summary.title = heading[2] ?? "";}
+      else {summary.groups.push({ title: heading[2] ?? "", entries: [] });}
       stack.length = 0;
       continue;
     }
     const item = LINK_ITEM.exec(line);
-    if (item === null) continue;
+    if (item === null) {continue;}
     const indent = item[1]?.length ?? 0;
     const entry: Entry = {
       title: plainText(item[2] ?? ""),
       source: decodePath(item[3] ?? ""),
       children: [],
     };
-    while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) stack.pop();
+    while (stack.length > 0 && (stack.at(-1)?.indent ?? 0) >= indent) {stack.pop();}
     const parent = stack.at(-1);
-    if (parent !== undefined) parent.entry.children.push(entry);
-    else {
+    if (parent === undefined) {
       if (summary.groups.length === 0) summary.groups.push({ title: null, entries: [] });
       summary.groups.at(-1)?.entries.push(entry);
     }
+    else {parent.entry.children.push(entry);}
     stack.push({ indent, entry });
   }
   if (summary.groups.every((group) => group.entries.length === 0))
-    throw new Error("SUMMARY.md links no pages");
+    {throw new Error("SUMMARY.md links no pages");}
   return summary;
 }
 
 function fileNameOf(source: string, index: number, used: Set<string>): string {
-  if (index === 0) return "index.html";
+  if (index === 0) {return "index.html";}
   const base = source
     .replace(/\.md$/i, "")
-    .replace(/[\\/]+/g, "-")
-    .replace(/[^A-Za-z0-9_-]/g, "")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[\\/]+/g, "-")
+    .replaceAll(/[^A-Za-z0-9_-]/g, "")
+    .replaceAll(/^-+|-+$/g, "");
   let name = base === "" || base === "index" ? `page-${index + 1}` : base;
-  while (used.has(`${name}.html`)) name = `${name}-${index + 1}`;
+  while (used.has(`${name}.html`)) {name = `${name}-${index + 1}`;}
   return `${name}.html`;
 }
 
-export type Placed = { entry: Entry; group: string | null; trail: string[] };
+export interface Placed { entry: Entry; group: string | null; trail: string[] }
 
 export function placeEntries(summary: Summary): Placed[] {
   const out: Placed[] = [];
@@ -90,7 +83,7 @@ export function placeEntries(summary: Summary): Placed[] {
     }
   };
   for (const group of summary.groups)
-    walk(group.entries, group.title, group.title === null ? [] : [group.title]);
+    {walk(group.entries, group.title, group.title === null ? [] : [group.title]);}
   return out;
 }
 
@@ -110,19 +103,19 @@ function slugger(): (text: string) => string {
       text
         .trim()
         .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-        .replace(/\s+/g, "-") || "section";
+        .replaceAll(/[^\p{L}\p{N}\s_-]/gu, "")
+        .replaceAll(/\s+/g, "-") || "section";
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
     return count === 0 ? base : `${base}-${count + 1}`;
   };
 }
 
-export type Built = { files: Map<string, string>; assets: Map<string, string> };
+export interface Built { files: Map<string, string>; assets: Map<string, string> }
 
 export function build(sourceDir: string): Built {
   const summaryPath = path.join(sourceDir, "SUMMARY.md");
-  if (!existsSync(summaryPath)) throw new Error(`${summaryPath} does not exist`);
+  if (!existsSync(summaryPath)) {throw new Error(`${summaryPath} does not exist`);}
   const summary = parseSummary(readFileSync(summaryPath, "utf8"));
   const pages = flatten(summary);
   const bySource = new Map(
@@ -144,7 +137,7 @@ export function build(sourceDir: string): Built {
   pages.forEach((page, index) => {
     const sourcePath = path.join(sourceDir, page.entry.source);
     if (!existsSync(sourcePath))
-      throw new Error(`SUMMARY.md links ${page.entry.source}, which does not exist`);
+      {throw new Error(`SUMMARY.md links ${page.entry.source}, which does not exist`);}
     const here = path.posix.dirname(page.entry.source);
     const blocks = parseMarkdown(readFileSync(sourcePath, "utf8"));
     const first = blocks[0];
@@ -155,17 +148,17 @@ export function build(sourceDir: string): Built {
       slug: slugger(),
       resolve: (href) => {
         assertSafeLink(href, page.entry.source);
-        if (isExternalLink(href) || /^#|^\//.test(href)) return href;
+        if (isExternalLink(href) || /^#|^\//.test(href)) {return href;}
         const [target = "", hash] = href.split("#");
         if (!/\.md$/i.test(target)) {
           const asset = resolveInside(here, target, page.entry.source);
-          const published = `assets/${asset.replace(/[\\/]+/g, "-").replace(/^\.+-?/, "")}`;
+          const published = `assets/${asset.replaceAll(/[\\/]+/g, "-").replace(/^\.+-?/, "")}`;
           assets.set(published, path.join(sourceDir, asset));
           return published;
         }
         const file = bySource.get(path.posix.normalize(path.posix.join(here, decodePath(target))));
         if (file === undefined)
-          throw new Error(`${page.entry.source} links ${target}, which SUMMARY.md does not list`);
+          {throw new Error(`${page.entry.source} links ${target}, which SUMMARY.md does not list`);}
         return hash === undefined ? file : `${file}#${hash}`;
       },
     };
@@ -205,9 +198,9 @@ function main(): void {
   const built = build(path.resolve(source));
   const outDir = path.resolve(out);
   mkdirSync(path.join(outDir, "assets"), { recursive: true });
-  for (const [name, html] of built.files) writeFileSync(path.join(outDir, name), html);
+  for (const [name, html] of built.files) {writeFileSync(path.join(outDir, name), html);}
   for (const [name, from] of built.assets) {
-    if (!existsSync(from)) throw new Error(`${from} is linked but does not exist`);
+    if (!existsSync(from)) {throw new Error(`${from} is linked but does not exist`);}
     copyFileSync(from, path.join(outDir, name));
   }
   const extra = [...built.files.keys(), ...built.assets.keys()].filter(
@@ -220,4 +213,4 @@ function main(): void {
   process.stdout.write(`${JSON.stringify(publish, null, 2)}\n`);
 }
 
-if (import.meta.main) main();
+if (import.meta.main) {main();}

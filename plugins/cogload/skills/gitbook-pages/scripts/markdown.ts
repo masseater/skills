@@ -32,15 +32,15 @@ function splitRow(line: string): string[] {
     .trim()
     .replace(/^\|/, "")
     .replace(/(?<!\\)\|$/, "");
-  return trimmed.split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll("\\|", "|"));
+  return trimmed.split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll(String.raw`\|`, "|"));
 }
 
 function alignOf(cell: string): Align {
   const left = cell.startsWith(":");
   const right = cell.endsWith(":");
-  if (left && right) return "center";
-  if (right) return "right";
-  if (left) return "left";
+  if (left && right) {return "center";}
+  if (right) {return "right";}
+  if (left) {return "left";}
   return null;
 }
 
@@ -59,16 +59,16 @@ function startsBlock(lines: string[], i: number): boolean {
 export function joinLines(lines: string[]): string {
   return lines.reduce((joined, line) => {
     const next = line.trim();
-    if (joined === "") return next;
-    if (/ {2}$|\\$/.test(joined)) return `${joined.replace(/ {2}$|\\$/, "")}\n${next}`;
-    const tight = /[^\x00-\x7f]$/.test(joined) && /^[^\x00-\x7f]/.test(next);
+    if (joined === "") {return next;}
+    if (/ {2}$|\\$/.test(joined)) {return `${joined.replace(/ {2}$|\\$/, "")}\n${next}`;}
+    const tight = /[^\x00-\x7F]$/.test(joined) && /^[^\x00-\x7F]/.test(next);
     return tight ? `${joined}${next}` : `${joined} ${next}`;
   }, "");
 }
 
 function parseList(lines: string[], from: number): { block: Block; next: number } {
   const first = ITEM.exec(lines[from] ?? "");
-  if (first === null) throw new Error(`not a list item: ${lines[from]}`);
+  if (first === null) {throw new Error(`not a list item: ${lines[from]}`);}
   const base = first[1]?.length ?? 0;
   const ordered = /\d/.test(first[2] ?? "");
   const start = ordered ? Number.parseInt(first[2] ?? "1", 10) : 1;
@@ -89,14 +89,14 @@ function parseList(lines: string[], from: number): { block: Block; next: number 
     }
     if (isBlank(line)) {
       const following = lines.slice(i + 1).find((rest) => !isBlank(rest));
-      if (following === undefined) break;
+      if (following === undefined) {break;}
       const sibling = ITEM.exec(following);
       const continues =
         indentOf(following) > base ||
         (sibling !== null &&
           indentOf(following) === base &&
           /\d/.test(sibling[2] ?? "") === ordered);
-      if (!continues) break;
+      if (!continues) {break;}
       items.at(-1)?.push("");
       i += 1;
       continue;
@@ -161,11 +161,11 @@ export function parseBlocks(lines: string[]): Block[] {
         i += 1;
       }
       const alert = ALERT.exec(body[0]?.trim() ?? "");
-      if (alert !== null) {
+      if (alert === null) {
+        blocks.push({ type: "quote", children: parseBlocks(body) });
+      } else {
         const kind = (alert[1] ?? "note").toLowerCase() as CalloutKind;
         blocks.push({ type: "callout", kind, children: parseBlocks(body.slice(1)) });
-      } else {
-        blocks.push({ type: "quote", children: parseBlocks(body) });
       }
       continue;
     }
@@ -264,7 +264,7 @@ export function parseInline(text: string): Inline[] {
       out.push({ type: "text", text: rest });
       break;
     }
-    if (best.index > 0) out.push({ type: "text", text: rest.slice(0, best.index) });
+    if (best.index > 0) {out.push({ type: "text", text: rest.slice(0, best.index) });}
     out.push(best.make(best.match));
     rest = rest.slice(best.index + best.match[0].length);
   }
@@ -275,9 +275,9 @@ export function plainText(text: string): string {
   const flatten = (nodes: Inline[]): string =>
     nodes
       .map((node) => {
-        if (node.type === "text" || node.type === "code") return node.text;
-        if (node.type === "image") return node.alt;
-        if (node.type === "break") return " ";
+        if (node.type === "text" || node.type === "code") {return node.text;}
+        if (node.type === "image") {return node.alt;}
+        if (node.type === "break") {return " ";}
         return flatten(node.children);
       })
       .join("");

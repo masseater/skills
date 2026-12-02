@@ -1,12 +1,13 @@
-import { type GlossaryEntry, parseCompletionContent, type TranslationPair } from "./schema.ts";
+import { parseCompletionContent } from './schema.ts';
+import type { GlossaryEntry, TranslationPair } from './schema.ts';
 
-export type PlamoOptions = {
+export interface PlamoOptions {
   url: string;
   context: string;
   glossary: GlossaryEntry[];
   form: "plain" | "polite" | undefined;
   timeoutMs: number;
-};
+}
 
 const STOP_TOKENS = ["<|plamo:tag|>", "<|plamo:bos|>"];
 
@@ -32,8 +33,8 @@ export async function translate(
     target_lang: "ja",
     context: options.context,
   };
-  if (options.glossary.length > 0) kwargs.glossary = options.glossary;
-  if (options.form) kwargs.form = options.form;
+  if (options.glossary.length > 0) {kwargs.glossary = options.glossary;}
+  if (options.form) {kwargs.form = options.form;}
 
   const response = await fetch(`${options.url}/v1/chat/completions`, {
     method: "POST",

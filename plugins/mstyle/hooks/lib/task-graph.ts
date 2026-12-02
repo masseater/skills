@@ -8,13 +8,13 @@ const THREAD_ID = /cmsg_[A-Za-z0-9]+/;
 const WAKE_THREAD = /thread ts=\\?"(cmsg_[A-Za-z0-9]+)/;
 const REPORT_LINE_LIMIT = 160;
 
-export type GraphThread = {
+export interface GraphThread {
   readonly id: string;
   readonly title: string;
   readonly resolvedAt?: string;
-};
+}
 
-export type GraphTask = {
+export interface GraphTask {
   readonly id: string;
   readonly goal: string;
   readonly title: string;
@@ -27,15 +27,15 @@ export type GraphTask = {
   readonly result?: string;
   readonly threads: readonly GraphThread[];
   readonly prs: readonly unknown[];
-};
+}
 
-export type Graph = {
+export interface Graph {
   readonly generatedAt: string;
   readonly goals: readonly { readonly id: string; readonly title: string }[];
   readonly tasks: readonly GraphTask[];
-};
+}
 
-export type Checklist = { readonly title: string; readonly now: string | undefined };
+export interface Checklist { readonly title: string; readonly now: string | undefined }
 
 export function parseChecklist(text: string): Checklist | undefined {
   const lines = text
@@ -43,7 +43,7 @@ export function parseChecklist(text: string): Checklist | undefined {
     .map((line) => line.trim())
     .filter((line) => line !== "");
   const title = lines[0];
-  if (title === undefined) return undefined;
+  if (title === undefined) {return undefined;}
   const steps = lines
     .slice(1)
     .map((line) => ({ mark: line.slice(0, 1), text: line.slice(1).trim() }));
@@ -62,10 +62,10 @@ export function threadIdFromTranscript(head: string): string | undefined {
 
 export function lastReportLine(transcript: string): string | undefined {
   for (const raw of transcript.split("\n").reverse()) {
-    if (!raw.includes(REPORT_TOOL)) continue;
+    if (!raw.includes(REPORT_TOOL)) {continue;}
     const text = reportText(raw);
     const line = text?.split("\n").find((candidate) => candidate.trim() !== "");
-    if (line !== undefined) return line.trim().slice(0, REPORT_LINE_LIMIT);
+    if (line !== undefined) {return line.trim().slice(0, REPORT_LINE_LIMIT);}
   }
   return undefined;
 }
@@ -74,7 +74,7 @@ function reportText(raw: string): string | undefined {
   try {
     const entry: unknown = JSON.parse(raw);
     const content = (entry as { message?: { content?: unknown } }).message?.content;
-    if (!Array.isArray(content)) return undefined;
+    if (!Array.isArray(content)) {return undefined;}
     for (const part of content.reverse() as readonly {
       type?: string;
       name?: string;
@@ -85,7 +85,7 @@ function reportText(raw: string): string | undefined {
         part.name === REPORT_TOOL &&
         typeof part.input?.text === "string"
       )
-        return part.input.text;
+        {return part.input.text;}
     }
   } catch {
     return undefined;
@@ -110,7 +110,7 @@ function withTask(graph: Graph, taskId: string, change: (task: GraphTask) => Gra
 
 function drop<T extends object, K extends keyof T>(value: T, ...keys: readonly K[]): Omit<T, K> {
   const copy = { ...value };
-  for (const key of keys) delete copy[key];
+  for (const key of keys) {delete copy[key];}
   return copy;
 }
 
@@ -137,7 +137,7 @@ export function applyChecklist(
     };
     return { ...stamped, tasks: [...graph.tasks, created] };
   }
-  if (task.status === "sched") return stamped;
+  if (task.status === "sched") {return stamped;}
   return withTask(stamped, task.id, (current) => {
     const threads = current.threads.map((thread) =>
       thread.id === threadId ? drop(thread, "resolvedAt") : thread,
@@ -174,13 +174,13 @@ export function applyResolved(
     candidate.threads.some((thread) => thread.id === threadId),
   );
   if (task === undefined || task.status === "sched" || isResolved(graph, threadId))
-    return undefined;
+    {return undefined;}
   return withTask({ ...graph, generatedAt: at }, task.id, (current) => {
     const threads = current.threads.map((thread) =>
       thread.id === threadId ? { ...thread, resolvedAt: at } : thread,
     );
     const finished = threads.every((thread) => thread.resolvedAt !== undefined);
-    if (!finished || current.status === "done") return { ...current, threads };
+    if (!finished || current.status === "done") {return { ...current, threads };}
     return {
       ...drop(current, "now", "ask", "since"),
       threads,

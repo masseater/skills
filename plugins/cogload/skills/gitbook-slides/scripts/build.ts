@@ -15,15 +15,15 @@ import { DARK, FONTS, LIGHT } from "../../gitbook-pages/scripts/theme.ts";
 const USAGE =
   "usage: build.ts <deck-dir> <out-dir> [--pdf]\n  <deck-dir> holds SUMMARY.md, the slide files it links and an optional deck.css";
 
-export type Slide = {
+export interface Slide {
   title: string;
   group: string | null;
   source: string;
   className: string;
   body: string;
   notes: string;
-};
-export type Deck = { title: string; slides: Slide[]; css: string };
+}
+export interface Deck { title: string; slides: Slide[]; css: string }
 
 const NOTES = /<aside\s+class="notes"\s*>([\s\S]*?)<\/aside>/i;
 const SECTION = /^\s*<section(?:\s+class="([^"]*)")?\s*>([\s\S]*)<\/section>\s*$/i;
@@ -37,29 +37,29 @@ const MEDIA: Record<string, string> = {
 };
 
 function inlineAssets(html: string, here: string, deckDir: string, source: string): string {
-  return html.replace(/\b(src|href)="([^"]+)"/g, (whole, attr: string, ref: string) => {
+  return html.replaceAll(/\b(src|href)="([^"]+)"/g, (whole, attr: string, ref: string) => {
     assertSafeLink(ref, source);
-    if (isExternalLink(ref) || /^#|^\//.test(ref)) return whole;
+    if (isExternalLink(ref) || /^#|^\//.test(ref)) {return whole;}
     const file = path.join(deckDir, resolveInside(here, ref, source));
     const media = MEDIA[path.extname(file).toLowerCase()];
     if (media === undefined)
-      throw new Error(`${source} links ${ref}; only images can be put in a single-file deck`);
-    if (!existsSync(file)) throw new Error(`${source} links ${ref}, which does not exist`);
+      {throw new Error(`${source} links ${ref}; only images can be put in a single-file deck`);}
+    if (!existsSync(file)) {throw new Error(`${source} links ${ref}, which does not exist`);}
     return `${attr}="data:${media};base64,${readFileSync(file).toString("base64")}"`;
   });
 }
 
 export function readDeck(deckDir: string): Deck {
   const summaryPath = path.join(deckDir, "SUMMARY.md");
-  if (!existsSync(summaryPath)) throw new Error(`${summaryPath} does not exist`);
+  if (!existsSync(summaryPath)) {throw new Error(`${summaryPath} does not exist`);}
   const summary = parseSummary(readFileSync(summaryPath, "utf8"));
   const { title } = summary;
   const slides = placeEntries(summary).map(({ entry: { title: slideTitle, source }, group }) => {
     const file = path.join(deckDir, source);
-    if (!existsSync(file)) throw new Error(`SUMMARY.md links ${source}, which does not exist`);
+    if (!existsSync(file)) {throw new Error(`SUMMARY.md links ${source}, which does not exist`);}
     const section = SECTION.exec(readFileSync(file, "utf8"));
     if (section === null)
-      throw new Error(`${source} must be one <section>, optionally with a class attribute`);
+      {throw new Error(`${source} must be one <section>, optionally with a class attribute`);}
     const raw = inlineAssets(section[2] ?? "", path.dirname(source), deckDir, source);
     const notes = NOTES.exec(raw)?.[1]?.trim() ?? "";
     return {
@@ -231,9 +231,9 @@ const ICON = {
 export function script(deck: Deck): string {
   const text = (html: string) =>
     html
-      .replace(/<\/p>\s*/gi, "\n\n")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, "")
+      .replaceAll(/<\/p>\s*/gi, "\n\n")
+      .replaceAll(/<br\s*\/?>/gi, "\n")
+      .replaceAll(/<[^>]+>/g, "")
       .replaceAll("&lt;", "<")
       .replaceAll("&gt;", ">")
       .replaceAll("&quot;", '"')
@@ -249,8 +249,8 @@ export function render(deck: Deck): string {
   const groups: { title: string | null; items: { slide: Slide; index: number }[] }[] = [];
   deck.slides.forEach((slide, index) => {
     const last = groups.at(-1);
-    if (last !== undefined && last.title === slide.group) last.items.push({ slide, index });
-    else groups.push({ title: slide.group, items: [{ slide, index }] });
+    if (last !== undefined && last.title === slide.group) {last.items.push({ slide, index });}
+    else {groups.push({ title: slide.group, items: [{ slide, index }] });}
   });
   const nav = groups
     .map(
@@ -358,4 +358,4 @@ async function main(): Promise<void> {
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) {await main();}

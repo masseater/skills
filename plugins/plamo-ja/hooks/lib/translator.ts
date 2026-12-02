@@ -1,7 +1,8 @@
 import type { Config } from "./config.ts";
 import { firstOk } from "./first-ok.ts";
 import { translate } from "./plamo.ts";
-import { looksBroken, type TranslateBatch } from "./render.ts";
+import { looksBroken } from './render.ts';
+import type { TranslateBatch } from './render.ts';
 import type { TranslationPair } from "./schema.ts";
 import type { Store } from "./store.ts";
 
@@ -13,7 +14,7 @@ async function translateChecked(
   config: Config,
 ): Promise<string> {
   const ja = await translate(en, history, config);
-  if (looksBroken(en, ja)) throw new Error(`broken translation: ${ja}`);
+  if (looksBroken(en, ja)) {throw new Error(`broken translation: ${ja}`);}
   return ja;
 }
 
@@ -44,7 +45,7 @@ export async function translateSources(
     const outcome = await firstOk(
       [history, []].map((given) => () => translateChecked(en, given, config)),
     );
-    if (outcome.ok) return outcome.value;
+    if (outcome.ok) {return outcome.value;}
     onError(outcome.error, en);
     return null;
   });

@@ -39,7 +39,7 @@ describe("parseMarkdown", () => {
 
 describe("build", () => {
   let dir = "";
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() =>{  rmSync(dir, { recursive: true, force: true }); });
 
   function write(files: Record<string, string>): string {
     dir = mkdtempSync(path.join(tmpdir(), "gitbook-pages-"));

@@ -11,7 +11,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function namesOf(value: unknown): string[] {
-  if (Array.isArray(value)) return value.filter((name): name is string => typeof name === "string");
+  if (Array.isArray(value)) {return value.filter((name): name is string => typeof name === "string");}
   return [];
 }
 
@@ -26,15 +26,15 @@ function collectUsed(content: unknown, used: Set<string>): void {
     }
     return;
   }
-  if (!Array.isArray(content)) return;
+  if (!Array.isArray(content)) {return;}
   for (const block of content) {
-    if (!isRecord(block)) continue;
+    if (!isRecord(block)) {continue;}
     if (block["type"] === "tool_use" && block["name"] === "Skill" && isRecord(block["input"])) {
-      const skill = block["input"]["skill"];
-      if (typeof skill === "string") used.add(strip(skill));
+      const {skill} = block["input"];
+      if (typeof skill === "string") {used.add(strip(skill));}
     }
     if (block["type"] === "text" && typeof block["text"] === "string")
-      collectUsed(block["text"], used);
+      {collectUsed(block["text"], used);}
   }
 }
 
@@ -52,19 +52,19 @@ export function readSession(text: string): SessionView {
     } catch {
       continue;
     }
-    if (!isRecord(entry)) continue;
-    const attachment = entry["attachment"];
+    if (!isRecord(entry)) {continue;}
+    const {attachment} = entry;
     if (isRecord(attachment) && attachment["type"] === "skill_listing") {
-      for (const name of namesOf(attachment["names"])) listed.add(name);
-      const content = attachment["content"];
+      for (const name of namesOf(attachment["names"])) {listed.add(name);}
+      const {content} = attachment;
       if (typeof content === "string") {
         for (const match of content.matchAll(/^- (\S+?)(?: \([^)]*\))?: \S/gm)) {
           described.add(match[1] ?? "");
         }
       }
     }
-    const message = entry["message"];
-    if (isRecord(message)) collectUsed(message["content"], used);
+    const {message} = entry;
+    if (isRecord(message)) {collectUsed(message["content"], used);}
   }
   return { listed: [...listed], used, described };
 }

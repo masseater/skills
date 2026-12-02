@@ -34,7 +34,7 @@ describe("entryContext", () => {
     expect(context).toContain("## 作業の種類と playbook");
     const links = [...context.matchAll(/\]\((\/[^)]+)\)/gu)].map((match) => match[1] ?? "");
     expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expect(existsSync(link), link).toBe(true);
+    for (const link of links) {expect(existsSync(link), link).toBe(true);}
   });
 });
 

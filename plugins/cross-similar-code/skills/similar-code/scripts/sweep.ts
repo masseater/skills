@@ -2,8 +2,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { isRecord, parseJson } from "@r_masseater/masseater-utils/plugin-kit";
-import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
+import { isRecord, parseJson,cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
 
 import { CACHE_SEGMENTS, ensureRuntime } from "../../../hooks/lib/runtime.ts";
 
@@ -25,17 +24,17 @@ const WARM_FUNCTIONS = 300;
 const DEFAULT_BUDGET_MINUTES = 150;
 const MINUTE_MS = 60_000;
 
-export type Unit = { repo: string; dir: string; shallow: boolean; files: string[] };
-export type Side = { path: string; name: string; startLine: number; endLine: number };
-export type Pair = { similarity: number; left: Side; right: Side };
-type Completion = {
+export interface Unit { repo: string; dir: string; shallow: boolean; files: string[] }
+export interface Side { path: string; name: string; startLine: number; endLine: number }
+export interface Pair { similarity: number; left: Side; right: Side }
+interface Completion {
   capped: boolean;
   embedded: boolean;
   compared: boolean;
   reasons: string[];
   extracted: number;
   limit: number;
-};
+}
 
 export function sourceFiles(listing: string): string[] {
   return listing
@@ -115,7 +114,7 @@ export function readCompletion(report: unknown): Completion {
 
 function sideOf(value: unknown): Side | undefined {
   if (!isRecord(value) || typeof value.path !== "string" || typeof value.name !== "string")
-    return undefined;
+    {return undefined;}
   return {
     path: value.path,
     name: value.name,
@@ -142,7 +141,7 @@ export function uniquePairs(pairs: Pair[]): Pair[] {
       .map((s) => `${s.path}:${s.startLine}`)
       .sort()
       .join("|");
-    if (seen.has(key)) return false;
+    if (seen.has(key)) {return false;}
     seen.add(key);
     return true;
   });
@@ -153,7 +152,7 @@ export function largest(units: Unit[]): Unit | undefined {
 }
 
 export function warmTargets(unit: Unit, countOf: (unit: Unit) => number): Unit[] {
-  if (countOf(unit) <= WARM_FUNCTIONS || !splittable(unit)) return [unit];
+  if (countOf(unit) <= WARM_FUNCTIONS || !splittable(unit)) {return [unit];}
   return split(unit).flatMap((child) => warmTargets(child, countOf));
 }
 
@@ -207,17 +206,17 @@ class Work {
   }
 }
 
-export type Plan = { roots: Unit[][]; unresolved: Unit[][] };
+export interface Plan { roots: Unit[][]; unresolved: Unit[][] }
 
 export function plan(units: Unit[], capped: (units: Unit[]) => boolean): Plan {
-  if (units.length === 0) return { roots: [], unresolved: [] };
-  if (!capped(units)) return { roots: [units], unresolved: [] };
+  if (units.length === 0) {return { roots: [], unresolved: [] };}
+  if (!capped(units)) {return { roots: [units], unresolved: [] };}
   if (units.length > 2) {
     const pairs = units.flatMap((a, i) => units.slice(i + 1).map((b) => [a, b]));
     return merge(pairs.map((pair) => plan(pair, capped)));
   }
   const biggest = largest(units);
-  if (!biggest || !splittable(biggest)) return { roots: [], unresolved: [units] };
+  if (!biggest || !splittable(biggest)) {return { roots: [], unresolved: [units] };}
   const other = units.filter((u) => u !== biggest);
   return plan([...split(biggest), ...other], capped);
 }
@@ -244,7 +243,7 @@ function sweepRoot(
     const batch = seeds.slice(at, at + size);
     let result = work.run(batch);
     for (let attempt = 1; attempt < EMBED_ATTEMPTS && !result.completion.embedded; attempt++)
-      result = work.run(batch);
+      {result = work.run(batch);}
     const { completion, report } = result;
     if (!completion.embedded) {
       failed.push(...completion.reasons);
@@ -252,7 +251,7 @@ function sweepRoot(
     } else if (!completion.compared && batch.length > 1) {
       size = Math.max(1, Math.floor(batch.length / 2));
     } else {
-      if (!completion.compared) failed.push(...completion.reasons);
+      if (!completion.compared) {failed.push(...completion.reasons);}
       pairs.push(...readPairs(report));
       at += batch.length;
     }
@@ -260,16 +259,16 @@ function sweepRoot(
   return { pairs, failed };
 }
 
-type Args = { reposDir: string; out: string; budgetMinutes: number };
+interface Args { reposDir: string; out: string; budgetMinutes: number }
 
 function parseArgs(argv: string[]): Args {
   const value = (flag: string) => argv[argv.indexOf(flag) + 1];
   const reposDir = value("--repos");
   const out = value("--out");
   if (!reposDir || !out)
-    throw new Error(
+    {throw new Error(
       "usage: node sweep.ts --repos <directory of checkouts> --out <result.json> [--budget-minutes <n>]",
-    );
+    );}
   const budget = Number(value("--budget-minutes") ?? DEFAULT_BUDGET_MINUTES);
   return {
     reposDir: path.resolve(reposDir),
@@ -290,7 +289,7 @@ function unitKey(unit: Unit): string {
   return [unit.repo, unit.dir, String(unit.shallow)].join("\0");
 }
 
-type State = {
+interface State {
   roots: Unit[][];
   unresolved: Unit[][];
   failed: string[];
@@ -298,7 +297,7 @@ type State = {
   pairs: Pair[];
   finished: boolean;
   startedAt: number;
-};
+}
 
 function namesOf(units: Unit[]): string[] {
   return units.map(unitName);
@@ -324,12 +323,12 @@ function resultOf(state: State): Record<string, unknown> {
 
 function warm(work: Work, target: Unit, clones: Map<string, string>): string[] {
   const seed = target.files[0];
-  if (seed === undefined) return [];
+  if (seed === undefined) {return [];}
   work.materialize([target], clones);
   const first = `${target.repo}/${seed}`;
   let result = work.run([first]);
   for (let attempt = 1; attempt < EMBED_ATTEMPTS && !result.completion.embedded; attempt++)
-    result = work.run([first]);
+    {result = work.run([first]);}
   return result.completion.embedded
     ? []
     : result.completion.reasons.map((reason) => `warm ${unitName(target)}: ${reason}`);
@@ -363,7 +362,7 @@ async function main(): Promise<void> {
     finished: false,
     startedAt,
   };
-  const save = () => writeFileSync(out, JSON.stringify(resultOf(state), undefined, 2));
+  const save = () =>{  writeFileSync(out, JSON.stringify(resultOf(state), undefined, 2)); };
   save();
 
   const counts = new Map<string, number>();
@@ -371,7 +370,7 @@ async function main(): Promise<void> {
   const countOf = (unit: Unit): number => {
     const key = unitKey(unit);
     const known = counts.get(key);
-    if (known !== undefined) return known;
+    if (known !== undefined) {return known;}
     work.materialize([unit], clones);
     const { completion } = work.run([PROBE_FILE]);
     limit = Math.max(limit, completion.limit);
@@ -416,4 +415,4 @@ async function main(): Promise<void> {
   process.exitCode = (resultOf(state).complete as boolean) ? 0 : 1;
 }
 
-if (process.argv[1] === import.meta.filename) await main();
+if (process.argv[1] === import.meta.filename) {await main();}

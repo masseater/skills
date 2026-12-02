@@ -1,4 +1,5 @@
 import { asDocument, embed } from "@r_masseater/masseater-utils/model-server";
+
 import { findSkills, skillRoots } from "./lib/catalog.ts";
 import { releaseLock, takeLock } from "./lib/indexer.ts";
 import { stateDirectory } from "./lib/state.ts";
@@ -9,7 +10,7 @@ const TIMEOUT_MILLIS = 10 * 60 * 1000;
 
 async function main(): Promise<void> {
   const directory = stateDirectory();
-  if (!takeLock(directory)) return;
+  if (!takeLock(directory)) {return;}
   try {
     const cwd = process.argv[2] ?? process.cwd();
     const skills = findSkills(skillRoots(cwd)).filter((skill) => skill.invocable);
@@ -23,7 +24,7 @@ async function main(): Promise<void> {
       });
       chunk.forEach((skill, index) => {
         const vector = embedded[index];
-        if (vector !== undefined) vectors.set(keyOf(skill), vector);
+        if (vector !== undefined) {vectors.set(keyOf(skill), vector);}
       });
       writeVectors(directory, vectors);
     }

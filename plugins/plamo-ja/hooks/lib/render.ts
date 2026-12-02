@@ -1,4 +1,5 @@
-import { emptyMessageState, type MessageState } from "./schema.ts";
+import { emptyMessageState } from './schema.ts';
+import type { MessageState } from './schema.ts';
 
 export type TranslateBatch = (sources: string[]) => Promise<string[]>;
 
@@ -18,9 +19,9 @@ function count(text: string, re: RegExp): number {
 
 function stripInlineCode(text: string): string {
   return text
-    .replace(/`[^`]*`/g, "")
-    .replace(/\]\([^)]*\)/g, "]")
-    .replace(/https?:\/\/\S+/g, "");
+    .replaceAll(/`[^`]*`/g, "")
+    .replaceAll(/\]\([^)]*\)/g, "]")
+    .replaceAll(/https?:\/\/\S+/g, "");
 }
 
 function countLatin(text: string): number {
@@ -35,7 +36,7 @@ function needsTranslation(text: string): boolean {
 export function looksBroken(en: string, ja: string): boolean {
   const latin = countLatin(en);
   const japanese = count(ja, JAPANESE);
-  if (latin >= 40 && japanese < 5) return true;
+  if (latin >= 40 && japanese < 5) {return true;}
   return ja.length > en.length * 3 + 200;
 }
 
@@ -43,7 +44,7 @@ type Segment =
   | { kind: "text"; text: string }
   | { kind: "unit"; prefix: string; en: string; newline: boolean };
 
-type OpenUnit = { prefix: string; parts: string[]; newline: boolean };
+interface OpenUnit { prefix: string; parts: string[]; newline: boolean }
 
 function closesFence(line: string, fence: string): boolean {
   const closing = line.trim();
@@ -71,7 +72,7 @@ class Segmenter {
     const line = newline ? raw.slice(0, -1) : raw;
     if (this.state.fence) {
       this.out.push({ kind: "text", text: raw });
-      if (closesFence(line, this.state.fence)) this.state.fence = null;
+      if (closesFence(line, this.state.fence)) {this.state.fence = null;}
       return;
     }
     const fence = FENCE.exec(line)?.[1];
@@ -88,8 +89,8 @@ class Segmenter {
   }
 
   flush(): void {
-    const unit = this.unit;
-    if (!unit) return;
+    const {unit} = this;
+    if (!unit) {return;}
     this.unit = null;
     const en = unit.parts.join(" ");
     this.out.push(
@@ -109,7 +110,7 @@ class Segmenter {
     if (prefix !== undefined) {
       this.flush();
       this.unit = { prefix, parts: [line.slice(prefix.length).trim()], newline };
-      if (HEADING.test(prefix)) this.flush();
+      if (HEADING.test(prefix)) {this.flush();}
     } else if (LABEL.test(line)) {
       this.flush();
       this.unit = { prefix: /^\s*/.exec(line)?.[0] ?? "", parts: [line.trim()], newline };
@@ -125,7 +126,7 @@ class Segmenter {
 
 function segmentLines(lines: string[], state: MessageState): Segment[] {
   const segmenter = new Segmenter(state);
-  for (const raw of lines) segmenter.push(raw);
+  for (const raw of lines) {segmenter.push(raw);}
   segmenter.flush();
   return segmenter.out;
 }
@@ -147,7 +148,7 @@ export async function renderLines(
   let next = 0;
   return segments
     .map((segment) => {
-      if (segment.kind === "text") return segment.text;
+      if (segment.kind === "text") {return segment.text;}
       const shown = translations[next++] ?? segment.en;
       return segment.prefix + shown + (segment.newline ? "\n" : "");
     })

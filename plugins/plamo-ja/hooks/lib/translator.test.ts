@@ -16,10 +16,10 @@ function setup() {
   return { store, config: loadConfig(dir, {}) };
 }
 
-type RequestBody = {
+interface RequestBody {
   messages: { role: string; content: string }[];
   chat_template_kwargs: Record<string, unknown>;
-};
+}
 
 function requestBody(fetchMock: { mock: { calls: unknown[][] } }, call: number): RequestBody {
   const init = fetchMock.mock.calls[call]?.[1] as { body: string };
@@ -32,7 +32,7 @@ function reply(content: string): Response {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) {rmSync(dir, { recursive: true, force: true });}
 });
 
 describe("createBatchTranslator", () => {
@@ -42,7 +42,7 @@ describe("createBatchTranslator", () => {
     const { store, config } = setup();
     const batch = createBatchTranslator(store, "s", config, vi.fn());
 
-    expect(await batch(["The test passed."])).toEqual(["テストは通った。"]);
+    await expect(batch(["The test passed."])).resolves.toEqual(["テストは通った。"]);
     expect(store.history("s", 1000)).toEqual([{ en: "The test passed.", ja: "テストは通った。" }]);
 
     await batch(["Next."]);
@@ -61,7 +61,7 @@ describe("createBatchTranslator", () => {
     const { store, config } = setup();
     store.appendHistory("s", [{ en: "Old.", ja: "古い。" }]);
 
-    expect(await createBatchTranslator(store, "s", config, vi.fn())([en])).toEqual([
+    await expect(createBatchTranslator(store, "s", config, vi.fn())([en])).resolves.toEqual([
       "この文は日本語に訳す必要がある。",
     ]);
     expect(requestBody(fetchMock, 1).messages).toHaveLength(1);
@@ -75,7 +75,7 @@ describe("createBatchTranslator", () => {
     vi.stubGlobal("fetch", fetchMock);
     const { store, config } = setup();
 
-    expect(await createBatchTranslator(store, "s", config, vi.fn())(["One.", "Two."])).toEqual([
+    await expect(createBatchTranslator(store, "s", config, vi.fn())(["One.", "Two."])).resolves.toEqual([
       "一つ目。",
       "二つ目。",
     ]);
@@ -88,7 +88,7 @@ describe("createBatchTranslator", () => {
     const { store, config } = setup();
     const onError = vi.fn();
 
-    expect(await createBatchTranslator(store, "s", config, onError)(["Hello."])).toEqual([
+    await expect(createBatchTranslator(store, "s", config, onError)(["Hello."])).resolves.toEqual([
       "Hello.",
     ]);
     expect(onError).toHaveBeenCalledOnce();
@@ -111,7 +111,7 @@ describe("createBatchTranslator", () => {
     );
     const { store, config } = setup();
     const sources = Array.from({ length: 10 }, (_, i) => `Line ${i}.`);
-    expect(await createBatchTranslator(store, "s", config, vi.fn())(sources)).toHaveLength(10);
+    await expect(createBatchTranslator(store, "s", config, vi.fn())(sources)).resolves.toHaveLength(10);
     expect(peak).toBe(SERVER_SLOTS);
   });
 
@@ -123,7 +123,7 @@ describe("createBatchTranslator", () => {
     vi.stubGlobal("fetch", fetchMock);
     const { store, config } = setup();
     store.appendHistory("s", [{ en: "Old.", ja: "古い。" }]);
-    expect(await createBatchTranslator(store, "s", config, vi.fn())(["Hi."])).toEqual(["やあ。"]);
+    await expect(createBatchTranslator(store, "s", config, vi.fn())(["Hi."])).resolves.toEqual(["やあ。"]);
     expect(requestBody(fetchMock, 1).messages).toHaveLength(1);
   });
 });

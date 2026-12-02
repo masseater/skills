@@ -9,10 +9,10 @@ export const TRAILER = "Owner-Said";
 
 export const REASON = `原則（mstyle-principles プラグインと、その中の \`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。手順や手段の一覧は mstyle の playbooks と methods にあり、自由に直してよい。`;
 
-export type ToolCall = {
+export interface ToolCall {
   readonly toolName: string;
   readonly toolInput: Readonly<Record<string, unknown>>;
-};
+}
 
 const PRINCIPLE_PATH =
   /(?:^|[\s/"'=])(?:mstyle-principles(?:\/|\b)|skills\/principle-[a-z0-9-]+(?:\/|\b))/u;
@@ -45,7 +45,7 @@ const pathOf = ({ toolInput }: ToolCall): string => {
 };
 
 const commandOf = ({ toolInput }: ToolCall): string => {
-  const command = toolInput["command"];
+  const {command} = toolInput;
   return typeof command === "string" ? command : "";
 };
 

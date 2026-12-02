@@ -5,12 +5,12 @@ import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
 type Options = Record<string, unknown>;
-type Polled = { status: number; json: () => Promise<{ token?: string }> };
-type Fetch = {
+interface Polled { status: number; json: () => Promise<{ token?: string }> }
+interface Fetch {
   (path: string, options: Options): Promise<Polled>;
   json: (path: string, options: Options) => Promise<Record<string, unknown>>;
-};
-type Failure = { statusCode?: number; body?: { authUrl?: string; doneUrl?: string } };
+}
+interface Failure { statusCode?: number; body?: { authUrl?: string; doneUrl?: string } }
 
 const USAGE = `usage: npm-web.ts <command>
   login
@@ -29,8 +29,8 @@ const npmRequire = createRequire(
 );
 const npmFetch = npmRequire("npm-registry-fetch") as Fetch;
 
-const say = (kind: string, text: string): void =>
-  console.log(`${new Date().toISOString()} ${kind} ${text}`);
+const say = (kind: string, text: string): void =>{ 
+  console.log(`${new Date().toISOString()} ${kind} ${text}`); };
 const escaped = (name: string): string => name.replace("/", "%2f");
 
 const optionsFor = (npmCommand: string): Options => {
@@ -39,8 +39,8 @@ const optionsFor = (npmCommand: string): Options => {
 };
 
 type Outcome<T> = { value: T } | { error: Failure };
-type Job<T> = { label: string; run: (code: string | undefined) => Promise<T> };
-type Pending<T> = { job: Job<T>; index: number; authUrl: string; doneUrl: string };
+interface Job<T> { label: string; run: (code: string | undefined) => Promise<T> }
+interface Pending<T> { job: Job<T>; index: number; authUrl: string; doneUrl: string }
 
 const attempt = async <T>(
   job: Job<T>,
@@ -51,7 +51,7 @@ const attempt = async <T>(
     (value) => ({ value }),
     (error: Failure) => ({ error }),
   );
-  if ("value" in outcome || outcome.error.statusCode !== 429 || retries === 0) return outcome;
+  if ("value" in outcome || outcome.error.statusCode !== 429 || retries === 0) {return outcome;}
   await wait(PACE_MILLISECONDS);
   return attempt(job, undefined, retries - 1);
 };
@@ -72,16 +72,16 @@ const approved = async (url: string, doneUrl: string, options: Options): Promise
   say("APPROVAL", url);
   for (let waited = 0; waited < APPROVAL_SECONDS; waited += 1) {
     const { token } = await poll(doneUrl, options);
-    if (token !== undefined) return token;
+    if (token !== undefined) {return token;}
     await wait(1000);
   }
   throw new Error(`the link was not approved within ${String(APPROVAL_SECONDS)} seconds: ${url}`);
 };
 
-const writeAll = async <T>(options: Options, jobs: Array<Job<T>>): Promise<T[]> => {
+const writeAll = async <T>(options: Options, jobs: Job<T>[]): Promise<T[]> => {
   const results = new Map<number, T>();
   const unfinished: string[] = [];
-  const pending: Array<Pending<T>> = [];
+  const pending: Pending<T>[] = [];
   for (const [index, job] of jobs.entries()) {
     const outcome = await attempt(job, undefined);
     if ("value" in outcome) {
@@ -90,12 +90,12 @@ const writeAll = async <T>(options: Options, jobs: Array<Job<T>>): Promise<T[]> 
       continue;
     }
     const { authUrl, doneUrl } = outcome.error.body ?? {};
-    if (authUrl === undefined || doneUrl === undefined) throw outcome.error;
+    if (authUrl === undefined || doneUrl === undefined) {throw outcome.error;}
     pending.push({ job, index, authUrl, doneUrl });
     await wait(PACE_MILLISECONDS);
   }
-  for (const { job, authUrl } of pending) say("APPROVAL", `${authUrl} ${job.label}`);
-  if (pending.length > 0) say("APPROVALS", String(pending.length));
+  for (const { job, authUrl } of pending) {say("APPROVAL", `${authUrl} ${job.label}`);}
+  if (pending.length > 0) {say("APPROVALS", String(pending.length));}
   const deadline = Date.now() + APPROVAL_SECONDS * 1000;
   const open = new Set(pending);
   const close = (item: Pending<T>, outcome: Outcome<T>, note = ""): void => {
@@ -110,21 +110,21 @@ const writeAll = async <T>(options: Options, jobs: Array<Job<T>>): Promise<T[]> 
   };
   while (open.size > 0 && Date.now() < deadline) {
     for (const item of [...open]) {
-      if (!open.has(item)) continue;
+      if (!open.has(item)) {continue;}
       const { status, token } = await poll(item.doneUrl, options);
       if (status === 404) {
         open.delete(item);
         say("EXPIRED", item.job.label);
         unfinished.push(item.job.label);
       }
-      if (token === undefined) continue;
+      if (token === undefined) {continue;}
       await wait(PACE_MILLISECONDS);
       const outcome = await attempt(item.job, token);
       close(item, outcome);
-      if (!("value" in outcome)) continue;
+      if (!("value" in outcome)) {continue;}
       for (const other of [...open]) {
         const reused = await attempt(other.job, undefined, 0);
-        if ("value" in reused) close(other, reused, " (no approval needed)");
+        if ("value" in reused) {close(other, reused, " (no approval needed)");}
       }
     }
     await wait(1000);
@@ -133,7 +133,7 @@ const writeAll = async <T>(options: Options, jobs: Array<Job<T>>): Promise<T[]> 
     say("EXPIRED", job.label);
     unfinished.push(job.label);
   }
-  if (unfinished.length > 0) throw new Error(`not completed: ${unfinished.join(", ")}`);
+  if (unfinished.length > 0) {throw new Error(`not completed: ${unfinished.join(", ")}`);}
   return jobs.map((_, index) => results.get(index) as T);
 };
 
@@ -168,7 +168,7 @@ const visible = async (name: string): Promise<void> => {
         () => true,
         () => false,
       );
-    if (found) return;
+    if (found) {return;}
     await wait(10_000);
   }
 };
@@ -214,8 +214,8 @@ const prepareClaim = async (packageDir: string): Promise<Job<unknown> & { name: 
 };
 
 const claim = async (packageDirs: string[]): Promise<void> => {
-  const jobs: Array<Job<unknown> & { name: string }> = [];
-  for (const packageDir of packageDirs) jobs.push(await prepareClaim(packageDir));
+  const jobs: (Job<unknown> & { name: string })[] = [];
+  for (const packageDir of packageDirs) {jobs.push(await prepareClaim(packageDir));}
   await writeAll(optionsFor("publish"), jobs);
   for (const { name } of jobs) {
     await visible(name);
@@ -236,7 +236,7 @@ const trust = async (
     `list trust ${name}`,
     send(path, { ...options, method: "GET" }),
   ).then((response) => response.json());
-  const current = listed as unknown as Array<{ id: string }> | { configs?: Array<{ id: string }> };
+  const current = listed as unknown as { id: string }[] | { configs?: { id: string }[] };
   const configs = Array.isArray(current) ? current : (current.configs ?? []);
   for (const { id } of configs) {
     await wait(PACE_MILLISECONDS);
@@ -274,8 +274,8 @@ const prepareDeprecate = async (message: string, target: string): Promise<Job<un
   };
   for (const version of only ?? Object.keys(packument.versions)) {
     const entry = packument.versions[version];
-    if (entry === undefined) say("MISSING", `${name}@${version}`);
-    else entry.deprecated = message;
+    if (entry === undefined) {say("MISSING", `${name}@${version}`);}
+    else {entry.deprecated = message;}
   }
   return {
     label: `deprecate ${target}`,
@@ -284,8 +284,8 @@ const prepareDeprecate = async (message: string, target: string): Promise<Job<un
 };
 
 const deprecate = async (message: string, targets: string[]): Promise<void> => {
-  const jobs: Array<Job<unknown>> = [];
-  for (const target of targets) jobs.push(await prepareDeprecate(message, target));
+  const jobs: Job<unknown>[] = [];
+  for (const target of targets) {jobs.push(await prepareDeprecate(message, target));}
   await writeAll(optionsFor("deprecate"), jobs);
 };
 
@@ -302,7 +302,7 @@ if (command === "login") {
   await claim(rest);
 } else if (command === "trust" && rest.length > 3) {
   const [repository = "", file = "", environment = "", ...names] = rest;
-  for (const name of names) await trust(repository, file, environment, name);
+  for (const name of names) {await trust(repository, file, environment, name);}
 } else if (command === "deprecate" && rest.length > 1) {
   const [message = "", ...targets] = rest;
   await deprecate(message, targets);

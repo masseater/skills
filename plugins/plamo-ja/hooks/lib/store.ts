@@ -12,24 +12,19 @@ import {
 import { homedir } from "node:os";
 import path from "node:path";
 
-import {
-  emptyMessageState,
-  type MessageState,
-  parseMessageState,
-  parseTranslationPair,
-  type TranslationPair,
-} from "./schema.ts";
+import { emptyMessageState, parseMessageState, parseTranslationPair } from './schema.ts';
+import type { MessageState, TranslationPair } from './schema.ts';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export function resolveDataDir(explicit?: string): string {
-  if (explicit) return explicit;
-  if (process.env.CLAUDE_PLUGIN_DATA) return process.env.CLAUDE_PLUGIN_DATA;
+  if (explicit) {return explicit;}
+  if (process.env.CLAUDE_PLUGIN_DATA) {return process.env.CLAUDE_PLUGIN_DATA;}
   return path.join(homedir(), ".cache", "plamo-ja");
 }
 
 function safeName(id: string): string {
-  return id.replace(/[^A-Za-z0-9_-]/g, "_") || "default";
+  return id.replaceAll(/[^A-Za-z0-9_-]/g, "_") || "default";
 }
 
 type Area = "sessions" | "messages";
@@ -57,7 +52,7 @@ export class Store {
   }
 
   isOn(sessionId: string, defaultOn: boolean): boolean {
-    if (existsSync(this.file("sessions", sessionId, ".off"))) return false;
+    if (existsSync(this.file("sessions", sessionId, ".off"))) {return false;}
     return defaultOn || existsSync(this.file("sessions", sessionId, ".on"));
   }
 
@@ -73,7 +68,7 @@ export class Store {
   }
 
   appendHistory(sessionId: string, pairs: TranslationPair[]): void {
-    if (pairs.length === 0) return;
+    if (pairs.length === 0) {return;}
     const lines = pairs.map((pair) => `${JSON.stringify(pair)}\n`).join("");
     appendFileSync(this.writable("sessions", sessionId, ".jsonl"), lines);
   }
@@ -82,10 +77,10 @@ export class Store {
     const p = this.file("sessions", sessionId, ".jsonl");
     const all = readJsonLines(p);
     let total = all.reduce((sum, pair) => sum + size(pair), 0);
-    if (total <= budget) return all;
+    if (total <= budget) {return all;}
     let start = 0;
     for (const pair of all) {
-      if (total <= budget / 2) break;
+      if (total <= budget / 2) {break;}
       total -= size(pair);
       start++;
     }
@@ -100,13 +95,13 @@ export class Store {
 
   wasIssued(sessionId: string, texts: string[]): boolean {
     const p = this.file("sessions", sessionId, ".issued");
-    if (!existsSync(p)) return false;
+    if (!existsSync(p)) {return false;}
     return readFileSync(p, "utf8").split("\n").includes(digest(texts));
   }
 
   rewriteMode(sessionId: string): RewriteMode {
-    if (existsSync(this.file("sessions", sessionId, ".rewrite-refused"))) return "refused";
-    if (existsSync(this.file("sessions", sessionId, ".rewrite-ok"))) return "ok";
+    if (existsSync(this.file("sessions", sessionId, ".rewrite-refused"))) {return "refused";}
+    if (existsSync(this.file("sessions", sessionId, ".rewrite-ok"))) {return "ok";}
     return "unknown";
   }
 
@@ -116,7 +111,7 @@ export class Store {
 
   readMessage(messageId: string): MessageState {
     const p = this.file("messages", messageId, ".json");
-    if (!existsSync(p)) return emptyMessageState();
+    if (!existsSync(p)) {return emptyMessageState();}
     return parseMessageState(JSON.parse(readFileSync(p, "utf8")));
   }
 
@@ -126,16 +121,16 @@ export class Store {
 
   pruneMessages(now: number = Date.now()): void {
     const dir = path.join(this.dataDir, "messages");
-    if (!existsSync(dir)) return;
+    if (!existsSync(dir)) {return;}
     for (const name of readdirSync(dir)) {
       const p = path.join(dir, name);
-      if (now - statSync(p).mtimeMs > ONE_DAY_MS) rmSync(p, { force: true });
+      if (now - statSync(p).mtimeMs > ONE_DAY_MS) {rmSync(p, { force: true });}
     }
   }
 }
 
 function readJsonLines(p: string): TranslationPair[] {
-  if (!existsSync(p)) return [];
+  if (!existsSync(p)) {return [];}
   return readFileSync(p, "utf8")
     .split("\n")
     .filter((line) => line.trim() !== "")

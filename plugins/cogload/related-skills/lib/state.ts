@@ -7,7 +7,7 @@ export function stateDirectory(): string {
 }
 
 function fileOf(directory: string, session: string): string {
-  return path.join(directory, "related-skills", `${session.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+  return path.join(directory, "related-skills", `${session.replaceAll(/[^A-Za-z0-9_-]/g, "_")}.json`);
 }
 
 export function readShown(directory: string, session: string): Set<string> {

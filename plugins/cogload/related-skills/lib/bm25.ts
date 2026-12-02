@@ -17,7 +17,7 @@ interface FieldIndex {
 function fieldOf(text: string): Field {
   const counts = new Map<string, number>();
   const tokens = tokenize(text);
-  for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
+  for (const token of tokens) {counts.set(token, (counts.get(token) ?? 0) + 1);}
   return { counts, length: tokens.length };
 }
 
@@ -25,7 +25,7 @@ function indexOf(texts: readonly string[]): FieldIndex {
   const docs = texts.map(fieldOf);
   const frequency = new Map<string, number>();
   for (const doc of docs) {
-    for (const token of doc.counts.keys()) frequency.set(token, (frequency.get(token) ?? 0) + 1);
+    for (const token of doc.counts.keys()) {frequency.set(token, (frequency.get(token) ?? 0) + 1);}
   }
   const total = docs.reduce((sum, doc) => sum + doc.length, 0);
   return { docs, averageLength: docs.length === 0 ? 0 : total / docs.length, frequency };
@@ -36,7 +36,7 @@ function scoreField(index: FieldIndex, doc: Field, terms: readonly string[]): nu
   let score = 0;
   for (const term of terms) {
     const count = doc.counts.get(term);
-    if (count === undefined) continue;
+    if (count === undefined) {continue;}
     const df = index.frequency.get(term) ?? 0;
     const idf = Math.log(1 + (size - df + 0.5) / (df + 0.5));
     const norm = 1 - B + (B * doc.length) / (index.averageLength || 1);
@@ -61,7 +61,7 @@ const BODY_WEIGHT = 1;
 
 export function rank<T extends Searchable>(items: readonly T[], query: string): Hit<T>[] {
   const terms = [...new Set(tokenize(query))];
-  if (terms.length === 0) return [];
+  if (terms.length === 0) {return [];}
   const heads = indexOf(
     items.map((item) => `${item.name.replaceAll("-", " ")} ${item.description}`),
   );

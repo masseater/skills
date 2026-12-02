@@ -1,9 +1,12 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
 import { describe, expect, it } from "vite-plus/test";
+
 import type { Skill } from "./catalog.ts";
-import { keyOf, missing, pickSemantic, readVectors, writeVectors, type Vectors } from "./vectors.ts";
+import { keyOf, missing, pickSemantic, readVectors, writeVectors } from './vectors.ts';
+import type { Vectors } from './vectors.ts';
 
 const skill = (name: string, description = name): Skill => ({
   name,
@@ -58,6 +61,8 @@ describe("pickSemantic", () => {
   });
 
   it("drops skipped skills", () => {
-    expect(pickSemantic([db, github, music], vectors, [0.8, 0.1, 0.1], (item) => item === db)).toEqual([]);
+    expect(
+      pickSemantic([db, github, music], vectors, [0.8, 0.1, 0.1], (item) => item === db),
+    ).toEqual([]);
   });
 });

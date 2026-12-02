@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  plan,
-  readCompletion,
-  split,
-  sourceFiles,
-  type Pair,
-  type Unit,
-  uniquePairs,
-  unitName,
-  warmTargets,
-} from "./sweep.ts";
+import { plan, readCompletion, split, sourceFiles, uniquePairs, unitName, warmTargets } from './sweep.ts';
+import type { Pair, Unit } from './sweep.ts';
 
 const unit = (repo: string, files: string[], dir = "", shallow = false): Unit => ({
   repo,
@@ -50,7 +41,7 @@ describe("split", () => {
 describe("readCompletion", () => {
   const report = (extracted: number, embedding: string, comparison: string) => ({
     completion: {
-      limits: { max_functions: 10000 },
+      limits: { max_functions: 10_000 },
       phases: [
         { phase: "extraction", status: "partial", processed: extracted },
         { phase: "embedding", status: embedding },
@@ -66,12 +57,12 @@ describe("readCompletion", () => {
       compared: true,
       reasons: [],
       extracted: 2399,
-      limit: 10000,
+      limit: 10_000,
     });
   });
 
   it("flags a root that reached the function limit, and unfinished phases", () => {
-    const done = readCompletion(report(10000, "partial", "complete"));
+    const done = readCompletion(report(10_000, "partial", "complete"));
     expect(done.capped).toBe(true);
     expect(done.reasons).toEqual(["embedding partial"]);
   });
@@ -79,7 +70,7 @@ describe("readCompletion", () => {
   it("counts an embedding that only truncated over-long functions as complete", () => {
     const truncated = {
       completion: {
-        limits: { max_functions: 10000 },
+        limits: { max_functions: 10_000 },
         phases: [
           { phase: "embedding", status: "partial", processed: 5636, total: 5636 },
           { phase: "comparison", status: "complete" },

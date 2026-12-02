@@ -121,7 +121,7 @@ describe("targetOf", () => {
       plugin: "p@m",
       path: "skills/x/SKILL.md",
     });
-    expect(targetOf("/home/u/notes.md", () => undefined, "/home/u")).toEqual({
+    expect(targetOf("/home/u/notes.md", () => {}, "/home/u")).toEqual({
       path: "~/notes.md",
     });
   });

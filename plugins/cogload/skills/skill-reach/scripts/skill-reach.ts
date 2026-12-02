@@ -15,7 +15,7 @@ import { parseArgs } from "node:util";
 const TOP = 3;
 const DESCRIPTION_CAP = 1536;
 const UNKNOWN_DESCRIPTION_CHARS = 550;
-const DEFAULT_BUDGET = 30000;
+const DEFAULT_BUDGET = 30_000;
 const HUB = "mstyle";
 const ENTRY_OVERHEAD = 4;
 const MIN_CHUNK = 12;
@@ -81,8 +81,8 @@ export const frontmatterOf = (text: string): Readonly<Record<string, string>> =>
     Object.entries(fields).map(([name, value]) => [
       name,
       value
-        .replace(/^["']|["']$/g, "")
-        .replace(/\s+/g, " ")
+        .replaceAll(/^["']|["']$/g, "")
+        .replaceAll(/\s+/g, " ")
         .trim(),
     ]),
   );
@@ -100,8 +100,7 @@ const directoryOf = (
       candidates.push(path.join(workspace, repository, ".claude", "skills", name ?? ""));
     }
   } else {
-    candidates.push(path.join(workspace, scope, ".claude", "skills", name ?? ""));
-    candidates.push(path.join(workspace, "skills", "plugins", scope, "skills", name ?? ""));
+    candidates.push(path.join(workspace, scope, ".claude", "skills", name ?? ""), path.join(workspace, "skills", "plugins", scope, "skills", name ?? ""));
     const cache = path.join(process.env["HOME"] ?? "", ".claude", "plugins", "cache");
     if (existsSync(cache)) {
       for (const marketplace of readdirSync(cache)) {
@@ -511,7 +510,7 @@ export const report = (
     "## written but not reached",
     "",
     ...cases
-      .filter((_, index) => verdicts[index]?.written === true && verdicts[index]?.reached === false)
+      .filter((_, index) => verdicts[index]?.written === true && ! verdicts[index]?.reached)
       .map((c) => `- ${c.id}: ${c.rule}`),
   ];
   return `${lines.join("\n")}\n`;

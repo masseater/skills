@@ -6,7 +6,8 @@ import * as Option from "effect/Option";
 import { isObject, isString } from "effect/Predicate";
 
 import { decide as gatewayGuard } from "./lib/gateway-guard.ts";
-import { decide as hookBypassGuard, type ToolCall } from "./lib/hook-bypass-guard.ts";
+import { decide as hookBypassGuard } from './lib/hook-bypass-guard.ts';
+import type { ToolCall } from './lib/hook-bypass-guard.ts';
 import { blocksWithoutPrinciples, MISSING, principlesPresent } from "./lib/principles-present.ts";
 
 const toolCallOf = (input: unknown): ToolCall => {

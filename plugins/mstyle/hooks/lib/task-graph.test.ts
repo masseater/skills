@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  applyChecklist,
-  applyResolved,
-  isResolved,
-  lastReportLine,
-  parseChecklist,
-  threadIdFromResponse,
-  threadIdFromTranscript,
-  type Graph,
-} from "./task-graph.ts";
+import { applyChecklist, applyResolved, isResolved, lastReportLine, parseChecklist, threadIdFromResponse, threadIdFromTranscript } from './task-graph.ts';
+import type { Graph } from './task-graph.ts';
 
 const AT = "2026-11-28T13:00:00Z";
 const THREAD = "cmsg_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbc12Xy";

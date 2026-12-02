@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const DIR = join(tmpdir(), "mstyle-telemetry");
 
-const safe = (session: string): string => session.replace(/[^A-Za-z0-9_-]/gu, "_");
+const safe = (session: string): string => session.replaceAll(/[^A-Za-z0-9_-]/gu, "_");
 
 export const spoolPath = (session: string): string => join(DIR, `${safe(session)}.spool.jsonl`);
 

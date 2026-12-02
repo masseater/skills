@@ -1,4 +1,5 @@
-import { rank, type Hit } from "./bm25.ts";
+import { rank } from './bm25.ts';
+import type { Hit } from './bm25.ts';
 import type { Listed, Skill } from "./catalog.ts";
 
 export type Trigger = "prompt" | "tool";
@@ -30,9 +31,9 @@ const HARNESS_BLOCKS =
 
 function promptWords(prompt: string): string {
   return prompt
-    .replace(HARNESS_BLOCKS, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
+    .replaceAll(HARNESS_BLOCKS, " ")
+    .replaceAll(/<[^>]+>/g, " ")
+    .replaceAll(/\s+/g, " ")
     .trim();
 }
 
@@ -45,16 +46,16 @@ export function queryOf(input: Record<string, unknown>): Query | null {
   const event = input["hook_event_name"];
   if (event === "UserPromptSubmit") {
     const prompt = promptWords(text(input["prompt"]));
-    if (prompt === "" || prompt.startsWith("/")) return null;
+    if (prompt === "" || prompt.startsWith("/")) {return null;}
     return { trigger: "prompt", text: prompt.slice(0, QUERY_CHARS) };
   }
   if (event === "PostToolUse" || event === "PreToolUse") {
     const tool = input["tool_input"];
-    if (!isRecord(tool)) return null;
+    if (!isRecord(tool)) {return null;}
     const parts = [text(tool["file_path"]), text(tool["notebook_path"]), text(tool["path"])].filter(
       Boolean,
     );
-    if (parts.length === 0) return null;
+    if (parts.length === 0) {return null;}
     return { trigger: "tool", text: parts.join(" ") };
   }
   return null;
@@ -68,17 +69,17 @@ export function pick<T extends Skill>(
   const policy = POLICIES[query.trigger];
   const names = new Set<string>();
   const hits = rank(skills, query.text).filter((hit) => {
-    if (skip(hit.item) || names.has(hit.item.name)) return false;
+    if (skip(hit.item) || names.has(hit.item.name)) {return false;}
     names.add(hit.item.name);
     return true;
   });
   const top = hits[0]?.score ?? 0;
-  if (top < policy.minimum) return [];
+  if (top < policy.minimum) {return [];}
   return hits.filter((hit) => hit.score >= top * policy.ratio).slice(0, policy.limit);
 }
 
 function shorten(description: string): string {
-  const flat = description.replace(/\s+/g, " ").trim();
+  const flat = description.replaceAll(/\s+/g, " ").trim();
   return flat.length <= DESCRIPTION_CHARS ? flat : `${flat.slice(0, DESCRIPTION_CHARS)}…`;
 }
 

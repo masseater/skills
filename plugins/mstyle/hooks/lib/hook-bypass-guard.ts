@@ -3,15 +3,16 @@ import * as Arr from "effect/Array";
 import { pipe } from "effect/Function";
 import * as Option from "effect/Option";
 import * as Str from "effect/String";
-import { parse, type ParseEntry } from "shell-quote";
+import { parse } from 'shell-quote';
+import type { ParseEntry } from 'shell-quote';
 
 export const REASON_HEAD =
   "git フックの迂回は禁止されている。pre-commit や pre-push の verify が落ちたら、迂回せずに落ちた原因を直して正規に通すこと。ネットワークの許可やメモリなど環境の都合で落ちるときも、その環境を直す。";
 
-export type ToolCall = {
+export interface ToolCall {
   readonly toolName: string;
   readonly toolInput: Readonly<Record<string, unknown>>;
-};
+}
 
 type Rule = (call: ToolCall) => Option.Option<string>;
 
@@ -60,7 +61,7 @@ const opOf = (entry: ParseEntry): Option.Option<string> =>
 
 const SEPARATORS = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
 
-type Simple = { readonly words: readonly string[]; readonly redirectTargets: readonly string[] };
+interface Simple { readonly words: readonly string[]; readonly redirectTargets: readonly string[] }
 
 const simpleCommands = (entries: readonly ParseEntry[]): readonly Simple[] => {
   const commands: Simple[] = [];
@@ -68,18 +69,18 @@ const simpleCommands = (entries: readonly ParseEntry[]): readonly Simple[] => {
   let targets: string[] = [];
   let redirecting = false;
   const flush = (): void => {
-    if (words.length > 0 || targets.length > 0) commands.push({ words, redirectTargets: targets });
+    if (words.length > 0 || targets.length > 0) {commands.push({ words, redirectTargets: targets });}
     words = [];
     targets = [];
   };
   for (const entry of entries) {
     const op = opOf(entry);
     if (Option.isSome(op)) {
-      if (SEPARATORS.has(op.value)) flush();
+      if (SEPARATORS.has(op.value)) {flush();}
       redirecting = REDIRECTS.has(op.value);
     } else if (isWord(entry)) {
-      if (redirecting) targets.push(entry);
-      else words.push(entry);
+      if (redirecting) {targets.push(entry);}
+      else {words.push(entry);}
       redirecting = false;
     }
   }
@@ -112,7 +113,7 @@ const nestedScripts = (simple: Simple): readonly string[] =>
 
 const allSimpleCommands = (command: string, depth = 0): readonly Simple[] => {
   const own = simpleCommands(parseShell(command));
-  if (depth >= MAX_NESTING) return own;
+  if (depth >= MAX_NESTING) {return own;}
   return [
     ...own,
     ...Arr.flatMap(own, (simple) =>
@@ -135,7 +136,7 @@ const touchesHookFile = (simple: Simple): boolean =>
 
 const methodOf = (args: readonly string[]): Option.Option<string> => {
   const index = args.findIndex((arg) => arg === "-X" || arg === "--method");
-  if (index >= 0) return Option.map(Arr.get(args, index + 1), Str.toUpperCase);
+  if (index !== -1) {return Option.map(Arr.get(args, index + 1), Str.toUpperCase);}
   return pipe(
     Arr.findFirst(args, (arg) => /^(?:-X|--method=)./u.test(arg)),
     Option.map((arg) => Str.toUpperCase(arg.replace(/^(?:-X|--method=)/u, ""))),
@@ -231,13 +232,13 @@ export const findBypass = (call: ToolCall): Option.Option<string> =>
     Arr.findFirst((rule) => rule(call)),
   );
 
-export type HookOutput = {
+export interface HookOutput {
   readonly hookSpecificOutput: {
     readonly hookEventName: "PreToolUse";
     readonly permissionDecision: "deny";
     readonly permissionDecisionReason: string;
   };
-};
+}
 
 export const decide = (call: ToolCall): Option.Option<HookOutput> =>
   Option.map(findBypass(call), (detail) => ({

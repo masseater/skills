@@ -18,7 +18,7 @@ export function isIndexing(directory: string, now = Date.now()): boolean {
 }
 
 export function takeLock(directory: string, now = Date.now()): boolean {
-  if (isIndexing(directory, now)) return false;
+  if (isIndexing(directory, now)) {return false;}
   mkdirSync(path.dirname(lockOf(directory)), { recursive: true });
   writeFileSync(lockOf(directory), String(now));
   return true;
@@ -29,7 +29,7 @@ export function releaseLock(directory: string): void {
 }
 
 export function startIndexing(directory: string, cwd: string): void {
-  if (isIndexing(directory)) return;
+  if (isIndexing(directory)) {return;}
   const script = path.join(import.meta.dirname, "..", "index-skills.ts");
   const child = spawn(process.execPath, [script, cwd], {
     detached: true,

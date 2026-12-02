@@ -52,7 +52,7 @@ describe("translateToolInput", () => {
       readFileSync(path.join(import.meta.dirname, "../hooks.json"), "utf8"),
     ) as { hooks: { PreToolUse: { matcher: string }[] } };
     const matcher = new RegExp(hooks.hooks.PreToolUse[0]?.matcher ?? "");
-    for (const tool of Object.keys(TRANSLATED_FIELDS)) expect(matcher.test(tool)).toBe(true);
+    for (const tool of Object.keys(TRANSLATED_FIELDS)) {expect(matcher.test(tool)).toBe(true);}
     expect(matcher.test("mcp__hearthbot__request_decision")).toBe(false);
     expect(matcher.test("Bash")).toBe(false);
   });

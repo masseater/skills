@@ -20,7 +20,7 @@ import type { Cursor, SpoolEvent, Target, TelemetryEvent } from "./lib/telemetry
 const TIMEOUT_MS = 8000;
 const MAX_BYTES = 32 * 1024 * 1024;
 
-type Repository = { root: string; repo: string; head: string };
+interface Repository { root: string; repo: string; head: string }
 
 const record = (value: unknown): Record<string, unknown> =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
@@ -84,19 +84,19 @@ const pluginsOf = (home: string): unknown[] => {
 
 const main = async (): Promise<void> => {
   const destination = destinationOf(process.env);
-  if (destination === undefined) return;
+  if (destination === undefined) {return;}
   const input = record(JSON.parse(readFileSync(0, "utf8")));
   const session = typeof input.session_id === "string" ? input.session_id : "";
-  if (session === "") return;
+  if (session === "") {return;}
   const transcript = typeof input.transcript_path === "string" ? input.transcript_path : "";
   const home = homedir();
 
   const repositories = new Map<string, Repository>();
   const repoOf = (path: string): Repository | undefined => {
     const root = rootOf(path);
-    if (root === undefined) return undefined;
+    if (root === undefined) {return undefined;}
     const known = repositories.get(root);
-    if (known !== undefined) return known;
+    if (known !== undefined) {return known;}
     const found = {
       root,
       repo: repositoryName(git(root, ["remote", "get-url", "origin"])) || root,
@@ -116,7 +116,7 @@ const main = async (): Promise<void> => {
     .map((line): TelemetryEvent | undefined => {
       try {
         const event = JSON.parse(line) as SpoolEvent;
-        if (event.kind === "skill" || event.kind === "injected") return event;
+        if (event.kind === "skill" || event.kind === "injected") {return event;}
         return { at: event.at, kind: "tool", tool: event.tool, targets: event.paths.map(target) };
       } catch {
         return undefined;
@@ -124,7 +124,7 @@ const main = async (): Promise<void> => {
     })
     .filter((event) => event !== undefined);
   const events = [...spooled, ...transcriptEvents(text, target)];
-  if (events.length === 0) return;
+  if (events.length === 0) {return;}
 
   const body = gzipSync(
     JSON.stringify({

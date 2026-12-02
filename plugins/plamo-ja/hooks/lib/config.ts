@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { DEFAULT_CONTEXT, type PlamoOptions } from "./plamo.ts";
-import { type GlossaryEntry, parseGlossary } from "./schema.ts";
+import { DEFAULT_CONTEXT } from './plamo.ts';
+import type { PlamoOptions } from './plamo.ts';
+import { parseGlossary } from './schema.ts';
+import type { GlossaryEntry } from './schema.ts';
 
 export const DEFAULT_URL = "http://127.0.0.1:8000";
 
@@ -16,7 +18,7 @@ export function autoOn(env: NodeJS.ProcessEnv = process.env): boolean {
 
 function readGlossary(dataDir: string): GlossaryEntry[] {
   const p = path.join(dataDir, "glossary.json");
-  if (!existsSync(p)) return [];
+  if (!existsSync(p)) {return [];}
   return parseGlossary(JSON.parse(readFileSync(p, "utf8")));
 }
 

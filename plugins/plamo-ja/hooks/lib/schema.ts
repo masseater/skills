@@ -1,17 +1,17 @@
 import { isRecord } from "@r_masseater/masseater-utils/plugin-kit";
 
-export type TranslationPair = { en: string; ja: string };
+export interface TranslationPair { en: string; ja: string }
 
-export type MessageState = {
+export interface MessageState {
   fence: string | null;
   done: Record<string, string>;
-};
+}
 
 export function emptyMessageState(): MessageState {
   return { fence: null, done: {} };
 }
 
-export type GlossaryEntry = { source: string; target: string };
+export interface GlossaryEntry { source: string; target: string }
 
 function fail(what: string): never {
   throw new TypeError(`plamo-ja: unexpected ${what}`);
@@ -31,14 +31,14 @@ export function parseMessageState(value: unknown): MessageState {
   const done: Record<string, string> = {};
   if (isRecord(value.done)) {
     for (const [key, shown] of Object.entries(value.done)) {
-      if (typeof shown === "string") done[key] = shown;
+      if (typeof shown === "string") {done[key] = shown;}
     }
   }
   return { fence: value.fence, done };
 }
 
 export function parseGlossary(value: unknown): GlossaryEntry[] {
-  if (!Array.isArray(value)) return fail("glossary");
+  if (!Array.isArray(value)) {return fail("glossary");}
   return value.map((entry) =>
     isRecord(entry) && typeof entry.source === "string" && typeof entry.target === "string"
       ? { source: entry.source, target: entry.target }
@@ -49,6 +49,6 @@ export function parseGlossary(value: unknown): GlossaryEntry[] {
 export function parseCompletionContent(value: unknown): string {
   const choice = isRecord(value) && Array.isArray(value.choices) ? value.choices[0] : undefined;
   const message = isRecord(choice) ? choice.message : undefined;
-  if (isRecord(message) && typeof message.content === "string") return message.content;
+  if (isRecord(message) && typeof message.content === "string") {return message.content;}
   return fail("completion response");
 }

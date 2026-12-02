@@ -30,7 +30,7 @@ async function main(): Promise<void> {
     await page.emulateMedia({ media: "print" });
     const shots: string[] = [];
     for (const slide of await page.locator(".slide").all())
-      shots.push((await slide.screenshot()).toString("base64"));
+      {shots.push((await slide.screenshot()).toString("base64"));}
     const tiles = deck.slides
       .map(
         (slide, index) =>
@@ -49,4 +49,4 @@ async function main(): Promise<void> {
   }
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) {await main();}

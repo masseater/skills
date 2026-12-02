@@ -52,9 +52,9 @@ async function main(args: string[]): Promise<number> {
       return done.results;
     },
   );
-  if (parsed.values.out) writeFileSync(parsed.values.out, japanese);
-  else process.stdout.write(japanese);
-  for (const en of failures) console.error(`untranslated: ${en}`);
+  if (parsed.values.out) {writeFileSync(parsed.values.out, japanese);}
+  else {process.stdout.write(japanese);}
+  for (const en of failures) {console.error(`untranslated: ${en}`);}
   return failures.length > 0 ? 3 : 0;
 }
 

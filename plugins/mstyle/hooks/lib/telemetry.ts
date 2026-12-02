@@ -20,11 +20,11 @@ export type TelemetryEvent =
   | { kind: "hook"; hookEvent: string; type: string; command: string }
   | { kind: "suggested"; source: string; names: readonly string[] };
 
-export type Destination = { url: string; key: string | undefined };
+export interface Destination { url: string; key: string | undefined }
 
-export type Cursor = { offset: number; sequence: number };
+export interface Cursor { offset: number; sequence: number }
 
-const NEWLINE = 0x0a;
+const NEWLINE = 0x0A;
 const MAX_COMMAND_PATHS = 20;
 const PLUGIN_CACHE =
   /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
@@ -47,7 +47,7 @@ export function destinationOf(
 
 export function completeLines(bytes: Uint8Array): { text: string; consumed: number } {
   const end = bytes.lastIndexOf(NEWLINE);
-  if (end < 0) return { text: "", consumed: 0 };
+  if (end === -1) {return { text: "", consumed: 0 };}
   return { text: new TextDecoder().decode(bytes.subarray(0, end + 1)), consumed: end + 1 };
 }
 
@@ -76,10 +76,10 @@ export function commandPaths(command: string, cwd: string): string[] {
   const words = command.match(SHELL_WORD) ?? [];
   const found = new Set<string>();
   for (const word of words) {
-    if (word.startsWith("-") || !/[/.]/u.test(word)) continue;
+    if (word.startsWith("-") || !/[/.]/u.test(word)) {continue;}
     const absolute = isAbsolute(word) ? word : resolve(cwd, word);
-    if (isFile(absolute)) found.add(absolute);
-    if (found.size >= MAX_COMMAND_PATHS) break;
+    if (isFile(absolute)) {found.add(absolute);}
+    if (found.size >= MAX_COMMAND_PATHS) {break;}
   }
   return [...found];
 }
@@ -111,9 +111,9 @@ export function rootOf(
 ): string | undefined {
   let dir = isFile(path) ? dirname(path) : path;
   while (true) {
-    if (exists(join(dir, ".git"))) return dir;
+    if (exists(join(dir, ".git"))) {return dir;}
     const parent = dirname(dir);
-    if (parent === dir) return undefined;
+    if (parent === dir) {return undefined;}
     dir = parent;
   }
 }
@@ -128,7 +128,7 @@ export function targetOf(
     return { plugin: `${cached.plugin}@${cached.marketplace}`, path: cached.rest ?? "" };
   }
   const found = repoOf(path);
-  if (found !== undefined) return { repo: found.repo, path: relative(found.root, path) };
+  if (found !== undefined) {return { repo: found.repo, path: relative(found.root, path) };}
   return {
     path: home !== "" && path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path,
   };
@@ -140,7 +140,7 @@ export function repositoryName(remote: string): string {
 
 const suggestionOf = (content: string): TelemetryEvent | undefined => {
   const groups = SUGGESTION.exec(content.split("\n")[0] ?? "")?.groups;
-  if (groups === undefined) return undefined;
+  if (groups === undefined) {return undefined;}
   const names = (groups.names ?? "")
     .split(/[,、]\s*/u)
     .map((name) => name.trim())
@@ -152,7 +152,7 @@ const contentLines = (value: unknown): string[] => {
   const raw = text(value);
   try {
     const list: unknown = JSON.parse(raw);
-    if (Array.isArray(list)) return list.map(text);
+    if (Array.isArray(list)) {return list.map(text);}
   } catch {}
   return [raw];
 };
@@ -180,7 +180,7 @@ export function transcriptEvents(
         const paths = files.map((file) => text(recordOf(file).path)).filter((path) => path !== "");
         return [{ kind: "instructions", targets: paths.map(target) }];
       }
-      if (!type.startsWith("hook_")) return [];
+      if (!type.startsWith("hook_")) {return [];}
       const hook: TelemetryEvent = {
         kind: "hook",
         hookEvent: text(attachment.hookEvent),
@@ -195,6 +195,6 @@ export function transcriptEvents(
 }
 
 export function batchUrl(destination: Destination, session: string, sequence: number): string {
-  const safe = session.replace(/[^A-Za-z0-9_-]/gu, "_").slice(0, 100);
+  const safe = session.replaceAll(/[^A-Za-z0-9_-]/gu, "_").slice(0, 100);
   return `${destination.url}/v1/batches/${safe}/${sequence}`;
 }

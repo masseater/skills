@@ -30,13 +30,13 @@ const paths = TRANSLATED_FIELDS[toolName];
 const store = new Store(resolveDataDir());
 
 async function main(): Promise<void> {
-  if (!paths || !store.isOn(sessionId, autoOn())) return;
+  if (!paths || !store.isOn(sessionId, autoOn())) {return;}
   const texts = fieldTexts(input.tool_input, paths);
   if (store.wasIssued(sessionId, texts)) {
-    if (store.rewriteMode(sessionId) === "unknown") store.setRewriteMode(sessionId, "refused");
+    if (store.rewriteMode(sessionId) === "unknown") {store.setRewriteMode(sessionId, "refused");}
     return;
   }
-  if (!texts.some((text) => translatableUnits(text).length > 0)) return;
+  if (!texts.some((text) => translatableUnits(text).length > 0)) {return;}
 
   const config = loadConfig(store.dataDir);
   if (!(await ensureServer(config.url, process.env.PLAMO_JA_SERVER_COMMAND, SERVER_WAIT_MS))) {
@@ -59,14 +59,14 @@ async function main(): Promise<void> {
 
   if (failed.length > 0) {
     deny(
-      "plamo-ja could not translate these lines into Japanese:\n" +
-        failed.map((en) => `- ${en}`).join("\n") +
-        "\nCall the same tool again with the input below, after rewriting only those lines " +
+      `plamo-ja could not translate these lines into Japanese:\n${ 
+        failed.map((en) => `- ${en}`).join("\n") 
+        }\nCall the same tool again with the input below, after rewriting only those lines ` +
         `in Japanese yourself:\n${json}`,
     );
     return;
   }
-  if (!changed) return;
+  if (!changed) {return;}
 
   store.markIssued(sessionId, fieldTexts(value, paths));
   const mode = store.rewriteMode(sessionId);

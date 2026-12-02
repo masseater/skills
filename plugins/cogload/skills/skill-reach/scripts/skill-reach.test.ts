@@ -127,7 +127,7 @@ describe("evaluate", () => {
     );
     skill(workspace, "repo", "music", "曲を作るとき", "- 4/4 で作る。");
     const entries = ["layout", "music"].map((name) => entryOf(name, workspace, ["repo"]));
-    const verdict = evaluate(reachCase, contextOf(entries, 10000));
+    const verdict = evaluate(reachCase, contextOf(entries, 10_000));
     expect(verdict.foundIn).toEqual(["layout"]);
     expect(verdict.reachedBy).toEqual(["listing"]);
   });
@@ -158,7 +158,7 @@ describe("evaluate", () => {
     const workspace = workspaceOf();
     skill(workspace, "repo", "music", "曲を作るとき", "- 4/4 で作る。");
     const entries = [entryOf("music", workspace, ["repo"])];
-    expect(evaluate(reachCase, contextOf(entries, 10000)).written).toBe(false);
+    expect(evaluate(reachCase, contextOf(entries, 10_000)).written).toBe(false);
   });
 });
 

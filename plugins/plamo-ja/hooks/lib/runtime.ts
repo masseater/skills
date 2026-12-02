@@ -18,7 +18,7 @@ const MODEL_FILE = "plamo-3-translate-0.8b-Q4_K_M.gguf";
 const TEMPLATE_FILE = "chat_template.jinja";
 const CONTEXT_SIZE = "16384";
 
-type Pinned = { name: string; sha256: string };
+interface Pinned { name: string; sha256: string }
 
 const SERVER_ARCHIVES: Record<string, Pinned> = {
   "linux-x64": {
@@ -43,7 +43,7 @@ const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 const CACHE_SEGMENTS = ["plamo-ja", "runtime"];
 
-export type Runtime = { server: string; modelDir: string; root: string };
+export interface Runtime { server: string; modelDir: string; root: string }
 
 export function serverArchive(platform: string, arch: string): Pinned | undefined {
   return SERVER_ARCHIVES[`${platform}-${arch}`];
@@ -74,12 +74,12 @@ export function serverArgs(port: string): string[] {
 
 async function sha256Of(file: string): Promise<string> {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  for await (const chunk of createReadStream(file)) {hash.update(chunk);}
   return hash.digest("hex");
 }
 
 async function fetchPinned(url: string, file: string, sha256: string): Promise<void> {
-  if (existsSync(file) && (await sha256Of(file)) === sha256) return;
+  if (existsSync(file) && (await sha256Of(file)) === sha256) {return;}
   const partial = `${file}.part`;
   await run("curl", [
     "--fail",
@@ -105,7 +105,7 @@ async function fetchPinned(url: string, file: string, sha256: string): Promise<v
 async function installServer(root: string, archive: Pinned): Promise<string> {
   const dir = path.join(root, `llama-${LLAMA_TAG}`);
   const server = path.join(dir, "llama-server");
-  if (existsSync(server)) return server;
+  if (existsSync(server)) {return server;}
   const file = path.join(root, archive.name);
   await fetchPinned(`${LLAMA_RELEASES}/${archive.name}`, file, archive.sha256);
   const staging = path.join(root, "staging");
@@ -131,7 +131,7 @@ async function installModel(root: string): Promise<string> {
 
 export async function installRuntime(root?: string): Promise<Runtime | undefined> {
   const archive = serverArchive(process.platform, process.arch);
-  if (!archive) return undefined;
+  if (!archive) {return undefined;}
   const base = root ?? (await cacheRootOf(CACHE_SEGMENTS));
   mkdirSync(base, { recursive: true });
   const [server, modelDir] = await Promise.all([installServer(base, archive), installModel(base)]);

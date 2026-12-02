@@ -14,7 +14,7 @@ const blocks = (tag: string): string[] =>
 const body =
   /<body[^>]*>([\s\S]*)<\/body>/
     .exec(html)?.[1]
-    ?.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "") ?? "";
+    ?.replaceAll(/<script\b[^>]*>[\s\S]*?<\/script>/g, "") ?? "";
 
 writeFileSync(
   destination,

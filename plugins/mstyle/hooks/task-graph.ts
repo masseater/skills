@@ -13,21 +13,11 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 
-import {
-  applyChecklist,
-  applyResolved,
-  CHECKLIST_TOOL,
-  GRAPH_PATH,
-  isResolved,
-  lastReportLine,
-  parseChecklist,
-  RESOLVE_TOOL,
-  threadIdFromTranscript,
-  type Graph,
-} from "./lib/task-graph.ts";
+import { applyChecklist, applyResolved, CHECKLIST_TOOL, GRAPH_PATH, isResolved, lastReportLine, parseChecklist, RESOLVE_TOOL, threadIdFromTranscript } from './lib/task-graph.ts';
+import type { Graph } from './lib/task-graph.ts';
 
 const TRANSCRIPT_HEAD_BYTES = 262_144;
-const LOCK_WAIT_MS = 3_000;
+const LOCK_WAIT_MS = 3000;
 const LOCK_STALE_MS = 10_000;
 const VERIFY_AFTER_MS = 10_000;
 
@@ -57,9 +47,9 @@ const withLock = (path: string, run: () => void): boolean => {
       break;
     } catch {
       if (existsSync(lock) && Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS)
-        rmSync(lock, { recursive: true, force: true });
-      else if (Date.now() > deadline) return false;
-      else sleep(50);
+        {rmSync(lock, { recursive: true, force: true });}
+      else if (Date.now() > deadline) {return false;}
+      else {sleep(50);}
     }
   }
   try {
@@ -95,10 +85,10 @@ if (existsSync(path)) {
     }
   };
   const update = (change: (graph: Graph, id: string) => Graph | undefined): boolean => {
-    if (threadId === undefined) return false;
+    if (threadId === undefined) {return false;}
     return withLock(path, () => {
       const next = change(JSON.parse(readFileSync(path, "utf8")) as Graph, threadId);
-      if (next === undefined) return;
+      if (next === undefined) {return;}
       writeFileSync(`${path}.tmp`, JSON.stringify(next));
       renameSync(`${path}.tmp`, path);
     });
@@ -107,11 +97,11 @@ if (existsSync(path)) {
   if (input.tool_name === CHECKLIST_TOOL && typeof toolInput.text === "string") {
     const checklist = parseChecklist(toolInput.text);
     if (checklist !== undefined)
-      log(
+      {log(
         update((graph, id) => applyChecklist(graph, { threadId: id, checklist, at: timestamp() }))
           ? "checklist written"
           : "checklist skipped",
-      );
+      );}
   } else if (
     input.tool_name === RESOLVE_TOOL &&
     toolInput.resolved === true &&
@@ -134,10 +124,10 @@ if (existsSync(path)) {
     sleep(VERIFY_AFTER_MS);
     const lost = !isResolved(JSON.parse(readFileSync(path, "utf8")) as Graph, threadId);
     if (lost)
-      log(
+      {log(
         update(resolve)
           ? "resolve written again after it was overwritten"
           : "resolve skipped again",
-      );
+      );}
   }
 }

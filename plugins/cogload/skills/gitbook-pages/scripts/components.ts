@@ -1,6 +1,7 @@
-import { type Block, type CalloutKind, type Inline, parseInline, plainText } from "./markdown.ts";
+import { parseInline, plainText } from './markdown.ts';
+import type { Block, CalloutKind, Inline } from './markdown.ts';
 
-export type Html = { readonly html: string };
+export interface Html { readonly html: string }
 export type Child = Html | string | number | null | undefined | false | Child[];
 type Attrs = Record<string, string | number | boolean | null | undefined>;
 
@@ -19,9 +20,9 @@ export function raw(html: string): Html {
 }
 
 function render(child: Child): string {
-  if (child === null || child === undefined || child === false) return "";
-  if (Array.isArray(child)) return child.map(render).join("");
-  if (typeof child === "object") return child.html;
+  if (child === null || child === undefined || child === false) {return "";}
+  if (Array.isArray(child)) {return child.map(render).join("");}
+  if (typeof child === "object") {return child.html;}
   return escape(String(child));
 }
 
@@ -30,19 +31,19 @@ export function h(tag: string, attrs: Attrs | null, ...children: Child[]): Html 
     .filter(([, value]) => value !== null && value !== undefined && value !== false)
     .map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${escape(String(value))}"`))
     .join("");
-  if (VOID.has(tag)) return raw(`<${tag}${written}>`);
+  if (VOID.has(tag)) {return raw(`<${tag}${written}>`);}
   return raw(`<${tag}${written}>${render(children)}</${tag}>`);
 }
 
-export type NavItem = { title: string; file: string; children: NavItem[] };
-export type NavGroup = { title: string | null; items: NavItem[] };
-export type TocEntry = { id: string; text: string; level: number };
-export type Link = { title: string; file: string };
+export interface NavItem { title: string; file: string; children: NavItem[] }
+export interface NavGroup { title: string | null; items: NavItem[] }
+export interface TocEntry { id: string; text: string; level: number }
+export interface Link { title: string; file: string }
 
-export type Context = {
+export interface Context {
   resolve: (href: string) => string;
   slug: (text: string) => string;
-};
+}
 
 const CALLOUT_LABEL: Record<CalloutKind, string> = {
   note: "メモ",
@@ -77,26 +78,34 @@ export function InlineContent({ nodes, ctx }: { nodes: Inline[]; ctx: Context })
     nodes
       .map((node) => {
         switch (node.type) {
-          case "text":
+          case "text": {
             return escape(node.text);
-          case "code":
+          }
+          case "code": {
             return h("code", null, node.text).html;
-          case "strong":
+          }
+          case "strong": {
             return h("strong", null, InlineContent({ nodes: node.children, ctx })).html;
-          case "em":
+          }
+          case "em": {
             return h("em", null, InlineContent({ nodes: node.children, ctx })).html;
-          case "del":
+          }
+          case "del": {
             return h("del", null, InlineContent({ nodes: node.children, ctx })).html;
-          case "link":
+          }
+          case "link": {
             return h(
               "a",
               { href: ctx.resolve(node.href) },
               InlineContent({ nodes: node.children, ctx }),
             ).html;
-          case "image":
+          }
+          case "image": {
             return h("img", { src: ctx.resolve(node.src), alt: node.alt, loading: "lazy" }).html;
-          case "break":
+          }
+          case "break": {
             return "<br>";
+          }
         }
       })
       .join(""),
@@ -118,7 +127,7 @@ export function Callout({ kind, children }: { kind: CalloutKind; children: Child
 
 export function CodeBlock({ lang, code }: { lang: string; code: string }): Html {
   if (lang === "mermaid")
-    return h("div", { class: "figure" }, h("pre", { class: "mermaid" }, code));
+    {return h("div", { class: "figure" }, h("pre", { class: "mermaid" }, code));}
   return h(
     "div",
     { class: "code" },
@@ -190,10 +199,12 @@ export function Blocks({
             }
             return h(`h${block.level}`, { id }, Text({ text: block.text, ctx })).html;
           }
-          case "paragraph":
+          case "paragraph": {
             return h("p", null, Text({ text: block.text, ctx })).html;
-          case "code":
+          }
+          case "code": {
             return CodeBlock({ lang: block.lang, code: block.text }).html;
+          }
           case "list": {
             const tag = block.ordered ? "ol" : "ul";
             const start = block.ordered && block.start !== 1 ? block.start : null;
@@ -208,17 +219,21 @@ export function Blocks({
             });
             return h(tag, { start }, items).html;
           }
-          case "quote":
+          case "quote": {
             return h("blockquote", null, Blocks({ blocks: block.children, ctx, toc })).html;
-          case "callout":
+          }
+          case "callout": {
             return Callout({
               kind: block.kind,
               children: Blocks({ blocks: block.children, ctx, toc }),
             }).html;
-          case "table":
+          }
+          case "table": {
             return Table({ block, ctx }).html;
-          case "hr":
+          }
+          case "hr": {
             return "<hr>";
+          }
         }
       })
       .join("\n"),
@@ -260,7 +275,7 @@ export function Sidebar({ groups, current }: { groups: NavGroup[]; current: stri
 }
 
 export function Breadcrumb({ trail }: { trail: string[] }): Html {
-  if (trail.length === 0) return raw("");
+  if (trail.length === 0) {return raw("");}
   return h(
     "ol",
     { class: "breadcrumb", "aria-label": "現在地" },
@@ -269,7 +284,7 @@ export function Breadcrumb({ trail }: { trail: string[] }): Html {
 }
 
 export function Toc({ entries, compact }: { entries: TocEntry[]; compact: boolean }): Html {
-  if (entries.length === 0) return raw("");
+  if (entries.length === 0) {return raw("");}
   const list = h(
     "ul",
     null,
@@ -278,7 +293,7 @@ export function Toc({ entries, compact }: { entries: TocEntry[]; compact: boolea
     ),
   );
   if (compact)
-    return h("details", { class: "toc-compact" }, h("summary", null, "このページ"), list);
+    {return h("details", { class: "toc-compact" }, h("summary", null, "このページ"), list);}
   return h(
     "nav",
     { class: "toc", "aria-label": "このページ" },
@@ -305,7 +320,7 @@ export function Pager({ prev, next }: { prev: Link | null; next: Link | null }):
   );
 }
 
-export type PageProps = {
+export interface PageProps {
   docTitle: string;
   pageTitle: string;
   standalone: boolean;
@@ -319,7 +334,7 @@ export type PageProps = {
   style: string;
   script: string;
   fonts: string;
-};
+}
 
 export function Page(props: PageProps): Html {
   const title =
@@ -371,7 +386,7 @@ export function Page(props: PageProps): Html {
       h("aside", { class: "toc-column" }, Toc({ entries: props.toc, compact: false })),
     ),
   ];
-  if (!props.standalone) return raw([...head, ...content].map(render).join("\n"));
+  if (!props.standalone) {return raw([...head, ...content].map(render).join("\n"));}
   return raw(
     `<!doctype html>\n${render(
       h(
@@ -380,7 +395,7 @@ export function Page(props: PageProps): Html {
         h(
           "head",
           null,
-          h("meta", { charset: "utf-8" }),
+          h("meta", { charset: "utf8" }),
           h("meta", {
             name: "viewport",
             content: "width=device-width, initial-scale=1, viewport-fit=cover",

@@ -10,6 +10,7 @@ catalog:
   skills-ref: 0.1.5
   vite-plus: 1.8.0
   "@effect/tsgo": 0.74.1
+  "@effect/platform-node": 4.2.0
   "@effect/vitest": 4.2.0
   "@types/node": 26.6.11
   effect: 4.2.0

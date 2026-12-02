@@ -15,7 +15,7 @@ const MAX_DEPTH = 5;
 
 export function frontmatterOf(text: string): { fields: Record<string, string>; body: string } {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
-  if (match === null) return { fields: {}, body: text };
+  if (match === null) {return { fields: {}, body: text };}
   const fields: Record<string, string> = {};
   let key: string | null = null;
   for (const line of (match[1] ?? "").split(/\r?\n/)) {
@@ -59,14 +59,14 @@ function walk(directory: string, depth: number, seen: Set<string>, found: string
   } catch {
     return;
   }
-  if (seen.has(real)) return;
+  if (seen.has(real)) {return;}
   seen.add(real);
   const skillFile = path.join(directory, "SKILL.md");
   if (existsSync(skillFile)) {
     found.push(skillFile);
     return;
   }
-  if (depth >= MAX_DEPTH) return;
+  if (depth >= MAX_DEPTH) {return;}
   let entries: string[];
   try {
     entries = readdirSync(directory);
@@ -74,10 +74,10 @@ function walk(directory: string, depth: number, seen: Set<string>, found: string
     return;
   }
   for (const entry of entries) {
-    if (SKIP.has(entry)) continue;
+    if (SKIP.has(entry)) {continue;}
     const child = path.join(directory, entry);
     try {
-      if (statSync(child).isDirectory()) walk(child, depth + 1, seen, found);
+      if (statSync(child).isDirectory()) {walk(child, depth + 1, seen, found);}
     } catch {
       continue;
     }
@@ -90,12 +90,11 @@ function pluginRoots(home: string): string[] {
     const installed: unknown = JSON.parse(
       readFileSync(path.join(home, ".claude", "plugins", "installed_plugins.json"), "utf8"),
     );
-    const plugins = (installed as { plugins?: Record<string, { installPath?: unknown }[]> })
-      .plugins;
+    const {plugins} = (installed as { plugins?: Record<string, { installPath?: unknown }[]> });
     for (const entries of Object.values(plugins ?? {})) {
       for (const entry of entries) {
         if (typeof entry.installPath === "string")
-          roots.push(path.join(entry.installPath, "skills"));
+          {roots.push(path.join(entry.installPath, "skills"));}
       }
     }
   } catch {
@@ -109,12 +108,12 @@ function projectRoots(directory: string): string[] {
   const candidates = [directory];
   try {
     for (const entry of readdirSync(directory)) {
-      if (!entry.startsWith(".")) candidates.push(path.join(directory, entry));
+      if (!entry.startsWith(".")) {candidates.push(path.join(directory, entry));}
     }
   } catch {
     return [path.join(directory, ".claude", "skills")];
   }
-  for (const candidate of candidates) roots.push(path.join(candidate, ".claude", "skills"));
+  for (const candidate of candidates) {roots.push(path.join(candidate, ".claude", "skills"));}
   return roots;
 }
 
@@ -126,18 +125,18 @@ export function skillRoots(cwd: string, home = homedir()): string[] {
     ...pluginRoots(home),
   ];
   const extra = process.env["COGLOAD_SKILL_ROOTS"];
-  if (extra) roots.push(...extra.split(path.delimiter).filter(Boolean));
+  if (extra) {roots.push(...extra.split(path.delimiter).filter(Boolean));}
   return roots;
 }
 
 export function findSkills(roots: readonly string[]): Skill[] {
   const files: string[] = [];
   const seen = new Set<string>();
-  for (const root of roots) walk(root, 0, seen, files);
+  for (const root of roots) {walk(root, 0, seen, files);}
   const skills: Skill[] = [];
   for (const file of files) {
     const skill = skillOf(file);
-    if (skill !== null) skills.push(skill);
+    if (skill !== null) {skills.push(skill);}
   }
   return skills;
 }
@@ -161,12 +160,12 @@ export function matchListing(skills: readonly Skill[], names: readonly string[])
   const listed: Listed[] = [];
   for (const name of names) {
     const group = byName.get(baseName(name));
-    if (group === undefined) continue;
+    if (group === undefined) {continue;}
     const prefix = name.includes(":") ? name.slice(0, name.lastIndexOf(":")) : null;
     const pick =
       (prefix === null ? undefined : group.find((skill) => skill.file.includes(`/${prefix}/`))) ??
       group[0];
-    if (pick !== undefined) listed.push({ ...pick, listed: name });
+    if (pick !== undefined) {listed.push({ ...pick, listed: name });}
   }
   return listed;
 }

@@ -12,6 +12,7 @@
   "devDependencies": {
     "@anthropic-ai/claude-code": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/msch": "catalog:",

@@ -4,7 +4,7 @@ import { isRecord } from "@r_masseater/masseater-utils/plugin-kit";
 
 export function readHookInput(): Record<string, unknown> {
   const value: unknown = JSON.parse(readFileSync(0, "utf8"));
-  if (!isRecord(value)) throw new TypeError("plamo-ja: bad hook input");
+  if (!isRecord(value)) {throw new TypeError("plamo-ja: bad hook input");}
   return value;
 }
 

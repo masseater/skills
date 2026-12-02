@@ -11,14 +11,14 @@ export const TRANSLATED_FIELDS: Record<string, string[]> = {
   mcp__hearthbot__update_progress_checklist: ["text"],
 };
 
-type Slot = { get: () => string; set: (value: string) => void };
+interface Slot { get: () => string; set: (value: string) => void }
 
 function collect(node: unknown, segments: string[], out: Slot[]): void {
   const [segment, ...rest] = segments;
-  if (segment === undefined || !isRecord(node)) return;
+  if (segment === undefined || !isRecord(node)) {return;}
   if (segment.endsWith("[]")) {
     const items = node[segment.slice(0, -2)];
-    if (Array.isArray(items)) for (const item of items) collect(item, rest, out);
+    if (Array.isArray(items)) {for (const item of items) collect(item, rest, out);}
     return;
   }
   if (rest.length > 0) {
@@ -33,7 +33,7 @@ function collect(node: unknown, segments: string[], out: Slot[]): void {
 
 export function fieldTexts(input: unknown, paths: string[]): string[] {
   const slots: Slot[] = [];
-  for (const p of paths) collect(input, p.split("."), slots);
+  for (const p of paths) {collect(input, p.split("."), slots);}
   return slots.map((slot) => slot.get());
 }
 
@@ -44,12 +44,12 @@ export async function translateToolInput(
 ): Promise<{ value: unknown; changed: boolean }> {
   const value = structuredClone(input);
   const slots: Slot[] = [];
-  for (const p of paths) collect(value, p.split("."), slots);
+  for (const p of paths) {collect(value, p.split("."), slots);}
   const translated = await Promise.all(slots.map((slot) => translate(slot.get())));
   let changed = false;
   slots.forEach((slot, i) => {
     const next = translated[i];
-    if (next === undefined || next === slot.get()) return;
+    if (next === undefined || next === slot.get()) {return;}
     slot.set(next);
     changed = true;
   });

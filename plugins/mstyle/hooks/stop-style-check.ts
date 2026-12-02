@@ -27,4 +27,4 @@ const output = decide({
   masseaterRepository: /[/:]masseater\//.test(remote),
   hasChanges: git(cwd, ["status", "--porcelain"]) !== "" || (unmerged !== "" && unmerged !== "0"),
 });
-if (output !== undefined) process.stdout.write(JSON.stringify(output));
+if (output !== undefined) {process.stdout.write(JSON.stringify(output));}

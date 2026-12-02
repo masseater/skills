@@ -5,8 +5,8 @@ export async function firstOk<T>(tries: readonly (() => Promise<T>)[]): Promise<
   for (const attempt of tries) {
     try {
       return { ok: true, value: await attempt() };
-    } catch (caught) {
-      error = caught;
+    } catch (error_) {
+      error = error_;
     }
   }
   return { ok: false, error };
