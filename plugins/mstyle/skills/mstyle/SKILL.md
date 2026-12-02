@@ -13,7 +13,7 @@ masseater は自分用の開発に特化し、ベンダーロックインを受�
 masseater が「これが欲しい」と言うだけで、手作業なしに作られて動く状態を保つ。作業や比較に入る前に次も読むこと。
 
 - [`tech-stack`](references/tech-stack.md)。技術スタックの完成形と、自作・借用の境目
-- [`repositories`](references/repositories.md)。5 つのリポジトリの役割と、何をどこに置くか
+- [`repositories`](references/repositories.md)。公開リポジトリの役割と、何をどこに置くか
 - [`now`](references/now.md)。選択肢を比べるときに踏まえる現在の関心（最新エントリのみ有効な文脈であり、規則ではない）
 
 ## 原則
