@@ -149,8 +149,8 @@ describe("evaluate", () => {
 
   it("reaches a rule written in the hub itself", () => {
     const workspace = workspaceOf();
-    skill(workspace, "repo", "masseater-style", "入口", "- ワークスペースはドメインで分ける。");
-    const entries = [entryOf("masseater-style", workspace, ["repo"])];
+    skill(workspace, "repo", "mstyle", "入口", "- ワークスペースはドメインで分ける。");
+    const entries = [entryOf("mstyle", workspace, ["repo"])];
     expect(evaluate(reachCase, contextOf(entries, 1)).reachedBy).toContain("inline");
   });
 

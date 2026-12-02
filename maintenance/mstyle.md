@@ -1,4 +1,4 @@
-# masseater-style (human-judgment-line)
+# mstyle (human-judgment-line)
 
 ## 項目を追加する
 

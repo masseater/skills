@@ -2,7 +2,7 @@
 
 This repository holds the agent skills shared by masseater's repositories. The root is a Claude Code plugin marketplace.
 
-Follow `masseater-style`, which holds the principles and the judgments that span several skills. Each skill's `description` says when to load it, including the ones for creating a skill and for writing prose.
+Follow `mstyle`, which holds the principles and the judgments that span several skills. Each skill's `description` says when to load it, including the ones for creating a skill and for writing prose.
 
 ## Tech stack
 
@@ -18,13 +18,26 @@ vp dlx skills init <name>                   # scaffold a SKILL.md
 ./node_modules/.bin/vp test run --since-last-run   # after a change, only the tests the change affects
 ```
 
-There is no build or lint. Tests do not run before a push: the `ci` workflow runs them on main. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `mstyle` tells the agent to read `masseater-style`. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `masseater-style`.
+There is no build or lint. Tests do not run before a push: the `ci` workflow runs them on main. msch needs Node.js 26 or later. After changing a skill, pass `skills-ref validate` and check that referenced files exist. No skill names another skill: each skill's `description` says when to load it, and a SessionStart hook of `mstyle` tells the agent to read `mstyle`. msch checks that no skill names one, except the skill whose frontmatter says `metadata.role: index`, which is `mstyle`.
 
 ## Rules
 
 - Build every check of the repository, such as convention checks on skills and plugins, into msch. Do not create checks anywhere else. The tests under `plugins/` only run Claude Code itself (`claude plugin validate`, `install`, `details` and `test`), which msch does not.
 - Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exception and is written in English.
 - Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
+
+### Concepts and the entry point
+
+The `mstyle` plugin sorts its skills into four kinds. Put new content in the kind it belongs to.
+
+| Kind | Where it lives | What it holds | How it loads |
+| --- | --- | --- | --- |
+| Entry point | the `mstyle` skill (`metadata.role: index`) | the tech stack, the boundary between building and borrowing, and the references that every task needs | a SessionStart hook tells the agent to read it at the start of every session, after `/clear` and after compaction |
+| Principles | one `principles-<name>` skill per principle | one judgment that applies across every domain, the reason for it, and the situations it covers in its `description` | the model picks one from its `description` when a situation matches; the entry point says they exist without listing them |
+| Domain skills | one skill per domain, with procedures in `usecases/` and details in `references/` | the standards of one domain and the procedures (playbooks) of its tasks | the model picks one from its `description` |
+| Owner entries | `do-<name>` skills with `disable-model-invocation: true` | the request the owner would type, and a pointer to the domain skill and use case that do it | only when the owner types the slash command |
+
+A judgment that applies to every domain is a principle, not a rule inside a domain skill. A procedure is a use case of the domain skill it belongs to, not a principle.
 
 ### Skills
 
