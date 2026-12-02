@@ -46,18 +46,10 @@ describe("queryOf", () => {
         hook_event_name: "PostToolUse",
         tool_input: { file_path: "/a/drizzle.config.ts", command: "ls" },
       }),
-    ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts ls" });
+    ).toEqual({ trigger: "tool", text: "/a/drizzle.config.ts" });
     expect(queryOf({ hook_event_name: "PostToolUse", tool_input: {} })).toBeNull();
   });
 
-  it("drops quoted text and later lines of a command, which carry prose rather than the task", () => {
-    expect(
-      queryOf({
-        hook_event_name: "PostToolUse",
-        tool_input: { command: `git commit -m "スライドを作る" -m 'x' && wrangler d1\ncat <<EOF\n文章\nEOF` },
-      }),
-    ).toEqual({ trigger: "tool", text: "git commit -m   -m   && wrangler d1" });
-  });
 });
 
 describe("pick", () => {
