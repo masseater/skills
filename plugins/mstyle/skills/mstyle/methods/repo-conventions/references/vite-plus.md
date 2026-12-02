@@ -6,7 +6,8 @@ Vite+ の公式案内は `vp create` 時に `AGENTS.md` へ書き写される仕
 
 ## テストとタスクの設計
 
-- **変更後の差分テスト**：編集後はルートで `vp test run --since-last-run` を回す（初回に全テストの依存ファイルを Vitest キャッシュへ記録し、2 回目以降は変更ファイルを読むテストと前回失敗分だけを Git 非依存で選ぶ）。仕上げの `vp run verify` ではスイート全体を回す。
+- **変更後の差分テスト**：編集後はルートで `vp test run --since-last-run` を回す（初回に全テストの依存ファイルを Vitest キャッシュへ記録し、2 回目以降は変更ファイルを読むテストと前回失敗分だけを Git 非依存で選ぶ）。テストのスイート全体は CI が `vp run ci` で回す。
+- **verify にテストを入れない**：`verify` は pre-push フックが回す静的な検査だけにする。`test` と `cargo-test` は `ci` タスクに入れ、CI だけが回す。ワークスペースの `verify` もテストに依存させず、`cargo` タスクは fmt と clippy だけにして `cargo test` は `cargo-test` に分ける。msch の `tested-verify` がこれを検査する。(owner, 2026-12-02)
 - **組み込みコマンドの直叩き**：`build: "vp build"` のような中継タスクは作らず、`vp build` や `vp pack` を直接呼ぶ。`vp run -r` は同名タスクを持つ全パッケージで一斉実行するときだけ使う。
 - **モノレポ全体ツールのルート集約**：Vitest（ルート `test.projects` に `pnpm-workspace` と同じ glob を置き、非パッケージは `!` で除外し、ワークスペース直下に `.gitkeep` 等を置かない）や `fallow` はルートで 1 回だけ動かし、各パッケージに同じ検査タスクを複製しない。
 - **`verify` と `fallow` の接続**：新しい検査はルート `vite.config.ts` のタスクとして書いて `verify` の `dependsOn` に入れる（`run` 設定を別ファイルへ切り出すと `fallow` がバイナリ使用箇所を拾えなくなるため切り出さない。タスクからしか呼ばれないファイルは `.fallowrc.jsonc` の `entry` に足す）。
