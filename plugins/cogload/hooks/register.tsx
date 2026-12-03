@@ -13,6 +13,7 @@ import type { EngineShape, EnvValues, States } from "./engine.ts";
 import { EMPTY_REPORT } from "./report-state.ts";
 import { makeSeen, shortTextOf, shortenAnswer } from "./short-report.ts";
 import type { Seen } from "./short-report.ts";
+import { afterEditCall } from "./simplify-nudge.ts";
 import { figurePrompt, recordSkill, toolDenial } from "./skill-first.ts";
 import { stopBlock } from "./stop.ts";
 import type { StopEvent } from "./stop.ts";
@@ -25,6 +26,7 @@ const skills = atom({ plugin: "cogload", key: "skills" } as const, []);
 const shown = atom({ plugin: "cogload", key: "shown" } as const, {});
 const published = atom({ plugin: "cogload", key: "published" } as const, false);
 const figureAsked = atom({ plugin: "cogload", key: "figureAsked" } as const, false);
+const edited = atom({ plugin: "cogload", key: "edited" } as const, false);
 
 const statesOf = (host: EngineInterface): States => ({
   report: { read: () => read(host, report), update: (change) => update(host, report, change) },
@@ -38,6 +40,7 @@ const statesOf = (host: EngineInterface): States => ({
     read: () => read(host, figureAsked),
     update: (change) => update(host, figureAsked, change),
   },
+  edited: { read: () => read(host, edited), update: (change) => update(host, edited, change) },
 });
 
 const envOf = (host: EngineInterface): Promise<EnvValues> =>
@@ -86,6 +89,7 @@ const afterToolCall = Effect.fn("afterToolCall")(function* afterToolCall(
   if (event.tool === "Artifact") {
     yield* afterArtifactCall(event, result);
   }
+  yield* afterEditCall(event.tool, result);
   yield* Option.match(skillUsed(event, result), {
     onNone: () => Effect.void,
     onSome: recordSkill,
