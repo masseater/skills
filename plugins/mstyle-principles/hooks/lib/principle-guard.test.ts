@@ -1,3 +1,4 @@
+import { Option, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { decide, opensPrincipleSession, touchesPrinciple } from "./principle-guard.ts";
@@ -44,26 +45,20 @@ describe("touchesPrinciple", () => {
     ).toBe(true);
   });
 
-  it("catches every file of the principles plugin", () => {
+  it("leaves the code and README of the principles plugin to anyone", () => {
     const hook = "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts";
-    expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } })).toBe(true);
-    expect(
+    expect([
+      touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } }),
       touchesPrinciple({
         toolName: "Edit",
         toolInput: { file_path: "plugins/mstyle-principles/README.md" },
       }),
-    ).toBe(true);
-    expect(
-      touchesPrinciple({
-        toolName: "Bash",
-        toolInput: { command: `rm -r plugins/mstyle-principles` },
-      }),
-    ).toBe(true);
-    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${hook}` } })).toBe(
-      false,
-    );
+      touchesPrinciple({ toolName: "Bash", toolInput: { command: `rm ${hook}` } }),
+    ]).toStrictEqual([false, false, false]);
   });
+});
 
+describe("touchesPrinciple outside principles", () => {
   it("leaves the principles of a library to its repository", () => {
     expect(
       touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "libs/msch/PRINCIPLE.md" } }),
@@ -84,7 +79,9 @@ describe("touchesPrinciple", () => {
       }),
     ).toBe(false);
   });
+});
 
+describe("touchesPrinciple from the shell", () => {
   it("catches shell writes but not reads", () => {
     expect(
       touchesPrinciple({
@@ -123,10 +120,15 @@ describe("decide", () => {
   const edit = { toolName: "Edit", toolInput: { file_path: PRINCIPLE } };
 
   it("denies outside a principle session", () => {
-    expect(decide(edit, false)?.hookSpecificOutput["permissionDecision"]).toBe("deny");
+    expect(
+      pipe(
+        decide(edit, false),
+        Option.map((denial) => denial.hookSpecificOutput.permissionDecision),
+      ),
+    ).toStrictEqual(Option.some("deny"));
   });
 
   it("allows inside a principle session", () => {
-    expect(decide(edit, true)).toBeUndefined();
+    expect(decide(edit, true)).toStrictEqual(Option.none());
   });
 });

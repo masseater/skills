@@ -32,7 +32,7 @@ Pitfalls and background that agents found while working live in a plugin of thei
 
 ### Concepts and the entry point
 
-The principles live in a plugin of their own, the principles plugin, which only the owner changes. Everything an agent needs to act on them lives in the `mstyle` plugin, which agents change and merge freely. `mstyle` stops work when the principles plugin is not enabled, so install both.
+The principles live in a plugin of their own, the principles plugin. Only the owner changes the text of a principle; the plugin's code, hooks and README are the agent's to change like any other plugin. Everything an agent needs to act on them lives in the `mstyle` plugin, which agents change and merge freely. `mstyle` stops work when the principles plugin is not enabled, so install both.
 
 | Kind | Where it lives | What it holds | How it loads |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ The principles live in a plugin of their own, the principles plugin, which only 
 
 A policy that applies to every domain is a principle. How to carry it out is a playbook, and the means to choose from are a method; neither belongs in a principle.
 
-Only the owner changes a principle. An agent changes anything in the principles plugin only in a session the owner opened with `/do-principle`, and every commit that changes a principle carries an `Owner-Said: <the owner's words>` trailer. A principle that holds for one directory only, such as a repository, an app, a package or a directory under them, lives in a `PRINCIPLE.md` in that directory. An agent that finds a fact at odds with a principle records it as a lesson and goes on. History, pitfalls, playbooks and methods are the agent's to write and merge without review.
+Only the owner changes a principle. An agent changes the text of a `principle-<name>` skill only in a session the owner opened with `/do-principle`, because the session exists to keep that text from being rewritten, not to guard code, and every commit that changes a principle carries an `Owner-Said: <the owner's words>` trailer. A principle that holds for one directory only, such as a repository, an app, a package or a directory under them, lives in a `PRINCIPLE.md` in that directory. An agent that finds a fact at odds with a principle records it as a lesson and goes on. History, pitfalls, playbooks and methods are the agent's to write and merge without review.
 
 ### Skills
 

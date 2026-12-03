@@ -69,7 +69,7 @@ export interface RepoRoot {
   readonly repo: string;
 }
 
-const NEWLINE = 0x0a;
+const NEWLINE = 10;
 const NOTHING = 0;
 const NEXT = 1;
 const MAX_COMMAND_PATHS = 20;

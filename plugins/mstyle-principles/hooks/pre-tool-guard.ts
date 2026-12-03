@@ -1,24 +1,49 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-
-import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
-import { isObject, isString } from "effect/Predicate";
+import {
+  cacheRootEffect,
+  readHookInput,
+  runHook,
+  writeHookOutput,
+} from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
 
 import { CACHE_SEGMENTS, decide } from "./lib/principle-guard.ts";
 
-const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-const record = isObject(input) ? input : {};
-const sessionId = isString(record["session_id"]) ? path.basename(record["session_id"]) : "";
-const inPrincipleSession =
-  sessionId !== "" && existsSync(path.join(await cacheRootOf(CACHE_SEGMENTS), sessionId));
-const output = decide(
-  {
-    toolName: isString(record["tool_name"]) ? record["tool_name"] : "",
-    toolInput: isObject(record["tool_input"]) ? record["tool_input"] : {},
-  },
-  inPrincipleSession,
-);
+const text = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
+const noFields = Effect.succeed({});
+const Fields = Schema.Record(Schema.String, Schema.Unknown);
 
-if (output !== undefined) {
-  process.stdout.write(JSON.stringify(output));
-}
+const ToolCallInput = Schema.Struct({
+  session_id: text,
+  tool_name: text,
+  tool_input: Fields.pipe(Schema.withDecodingDefaultKey(noFields)),
+});
+
+const DenialOutput = Schema.Struct({
+  hookSpecificOutput: Schema.Struct({
+    hookEventName: Schema.Literal("PreToolUse"),
+    permissionDecision: Schema.Literal("deny"),
+    permissionDecisionReason: Schema.String,
+  }),
+});
+
+const inSession = Effect.fn("inSession")(function* inSession(sessionId: string) {
+  if (Str.isEmpty(sessionId)) {
+    return false;
+  }
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* cacheRootEffect(CACHE_SEGMENTS);
+  return yield* fs.exists(path.join(root, path.basename(sessionId)));
+});
+
+runHook("mstyle-principles")(
+  Effect.gen(function* preToolGuard() {
+    const input = yield* readHookInput(ToolCallInput);
+    const session = yield* inSession(input.session_id).pipe(Effect.orElseSucceed(() => false));
+    const output = decide({ toolName: input.tool_name, toolInput: input.tool_input }, session);
+    yield* Option.match(output, {
+      onNone: () => Effect.void,
+      onSome: writeHookOutput(DenialOutput),
+    });
+  }),
+);

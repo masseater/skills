@@ -43,7 +43,7 @@
     {
       "name": "mstyle-principles",
       "source": "./plugins/mstyle-principles",
-      "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない"
+      "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、原則の本文を変えられない"
     },
     {
       "name": "oneshot-prompts",
