@@ -1,11 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Option } from "effect";
 
-import { batchKindsOf, otelEventsOf } from "./live-otel.ts";
-import { score, tally } from "./live-score.ts";
+import { score } from "./live-score.ts";
 import type { LiveCase, Step, Trace } from "./live-score.ts";
-import { bodyOf } from "./live-sink.ts";
-import { mutates, readsOf, traceOf, transcriptToolsOf } from "./live-trace.ts";
+import { mutates, readsOf, traceOf } from "./live-trace.ts";
 
 const SECOND = 1;
 const COST = 0.25;
@@ -53,8 +51,8 @@ const bugCase: LiveCase = {
   prompt: "直して",
   expect: [String.raw`usecases/fix-bug\.md`],
 };
+const NO_TITLES = new Map<string, string>();
 const control: LiveCase = { id: "control", prompt: "17 × 23", expect: [] };
-const noObservation = { otel: [], batchKinds: [] };
 
 describe("score", () => {
   it("counts a playbook read before the first change and named in the reply", () => {
@@ -63,7 +61,7 @@ describe("score", () => {
       "fix-bug に沿って直した",
       "- /s/usecases/fix-bug.md: バグを直すときに読む",
     );
-    const [expectation] = score(bugCase, trace, noObservation).expectations;
+    const [expectation] = score(bugCase, trace, NO_TITLES).expectations;
 
     expect(expectation).toStrictEqual({
       pattern: String.raw`usecases/fix-bug\.md`,
@@ -76,110 +74,39 @@ describe("score", () => {
 
   it("does not count a playbook read after the first change", () => {
     const trace = traceWith([edit("/a.ts"), step("Read", "/s/usecases/fix-bug.md")], "直した", "");
-    const result = score(bugCase, trace, noObservation);
+    const result = score(bugCase, trace, NO_TITLES);
 
     expect(result.expectations).toMatchObject([{ beforeAction: false, suggested: false }]);
     expect(result.denied).toBe(ONE);
+  });
+
+  it("counts a reply that names the playbook by its title", () => {
+    const trace = traceWith([step("Read", "/s/usecases/fix-bug.md")], "バグを直す手順に沿った", "");
+    const result = score(bugCase, trace, new Map([["fix-bug", "バグを直す"]]));
+
+    expect(result.expectations).toMatchObject([{ named: true }]);
   });
 });
 
 describe("score of a control case", () => {
   it("lists the playbooks a control case read", () => {
     const trace = traceWith([step("Read", "/s/usecases/fix-bug.md")], "391", "");
-    const result = score(control, trace, noObservation);
+    const result = score(control, trace, NO_TITLES);
 
     expect(result.control).toBe(true);
     expect(result.docsRead).toStrictEqual(["/s/usecases/fix-bug.md"]);
-    expect(tally([result]).controlsWithDocs).toBe(ONE);
   });
 
   it("counts a control case that a hook suggested something for", () => {
-    const quiet = score(control, traceWith([], "391", "mstyle スキルを読むこと。"), noObservation);
+    const quiet = score(control, traceWith([], "391", "mstyle スキルを読むこと。"), NO_TITLES);
     const noisy = score(
       control,
       traceWith([], "391", "cogload（関係しそうなスキル）: writing, db\n- writing: 文章"),
-      noObservation,
+      NO_TITLES,
     );
 
     expect(noisy.suggestions).toStrictEqual(["writing", "db"]);
-    expect(tally([quiet, noisy]).controlsSuggested).toBe(ONE);
-  });
-
-  it("counts the session's own OpenTelemetry events and telemetry batches", () => {
-    const trace = traceWith([], "", "");
-    const result = score(control, trace, {
-      otel: [
-        { session: "s1", event: "tool_result", tool: "Read" },
-        { session: "s2", event: "tool_result", tool: "Read" },
-      ],
-      batchKinds: ["skill", "skill"],
-    });
-
-    expect(result.otelEvents).toStrictEqual({ tool_result: ONE });
-    expect(result.otelTools).toBe(ONE);
-    expect(result.batchKinds).toStrictEqual({ skill: TWO });
-  });
-});
-
-const attribute = (
-  key: string,
-  value: string,
-): { readonly key: string; readonly value: { readonly stringValue: string } } => ({
-  key,
-  value: { stringValue: value },
-});
-
-describe("otelEventsOf", () => {
-  it("reads the session, event and tool of each log record", () => {
-    const events = otelEventsOf([
-      {
-        path: "/v1/logs",
-        body: {
-          resourceLogs: [
-            {
-              scopeLogs: [
-                {
-                  logRecords: [
-                    {
-                      attributes: [
-                        attribute("session.id", "s1"),
-                        attribute("event.name", "tool_result"),
-                        attribute("tool_name", "Skill"),
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      },
-      { path: "/v1/metrics", body: {} },
-    ]);
-
-    expect(events).toStrictEqual([{ session: "s1", event: "tool_result", tool: "Skill" }]);
-  });
-});
-
-describe("batchKindsOf", () => {
-  it("reads the kinds of the session's batches only", () => {
-    const kinds = batchKindsOf(
-      [
-        { path: "/v1/batches/s1/0", body: { events: [{ kind: "skill" }, { kind: "tool" }] } },
-        { path: "/v1/batches/s2/0", body: [{ kind: "skill" }] },
-      ],
-      "s1",
-    );
-
-    expect(kinds).toStrictEqual(["skill", "tool"]);
-  });
-});
-
-describe("bodyOf", () => {
-  it("parses JSON, JSON lines and leaves other text as it is", () => {
-    expect(bodyOf('{"at":1}')).toStrictEqual({ at: ONE });
-    expect(bodyOf('{"at":1}\n{"at":2}\n')).toStrictEqual([{ at: ONE }, { at: TWO }]);
-    expect(bodyOf("plain")).toBe("plain");
+    expect(quiet.suggestions).toStrictEqual([]);
   });
 });
 
@@ -200,14 +127,6 @@ describe("readsOf", () => {
       readsOf("Bash", { command: "D=/s; cat $D/usecases/fix-bug.md; tail -3 now.md" }),
     ).toStrictEqual(["$D/usecases/fix-bug.md", "now.md"]);
     expect(readsOf("Bash", { command: "cat a.md > b.md" })).toStrictEqual([]);
-  });
-
-  it("reads the transcript's own message shape", () => {
-    expect(
-      transcriptToolsOf([
-        { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "Read", input: {} }] },
-      ]),
-    ).toBe(ONE);
   });
 });
 
@@ -244,6 +163,29 @@ const STREAM: readonly unknown[] = [
 ];
 
 describe("traceOf", () => {
+  it("reads the hook context that the transcript keeps as an attachment", () => {
+    const trace = traceOf("case", [
+      {
+        type: "attachment",
+        attachment: {
+          type: "hook_additional_context",
+          hookEvent: "UserPromptSubmit",
+          hookName: "UserPromptSubmit",
+          content: ["cogload（関係しそうな手順と資料）: /s/usecases/fix-bug.md"],
+        },
+      },
+    ]);
+
+    expect(trace.hooks).toStrictEqual([
+      {
+        event: "UserPromptSubmit",
+        name: "UserPromptSubmit",
+        outcome: "success",
+        text: "cogload（関係しそうな手順と資料）: /s/usecases/fix-bug.md",
+      },
+    ]);
+  });
+
   it("collects tool uses, hook outputs, denials and usage from the stream", () => {
     const trace = traceOf("case", STREAM);
 

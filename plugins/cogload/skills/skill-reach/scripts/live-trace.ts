@@ -32,6 +32,15 @@ const HookResponse = Schema.Struct({
   output: Schema.String,
   stdout: Schema.String,
 });
+const HookAttachment = Schema.Struct({
+  type: Schema.Literal("attachment"),
+  attachment: Schema.Struct({
+    type: Schema.Literal("hook_additional_context"),
+    hookEvent: Schema.String,
+    hookName: Schema.String,
+    content: Schema.Array(Schema.String),
+  }),
+});
 const Result = Schema.Struct({
   type: Schema.Literal("result"),
   session_id: Schema.String,
@@ -50,6 +59,7 @@ const decodeAssistant = Schema.decodeUnknownOption(AssistantMessage);
 const decodeApiMessage = Schema.decodeUnknownOption(ApiMessage);
 const decodeToolUse = Schema.decodeUnknownOption(ToolUse);
 const decodeHook = Schema.decodeUnknownOption(HookResponse);
+const decodeHookAttachment = Schema.decodeUnknownOption(HookAttachment);
 const decodeResult = Schema.decodeUnknownOption(Result);
 const decodeInit = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -154,6 +164,17 @@ const hookOf = (message: unknown): Option.Option<HookOutput> =>
       outcome: hook.outcome,
       text: `${hook.output}\n${hook.stdout}`,
     })),
+    Option.orElse(() =>
+      pipe(
+        decodeHookAttachment(message),
+        Option.map(({ attachment }) => ({
+          event: attachment.hookEvent,
+          name: attachment.hookName,
+          outcome: "success",
+          text: attachment.content.join("\n"),
+        })),
+      ),
+    ),
   );
 
 const stepsOf = (messages: readonly unknown[], denied: ReadonlySet<string>): readonly Step[] =>
@@ -219,7 +240,3 @@ export const traceOf = (id: string, messages: readonly unknown[]): Trace => {
     }),
   };
 };
-
-/** @internal */
-export const transcriptToolsOf = (messages: readonly unknown[]): number =>
-  pipe(messages, Arr.flatMap(toolUsesIn), Arr.length);

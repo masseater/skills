@@ -1,4 +1,4 @@
-import { Array as Arr, Number as Num, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 const DOC_PATH = /(?:^|\/)(?:usecases|references)\/.+\.md$/u;
 const EXTENSION = /\.[^.]+$/u;
@@ -45,12 +45,6 @@ export interface Trace {
   readonly usage: Usage;
 }
 
-export interface OtelEvent {
-  readonly session: string;
-  readonly event: string;
-  readonly tool: string;
-}
-
 export interface Expectation {
   readonly pattern: string;
   readonly suggested: boolean;
@@ -69,10 +63,6 @@ export interface Score {
   readonly firstActionAt: Option.Option<number>;
   readonly denied: number;
   readonly hooks: Readonly<Record<string, number>>;
-  readonly otelEvents: Readonly<Record<string, number>>;
-  readonly otelTools: number;
-  readonly streamTools: number;
-  readonly batchKinds: Readonly<Record<string, number>>;
   readonly usage: Usage;
 }
 
@@ -85,7 +75,7 @@ const countsOf = (keys: readonly string[]): Readonly<Record<string, number>> =>
     Rec.map((group) => group.length),
   );
 
-const stemOf = (target: string): string =>
+export const stemOf = (target: string): string =>
   pipe(
     Str.split("/")(target),
     Arr.last,
@@ -93,11 +83,18 @@ const stemOf = (target: string): string =>
     Str.replace(EXTENSION, ""),
   );
 
-const expectationOf = (
-  trace: Trace,
-  firstAction: Option.Option<number>,
-  pattern: string,
-): Expectation => {
+export type Titles = ReadonlyMap<string, string>;
+
+const namesOf = (stem: string, titles: Titles): readonly string[] =>
+  pipe(Option.fromUndefinedOr(titles.get(stem)), Option.toArray, Arr.prepend(stem));
+
+interface Observed {
+  readonly trace: Trace;
+  readonly firstAction: Option.Option<number>;
+  readonly titles: Titles;
+}
+
+const expectationOf = ({ trace, firstAction, titles }: Observed, pattern: string): Expectation => {
   const matcher = new RegExp(pattern, "u");
   const readAt = Arr.findFirstIndex(trace.steps, (step) =>
     pipe(
@@ -123,7 +120,9 @@ const expectationOf = (
       onSome: (read) =>
         Option.match(firstAction, { onNone: () => true, onSome: (act) => read < act }),
     }),
-    named: Option.exists(stem, (name) => Str.includes(name)(trace.reply)),
+    named: Option.exists(stem, (found) =>
+      Arr.some(namesOf(found, titles), (name) => Str.includes(name)(trace.reply)),
+    ),
   };
 };
 
@@ -145,24 +144,15 @@ const suggestionsOf = (hooks: readonly HookOutput[]): readonly string[] =>
     Arr.dedupe,
   );
 
-export interface Observed {
-  readonly otel: readonly OtelEvent[];
-  readonly batchKinds: readonly string[];
-}
-
-export const score = (liveCase: LiveCase, trace: Trace, observed: Observed): Score => {
+export const score = (liveCase: LiveCase, trace: Trace, titles: Titles): Score => {
   const firstActionAt = Arr.findFirstIndex(trace.steps, (step) => step.mutates);
-  const sessionEvents = pipe(
-    observed.otel,
-    Arr.filter((event) => event.session === trace.session),
-  );
   return {
     id: liveCase.id,
     error: trace.error,
     control: Arr.isReadonlyArrayEmpty(liveCase.expect),
     expectations: pipe(
       liveCase.expect,
-      Arr.map((pattern) => expectationOf(trace, firstActionAt, pattern)),
+      Arr.map((pattern) => expectationOf({ trace, firstAction: firstActionAt, titles }, pattern)),
     ),
     docsRead: pipe(
       trace.steps,
@@ -179,56 +169,6 @@ export const score = (liveCase: LiveCase, trace: Trace, observed: Observed): Sco
         Arr.map((hook) => `${hook.event}:${hook.outcome}`),
       ),
     ),
-    otelEvents: countsOf(
-      pipe(
-        sessionEvents,
-        Arr.map((event) => event.event),
-      ),
-    ),
-    otelTools: countWhere(sessionEvents, (event) => Str.isNonEmpty(event.tool)),
-    streamTools: Arr.length(trace.steps),
-    batchKinds: countsOf(observed.batchKinds),
     usage: trace.usage,
-  };
-};
-
-export interface Tally {
-  readonly cases: number;
-  readonly expected: number;
-  readonly suggested: number;
-  readonly read: number;
-  readonly beforeAction: number;
-  readonly named: number;
-  readonly controlsWithDocs: number;
-  readonly controlsSuggested: number;
-  readonly costUsd: number;
-}
-
-export const tally = (scores: readonly Score[]): Tally => {
-  const expectations = pipe(
-    scores,
-    Arr.flatMap((each) => each.expectations),
-  );
-  return {
-    cases: scores.length,
-    expected: expectations.length,
-    suggested: countWhere(expectations, (each) => each.suggested),
-    read: countWhere(expectations, (each) => Option.isSome(each.readAt)),
-    beforeAction: countWhere(expectations, (each) => each.beforeAction),
-    named: countWhere(expectations, (each) => each.named),
-    controlsWithDocs: countWhere(
-      scores,
-      (each) => each.control && Arr.isReadonlyArrayNonEmpty(each.docsRead),
-    ),
-    controlsSuggested: countWhere(
-      scores,
-      (each) => each.control && Arr.isReadonlyArrayNonEmpty(each.suggestions),
-    ),
-    costUsd: Num.sumAll(
-      pipe(
-        scores,
-        Arr.map((each) => each.usage.costUsd),
-      ),
-    ),
   };
 };
