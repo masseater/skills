@@ -13,5 +13,5 @@
 
 ## してはいけないこと
 
-- YAML の構文木を組み直すツールで `pnpm-workspace.yaml` を書き換えない。pnpm の書き込み関数（`@pnpm/workspace.workspace-manifest-writer`）を通すと、`key: # exit: ...` のような行末コメントが次の行へ移動し、引用符の種類も変わる。行末の `# exit:` は msch-exits が読むため、位置がずれると別の検査に落ちる（2026-11-28 に masseater.dev で確認済み）。該当行をテキストとして足すだけの編集にとどめる。
+- YAML の構文木を組み直すツールで `pnpm-workspace.yaml` を書き換えない。pnpm の書き込み関数（`@pnpm/workspace.workspace-manifest-writer`）を通すと、`key: # exit: ...` のような行末コメントが次の行へ移動し、引用符の種類も変わる。行末の `# exit:` は msch-exits が読むため、位置がずれると別の検査に落ちる（ masseater.dev で確認済み）。該当行をテキストとして足すだけの編集にとどめる。
 - 指摘を黙らせるために検査の設定を変えない。

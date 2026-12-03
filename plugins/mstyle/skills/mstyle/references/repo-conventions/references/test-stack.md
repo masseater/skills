@@ -14,7 +14,7 @@
 
 ## Cloudflare Workers
 
-`@cloudflare/vitest-plugin` を使う。2026-08-19 より前の旧パッケージは `@cloudflare/vitest-pool-workers` である。旧パッケージが残るリポジトリは `@cloudflare/codemods vitest:pool-workers-to-vitest-plugin` で移行する。
+`@cloudflare/vitest-plugin` を使う。旧パッケージは `@cloudflare/vitest-pool-workers` である。旧パッケージが残るリポジトリは `@cloudflare/codemods vitest:pool-workers-to-vitest-plugin` で移行する。
 
 `cloudflare:workers` から `env` と `exports` を取得でき、`exports.default.fetch(request)` で同一 isolate 内のメイン Worker を直接呼べる。
 

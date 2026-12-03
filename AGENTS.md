@@ -28,7 +28,7 @@ Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exceptio
 
 Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
 
-Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principle-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner, 2026-12-02)
+Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principle-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner)
 
 ### Concepts and the entry point
 
@@ -71,7 +71,7 @@ Keep update procedures out of `SKILL.md` and `usecases/`.
 
 ### Plugins
 
-Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`. Claude Code keys the installed copy and its updates on the version. A fixed version leaves every installed copy on the old skills and hooks forever, cloud sessions included. Without it the commit SHA is the version, so each commit updates them (measured 2026-11-28). msch's `readme-skills` check generates each plugin README's `## スキル` table from the skills' frontmatter. After adding, renaming or re-describing a skill, run `vp exec msch` and commit the rewritten README. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
+Put each plugin in its own `plugins/<plugin>/` with a `package.json`, a `README.md` and a `plugins/<plugin>/.claude-plugin/plugin.json`. msch generates the marketplace manifest from them, so do not edit it by hand. Do not set `version` in `plugin.json`. Claude Code keys the installed copy and its updates on the version. A fixed version leaves every installed copy on the old skills and hooks forever, cloud sessions included. Without it the commit SHA is the version, so each commit updates them. msch's `readme-skills` check generates each plugin README's `## スキル` table from the skills' frontmatter. After adding, renaming or re-describing a skill, run `vp exec msch` and commit the rewritten README. Lists of names that people or models read are derived the same way. Hooks and scripts are written in TypeScript that Node.js runs as is (code that works once type annotations are stripped).
 
 #### Shared code
 
@@ -97,7 +97,7 @@ Support only Claude Code and claude.ai. Do not add branches or fallbacks for oth
 
 Use the features of Claude Code and claude.ai to the full before building a mechanism of your own. Read the current documentation each time, because the features change every week.
 
-A plugin calls models through two paths only: the Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`), never `claude -p` (owner, 2026-12-03), and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
+A plugin calls models through two paths only: the Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`), never `claude -p` (owner), and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
 
 A plugin works for anyone who installs it. Do not make it depend on the owner's own MCP servers, Workers or accounts. A plugin that calls a decision model reads the user's own Cloudflare account ID and API token from its `userConfig`, with the token marked `sensitive`.
 

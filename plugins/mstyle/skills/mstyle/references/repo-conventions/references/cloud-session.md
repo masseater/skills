@@ -1,12 +1,12 @@
 # クラウドのセッション
 
-このページは、この作業が動く Claude のクラウドコンテナについての事実を記す。環境は変わるので、7 日より古くなったものは確かめ直してから使う（2026-11-28 時点）。
+このページは、この作業が動く Claude のクラウドコンテナについての事実を記す。環境は変わるので、7 日より古くなったものは確かめ直してから使う。
 
 ## 環境のセットアップスクリプトが持つもの
 
-クラウド環境のセットアップスクリプトは、各リポジトリの SessionStart フックを回し、PATH にツールを繋ぎ、プラグインを入れるだけの汎用の糊にする。ツールは使う側（リポジトリのフック・`mise.toml`・devDependencies・プラグイン自身）が宣言して入れる。`/mnt/project-files` にツールを置かない（プロジェクトを作り直すと消える）。セットアップスクリプトにもコメントを書かない。(owner, 2026-11-15)
+クラウド環境のセットアップスクリプトは、各リポジトリの SessionStart フックを回し、PATH にツールを繋ぎ、プラグインを入れるだけの汎用の糊にする。ツールは使う側（リポジトリのフック・`mise.toml`・devDependencies・プラグイン自身）が宣言して入れる。`/mnt/project-files` にツールを置かない（プロジェクトを作り直すと消える）。セットアップスクリプトにもコメントを書かない。(owner)
 
-クラウド環境のセットアップスクリプトは変えない。スレッドが古いプラグインのスナップショットで動いているときは、スレッドを立て直す。(owner, 2026-11-29)
+クラウド環境のセットアップスクリプトは変えない。スレッドが古いプラグインのスナップショットで動いているときは、スレッドを立て直す。(owner)
 
 クラウド環境の秘密情報は、ドキュメントが禁じているので Claude が設定しない。
 
@@ -18,9 +18,9 @@ Claude の Bash の PATH はランチャーの環境変数のままで、`~/.bas
 
 ## verify を回す
 
-verify は Mac に頼らずクラウドで回す。(owner, 2026-10-29)
+verify は Mac に頼らずクラウドで回す。(owner)
 
-`vp` は公式のネイティブインストーラー（`curl -fsSL https://vite.plus | VP_NODE_MANAGER=no bash`）で入れ、npm では入れない。(owner, 2026-10-29) この方式では node と pnpm の shim が無いので、`vp env setup && vp env on` を一度動かす。そのうえで `~/.local/share/vite-plus/bin` を PATH の先頭に置き、Node 26 と pnpm 12 を使う。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
+`vp` は公式のネイティブインストーラー（`curl -fsSL https://vite.plus | VP_NODE_MANAGER=no bash`）で入れ、npm では入れない。(owner) この方式では node と pnpm の shim が無いので、`vp env setup && vp env on` を一度動かす。そのうえで `~/.local/share/vite-plus/bin` を PATH の先頭に置き、Node 26 と pnpm 12 を使う。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
 
 `/opt/node22/bin/vp` のグローバルな `vp` は同梱の oxlint binding を読むのでパッチが効かず、lint が `Unknown plugin: 'effecttsgo'` で落ちる。リポジトリのルートで `node_modules/.bin/vp` を使う。
 
@@ -53,7 +53,7 @@ curl https://packages.typst.org/preview/<名前>-<版>.tar.gz | tar -xz -C ~/.ca
 
 ## 外からセッションを動かす
 
-次は 2026-11-14 時点で観測した claude.ai のクラウド API の挙動である。
+次は観測した claude.ai のクラウド API の挙動である。
 
 `claude --cloud "<依頼>"` でセッションを起動できる（OAuth が要る）。`claude -p "<メッセージ>" --cloud <id>` は既存のセッションにメッセージを送って終了する。個人アカウントでは対話接続はできない。
 
