@@ -1,6 +1,18 @@
 {
   "description": "principle-md plugin hooks",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh"],
+            "timeout": 120
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit)$",

@@ -6,9 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start-style.ts"],
-            "timeout": 10
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "session-start-style.ts"],
+            "timeout": 120
           }
         ]
       }
