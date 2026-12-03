@@ -9,4 +9,4 @@ disable-model-invocation: true
 
 持ち主と壁打ちしながら原則を足す・直す・消す（`mstyle:mstyle` の playbook「原則に関わる」）。考えが渡されなければ、持ち主に何を原則にしたいかを聞く。
 
-持ち主の考えは「$ARGUMENTS」である。
+持ち主の考え: $ARGUMENTS

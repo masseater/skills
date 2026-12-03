@@ -3,6 +3,7 @@
 ## 基づく原則
 
 - `principle-measure`
+- `principle-estimate-worst-case`
 - `principle-make-reproducible`
 - `principle-debug-like-a-human`
 

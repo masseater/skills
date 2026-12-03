@@ -15,6 +15,7 @@ masseater の原則だけを入れたプラグインである。`/plugin install
 | `/mstyle-principles:principle-debug-like-a-human`                                                 | ログインや Access の背後を確かめられないと止まりそうになったときに読む。                         |                 |
 | `/mstyle-principles:principle-define-principle`                                                   | 何かを原則として足したり、原則をまとめ直したりしたくなったときに読む。                           |                 |
 | `/mstyle-principles:principle-do-everything-at-once`                                              | 作業を小分けにしたり、上限を置いたりしたくなったときに読む。                                     |                 |
+| `/mstyle-principles:principle-estimate-worst-case`                                                | 計測した値から量や費用を見積もりたくなったときに読む。                                           |                 |
 | `/mstyle-principles:principle-find-before-build`                                                  | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書きたくなったときに読む。                 |                 |
 | `/mstyle-principles:principle-fix-root-cause`                                                     | 検査を黙らせたり、壊れたものを回避や巻き戻しで済ませたりしたくなったときに読む。                 |                 |
 | `/mstyle-principles:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定を、手近なメモリやファイルに書き留めたくなったときに読む。               |                 |

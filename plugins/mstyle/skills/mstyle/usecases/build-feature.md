@@ -16,7 +16,7 @@
 3. 置き場所を決める。リポジトリの棲み分けと FSD は [`fsd`](../references/repo-conventions/references/fsd.md)、Cloudflare に置くものは [`cloudflare`](../references/repo-conventions/references/cloudflare.md) と [`cloudflare-caution`](../references/repo-conventions/references/cloudflare-caution.md) を読む。
 4. 成功を確かめる検査（テスト・E2E・ピクセル比較）を先に `vp run verify` へ入れ、落ちることを確かめる。手法は [テスト手法の選び方](../references/repo-conventions/usecases/choose-test-technique.md) で選ぶ。
 5. 計装を先に入れる。何をどう測るかは [計測する](measure.md) に従う。
-6. 実装する。従量課金が増えるなら、作る前と後に費用を見積もって測る。
+6. 実装する。従量課金が増えるなら、作る前と後に費用を見積もって測る。見積もりは `principle-estimate-worst-case` に従う。
 7. 本番で、持ち主と同じログイン経路から自分で動かして確かめる。経路の組み方は [認証経路](../references/auth-paths.md) に書いてある。
 8. [設計項目の点検](../references/repo-conventions/usecases/check-project.md) で、決め忘れた項目がないか実物で判定する。
 9. PR を出して main へ入れる。

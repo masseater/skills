@@ -1,7 +1,13 @@
-import { Option, pipe } from "effect";
+import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { decide, opensPrincipleSession, touchesPrinciple } from "./principle-guard.ts";
+import {
+  decide,
+  denial,
+  opensPrincipleSession,
+  touchesPrinciple,
+  transcriptOpensSession,
+} from "./principle-guard.ts";
 
 const PRINCIPLE = "/home/user/skills/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
 
@@ -45,20 +51,34 @@ describe("touchesPrinciple", () => {
     ).toBe(true);
   });
 
-  it("leaves the code and README of the principles plugin to anyone", () => {
+  it("leaves the code and README of the principles plugin alone", () => {
     const hook = "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts";
-    expect([
-      touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } }),
+    expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } })).toBe(false);
+    expect(
       touchesPrinciple({
         toolName: "Edit",
         toolInput: { file_path: "plugins/mstyle-principles/README.md" },
       }),
-      touchesPrinciple({ toolName: "Bash", toolInput: { command: `rm ${hook}` } }),
-    ]).toStrictEqual([false, false, false]);
+    ).toBe(false);
+  });
+
+  it("catches removing the whole principles plugin", () => {
+    expect(
+      touchesPrinciple({
+        toolName: "Bash",
+        toolInput: { command: `rm -r plugins/mstyle-principles` },
+      }),
+    ).toBe(true);
+    expect(
+      touchesPrinciple({
+        toolName: "Bash",
+        toolInput: { command: `rm -rf plugins/mstyle-principles/skills/` },
+      }),
+    ).toBe(true);
   });
 });
 
-describe("touchesPrinciple outside principles", () => {
+describe("touchesPrinciple outside the principles", () => {
   it("leaves the principles of a library to its repository", () => {
     expect(
       touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "libs/msch/PRINCIPLE.md" } }),
@@ -81,7 +101,7 @@ describe("touchesPrinciple outside principles", () => {
   });
 });
 
-describe("touchesPrinciple from the shell", () => {
+describe("touchesPrinciple on shell commands", () => {
   it("catches shell writes but not reads", () => {
     expect(
       touchesPrinciple({
@@ -116,16 +136,39 @@ describe("touchesPrinciple from the shell", () => {
   });
 });
 
+const COMMAND = String.raw`<command-message>mstyle-principles:do-principle</command-message>\n<command-name>/mstyle-principles:do-principle</command-name>`;
+
+const typed = (content: string, extra = ""): string =>
+  `{"type":"user",${extra}"message":{"content":"${content}"}}`;
+
+describe("transcriptOpensSession", () => {
+  it("opens on a slash command the owner typed", () => {
+    expect(transcriptOpensSession(typed(COMMAND, '"origin":{"kind":"human"},'))).toBe(true);
+    expect(transcriptOpensSession(`{"type":"system"}\n${typed(COMMAND)}\n`)).toBe(true);
+    expect(transcriptOpensSession(typed("/do-principle 原則を足す"))).toBe(true);
+  });
+
+  it("stays closed for text the owner did not type", () => {
+    expect(transcriptOpensSession(typed(COMMAND, '"isMeta":true,'))).toBe(false);
+    expect(transcriptOpensSession(typed(COMMAND, '"origin":{"kind":"coordinator"},'))).toBe(false);
+    expect(transcriptOpensSession(typed("原則を /do-principle で直して"))).toBe(false);
+    expect(
+      transcriptOpensSession(
+        '{"type":"user","message":{"content":[{"type":"tool_result","content":"/do-principle"}]}}',
+      ),
+    ).toBe(false);
+    expect(transcriptOpensSession('{"type":"user","message":{"content":"/do-principle"')).toBe(
+      false,
+    );
+    expect(transcriptOpensSession("")).toBe(false);
+  });
+});
+
 describe("decide", () => {
   const edit = { toolName: "Edit", toolInput: { file_path: PRINCIPLE } };
 
   it("denies outside a principle session", () => {
-    expect(
-      pipe(
-        decide(edit, false),
-        Option.map((denial) => denial.hookSpecificOutput.permissionDecision),
-      ),
-    ).toStrictEqual(Option.some("deny"));
+    expect(decide(edit, false)).toStrictEqual(Option.some(denial));
   });
 
   it("allows inside a principle session", () => {

@@ -1,7 +1,7 @@
 {
   "name": "mstyle-principles",
   "private": true,
-  "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、原則の本文を変えられない",
+  "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない",
   "type": "module",
   "dependencies": {
     "@effect/platform-node": "4.2.0",
