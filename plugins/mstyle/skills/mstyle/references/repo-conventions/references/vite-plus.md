@@ -12,7 +12,7 @@ Vite+ の公式案内は `vp create` のときに `AGENTS.md` へ書き写され
 
 ### verify にテストを入れない
 
-`verify` は pre-push フックが回す静的な検査だけにする。`test` と `cargo-test` は `ci` タスクに入れ、CI だけが回す。ワークスペースの `verify` もテストに依存させず、`cargo` タスクは fmt と clippy だけにして `cargo test` は `cargo-test` に分ける。msch の `tested-verify` がこれを検査する。(owner, 2026-12-02)
+`verify` は pre-push フックが回す静的な検査だけにする。`test` と `cargo-test` は `ci` タスクに入れ、CI だけが回す。ワークスペースの `verify` もテストに依存させず、`cargo` タスクは fmt と clippy だけにして `cargo test` は `cargo-test` に分ける。msch の `tested-verify` がこれを検査する。(owner)
 
 ### 組み込みコマンドの直叩き
 

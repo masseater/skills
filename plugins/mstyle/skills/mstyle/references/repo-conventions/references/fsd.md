@@ -28,7 +28,7 @@ UI がないワークスペースでは、各レイヤーを次のように読�
 
 ## スライス
 
-利用者の操作ごとに `features/<verb>-<object>` スライスを作り、複数のスライスが扱うビジネスオブジェクトごとに `entities/<noun>` スライスを作る。現時点で 1 ページからしか使われていなくても最初から分ける。features のスライス名が 2 語以上で先頭が WordNet に載っている英語の動詞であることは msch の `feature-slice-name` が検査するため、`fsd/insignificant-slice` は無効にしている。
+利用者の操作ごとに `features/<verb>-<object>` スライスを作り、複数のスライスが扱うビジネスオブジェクトごとに `entities/<noun>` スライスを作る。1 ページからしか使われていなくても最初から分ける。features のスライス名が 2 語以上で先頭が WordNet に載っている英語の動詞であることは msch の `feature-slice-name` が検査するため、`fsd/insignificant-slice` は無効にしている。
 
 `edit-song` と `edit-video` のように複数の機能で語が重なる場合は、`edit-catalog` のように 1 つのスライスへ統合する。重複した語は `fsd/repetitive-naming` が報告する。
 
