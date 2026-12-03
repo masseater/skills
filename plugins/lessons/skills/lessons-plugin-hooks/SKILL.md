@@ -20,6 +20,6 @@ description: このマーケットプレイスのプラグインの PreToolUse �
 
 - 起きたこと: 持ち主がプロジェクトのスレッドを `/do-principle` で始めたのに、原則を守る PreToolUse フックが原則のプラグインへの操作をすべて拒んだ。原則セッションを開く UserPromptSubmit フックが `ERR_MODULE_NOT_FOUND: Cannot find package 'effect'` で落ち、セッションの印を書いていなかった。
 - 原因: Claude Code はプラグインの依存（`package.json` と `bun.lock`）をセッション開始と並行して入れる。トランスクリプトの記録では、UserPromptSubmit フックが 00:45:16 UTC に走り、`node_modules/effect` ができたのは 00:45:19 UTC だった。最初のメッセージのフックだけが依存の無い状態で走る。
-- 避け方: 最初のメッセージで一度だけ起きる判定を、依存を import する UserPromptSubmit フックに任せない。PreToolUse など後で走るフックが、`transcript_path` から必要なメッセージを読み直して判定する形にする。原則セッションは #603 から、do-principle の SKILL.md の `!` が node を使わずに書く印で開く。
+- 避け方: 最初のメッセージで一度だけ起きる判定を、依存を import する UserPromptSubmit フックに任せない。PreToolUse など後で走るフックが、`transcript_path` から必要なメッセージを読み直して判定する形にする。原則セッションは #603 から、持ち主が打つ入口のスキルの `!` が node を使わずに書く印で開く。
 - 調べ方: フックの stderr はトランスクリプト（`~/.claude/projects/<cwd>/<session>.jsonl`）の `hookEvent` の行に残る。依存ができた時刻は `stat` で比べる。
 - as-of: 2026-12-03、Node.js 26.14.0 のクラウドセッション。
