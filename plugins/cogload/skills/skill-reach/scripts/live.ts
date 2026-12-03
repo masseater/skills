@@ -31,6 +31,7 @@ const TallySchema = Schema.Struct({
   beforeAction: Schema.Finite,
   named: Schema.Finite,
   controlsWithDocs: Schema.Finite,
+  controlsSuggested: Schema.Finite,
   costUsd: Schema.Finite,
 });
 const SummaryFile = Schema.Struct({ label: Schema.String, tally: TallySchema }).pipe(
@@ -69,7 +70,7 @@ const writeJson = Effect.fn("writeJson")(function* writeJson(file: string, value
 });
 
 const tallyLine = (label: string, each: Tally): string =>
-  `${label}: 期待 ${each.expected} 件のうち 提示 ${each.suggested}・読んだ ${each.read}・変更前に読んだ ${each.beforeAction}・返事で名指し ${each.named}／対照 ${each.controlsWithDocs} 件で手順を読んだ／$${each.costUsd.toFixed(INDENT)}`;
+  `${label}: 期待 ${each.expected} 件のうち 提示 ${each.suggested}・読んだ ${each.read}・変更前に読んだ ${each.beforeAction}・返事で名指し ${each.named}／対照 ${each.controlsWithDocs} 件で手順を読み、${each.controlsSuggested} 件で提示された／$${each.costUsd.toFixed(INDENT)}`;
 
 const casesIn = Effect.fn("casesIn")(function* casesIn(casesFile: string) {
   const fs = yield* FileSystem.FileSystem;

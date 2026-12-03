@@ -52,7 +52,13 @@ export type TelemetryEvent =
       readonly type: string;
       readonly command: string;
     }
-  | { readonly kind: "suggested"; readonly source: string; readonly names: readonly string[] };
+  | { readonly kind: "suggested"; readonly source: string; readonly names: readonly string[] }
+  | {
+      readonly kind: "denied";
+      readonly hookEvent: string;
+      readonly tool: string;
+      readonly reason: string;
+    };
 
 export interface Destination {
   readonly url: string;

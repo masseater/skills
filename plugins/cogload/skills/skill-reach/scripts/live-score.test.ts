@@ -93,6 +93,18 @@ describe("score of a control case", () => {
     expect(tally([result]).controlsWithDocs).toBe(ONE);
   });
 
+  it("counts a control case that a hook suggested something for", () => {
+    const quiet = score(control, traceWith([], "391", "mstyle スキルを読むこと。"), noObservation);
+    const noisy = score(
+      control,
+      traceWith([], "391", "cogload（関係しそうなスキル）: writing, db\n- writing: 文章"),
+      noObservation,
+    );
+
+    expect(noisy.suggestions).toStrictEqual(["writing", "db"]);
+    expect(tally([quiet, noisy]).controlsSuggested).toBe(ONE);
+  });
+
   it("counts the session's own OpenTelemetry events and telemetry batches", () => {
     const trace = traceWith([], "", "");
     const result = score(control, trace, {

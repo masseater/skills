@@ -28,8 +28,6 @@ Write docs, commit messages and PR bodies in Japanese. AGENTS.md is the exceptio
 
 Create a branch, open a PR and squash-merge it. Do not use mergify. After merging, recreate the branch from main.
 
-Pitfalls and background that agents found while working live in a plugin of their own, apart from the principles. Agents write them and squash-merge their own PR without asking the owner for review, and add no mark for a human to look at. Agents change a `principle-<name>` skill only when the owner and an agent write it together; when an agent finds that a principle does not fit a case, it leaves the principle as it is and records the case in that plugin. (owner)
-
 ### Concepts and the entry point
 
 The principles live in a plugin of their own, the principles plugin. Only the owner changes the text of a principle; the plugin's code, hooks and README are the agent's to change like any other plugin. Everything an agent needs to act on them lives in the `mstyle` plugin, which agents change and merge freely. `mstyle` stops work when the principles plugin is not enabled, so install both.
@@ -45,7 +43,7 @@ The principles live in a plugin of their own, the principles plugin. Only the ow
 
 A policy that applies to every domain is a principle. How to carry it out is a playbook, and the means to choose from are a method; neither belongs in a principle.
 
-Only the owner changes a principle. An agent changes the text of a `principle-<name>` skill only in a session the owner opened with `/do-principle`, because the session exists to keep that text from being rewritten, not to guard code, and every commit that changes a principle carries an `Owner-Said: <the owner's words>` trailer. Principle changes collect in one open pull request, and the owner merges it after reading them together; agents do not merge it. (owner, 2026-12-03) A principle that holds for one directory only, such as a repository, an app, a package or a directory under them, lives in a `PRINCIPLE.md` in that directory. An agent that finds a fact at odds with a principle records it as a lesson and goes on. History, pitfalls, playbooks and methods are the agent's to write and merge without review.
+Only the owner changes a principle. An agent changes the text of a `principle-<name>` skill only in a session the owner opened with `/do-principle`, because the session exists to keep that text from being rewritten, not to guard code, and every commit that changes a principle carries an `Owner-Said: <the owner's words>` trailer. Principle changes collect in one open pull request, and the owner merges it after reading them together; agents do not merge it. (owner) A principle that holds for one directory only, such as a repository, an app, a package or a directory under them, lives in a `PRINCIPLE.md` in that directory. History, pitfalls, playbooks and methods are the agent's to write and merge without review.
 
 ### Skills
 
@@ -91,13 +89,7 @@ Judge a design by whether that load drops, not by whether the output matches a s
 
 Design for how the owner actually reads and works, including the UI the output lands in and what the owner is doing while waiting.
 
-When the owner repeats an instruction by hand, make the harness do it with a hook, a mod or a check, instead of adding prompt text that a model may skip.
-
-Support only Claude Code and claude.ai. Do not add branches or fallbacks for other agents or tools.
-
-Use the features of Claude Code and claude.ai to the full before building a mechanism of your own. Read the current documentation each time, because the features change every week.
-
-A plugin calls a generating model through the Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`) first, before reaching for `claude -p`, and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
+Support only Claude Code and claude.ai.
 
 A plugin works for anyone who installs it. Do not make it depend on the owner's own MCP servers, Workers or accounts. A plugin that calls a decision model reads the user's own Cloudflare account ID and API token from its `userConfig`, with the token marked `sensitive`.
 
