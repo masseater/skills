@@ -18,12 +18,13 @@ metadata:
 
 1. [リポジトリの役割](../references/repositories.md) の表で、置き場所が既存のどのリポジトリにも当たらないことを確かめる。当たるなら、そのリポジトリのワークスペースに置いて終える。
 2. 切り出すなら、分ける効果（CI の時間など）を実測し、何をどこへ移すかの表を持ち主に見せて OK を得る。
-3. 作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作り、セッションに加える。masseater.dev の IaC の `CREATES` では作れない。
-4. 履歴が要るものは履歴ごと移す。共有部分は ecosystems の `masseater-utils` のサブパスにして npm から使う。
-5. `AGENTS.md`、mstyle と原則のプラグインを有効にする `.claude/settings.json`、Vite+ の `verify` と `ci`、msch、pre-push フックを、既存の切り出したリポジトリと同じ形で置く。
-6. 設定、公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行う。持ち主に手作業を頼まない。
-7. 空のコンテナに新しくクローンして `vp install` と `vp run verify` が通ることを確かめる。
-8. [リポジトリの役割](../references/repositories.md) の表に足す。
+3. 作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作り、セッションに加える。クラウドの GitHub 接続は private でしか作れず、GitHub App のトークンは個人アカウントにリポジトリを作れない。
+4. 返ってきた ID をすぐ masseater.dev の `infra/repositories/alchemy.github.ts` の `PUBLISHES` に足して main へ入れ、次の deploy で public にする。
+5. 履歴が要るものは履歴ごと移す。共有部分は ecosystems の `masseater-utils` のサブパスにして npm から使う。
+6. `AGENTS.md`、mstyle と原則のプラグインを有効にする `.claude/settings.json`、Vite+ の `verify` と `ci`、msch、pre-push フックを、既存の切り出したリポジトリと同じ形で置く。
+7. 設定、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行う。持ち主に手作業を頼まない。
+8. 空のコンテナに新しくクローンして `vp install` と `vp run verify` が通ることを確かめる。
+9. [リポジトリの役割](../references/repositories.md) の表に足す。
 
 ## 返事
 

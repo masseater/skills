@@ -27,7 +27,7 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 
 msch の検査は msch に置く。リポジトリの中や Claude のフックに検査を書かない。検査の理由が形式やツールの振る舞いなら、その形式のエンジン（fu4、y8、wism など）に置き、msch はそれを有効にする。
 
-新しいリポジトリは、作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作る。masseater.dev の IaC の `CREATES` は、GitHub App のトークンでは個人アカウントにリポジトリを作れず、deploy が止まるので使わない。作ったあとの設定、公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行い、持ち主に手作業を頼まない。
+新しいリポジトリは、作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作る。その ID はすぐ masseater.dev の IaC の `PUBLISHES` に足して public にする。クラウドの GitHub 接続は private でしか作れず、GitHub App のトークンは個人アカウントにリポジトリを作れない。作ったあとの設定、公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行い、持ち主に手作業を頼まない。
 
 公開リポジトリには、非公開リポジトリの名前（リポジトリ ID で指す）、持ち主のメールアドレス、歌や元映像のような他人の著作物を置かない。著作物は、他人の作品を引用するために存在すると自分の `AGENTS.md` に書いたワークスペースだけが例外である。
 
