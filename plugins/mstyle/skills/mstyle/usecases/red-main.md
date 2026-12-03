@@ -1,3 +1,7 @@
+---
+description: main の CI や verify が落ちているときに読む。
+---
+
 # 赤い main を直す
 
 ## 基づく原則

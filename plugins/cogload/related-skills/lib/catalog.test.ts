@@ -32,25 +32,28 @@ const fixture = Effect.gen(function* fixture() {
   const home = yield* fs.makeTempDirectoryScoped({ prefix: "radar-home-" });
   const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "radar-cwd-" });
   const install = path.join(home, "cache", "cogload");
-  yield* written(
-    path.join(cwd, "repo/.claude/skills/db/SKILL.md"),
-    "---\nname: db\ndescription: D1\n---\n",
-  );
-  yield* written(
-    path.join(home, ".claude/skills/hidden/SKILL.md"),
-    "---\nname: hidden\ndisable-model-invocation: true\n---\n",
-  );
-  yield* written(
-    path.join(install, "skills/slides/SKILL.md"),
-    "---\nname: slides\ndescription: deck\n---\n",
-  );
-  yield* written(path.join(home, ".claude/plugins/installed_plugins.json"), installed(install));
+  const files: readonly (readonly [string, string])[] = [
+    [path.join(cwd, "repo/.claude/skills/db/SKILL.md"), "---\nname: db\ndescription: D1\n---\n"],
+    [
+      path.join(home, ".claude/skills/hidden/SKILL.md"),
+      "---\nname: hidden\ndisable-model-invocation: true\n---\n",
+    ],
+    [path.join(install, "skills/slides/SKILL.md"), "---\nname: slides\ndescription: deck\n---\n"],
+    [
+      path.join(install, "skills/slides/usecases/outline.md"),
+      "---\ndescription: 構成を決めるとき\n---\n# 構成\n",
+    ],
+    [path.join(install, "skills/slides/references/plain.md"), "# 説明なし\n"],
+    [path.join(home, ".claude/plugins/installed_plugins.json"), installed(install)],
+  ];
+  yield* Effect.forEach(files, ([file, text]) => written(file, text), { concurrency: 1 });
   return { home, cwd };
 });
 
 layer(nodeServices)("findSkills and matchListing", (test) => {
   test.effect("finds project, user and plugin skills and maps listed names to them", () =>
     Effect.gen(function* finds() {
+      const path = yield* Path.Path;
       const { home, cwd } = yield* fixture;
       const roots = yield* skillRoots(cwd, home);
       const skills = yield* findSkills(roots);
@@ -61,7 +64,7 @@ layer(nodeServices)("findSkills and matchListing", (test) => {
       );
       const hidden = Arr.findFirst(skills, (skill) => skill.name === "hidden");
       const listed = matchListing(skills, ["db", "cogload:slides", "missing"]);
-      expect(names).toStrictEqual(["db", "hidden", "slides"]);
+      expect(names).toStrictEqual(["db", "hidden", "slides", "slides/usecases/outline"]);
       expect(
         pipe(
           hidden,
@@ -73,7 +76,11 @@ layer(nodeServices)("findSkills and matchListing", (test) => {
           listed,
           Arr.map((skill) => skill.listed),
         ),
-      ).toStrictEqual(["db", "cogload:slides"]);
+      ).toStrictEqual([
+        "db",
+        "cogload:slides",
+        path.join(home, "cache/cogload/skills/slides/usecases/outline.md"),
+      ]);
     }),
   );
 });

@@ -13,6 +13,7 @@ const skillNamed = (name: string, description: string = name): Skill => ({
   body: "",
   file: `/s/${name}/SKILL.md`,
   invocable: true,
+  owner: Option.none(),
 });
 
 const ONE = 1;

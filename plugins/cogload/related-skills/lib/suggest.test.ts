@@ -17,6 +17,7 @@ const listed = (name: string, description: string, body = ""): Listed => ({
   body,
   file: `/s/${name}/SKILL.md`,
   invocable: true,
+  owner: Option.none(),
 });
 
 const DESCRIPTION = 120;
@@ -87,5 +88,26 @@ describe("contextOf", () => {
     const [first, ...rest] = Str.split("\n")(text);
     expect(first).toMatch(/^cogload（.*）: db, github$/u);
     expect(rest).toStrictEqual([`- db: ${Str.repeat(DESCRIPTION)("x")}…`]);
+  });
+
+  it("lists usecases and references apart from skills, with their path and description", () => {
+    const doc: Listed = {
+      ...listed("mstyle/usecases/fix-bug", "バグを直すとき"),
+      listed: "/s/mstyle/usecases/fix-bug.md",
+      file: "/s/mstyle/usecases/fix-bug.md",
+      owner: Option.some("mstyle"),
+    };
+    const text = contextOf(
+      [
+        { item: doc, score: 3 },
+        { item: listed("github", "PR"), score: 1 },
+      ],
+      new Set(["github", "/s/mstyle/usecases/fix-bug.md"]),
+    );
+    expect(Str.split("\n")(text)).toStrictEqual([
+      "cogload（関係しそうなスキル。合えば Skill ツールで読む）: github",
+      "cogload（関係しそうな手順と資料。合えば Read で開く）: /s/mstyle/usecases/fix-bug.md",
+      "- /s/mstyle/usecases/fix-bug.md: バグを直すとき",
+    ]);
   });
 });
