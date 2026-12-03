@@ -1,24 +1,16 @@
 import { atom, read, update } from "claude-code";
-import type {
-  EngineInterface,
-  MatchedHook,
-  Register,
-  ToolCallInput,
-  ToolCallResult,
-} from "claude-code";
+import type { EngineInterface, MatchedHook, Register } from "claude-code";
 
-import { afterArtifactCall, succeeded } from "./artifact-review.ts";
 import { Engine } from "./engine.ts";
 import type { EngineShape, EnvValues, States } from "./engine.ts";
 import { EMPTY_REPORT } from "./report-state.ts";
 import { makeSeen, shortTextOf, shortenAnswer } from "./short-report.ts";
 import type { Seen } from "./short-report.ts";
-import { afterEditCall } from "./simplify-nudge.ts";
 import { figurePrompt, recordSkill, toolDenial } from "./skill-first.ts";
 import { stopBlock } from "./stop.ts";
 import type { StopEvent } from "./stop.ts";
 import { FULL_BUTTON, PANE, currentReport, lineOf } from "./surface.ts";
-import { fieldsOf } from "./tool-input.ts";
+import { afterToolCall } from "./tool-calls.ts";
 import { Effect, Function as Fn, Option, Predicate } from "./vendor/effect.js";
 
 const report = atom({ plugin: "cogload", key: "report" } as const, EMPTY_REPORT);
@@ -75,26 +67,6 @@ const run = <Value,>(
 ): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, engineOf(host)));
 
 type Options = Readonly<Record<string, unknown>>;
-
-const skillUsed = (event: ToolCallInput, result: ToolCallResult): Option.Option<string> =>
-  Option.filter(
-    Option.fromNullishOr(fieldsOf(event).skill),
-    () => event.tool === "Skill" && succeeded(result),
-  );
-
-const afterToolCall = Effect.fn("afterToolCall")(function* afterToolCall(
-  event: ToolCallInput,
-  result: ToolCallResult,
-) {
-  if (event.tool === "Artifact") {
-    yield* afterArtifactCall(event, result);
-  }
-  yield* afterEditCall(event.tool, result);
-  yield* Option.match(skillUsed(event, result), {
-    onNone: () => Effect.void,
-    onSome: recordSkill,
-  });
-});
 
 const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
   run(
