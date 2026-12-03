@@ -32,6 +32,9 @@ const lineReadsStyle = (line: string): boolean =>
     ),
   );
 
+export const readsStyleNow = (toolName: string, toolInput: unknown): boolean =>
+  readsStyle({ type: "tool_use", name: toolName, input: toolInput });
+
 export const styleRead = (transcript: string): boolean =>
   pipe(transcript, Str.split("\n"), Arr.some(lineReadsStyle));
 

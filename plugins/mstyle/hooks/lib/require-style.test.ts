@@ -1,7 +1,7 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { STYLE_REASON, styleRequirement, styleRead } from "./require-style.ts";
+import { STYLE_REASON, readsStyleNow, styleRequirement, styleRead } from "./require-style.ts";
 
 const skillCall = (skill: string): string =>
   `{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"${skill}"}}]}}`;
@@ -20,6 +20,19 @@ describe("styleRead", () => {
     expect(styleRead(plainMention)).toBe(false);
     expect(styleRead('{"name":"Skill"')).toBe(false);
     expect(styleRead("")).toBe(false);
+  });
+});
+
+describe("readsStyleNow", () => {
+  it("sees the Skill call that reads the entry skill, without a transcript", () => {
+    expect(readsStyleNow("Skill", { skill: "mstyle" })).toBe(true);
+    expect(readsStyleNow("Skill", { skill: "mstyle:mstyle" })).toBe(true);
+  });
+
+  it("ignores other skills and other tools", () => {
+    expect(readsStyleNow("Skill", { skill: "mstyle:writing" })).toBe(false);
+    expect(readsStyleNow("Bash", { skill: "mstyle" })).toBe(false);
+    expect(readsStyleNow("Skill", undefined)).toBe(false);
   });
 });
 

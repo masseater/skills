@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
 
-import { styleRequirement, isSkillTool, styleRead } from "./lib/require-style.ts";
+import { readsStyleNow, styleRequirement, isSkillTool, styleRead } from "./lib/require-style.ts";
 import { PreToolUseOutput, denial } from "./lib/tool-call.ts";
 
 const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
@@ -12,6 +12,7 @@ const RequireInput = Schema.Struct({
   tool_name: emptyString,
   session_id: emptyString,
   transcript_path: emptyString,
+  tool_input: Schema.optionalKey(Schema.Unknown),
 });
 
 type Input = typeof RequireInput.Type;
@@ -54,6 +55,9 @@ const knownSession = Effect.fn("knownSession")(function* knownSession(
 
 const remembered = Effect.fn("remembered")(function* remembered(input: Input) {
   const { dir, marker } = yield* markerOf(input.session_id);
+  const readsNow =
+    readsStyleNow(input.tool_name, input.tool_input) && Str.isNonEmpty(input.session_id);
+  yield* Effect.when(marked(dir, marker), Effect.succeed(readsNow));
   const known = yield* knownSession(input.session_id, marker);
   if (known) {
     return true;
