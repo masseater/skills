@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { decide, REASON, styleRead } from "./require-style.ts";
+import { decide, readsStyleNow, REASON, styleRead } from "./require-style.ts";
 
 const skillCall = (skill: string): string =>
   JSON.stringify({
@@ -19,6 +19,19 @@ describe("styleRead", () => {
     expect(styleRead(JSON.stringify({ type: "user", message: { content: "Skill mstyle" } }))).toBe(false);
     expect(styleRead('{"name":"Skill"')).toBe(false);
     expect(styleRead("")).toBe(false);
+  });
+});
+
+describe("readsStyleNow", () => {
+  it("sees the Skill call that reads the entry skill, without a transcript", () => {
+    expect(readsStyleNow("Skill", { skill: "mstyle" })).toBe(true);
+    expect(readsStyleNow("Skill", { skill: "mstyle:mstyle" })).toBe(true);
+  });
+
+  it("ignores other skills and other tools", () => {
+    expect(readsStyleNow("Skill", { skill: "mstyle:writing" })).toBe(false);
+    expect(readsStyleNow("Bash", { skill: "mstyle" })).toBe(false);
+    expect(readsStyleNow("Skill", undefined)).toBe(false);
   });
 });
 
