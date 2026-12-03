@@ -1,6 +1,6 @@
 # claude.ai
 
-2026-12-01時点で、https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context、https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects、およびプロジェクトセッションのメモリ指示より。
+https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context、https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects、およびプロジェクトセッションのメモリ指示より。
 
 ## メモリ
 
