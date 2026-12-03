@@ -21,6 +21,17 @@ describe("frontmatterOf", () => {
     expect(fields).toStrictEqual({ name: "db", description: "one two", hint: "x" });
     expect(body).toBe("# body\n");
   });
+
+  it("reads scalar metadata fields under a metadata. prefix", () => {
+    const { fields } = frontmatterOf(
+      "---\ndescription: d\nmetadata:\n  keywords: PR, マージ\n  role: index\n---\n",
+    );
+    expect(fields).toStrictEqual({
+      description: "d",
+      "metadata.keywords": "PR, マージ",
+      "metadata.role": "index",
+    });
+  });
 });
 
 const installed = (install: string): string =>

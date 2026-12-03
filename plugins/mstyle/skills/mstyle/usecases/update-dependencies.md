@@ -1,5 +1,7 @@
 ---
 description: 依存のバージョンを上げるとき、Renovate の PR を扱うときに読む。
+metadata:
+  keywords: 依存, 更新, アップデート, Renovate, バージョン, upgrade
 ---
 
 # 依存を更新する

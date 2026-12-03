@@ -99,6 +99,7 @@ const scoreField = (index: FieldIndex, position: number, terms: readonly string[
 export interface Searchable {
   readonly name: string;
   readonly description: string;
+  readonly keywords: string;
   readonly body: string;
 }
 
@@ -112,7 +113,7 @@ export const byScore: Order.Order<Hit<unknown>> = Order.flip(
 );
 
 const headOf = (item: Searchable): string =>
-  `${Str.replaceAll("-", " ")(item.name)} ${item.description}`;
+  `${Str.replaceAll("-", " ")(item.name)} ${item.description} ${item.keywords}`;
 
 export const rank = <Item extends Searchable>(
   items: readonly Item[],

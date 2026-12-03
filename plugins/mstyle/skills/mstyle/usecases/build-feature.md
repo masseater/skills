@@ -1,5 +1,7 @@
 ---
 description: 機能、画面、アプリ、Worker を新しく作るときに読む。
+metadata:
+  keywords: 作って, 新機能, 画面, アプリ, Worker, ページ, 実装
 ---
 
 # 機能、画面、アプリを作る

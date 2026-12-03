@@ -14,6 +14,7 @@ import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
 export interface Skill {
   readonly name: string;
   readonly description: string;
+  readonly keywords: string;
   readonly body: string;
   readonly file: string;
   readonly invocable: boolean;
@@ -28,6 +29,9 @@ export const SKIP: ReadonlySet<string> = new Set([
   ".cache",
 ]);
 export const SKILL_FILE = "SKILL.md";
+
+export const keywordsOf = (fields: Readonly<Record<string, string>>): string =>
+  Option.getOrElse(Rec.get(fields, "metadata.keywords"), () => "");
 
 const DOC_DIRECTORIES = ["usecases", "references"] as const;
 const MARKDOWN = ".md";
@@ -49,6 +53,7 @@ const docIn = (doc: DocFile, content: string): Option.Option<Skill> => {
     Option.map((description): Skill => ({
       name: `${doc.owner.name}/${doc.name}`,
       description,
+      keywords: keywordsOf(fields),
       body,
       file: doc.file,
       invocable: doc.owner.invocable,

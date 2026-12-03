@@ -1,5 +1,7 @@
 ---
 description: ライブラリ、ランタイム、フレームワーク、モデルの呼び方などの技術を選ぶとき、自作か借用かを決めるときに読む。
+metadata:
+  keywords: 技術選定, スタック, Effect, Cloudflare, Vite+, Agent SDK, 自作か借用か
 ---
 
 # 技術スタックと自作の境目
