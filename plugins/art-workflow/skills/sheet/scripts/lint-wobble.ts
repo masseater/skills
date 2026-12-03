@@ -1,174 +1,232 @@
-import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
-const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
+import { runMain } from "@r_masseater/masseater-utils/node-main";
+import {
+  Array as Arr,
+  Console,
+  Effect,
+  FileSystem,
+  Number as Num,
+  Option,
+  Schema,
+  pipe,
+} from "effect";
+import { Argument, Command, Flag } from "effect/cli";
+import { chromium } from "playwright";
+import type { Page } from "playwright";
 
-import { existsSync } from "node:fs";
-const args = process.argv.slice(2);
-const [input, output] = args.filter((a) => !a.startsWith("--"));
-const cfgPath =
-  args.find((a) => a.startsWith("--config="))?.split("=")[1] ??
-  (existsSync("wobble.config.json") ? "wobble.config.json" : undefined);
-const user = cfgPath ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
-for (const ig of user.ignore ?? [])
-  if (!ig.reason) {
-    console.error(`ignore entry "${ig.selector}" has no reason`);
-    process.exit(2);
-  }
-const cfg = {
-  window: user.window ?? 40,
-  alt: user.alternations ?? 3,
-  turn: user.minTurn ?? 0.06,
-  maxTurn: user.maxTurn ?? 0.6,
-  amp: user.maxAmplitude ?? 6,
-  step: 1.5,
-  minLen: user.minLength ?? 30,
-  ignore: user.ignore ?? [],
+import { LintFailed, announced, inBrowser, sampleSvg } from "./browser.ts";
+import type { Sampled, Sampling } from "./browser.ts";
+import { analyze } from "./wobble.ts";
+import type { Point, Settings, Wobble } from "./wobble.ts";
+
+const VERSION = "0.0.0";
+const DEFAULT_CONFIG = "wobble.config.json";
+const STEP = 1.5;
+const WINDOW = 40;
+const ALTERNATIONS = 3;
+const MIN_TURN = 0.06;
+const MAX_TURN = 0.6;
+const MAX_AMPLITUDE = 6;
+const MIN_LENGTH = 30;
+const PERCENT = 100;
+const DIGITS = 2;
+const FOUND = 1;
+const REFUSED = 2;
+
+type DefaultedNumber = Schema.withDecodingDefaultKey<Schema.Finite>;
+
+const defaulted = (value: number): DefaultedNumber =>
+  Schema.Finite.pipe(Schema.withDecodingDefaultKey(Effect.succeed(value)));
+
+const Exemption = Schema.Struct({ selector: Schema.String, reason: Schema.NonEmptyString });
+
+const Exemptions = Schema.Array(Exemption).pipe(Schema.withDecodingDefaultKey(Effect.succeed([])));
+
+const Config = Schema.Struct({
+  window: defaulted(WINDOW),
+  alternations: defaulted(ALTERNATIONS),
+  minTurn: defaulted(MIN_TURN),
+  maxTurn: defaulted(MAX_TURN),
+  maxAmplitude: defaulted(MAX_AMPLITUDE),
+  minLength: defaulted(MIN_LENGTH),
+  ignore: Exemptions,
+});
+
+type ConfigValues = typeof Config.Type;
+
+const decodeConfig = Schema.decodeUnknownEffect(Schema.fromJsonString(Config));
+
+const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+const failWith = (exit: number, message: string): Effect.Effect<never, LintFailed> =>
+  Console.error(message).pipe(Effect.andThen(LintFailed.make({ exit, message })));
+
+const configAt = Effect.fn("configAt")(function* configAt(file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const text = yield* fs.readFileString(file);
+  return yield* announced(
+    decodeConfig(text).pipe(
+      Effect.mapError((issue) =>
+        LintFailed.make({ exit: REFUSED, message: `${file}: ${issue.message}` }),
+      ),
+    ),
+  );
+});
+
+const configOf = Effect.fn("configOf")(function* configOf(given: Option.Option<string>) {
+  const fs = yield* FileSystem.FileSystem;
+  const found = yield* fs.exists(DEFAULT_CONFIG);
+  const fallback = Option.some(DEFAULT_CONFIG).pipe(Option.filter(() => found));
+  return yield* Option.match(
+    Option.orElse(given, () => fallback),
+    {
+      onNone: () => Effect.orDie(decodeConfig("{}")),
+      onSome: (file) => configAt(file),
+    },
+  );
+});
+
+const settingsOf = (config: ConfigValues): Settings => ({
+  window: config.window,
+  alternations: config.alternations,
+  minTurn: config.minTurn,
+  maxTurn: config.maxTurn,
+  maxAmplitude: config.maxAmplitude,
+  step: STEP,
+});
+
+const samplingOf = (config: ConfigValues): Sampling => ({
+  step: STEP,
+  minLength: config.minLength,
+  ignore: config.ignore,
+});
+
+interface Drawing {
+  readonly svg: string;
+  readonly sampled: Sampled;
+  readonly flagged: readonly (readonly Point[])[];
+}
+
+const polylineOf = (points: readonly Point[]): string => {
+  const coordinates = pipe(
+    points,
+    Arr.map((point) => `${point.x},${point.y}`),
+    Arr.join(" "),
+  );
+  return `<polyline points="${coordinates}" fill="none" stroke="#00ff3c" stroke-width="5" stroke-opacity="0.85" stroke-linecap="round"/>`;
 };
 
-const svg = readFileSync(input, "utf8");
-const browser = await chromium.launch();
-const page = await browser.newPage();
-await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
-const res = await page.evaluate((cfg: any) => {
-  const root = document.querySelector("svg")!;
-  const skip = new Set<Element>();
-  const ignored: { what: string; reason: string }[] = [];
-  const errors: string[] = [];
-  for (const el of root.querySelectorAll('[data-wobble="ignore"]')) {
-    const reason = el.getAttribute("data-wobble-reason");
-    if (!reason) {
-      errors.push(
-        `<${el.tagName} id="${el.id}"> has data-wobble="ignore" without data-wobble-reason`,
-      );
-      continue;
-    }
-    ignored.push({ what: el.id ? `#${el.id}` : `<${el.tagName}>`, reason });
-    skip.add(el);
-    el.querySelectorAll("*").forEach((c) => skip.add(c));
-  }
-  for (const ig of cfg.ignore) {
-    const hit = root.querySelectorAll(ig.selector);
-    hit.forEach((el) => {
-      skip.add(el);
-      el.querySelectorAll("*").forEach((c) => skip.add(c));
-    });
-    ignored.push({ what: `${ig.selector} (${hit.length})`, reason: ig.reason });
-  }
-  const els = ([...root.querySelectorAll("path,polygon,polyline")] as SVGGeometryElement[]).filter(
-    (e) => !skip.has(e),
+const drawFlagged = Effect.fn("drawFlagged")(function* drawFlagged(
+  page: Page,
+  drawing: Drawing,
+  output: string,
+) {
+  const { width, height } = drawing.sampled;
+  const overlay = pipe(drawing.flagged, Arr.map(polylineOf), Arr.join(""));
+  const html = `<html><body style="margin:0;position:relative">${drawing.svg}<svg style="position:absolute;left:0;top:0" width="${width}" height="${height}">${overlay}</svg></body></html>`;
+  yield* inBrowser(() => page.setContent(html));
+  yield* inBrowser(() =>
+    page.setViewportSize({ width: Math.ceil(width), height: Math.ceil(height) }),
   );
-  const flagged: number[][][] = [];
-  let checked = 0;
-  let badEls = 0;
-  let totalLen = 0;
-  let badLen = 0;
-  for (const el of els) {
-    const L = el.getTotalLength();
-    const m = el.getScreenCTM();
-    if (!m || L === 0) continue;
-    const scale = Math.hypot(m.a, m.b);
-    const Ls = L * scale;
-    if (Ls < cfg.minLen) continue;
-    checked++;
-    totalLen += Ls;
-    const n = Math.floor(Ls / cfg.step);
-    const P: number[][] = [];
-    for (let i = 0; i <= n; i++) {
-      const p = el.getPointAtLength((L * i) / n).matrixTransform(m);
-      P.push([p.x, p.y]);
-    }
-    const th: number[] = [];
-    for (let i = 1; i < P.length; i++)
-      th.push(Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]));
-    const dt: number[] = [];
-    for (let i = 1; i < th.length; i++) {
-      let d = th[i] - th[i - 1];
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      dt.push(d);
-    }
-    const runs: { s: number; e: number; sum: number }[] = [];
-    for (let i = 0; i < dt.length; i++) {
-      if (Math.abs(dt[i]) > Math.PI * 0.75) continue;
-      const sg = Math.sign(dt[i]);
-      if (sg === 0) continue;
-      const r = runs[runs.length - 1];
-      if (r && Math.sign(r.sum) === sg) {
-        r.e = i;
-        r.sum += dt[i];
-      } else runs.push({ s: i, e: i, sum: dt[i] });
-    }
-    const kept = runs.filter((r) => Math.abs(r.sum) >= cfg.turn);
-    const alts: { s: number; e: number }[] = [];
-    for (let i = 1; i < kept.length; i++) {
-      if (Math.abs(kept[i].sum) > cfg.maxTurn || Math.abs(kept[i - 1].sum) > cfg.maxTurn) continue;
-      if (Math.sign(kept[i].sum) !== Math.sign(kept[i - 1].sum))
-        alts.push({ s: kept[i - 1].s, e: kept[i].e });
-    }
-    const half = Math.max(2, Math.round(cfg.window / cfg.step / 2));
-    const amp = (s: number, e: number) => {
-      let mx = 0;
-      for (let i = s; i <= e && i < P.length; i++) {
-        let sx = 0,
-          sy = 0,
-          c = 0;
-        for (let j = Math.max(0, i - half); j <= Math.min(P.length - 1, i + half); j++) {
-          sx += P[j][0];
-          sy += P[j][1];
-          c++;
-        }
-        mx = Math.max(mx, Math.hypot(P[i][0] - sx / c, P[i][1] - sy / c));
-      }
-      return mx;
-    };
-    const win = cfg.window / cfg.step;
-    let elBad = false;
-    for (let i = 0; i + cfg.alt - 1 < alts.length; i++) {
-      const a = alts[i],
-        b = alts[i + cfg.alt - 1];
-      if (b.e - a.s <= win && amp(a.s, b.e + 1) <= cfg.amp) {
-        elBad = true;
-        flagged.push(P.slice(a.s, b.e + 2));
-        badLen += (b.e - a.s) * cfg.step;
-      }
-    }
-    if (elBad) badEls++;
-  }
+  yield* inBrowser(() => page.screenshot({ path: output }));
+});
+
+const openPage = Effect.acquireRelease(
+  inBrowser(() => chromium.launch()),
+  (browser) => Effect.promise(() => browser.close()),
+).pipe(Effect.flatMap((browser) => inBrowser(() => browser.newPage())));
+
+const summaryOf = (sampled: Sampled, wobbles: readonly Wobble[]): unknown => {
+  const total = Num.sumAll(
+    pipe(
+      sampled.shapes,
+      Arr.map((shape) => shape.length),
+    ),
+  );
+  const wobbly = Num.sumAll(
+    pipe(
+      wobbles,
+      Arr.map((wobble) => wobble.length),
+    ),
+  );
   return {
-    ignored,
-    errors,
-    checked,
-    badEls,
-    flagged,
-    totalLen,
-    badLen,
-    w: root.width.baseVal.value,
-    h: root.height.baseVal.value,
+    ignored: sampled.ignored,
+    checked: sampled.shapes.length,
+    wobblyElements: pipe(
+      wobbles,
+      Arr.countBy((wobble) => Arr.isReadonlyArrayNonEmpty(wobble.flagged)),
+    ),
+    wobblyWindows: pipe(
+      wobbles,
+      Arr.flatMap((wobble) => wobble.flagged),
+    ).length,
+    wobblyPercentOfLength: Number(((PERCENT * wobbly) / Math.max(total, FOUND)).toFixed(DIGITS)),
   };
-}, cfg);
-const pct = (100 * res.badLen) / Math.max(res.totalLen, 1);
-for (const e of res.errors) console.error(e);
-console.log(
-  JSON.stringify({
-    ignored: res.ignored,
-    checked: res.checked,
-    wobblyElements: res.badEls,
-    wobblyWindows: res.flagged.length,
-    wobblyPercentOfLength: +pct.toFixed(2),
-  }),
-);
-if (output) {
-  const overlay = res.flagged
-    .map(
-      (seg) =>
-        `<polyline points="${seg.map((p) => p.join(",")).join(" ")}" fill="none" stroke="#00ff3c" stroke-width="5" stroke-opacity="0.85" stroke-linecap="round"/>`,
-    )
-    .join("");
-  await page.setContent(
-    `<html><body style="margin:0;position:relative">${svg}<svg style="position:absolute;left:0;top:0" width="${res.w}" height="${res.h}">${overlay}</svg></body></html>`,
-  );
-  await page.setViewportSize({ width: Math.ceil(res.w), height: Math.ceil(res.h) });
-  await page.screenshot({ path: output });
+};
+
+const verdictOf = (drawing: Drawing): Effect.Effect<void, LintFailed> => {
+  if (Arr.isReadonlyArrayNonEmpty(drawing.sampled.errors)) {
+    return failWith(REFUSED, Arr.join(drawing.sampled.errors, "\n"));
+  }
+  if (Arr.isReadonlyArrayNonEmpty(drawing.flagged)) {
+    return Effect.fail(LintFailed.make({ exit: FOUND, message: "wobbly lines found" }));
+  }
+  return Effect.void;
+};
+
+interface Options {
+  readonly input: string;
+  readonly output: Option.Option<string>;
+  readonly config: Option.Option<string>;
 }
-await browser.close();
-process.exit(res.errors.length ? 2 : res.flagged.length > 0 ? 1 : 0);
+
+const judged = Effect.fn("judged")(function* judged(
+  svg: string,
+  sampled: Sampled,
+  config: ConfigValues,
+) {
+  const wobbles = pipe(
+    sampled.shapes,
+    Arr.map((shape) => analyze(shape.points, settingsOf(config))),
+  );
+  const summary = yield* Effect.orDie(encodeJson(summaryOf(sampled, wobbles)));
+  yield* Console.log(summary);
+  const flagged = pipe(
+    wobbles,
+    Arr.flatMap((wobble) => wobble.flagged),
+  );
+  return { svg, sampled, flagged } satisfies Drawing;
+});
+
+const lint = Effect.fn("lint")(function* lint(options: Options) {
+  const fs = yield* FileSystem.FileSystem;
+  const config = yield* configOf(options.config);
+  const svg = yield* fs.readFileString(options.input);
+  const page = yield* openPage;
+  const sampled = yield* sampleSvg(page, svg, samplingOf(config));
+  const drawing = yield* judged(svg, sampled, config);
+  yield* Option.match(options.output, {
+    onNone: () => Effect.void,
+    onSome: (output) => drawFlagged(page, drawing, output),
+  });
+  yield* verdictOf(drawing);
+}, Effect.scoped);
+
+const command = Command.make(
+  "lint-wobble",
+  {
+    input: Argument.File("input", { mustExist: true }).pipe(
+      Argument.withDescription("The SVG to check"),
+    ),
+    output: Argument.File("output").pipe(
+      Argument.withDescription("The PNG that marks the wobbly stretches"),
+      Argument.optional,
+    ),
+    config: Flag.File("config", { mustExist: true }).pipe(
+      Flag.withDescription(`The settings file, ${DEFAULT_CONFIG} when present`),
+      Flag.optional,
+    ),
+  },
+  lint,
+);
+
+runMain("art-workflow")(Command.run(command, { version: VERSION }));

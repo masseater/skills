@@ -1,42 +1,79 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { describe, expect, it } from "vite-plus/test";
-import { findSkills, frontmatterOf, matchListing, skillRoots } from "./catalog.ts";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Array as Arr, Effect, FileSystem, Option, Order, Path, pipe } from "effect";
 
-function write(root: string, relative: string, text: string): void {
-  const file = path.join(root, relative);
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, text);
-}
+import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
+
+import { findSkills, matchListing, skillRoots } from "./catalog.ts";
+
+const written = Effect.fn("written")(function* written(file: string, text: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+  yield* fs.writeFileString(file, text);
+});
 
 describe("frontmatterOf", () => {
   it("reads folded and quoted fields", () => {
     const { fields, body } = frontmatterOf(
       '---\nname: db\ndescription: >-\n  one\n  two\nhint: "x"\n---\n# body\n',
     );
-    expect(fields).toEqual({ name: "db", description: "one two", hint: "x" });
+    expect(fields).toStrictEqual({ name: "db", description: "one two", hint: "x" });
     expect(body).toBe("# body\n");
   });
 });
 
-describe("findSkills and matchListing", () => {
-  it("finds project, user and plugin skills and maps listed names to them", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "radar-home-"));
-    const cwd = mkdtempSync(path.join(tmpdir(), "radar-cwd-"));
-    write(cwd, "repo/.claude/skills/db/SKILL.md", "---\nname: db\ndescription: D1\n---\n");
-    write(home, ".claude/skills/hidden/SKILL.md", "---\nname: hidden\ndisable-model-invocation: true\n---\n");
-    const install = path.join(home, "cache", "cogload");
-    write(install, "skills/slides/SKILL.md", "---\nname: slides\ndescription: deck\n---\n");
-    write(
-      home,
-      ".claude/plugins/installed_plugins.json",
-      JSON.stringify({ plugins: { "cogload@m": [{ installPath: install }] } }),
-    );
-    const skills = findSkills(skillRoots(cwd, home));
-    expect(skills.map((skill) => skill.name).sort()).toEqual(["db", "hidden", "slides"]);
-    expect(skills.find((skill) => skill.name === "hidden")?.invocable).toBe(false);
-    const listed = matchListing(skills, ["db", "cogload:slides", "missing"]);
-    expect(listed.map((skill) => skill.listed)).toEqual(["db", "cogload:slides"]);
-  });
+const installed = (install: string): string =>
+  `{"plugins":{"cogload@m":[{"installPath":"${install}","version":"1","gitCommitSha":"a"}]}}`;
+
+const fixture = Effect.gen(function* fixture() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const home = yield* fs.makeTempDirectoryScoped({ prefix: "radar-home-" });
+  const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "radar-cwd-" });
+  const install = path.join(home, "cache", "cogload");
+  yield* written(
+    path.join(cwd, "repo/.claude/skills/db/SKILL.md"),
+    "---\nname: db\ndescription: D1\n---\n",
+  );
+  yield* written(
+    path.join(home, ".claude/skills/hidden/SKILL.md"),
+    "---\nname: hidden\ndisable-model-invocation: true\n---\n",
+  );
+  yield* written(
+    path.join(install, "skills/slides/SKILL.md"),
+    "---\nname: slides\ndescription: deck\n---\n",
+  );
+  yield* written(path.join(home, ".claude/plugins/installed_plugins.json"), installed(install));
+  return { home, cwd };
+});
+
+layer(nodeServices)("findSkills and matchListing", (test) => {
+  test.effect("finds project, user and plugin skills and maps listed names to them", () =>
+    Effect.gen(function* finds() {
+      const { home, cwd } = yield* fixture;
+      const roots = yield* skillRoots(cwd, home);
+      const skills = yield* findSkills(roots);
+      const names = pipe(
+        skills,
+        Arr.map((skill) => skill.name),
+        Arr.sortBy(Order.String),
+      );
+      const hidden = Arr.findFirst(skills, (skill) => skill.name === "hidden");
+      const listed = matchListing(skills, ["db", "cogload:slides", "missing"]);
+      expect(names).toStrictEqual(["db", "hidden", "slides"]);
+      expect(
+        pipe(
+          hidden,
+          Option.map((skill) => skill.invocable),
+        ),
+      ).toStrictEqual(Option.some(false));
+      expect(
+        pipe(
+          listed,
+          Arr.map((skill) => skill.listed),
+        ),
+      ).toStrictEqual(["db", "cogload:slides"]);
+    }),
+  );
 });

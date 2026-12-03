@@ -1,0 +1,136 @@
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { parse } from "shell-quote";
+import type { ParseEntry } from "shell-quote";
+
+const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
+const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
+const SHELLS: ReadonlySet<string> = new Set(["sh", "bash", "zsh", "dash"]);
+const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/u;
+const LEADING_PATH = /^.*\//u;
+const SCRIPT_FLAG = "-c";
+const MAX_NESTING = 4;
+const NEXT = 1;
+const TOP_LEVEL = 0;
+
+export interface Simple {
+  readonly words: readonly string[];
+  readonly redirectTargets: readonly string[];
+}
+
+export interface Program {
+  readonly name: string;
+  readonly args: readonly string[];
+}
+
+interface Building {
+  readonly done: readonly Simple[];
+  readonly current: Simple;
+  readonly redirecting: boolean;
+}
+
+const EMPTY: Simple = { words: [], redirectTargets: [] };
+
+const opOf = (entry: ParseEntry): Option.Option<string> => {
+  if (!Predicate.isString(entry) && "op" in entry) {
+    return Option.some(entry.op);
+  }
+  return Option.none();
+};
+
+const isBlank = (simple: Simple): boolean =>
+  Arr.isReadonlyArrayEmpty(simple.words) && Arr.isReadonlyArrayEmpty(simple.redirectTargets);
+
+const flushed = (state: Building): Building => {
+  if (isBlank(state.current)) {
+    return state;
+  }
+  return { ...state, done: [...state.done, state.current], current: EMPTY };
+};
+
+const separatedBy = (state: Building, op: string): Building => {
+  if (SEPARATORS.has(op)) {
+    return flushed(state);
+  }
+  return state;
+};
+
+const withOp = (state: Building, op: string): Building => ({
+  ...separatedBy(state, op),
+  redirecting: REDIRECTS.has(op),
+});
+
+const withWord = (state: Building, word: string): Building => {
+  const { current } = state;
+  if (state.redirecting) {
+    const redirectTargets = [...current.redirectTargets, word];
+    return { ...state, current: { ...current, redirectTargets }, redirecting: false };
+  }
+  return { ...state, current: { ...current, words: [...current.words, word] }, redirecting: false };
+};
+
+const stepped = (state: Building, entry: ParseEntry): Building => {
+  const op = opOf(entry);
+  if (Option.isSome(op)) {
+    return withOp(state, op.value);
+  }
+  if (Predicate.isString(entry)) {
+    return withWord(state, entry);
+  }
+  return state;
+};
+
+const simpleCommands = (entries: readonly ParseEntry[]): readonly Simple[] => {
+  const start: Building = { done: [], current: EMPTY, redirecting: false };
+  const [end] = pipe(
+    entries,
+    Arr.mapAccum(start, (state, entry) => [stepped(state, entry), entry]),
+  );
+  return flushed(end).done;
+};
+
+const keepVariable = (key: string): string => `$${key}`;
+
+const programAt = (words: readonly string[], index: number): Option.Option<Program> =>
+  pipe(
+    Arr.get(words, index),
+    Option.map((first) => ({
+      name: Str.replace(LEADING_PATH, "")(first),
+      args: Arr.drop(words, index + NEXT),
+    })),
+  );
+
+export const programOf = (words: readonly string[]): Option.Option<Program> =>
+  pipe(
+    Arr.findFirstIndex(words, (word) => !ASSIGNMENT.test(word)),
+    Option.flatMap((index) => programAt(words, index)),
+  );
+
+const scriptOf = (program: Program): Option.Option<string> =>
+  pipe(
+    Arr.findFirstIndex(program.args, (arg) => arg === SCRIPT_FLAG),
+    Option.flatMap((at) => Arr.get(program.args, at + NEXT)),
+  );
+
+const nestedScripts = (simple: Simple): readonly string[] =>
+  pipe(
+    programOf(simple.words),
+    Option.filter((program) => SHELLS.has(program.name)),
+    Option.flatMap(scriptOf),
+    Option.toArray,
+  );
+
+const commandsAt = (command: string, depth: number): readonly Simple[] => {
+  const own = simpleCommands(parse(command, keepVariable));
+  if (depth >= MAX_NESTING) {
+    return own;
+  }
+  const nested = pipe(
+    own,
+    Arr.flatMap(nestedScripts),
+    Arr.flatMap((script) => commandsAt(script, depth + NEXT)),
+  );
+  return [...own, ...nested];
+};
+
+export const allSimpleCommands = (command: string): readonly Simple[] =>
+  commandsAt(command, TOP_LEVEL);

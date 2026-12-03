@@ -3,7 +3,12 @@
   "private": true,
   "description": "リポジトリ横断の類似コード検出。セッション開始時に fallow とローカルモデルを用意し、複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける",
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "dependencies": {
-    "@r_masseater/masseater-utils": "0.1.4"
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.8.0",
+    "effect": "4.2.0"
   }
 }

@@ -1,146 +1,283 @@
 import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { createHash } from "node:crypto";
-import { homedir } from "node:os";
-import path from "node:path";
-import {
-  emptyMessageState,
-  type MessageState,
-  parseMessageState,
-  parseTranslationPair,
-  type TranslationPair,
-} from "./schema.ts";
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Number as Num,
+  Option,
+  Path,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+import { Digest } from "effect/crypto";
 
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+import { TranslationPairSchema } from "./schema.ts";
+import type { TranslationPair } from "./schema.ts";
 
-export function resolveDataDir(explicit?: string): string {
-  if (explicit) return explicit;
-  if (process.env.CLAUDE_PLUGIN_DATA) return process.env.CLAUDE_PLUGIN_DATA;
-  return path.join(homedir(), ".cache", "plamo-ja");
-}
+const UNSAFE = /[^\w-]/gu;
+const HALF = 2;
+const NONE = 0;
+const LINE_BREAK = "\n";
 
-function safeName(id: string): string {
-  return id.replace(/[^A-Za-z0-9_-]/g, "_") || "default";
-}
-
-type Area = "sessions" | "messages";
+export type Area = "sessions" | "messages";
 
 export type RewriteMode = "unknown" | "ok" | "refused";
 
-function digest(texts: string[]): string {
-  return createHash("sha256").update(JSON.stringify(texts)).digest("hex");
-}
-
-export class Store {
+export interface Store {
   readonly dataDir: string;
-
-  constructor(dataDir: string) {
-    this.dataDir = dataDir;
-  }
-
-  private file(area: Area, id: string, ext: string): string {
-    return path.join(this.dataDir, area, `${safeName(id)}${ext}`);
-  }
-
-  private writable(area: Area, id: string, ext: string): string {
-    mkdirSync(path.join(this.dataDir, area), { recursive: true });
-    return this.file(area, id, ext);
-  }
-
-  isOn(sessionId: string, defaultOn: boolean): boolean {
-    if (existsSync(this.file("sessions", sessionId, ".off"))) return false;
-    return defaultOn || existsSync(this.file("sessions", sessionId, ".on"));
-  }
-
-  setOn(sessionId: string, on: boolean): void {
-    const [set, unset] = on ? [".on", ".off"] : [".off", ".on"];
-    writeFileSync(this.writable("sessions", sessionId, set), "");
-    rmSync(this.file("sessions", sessionId, unset), { force: true });
-  }
-
-  clearHistory(sessionId: string): void {
-    rmSync(this.file("sessions", sessionId, ".jsonl"), { force: true });
-    rmSync(this.file("sessions", sessionId, ".issued"), { force: true });
-  }
-
-  appendHistory(sessionId: string, pairs: TranslationPair[]): void {
-    if (pairs.length === 0) return;
-    const lines = pairs.map((pair) => `${JSON.stringify(pair)}\n`).join("");
-    appendFileSync(this.writable("sessions", sessionId, ".jsonl"), lines);
-  }
-
-  history(sessionId: string, budget: number): TranslationPair[] {
-    const p = this.file("sessions", sessionId, ".jsonl");
-    const all = readJsonLines(p);
-    let total = all.reduce((sum, pair) => sum + size(pair), 0);
-    if (total <= budget) return all;
-    let start = 0;
-    for (const pair of all) {
-      if (total <= budget / 2) break;
-      total -= size(pair);
-      start++;
-    }
-    const kept = all.slice(start);
-    writeFileSync(p, kept.map((pair) => `${JSON.stringify(pair)}\n`).join(""));
-    return kept;
-  }
-
-  markIssued(sessionId: string, texts: string[]): void {
-    appendFileSync(this.writable("sessions", sessionId, ".issued"), `${digest(texts)}\n`);
-  }
-
-  wasIssued(sessionId: string, texts: string[]): boolean {
-    const p = this.file("sessions", sessionId, ".issued");
-    if (!existsSync(p)) return false;
-    return readFileSync(p, "utf8").split("\n").includes(digest(texts));
-  }
-
-  rewriteMode(sessionId: string): RewriteMode {
-    if (existsSync(this.file("sessions", sessionId, ".rewrite-refused"))) return "refused";
-    if (existsSync(this.file("sessions", sessionId, ".rewrite-ok"))) return "ok";
-    return "unknown";
-  }
-
-  setRewriteMode(sessionId: string, mode: "ok" | "refused"): void {
-    writeFileSync(this.writable("sessions", sessionId, `.rewrite-${mode}`), "");
-  }
-
-  readMessage(messageId: string): MessageState {
-    const p = this.file("messages", messageId, ".json");
-    if (!existsSync(p)) return emptyMessageState();
-    return parseMessageState(JSON.parse(readFileSync(p, "utf8")));
-  }
-
-  writeMessage(messageId: string, state: MessageState): void {
-    writeFileSync(this.writable("messages", messageId, ".json"), JSON.stringify(state));
-  }
-
-  pruneMessages(now: number = Date.now()): void {
-    const dir = path.join(this.dataDir, "messages");
-    if (!existsSync(dir)) return;
-    for (const name of readdirSync(dir)) {
-      const p = path.join(dir, name);
-      if (now - statSync(p).mtimeMs > ONE_DAY_MS) rmSync(p, { force: true });
-    }
-  }
 }
 
-function readJsonLines(p: string): TranslationPair[] {
-  if (!existsSync(p)) return [];
-  return readFileSync(p, "utf8")
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => parseTranslationPair(JSON.parse(line)));
+const PairLine = Schema.fromJsonString(TranslationPairSchema);
+const decodePair = Schema.decodeUnknownEffect(PairLine);
+const encodePair = Schema.encodeEffect(PairLine);
+const encodeTexts = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
+
+export const safeName = (id: string): string => {
+  const safe = Str.replaceAll(UNSAFE, "_")(id);
+  if (Str.isEmpty(safe)) {
+    return "default";
+  }
+  return safe;
+};
+
+const sizeOf = (pair: TranslationPair): number => pair.en.length + pair.ja.length;
+
+const totalOf = (pairs: readonly TranslationPair[]): number =>
+  Num.sumAll(
+    pipe(
+      pairs,
+      Arr.map((pair) => sizeOf(pair)),
+    ),
+  );
+
+const keptFrom = (pairs: readonly TranslationPair[], budget: number): number => {
+  const [, remaining] = Arr.mapAccum(pairs, totalOf(pairs), (left, pair): [number, number] => [
+    left - sizeOf(pair),
+    left,
+  ]);
+  return pipe(
+    Arr.append(remaining, NONE),
+    Arr.findFirstIndex((left) => left <= budget / HALF),
+    Option.getOrElse(() => pairs.length),
+  );
+};
+
+export const trimmed = (
+  pairs: readonly TranslationPair[],
+  budget: number,
+): Option.Option<readonly TranslationPair[]> => {
+  if (totalOf(pairs) <= budget) {
+    return Option.none();
+  }
+  return Option.some(Arr.drop(pairs, keptFrom(pairs, budget)));
+};
+
+const digestOf = Effect.fn("digestOf")(function* digestOf(texts: readonly string[]) {
+  const digest = yield* Digest.Digest;
+  const json = yield* Effect.orDie(encodeTexts(texts));
+  return yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(json));
+});
+
+/** @internal */
+export const fileOf = Effect.fn("fileOf")(function* fileOf(store: Store, area: Area, name: string) {
+  const path = yield* Path.Path;
+  return path.join(store.dataDir, area, name);
+});
+
+const sessionFile = (
+  store: Store,
+  sessionId: string,
+  ext: string,
+): Effect.Effect<string, never, Path.Path> =>
+  fileOf(store, "sessions", `${safeName(sessionId)}${ext}`);
+
+/** @internal */
+export const writableFile = Effect.fn("writableFile")(function* writableFile(
+  store: Store,
+  area: Area,
+  name: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* fs.makeDirectory(path.join(store.dataDir, area), { recursive: true });
+  return yield* fileOf(store, area, name);
+});
+
+const sessionExists = Effect.fn("sessionExists")(function* sessionExists(
+  store: Store,
+  sessionId: string,
+  ext: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const target = yield* sessionFile(store, sessionId, ext);
+  return yield* fs.exists(target);
+});
+
+const removeSession = Effect.fn("removeSession")(function* removeSession(
+  store: Store,
+  sessionId: string,
+  ext: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const target = yield* sessionFile(store, sessionId, ext);
+  yield* fs.remove(target, { force: true });
+});
+
+interface SessionFile {
+  readonly sessionId: string;
+  readonly ext: string;
 }
 
-function size(pair: TranslationPair): number {
-  return pair.en.length + pair.ja.length;
+interface Content {
+  readonly text: string;
+  readonly flag: "a" | "w";
 }
+
+const writeSession = Effect.fn("writeSession")(function* writeSession(
+  store: Store,
+  file: SessionFile,
+  content: Content,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const target = yield* writableFile(store, "sessions", `${safeName(file.sessionId)}${file.ext}`);
+  yield* fs.writeFileString(target, content.text, { flag: content.flag });
+});
+
+const linesOf = Effect.fn("linesOf")(function* linesOf(target: string) {
+  const fs = yield* FileSystem.FileSystem;
+  if (!(yield* fs.exists(target))) {
+    return [];
+  }
+  const text = yield* fs.readFileString(target);
+  return pipe(Str.split(text, LINE_BREAK), Arr.filter(Str.isNonEmpty));
+});
+
+const pairLines = Effect.fn("pairLines")(function* pairLines(pairs: readonly TranslationPair[]) {
+  const lines = yield* Effect.forEach(pairs, (pair) => encodePair(pair), { concurrency: 1 });
+  return pipe(
+    lines,
+    Arr.map((line) => `${line}${LINE_BREAK}`),
+    Arr.join(""),
+  );
+});
+
+/** @internal */
+export const isOn = Effect.fn("isOn")(function* isOn(
+  store: Store,
+  sessionId: string,
+  defaultOn: boolean,
+) {
+  if (yield* sessionExists(store, sessionId, ".off")) {
+    return false;
+  }
+  return defaultOn || (yield* sessionExists(store, sessionId, ".on"));
+});
+
+const switchesOf = (on: boolean): readonly [string, string] => {
+  if (on) {
+    return [".on", ".off"];
+  }
+  return [".off", ".on"];
+};
+
+/** @internal */
+export const setOn = Effect.fn("setOn")(function* setOn(
+  store: Store,
+  sessionId: string,
+  on: boolean,
+) {
+  const [set, unset] = switchesOf(on);
+  yield* writeSession(store, { sessionId, ext: set }, { text: "", flag: "w" });
+  yield* removeSession(store, sessionId, unset);
+});
+
+/** @internal */
+export const clearHistory = Effect.fn("clearHistory")(function* clearHistory(
+  store: Store,
+  sessionId: string,
+) {
+  yield* removeSession(store, sessionId, ".jsonl");
+  yield* removeSession(store, sessionId, ".issued");
+});
+
+/** @internal */
+export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
+  store: Store,
+  sessionId: string,
+  pairs: readonly TranslationPair[],
+) {
+  if (Arr.isReadonlyArrayEmpty(pairs)) {
+    return;
+  }
+  const text = yield* pairLines(pairs);
+  yield* writeSession(store, { sessionId, ext: ".jsonl" }, { text, flag: "a" });
+});
+
+/** @internal */
+export const history = Effect.fn("history")(function* history(
+  store: Store,
+  sessionId: string,
+  budget: number,
+) {
+  const target = yield* sessionFile(store, sessionId, ".jsonl");
+  const lines = yield* linesOf(target);
+  const all = yield* Effect.forEach(lines, (line) => decodePair(line), { concurrency: 1 });
+  return yield* Option.match(trimmed(all, budget), {
+    onNone: () => Effect.succeed(all),
+    onSome: (kept) =>
+      pairLines(kept).pipe(
+        Effect.flatMap((text) =>
+          writeSession(store, { sessionId, ext: ".jsonl" }, { text, flag: "w" }),
+        ),
+        Effect.as(kept),
+      ),
+  });
+});
+
+/** @internal */
+export const markIssued = Effect.fn("markIssued")(function* markIssued(
+  store: Store,
+  sessionId: string,
+  texts: readonly string[],
+) {
+  const digest = yield* digestOf(texts);
+  yield* writeSession(
+    store,
+    { sessionId, ext: ".issued" },
+    { text: `${digest}${LINE_BREAK}`, flag: "a" },
+  );
+});
+
+/** @internal */
+export const wasIssued = Effect.fn("wasIssued")(function* wasIssued(
+  store: Store,
+  sessionId: string,
+  texts: readonly string[],
+) {
+  const target = yield* sessionFile(store, sessionId, ".issued");
+  const issued = yield* linesOf(target);
+  const digest = yield* digestOf(texts);
+  return Arr.contains(issued, digest);
+});
+
+/** @internal */
+export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
+  store: Store,
+  sessionId: string,
+) {
+  if (yield* sessionExists(store, sessionId, ".rewrite-refused")) {
+    return "refused" satisfies RewriteMode;
+  }
+  if (yield* sessionExists(store, sessionId, ".rewrite-ok")) {
+    return "ok" satisfies RewriteMode;
+  }
+  return "unknown" satisfies RewriteMode;
+});
+
+/** @internal */
+export const setRewriteMode = (
+  store: Store,
+  sessionId: string,
+  mode: Exclude<RewriteMode, "unknown">,
+): ReturnType<typeof writeSession> =>
+  writeSession(store, { sessionId, ext: `.rewrite-${mode}` }, { text: "", flag: "w" });

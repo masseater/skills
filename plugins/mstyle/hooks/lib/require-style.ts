@@ -1,40 +1,44 @@
+import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+
 import { STYLE_SKILL } from "./style-check.ts";
 
-export const REASON = `${STYLE_SKILL} スキルを読むこと。`;
+export const STYLE_REASON = `${STYLE_SKILL} スキルを読むこと。`;
+
+const SKILL_TOOL = "Skill";
 
 const STYLE_NAME = new RegExp(`^(?:[\\w-]+:)?${STYLE_SKILL}$`, "u");
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+const SkillCall = Schema.Struct({
+  type: Schema.Literal("tool_use"),
+  name: Schema.Literal(SKILL_TOOL),
+  input: Schema.Struct({ skill: Schema.String }),
+});
+
+const Content = Schema.Struct({ content: Schema.Array(Schema.Unknown) });
+const TranscriptEntry = Schema.Struct({ message: Content }).pipe(Schema.fromJsonString);
+
+const decodeCall = Schema.decodeUnknownOption(SkillCall);
+const decodeEntry = Schema.decodeUnknownOption(TranscriptEntry);
 
 const readsStyle = (block: unknown): boolean =>
-  isRecord(block) &&
-  block["type"] === "tool_use" &&
-  block["name"] === "Skill" &&
-  isRecord(block["input"]) &&
-  typeof block["input"]["skill"] === "string" &&
-  STYLE_NAME.test(block["input"]["skill"]);
+  Option.exists(decodeCall(block), (call) => STYLE_NAME.test(call.input.skill));
 
-const lineReadsStyle = (line: string): boolean => {
-  if (!line.includes('"Skill"')) return false;
-  try {
-    const entry: unknown = JSON.parse(line);
-    if (!isRecord(entry) || !isRecord(entry["message"])) return false;
-    const content = entry["message"]["content"];
-    return Array.isArray(content) && content.some(readsStyle);
-  } catch {
-    return false;
-  }
-};
+const lineReadsStyle = (line: string): boolean =>
+  Str.includes(`"${SKILL_TOOL}"`)(line) &&
+  Option.exists(decodeEntry(line), (entry) =>
+    pipe(
+      entry.message.content,
+      Arr.some((block) => readsStyle(block)),
+    ),
+  );
 
-export function readsStyleNow(toolName: string, toolInput: unknown): boolean {
-  return readsStyle({ type: "tool_use", name: toolName, input: toolInput });
-}
+export const readsStyleNow = (toolName: string, toolInput: unknown): boolean =>
+  readsStyle({ type: "tool_use", name: toolName, input: toolInput });
 
-export function styleRead(transcript: string): boolean {
-  return transcript.split("\n").some(lineReadsStyle);
-}
+export const styleRead = (transcript: string): boolean =>
+  pipe(transcript, Str.split("\n"), Arr.some(lineReadsStyle));
 
-export function decide(toolName: string, read: boolean): { reason: string } | undefined {
-  if (toolName === "Skill" || read) return undefined;
-  return { reason: REASON };
-}
+export const isSkillTool = (toolName: string): boolean => toolName === SKILL_TOOL;
+
+export const styleRequirement = (toolName: string, read: boolean): Option.Option<string> =>
+  Option.liftPredicate(STYLE_REASON, () => !isSkillTool(toolName) && !read);

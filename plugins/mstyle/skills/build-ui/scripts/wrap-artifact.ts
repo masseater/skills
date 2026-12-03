@@ -1,22 +1,51 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { Array as Arr, Effect, FileSystem, Option, String as Str, pipe } from "effect";
+import { Argument, Command } from "effect/cli";
 
-const [source, destination, title] = process.argv.slice(2);
-if (source === undefined || destination === undefined || title === undefined) {
-  console.error("usage: wrap-artifact.ts <single-file-index.html> <artifact.html> <title>");
-  process.exit(1);
-}
+const VERSION = "0.0.0";
+const BODY = /<body[^>]*>(?<inner>[\s\S]*)<\/body>/u;
+const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script>/gu;
 
-const html = readFileSync(source, "utf8");
-const blocks = (tag: string): string[] =>
-  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "g"))].map(
-    (match) => match[0],
+const blocks = (html: string, tag: string): readonly string[] =>
+  pipe(
+    Str.matchAll(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "gu"))(html),
+    Arr.fromIterable,
+    Arr.flatMap((found) => Option.toArray(Arr.head(found))),
   );
-const body =
-  /<body[^>]*>([\s\S]*)<\/body>/
-    .exec(html)?.[1]
-    ?.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "") ?? "";
 
-writeFileSync(
-  destination,
-  [`<title>${title}</title>`, ...blocks("style"), body, ...blocks("script")].join("\n"),
+const bodyOf = (html: string): string =>
+  pipe(
+    Option.fromNullishOr(BODY.exec(html)),
+    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+    Option.flatMap((groups) => Option.fromUndefinedOr(groups["inner"])),
+    Option.map(Str.replaceAll(SCRIPT, "")),
+    Option.getOrElse(() => ""),
+  );
+
+const wrapped = (html: string, title: string): string =>
+  [
+    `<title>${title}</title>`,
+    ...blocks(html, "style"),
+    bodyOf(html),
+    ...blocks(html, "script"),
+  ].join("\n");
+
+const command = Command.make(
+  "wrap-artifact",
+  {
+    source: Argument.String("source").pipe(
+      Argument.withDescription("The single-file index.html that the build wrote"),
+    ),
+    destination: Argument.String("destination").pipe(
+      Argument.withDescription("The artifact HTML to write"),
+    ),
+    title: Argument.String("title").pipe(Argument.withDescription("The name of the app")),
+  },
+  Effect.fn("wrapArtifact")(function* wrapArtifact({ source, destination, title }) {
+    const fs = yield* FileSystem.FileSystem;
+    const html = yield* fs.readFileString(source);
+    yield* fs.writeFileString(destination, wrapped(html, title));
+  }),
 );
+
+runMain("wrap-artifact")(Command.run(command, { version: VERSION }));

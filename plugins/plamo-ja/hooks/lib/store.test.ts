@@ -1,99 +1,191 @@
-import { existsSync, mkdtempSync, rmSync, utimesSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Store } from "./store.ts";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Array as Arr, Clock, Duration, Effect, FileSystem, Layer, Option, Path } from "effect";
+import { Digest } from "effect/crypto";
 
-const dirs: string[] = [];
-function makeStore(): Store {
-  const dir = mkdtempSync(path.join(tmpdir(), "plamo-ja-"));
-  dirs.push(dir);
-  return new Store(dir);
-}
-afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+import { pruneMessages, readMessage, writeMessage } from "./messages.ts";
+import { emptyMessageState } from "./schema.ts";
+import type { TranslationPair } from "./schema.ts";
+import {
+  appendHistory,
+  clearHistory,
+  history,
+  isOn,
+  markIssued,
+  rewriteMode,
+  setOn,
+  setRewriteMode,
+  wasIssued,
+} from "./store.ts";
+import type { Store } from "./store.ts";
+
+const PAIR = { en: "Hi.", ja: "やあ。" };
+const SMALL = { en: "aaaa", ja: "bbbb" };
+const LATER = { en: "cccc", ja: "dddd" };
+const FIVE = { en: "12345", ja: "12345" };
+const ROOMY = 100;
+const TIGHT = 20;
+const SIXTY = 60;
+const ONE = 1;
+const THREE = 3;
+const FOUR = 4;
+const SIX = 6;
+const OLD_DAYS = 2;
+const OLD = Duration.days(OLD_DAYS);
+const GREETING = ["こんにちは"];
+const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
+
+type AppendFailure = Effect.Error<ReturnType<typeof appendHistory>>;
+
+const freshStore = Effect.gen(function* freshStore() {
+  const fs = yield* FileSystem.FileSystem;
+  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "plamo-ja-" });
+  return { dataDir: dir } satisfies Store;
 });
 
-describe("Store", () => {
-  it("セッションごとにモードを切り替える", () => {
-    const store = makeStore();
-    expect(store.isOn("a", false)).toBe(false);
-    store.setOn("a", true);
-    expect(store.isOn("a", false)).toBe(true);
-    expect(store.isOn("b", false)).toBe(false);
-    store.setOn("a", false);
-    expect(store.isOn("a", false)).toBe(false);
-  });
+const appendedTimes = (
+  store: Store,
+  times: number,
+  pair: TranslationPair,
+): Effect.Effect<void, AppendFailure, FileSystem.FileSystem | Path.Path> =>
+  Effect.forEach(
+    Arr.makeBy(times, () => pair),
+    (one) => appendHistory(store, "s", [one]),
+    { concurrency: 1, discard: true },
+  );
 
-  it("既定でオンのときも、off にしたセッションはオフのまま", () => {
-    const store = makeStore();
-    expect(store.isOn("a", true)).toBe(true);
-    store.setOn("a", false);
-    expect(store.isOn("a", true)).toBe(false);
-    store.setOn("a", true);
-    expect(store.isOn("a", true)).toBe(true);
-  });
-
-  it("履歴を足し、reset で消す", () => {
-    const store = makeStore();
-    store.appendHistory("s", [{ en: "Hi.", ja: "やあ。" }]);
-    expect(store.history("s", 100)).toEqual([{ en: "Hi.", ja: "やあ。" }]);
-    store.clearHistory("s");
-    expect(store.history("s", 100)).toEqual([]);
-  });
-
-  it("1 日より古いメッセージの状態だけを消す", () => {
-    const store = makeStore();
-    store.writeMessage("old", { fence: null, done: {} });
-    store.writeMessage("new", { fence: "```", done: {} });
-    const oldPath = path.join(store.dataDir, "messages", "old.json");
-    const twoDaysAgo = (Date.now() - 2 * 24 * 60 * 60 * 1000) / 1000;
-    utimesSync(oldPath, twoDaysAgo, twoDaysAgo);
-    store.pruneMessages();
-    expect(store.readMessage("old")).toEqual({ fence: null, done: {} });
-    expect(store.readMessage("new").fence).toBe("```");
-  });
-
-  it("落とした後は、上限を超えるまで先頭を変えない", () => {
-    const store = makeStore();
-    for (let i = 0; i < 4; i++) store.appendHistory("s", [{ en: "aaaa", ja: "bbbb" }]);
-    expect(store.history("s", 20)).toHaveLength(1);
-    store.appendHistory("s", [{ en: "cccc", ja: "dddd" }]);
-    expect(store.history("s", 20)).toEqual([
-      { en: "aaaa", ja: "bbbb" },
-      { en: "cccc", ja: "dddd" },
-    ]);
-  });
-
-  it("読むだけではデータディレクトリを作らない", () => {
-    const store = makeStore();
-    expect(store.isOn("s", false)).toBe(false);
-    store.pruneMessages();
-    expect(store.readMessage("m")).toEqual({ fence: null, done: {} });
-    expect(existsSync(path.join(store.dataDir, "sessions"))).toBe(false);
-    expect(existsSync(path.join(store.dataDir, "messages"))).toBe(false);
-  });
+const modesOf = Effect.fn("modesOf")(function* modesOf(store: Store, defaultOn: boolean) {
+  const first = yield* isOn(store, "a", defaultOn);
+  const other = yield* isOn(store, "b", defaultOn);
+  return [first, other];
 });
 
-describe("履歴の切り出し", () => {
-  it("上限に収まれば全部を返し、超えたら上限の半分まで一度に落とす", () => {
-    const store = makeStore();
-    for (let i = 0; i < 6; i++) store.appendHistory("s", [{ en: "12345", ja: "12345" }]);
-    expect(store.history("s", 60)).toHaveLength(6);
-    for (let i = 0; i < 4; i++) store.appendHistory("s", [{ en: "12345", ja: "12345" }]);
-    expect(store.history("s", 60)).toHaveLength(3);
-  });
+const aged = Effect.fn("aged")(function* aged(store: Store, id: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const now = yield* Clock.currentTimeMillis;
+  const old = now - Duration.toMillis(OLD);
+  yield* fs.utimes(path.join(store.dataDir, "messages", `${id}.json`), old, old);
+});
 
-  it("訳して渡した本文を覚え、書き換えの可否をセッションごとに持つ", () => {
-    const store = makeStore();
-    expect(store.wasIssued("s", ["こんにちは"])).toBe(false);
-    store.markIssued("s", ["こんにちは"]);
-    expect(store.wasIssued("s", ["こんにちは"])).toBe(true);
-    expect(store.wasIssued("t", ["こんにちは"])).toBe(false);
-    expect(store.rewriteMode("s")).toBe("unknown");
-    store.setRewriteMode("s", "refused");
-    expect(store.rewriteMode("s")).toBe("refused");
-    store.clearHistory("s");
-    expect(store.wasIssued("s", ["こんにちは"])).toBe(false);
-  });
+layer(TestServices)("Store のモード", (it) => {
+  it.effect("セッションごとにモードを切り替える", () =>
+    Effect.gen(function* modes() {
+      const store = yield* freshStore;
+      const before = yield* modesOf(store, false);
+      yield* setOn(store, "a", true);
+      const on = yield* modesOf(store, false);
+      yield* setOn(store, "a", false);
+      const off = yield* modesOf(store, false);
+      expect([before, on, off]).toStrictEqual([
+        [false, false],
+        [true, false],
+        [false, false],
+      ]);
+    }),
+  );
+
+  it.effect("既定でオンのときも、off にしたセッションはオフのまま", () =>
+    Effect.gen(function* defaults() {
+      const store = yield* freshStore;
+      const before = yield* isOn(store, "a", true);
+      yield* setOn(store, "a", false);
+      const off = yield* isOn(store, "a", true);
+      yield* setOn(store, "a", true);
+      const on = yield* isOn(store, "a", true);
+      expect([before, off, on]).toStrictEqual([true, false, true]);
+    }),
+  );
+
+  it.effect("読むだけではデータディレクトリを作らない", () =>
+    Effect.gen(function* readsOnly() {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const store = yield* freshStore;
+      const on = yield* isOn(store, "s", false);
+      yield* pruneMessages(store);
+      const message = yield* readMessage(store, "m");
+      const sessions = yield* fs.exists(path.join(store.dataDir, "sessions"));
+      const messages = yield* fs.exists(path.join(store.dataDir, "messages"));
+      expect([on, sessions, messages]).toStrictEqual([false, false, false]);
+      expect(message).toStrictEqual(emptyMessageState);
+    }),
+  );
+});
+
+layer(TestServices)("Store の履歴", (it) => {
+  it.effect("履歴を足し、reset で消す", () =>
+    Effect.gen(function* resets() {
+      const store = yield* freshStore;
+      yield* appendHistory(store, "s", [PAIR]);
+      const kept = yield* history(store, "s", ROOMY);
+      yield* clearHistory(store, "s");
+      const cleared = yield* history(store, "s", ROOMY);
+      expect([kept, cleared]).toStrictEqual([[PAIR], []]);
+    }),
+  );
+
+  it.effect("落とした後は、上限を超えるまで先頭を変えない", () =>
+    Effect.gen(function* keeps() {
+      const store = yield* freshStore;
+      yield* appendedTimes(store, FOUR, SMALL);
+      const dropped = yield* history(store, "s", TIGHT);
+      yield* appendHistory(store, "s", [LATER]);
+      const kept = yield* history(store, "s", TIGHT);
+      expect(dropped).toHaveLength(ONE);
+      expect(kept).toStrictEqual([SMALL, LATER]);
+    }),
+  );
+
+  it.effect("上限に収まれば全部を返し、超えたら上限の半分まで一度に落とす", () =>
+    Effect.gen(function* trims() {
+      const store = yield* freshStore;
+      yield* appendedTimes(store, SIX, FIVE);
+      const all = yield* history(store, "s", SIXTY);
+      yield* appendedTimes(store, FOUR, FIVE);
+      const trimmed = yield* history(store, "s", SIXTY);
+      expect([all.length, trimmed.length]).toStrictEqual([SIX, THREE]);
+    }),
+  );
+});
+
+layer(TestServices)("Store の書き換え状態", (it) => {
+  it.effect("訳して渡した本文をセッションごとに覚え、reset で忘れる", () =>
+    Effect.gen(function* issued() {
+      const store = yield* freshStore;
+      const before = yield* wasIssued(store, "s", GREETING);
+      yield* markIssued(store, "s", GREETING);
+      const marked = yield* wasIssued(store, "s", GREETING);
+      const other = yield* wasIssued(store, "t", GREETING);
+      yield* clearHistory(store, "s");
+      const cleared = yield* wasIssued(store, "s", GREETING);
+      expect([before, marked, other, cleared]).toStrictEqual([false, true, false, false]);
+    }),
+  );
+
+  it.effect("書き換えの可否をセッションごとに持つ", () =>
+    Effect.gen(function* rewriteModes() {
+      const store = yield* freshStore;
+      const unknown = yield* rewriteMode(store, "s");
+      yield* setRewriteMode(store, "s", "refused");
+      const refused = yield* rewriteMode(store, "s");
+      expect([unknown, refused]).toStrictEqual(["unknown", "refused"]);
+    }),
+  );
+});
+
+layer(TestServices)("メッセージの状態", (it) => {
+  it.effect("1 日より古いメッセージの状態だけを消す", () =>
+    Effect.gen(function* prunes() {
+      const store = yield* freshStore;
+      const fence = { fence: Option.some("```"), done: {} };
+      yield* writeMessage(store, "old", emptyMessageState);
+      yield* writeMessage(store, "new", fence);
+      yield* aged(store, "old");
+      yield* pruneMessages(store);
+      const pruned = yield* readMessage(store, "old");
+      const kept = yield* readMessage(store, "new");
+      expect([pruned, kept]).toStrictEqual([emptyMessageState, fence]);
+    }),
+  );
 });

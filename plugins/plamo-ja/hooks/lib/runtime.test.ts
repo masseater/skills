@@ -1,15 +1,28 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "@effect/vitest";
+import { Array as Arr, Option, pipe } from "effect";
+
 import { isLocalUrl, serverArchive, serverArgs } from "./runtime.ts";
+
+const nameOf = (platform: string, arch: string): Option.Option<string> =>
+  Option.map(serverArchive(platform, arch), (archive) => archive.name);
+
+const NEXT = 1;
+
+const valueAfter = (args: readonly string[], flag: string): Option.Option<string> =>
+  pipe(
+    Arr.findFirstIndex(args, (arg) => arg === flag),
+    Option.flatMap((index) => Arr.get(args, index + NEXT)),
+  );
 
 describe("serverArchive", () => {
   it("pins a llama.cpp build for Linux x64 and macOS arm64", () => {
-    expect(serverArchive("linux", "x64")?.name).toMatch(/ubuntu-x64\.tar\.gz$/);
-    expect(serverArchive("darwin", "arm64")?.name).toMatch(/macos-arm64\.tar\.gz$/);
+    expect(Option.getOrThrow(nameOf("linux", "x64"))).toMatch(/ubuntu-x64\.tar\.gz$/u);
+    expect(Option.getOrThrow(nameOf("darwin", "arm64"))).toMatch(/macos-arm64\.tar\.gz$/u);
   });
 
   it("has no build for other platforms", () => {
-    expect(serverArchive("win32", "x64")).toBeUndefined();
-    expect(serverArchive("linux", "arm64")).toBeUndefined();
+    expect(Option.isNone(serverArchive("win32", "x64"))).toBe(true);
+    expect(Option.isNone(serverArchive("linux", "arm64"))).toBe(true);
   });
 });
 
@@ -25,8 +38,8 @@ describe("isLocalUrl", () => {
 describe("serverArgs", () => {
   it("binds to loopback on the configured port", () => {
     const args = serverArgs("8123");
-    expect(args[args.indexOf("--host") + 1]).toBe("127.0.0.1");
-    expect(args[args.indexOf("--port") + 1]).toBe("8123");
+    expect(valueAfter(args, "--host")).toStrictEqual(Option.some("127.0.0.1"));
+    expect(valueAfter(args, "--port")).toStrictEqual(Option.some("8123"));
   });
 
   it("exposes llama.cpp's Prometheus metrics so that translation time can be read", () => {

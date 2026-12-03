@@ -1,0 +1,130 @@
+import type { HttpResponse } from "claude-code";
+import { expect, test } from "claude-code/testing";
+
+import { jsonParsed } from "./backend.ts";
+import { answering, bodyOf } from "./bash.test.support.ts";
+import { resolveHookConfig } from "./compaction-config.ts";
+import { compactSession } from "./compaction-hook.ts";
+import { DECIDED, TRANSCRIPT, handles, secondKept } from "./compaction-session.test.support.ts";
+import type { CompactOutcome } from "./compaction-session.ts";
+import { withEngine } from "./output.test.support.ts";
+import {
+  Array as Arr,
+  Effect,
+  MutableRef,
+  Option,
+  Predicate,
+  Record as Rec,
+  pipe,
+} from "./vendor/effect.js";
+
+const ONE = 1;
+const AT_PERCENT = 60;
+const MIN_REDUCTION = 0.25;
+const KEEP = 0.3;
+const STATE = 1000;
+const SERVER_ERROR = 500;
+
+test("the hook configuration reads userConfig values and falls back to defaults", () => {
+  expect(resolveHookConfig({})).toEqual({
+    compact: {},
+    compactAtPercent: AT_PERCENT,
+    minReductionRatio: MIN_REDUCTION,
+  });
+  expect(
+    resolveHookConfig({
+      keepThreshold: KEEP,
+      maxStateTokens: STATE,
+      goal: "g",
+      compactAtPercent: "no",
+    }),
+  ).toEqual({
+    compact: { keepThreshold: KEEP, maxStateTokens: STATE, goal: "g" },
+    compactAtPercent: AT_PERCENT,
+    minReductionRatio: MIN_REDUCTION,
+  });
+});
+
+interface Session {
+  readonly bodies: MutableRef.MutableRef<readonly string[]>;
+  readonly logs: MutableRef.MutableRef<readonly string[]>;
+}
+
+const sessionOf = (): Session => ({
+  bodies: MutableRef.make<readonly string[]>([]),
+  logs: MutableRef.make<readonly string[]>([]),
+});
+
+const engineFor = (
+  session: Session,
+  respond: (body: string) => Promise<HttpResponse>,
+): ReturnType<typeof withEngine> =>
+  withEngine({
+    fetch: (_url, init) => {
+      const body = bodyOf(init);
+      MutableRef.update(session.bodies, (bodies) => [...bodies, body]);
+      return respond(body);
+    },
+    log: (text) => {
+      MutableRef.update(session.logs, (logs) => [...logs, text]);
+    },
+  });
+
+const config = resolveHookConfig({ preserveRecentMessages: ONE });
+
+const modelOf = (body: string): unknown =>
+  pipe(
+    jsonParsed(body),
+    Option.filter((value) => Predicate.isObject(value)),
+    Option.flatMap((value) => Rec.get(Rec.fromEntries(Rec.toEntries(value)), "model")),
+    Option.getOrNull,
+  );
+
+const keptHandles = (outcome: CompactOutcome): readonly string[] => {
+  if (outcome.kind === "compacted") {
+    return handles(outcome.messages);
+  }
+  return [];
+};
+
+const failing = (): Promise<HttpResponse> =>
+  Promise.resolve({ status: SERVER_ERROR, ok: false, headers: {}, text: "x" });
+
+test("a session compacts over the engine fetch and keeps the untouched handles", () => {
+  const session = sessionOf();
+  const running = engineFor(session, answering(secondKept));
+  return Effect.runPromise(
+    Effect.gen(function* compacted() {
+      const outcome = yield* running(
+        compactSession(TRANSCRIPT, config, { openrouter_api_key: "k" }),
+      );
+      const bodies = MutableRef.get(session.bodies);
+      const first = Option.getOrElse(Arr.head(bodies), () => "");
+      expect([
+        bodies.length,
+        modelOf(first),
+        outcome.kind,
+        keptHandles(outcome),
+        Arr.contains(MutableRef.get(session.logs), DECIDED),
+      ]).toEqual([
+        ONE,
+        "respan/span-01-lite",
+        "compacted",
+        ["h-0", "h-tool-2", "r-tool-2", "h-5", "h-6"],
+        true,
+      ]);
+    }),
+  );
+});
+
+test("a missing key and a failed request fall back to the built-in summary", () => {
+  const unkeyed = engineFor(sessionOf(), answering(secondKept));
+  const broken = engineFor(sessionOf(), failing);
+  return Effect.runPromise(
+    Effect.gen(function* fallback() {
+      const noKey = yield* unkeyed(compactSession(TRANSCRIPT, config, {}));
+      const failed = yield* broken(compactSession(TRANSCRIPT, config, { openrouter_api_key: "k" }));
+      expect([noKey, failed]).toEqual([{ kind: "fallback" }, { kind: "fallback" }]);
+    }),
+  );
+});

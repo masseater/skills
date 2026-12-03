@@ -17,13 +17,13 @@
 
 <!-- skills:generated -->
 
-| 呼び出し | 使う場面 | 本体のスキル |
-| --- | --- | --- |
-| `/oneshot-prompts:run-prompt <id> [モデル]` | 置き場のプロンプトを、選んだモデルで claude -p に 1 回流して結果を見る。 |  |
-| `/oneshot-prompts:search [--level 1-4] [keywords...]` | ワンショットプロンプトの置き場から、用途に合うプロンプトを探して提示する。 |  |
+| 呼び出し                                              | 使う場面                                                                   | 本体のスキル |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- | ------------ |
+| `/oneshot-prompts:run-prompt <id> [モデル]`           | 置き場のプロンプトを、選んだモデルで claude -p に 1 回流して結果を見る。   |              |
+| `/oneshot-prompts:search [--level 1-4] [keywords...]` | ワンショットプロンプトの置き場から、用途に合うプロンプトを探して提示する。 |              |
 
 <!-- /skills:generated -->
 
 ## 収録済みの実行結果（`results/`）
 
-`results/<ID>/` には、隔離した `claude -p`（effort `medium`・権限モード `bypassPermissions`）で `haiku`・`sonnet`・`opus`・`fable`・`mythos`（`claude-mythos-5-2`）の 5 モデルに流した結果を置いてある。実行環境の要素が混ざった非隔離の結果は収録しない。
+`results/<ID>/` には、5 モデルに流した結果を置いてある。モデルは `haiku`・`sonnet`・`opus`・`fable`・`mythos`（`claude-mythos-5-2`）で、隔離した `claude -p` を effort `medium`・権限モード `bypassPermissions` で使った。実行環境の要素が混ざった非隔離の結果は収録しない。

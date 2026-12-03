@@ -1,15 +1,19 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Effect, FileSystem } from "effect";
+
 import { readShown, recordShown } from "./state.ts";
 
-describe("state", () => {
-  it("remembers shown skills per session", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "radar-state-"));
-    expect(readShown(directory, "s/1")).toEqual(new Set());
-    recordShown(directory, "s/1", new Set(["db"]));
-    expect(readShown(directory, "s/1")).toEqual(new Set(["db"]));
-    expect(readShown(directory, "other")).toEqual(new Set());
-  });
+layer(nodeServices)("state", (test) => {
+  test.effect("remembers shown skills per session", () =>
+    Effect.gen(function* remembers() {
+      const fs = yield* FileSystem.FileSystem;
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "radar-state-" });
+      const before = yield* readShown(directory, "s/1");
+      yield* recordShown(directory, "s/1", new Set(["db"]));
+      const after = yield* readShown(directory, "s/1");
+      const other = yield* readShown(directory, "other");
+      expect([before, after, other]).toStrictEqual([new Set(), new Set(["db"]), new Set()]);
+    }),
+  );
 });

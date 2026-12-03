@@ -1,0 +1,56 @@
+import { Option, Predicate, Record as Rec, Schema, String as Str, pipe } from "effect";
+import { parse } from "yaml";
+
+const FRONTMATTER = /^---\r?\n(?<block>[\s\S]*?)\r?\n---\r?\n?/u;
+const SPACES = /\s+/gu;
+const HEADING = /^#{1,6}\s+(?<title>.*)$/u;
+
+export type Groups = Readonly<Record<string, string>>;
+
+export const groupsOf = (pattern: RegExp, text: string): Option.Option<Groups> =>
+  pipe(
+    Option.fromNullishOr(pattern.exec(text)),
+    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+  );
+
+export const groupIn = (groups: Groups, name: string): string =>
+  Option.getOrElse(Rec.get(groups, name), () => "");
+
+export const headingOf = (line: string): Option.Option<string> =>
+  pipe(
+    groupsOf(HEADING, line),
+    Option.map((groups) => groupIn(groups, "title")),
+  );
+
+export interface Frontmatter {
+  readonly fields: Groups;
+  readonly body: string;
+}
+
+const isScalar = (value: unknown): value is string | number | boolean =>
+  Predicate.isString(value) || Predicate.isNumber(value) || Predicate.isBoolean(value);
+
+const parsedYaml = Option.liftThrowable((block: string): unknown => parse(block));
+const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
+
+const fieldsIn = (block: string): Groups =>
+  pipe(
+    parsedYaml(block),
+    Option.flatMap(decodeFields),
+    Option.map(Rec.filter(isScalar)),
+    Option.map(Rec.map((value) => Str.trim(Str.replaceAll(SPACES, " ")(String(value))))),
+    Option.getOrElse((): Groups => ({})),
+  );
+
+export const frontmatterOf = (text: string): Frontmatter =>
+  Option.match(Option.fromNullishOr(FRONTMATTER.exec(text)), {
+    onNone: (): Frontmatter => ({ fields: {}, body: text }),
+    onSome: ([whole]): Frontmatter => ({
+      fields: pipe(
+        groupsOf(FRONTMATTER, whole),
+        Option.map((groups) => fieldsIn(groupIn(groups, "block"))),
+        Option.getOrElse((): Groups => ({})),
+      ),
+      body: Str.slice(whole.length)(text),
+    }),
+  });

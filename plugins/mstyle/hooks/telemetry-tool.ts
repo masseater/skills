@@ -1,15 +1,24 @@
-import { readFileSync } from "node:fs";
-import { append } from "./lib/spool.ts";
-import { destinationOf, toolEvent } from "./lib/telemetry.ts";
+import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, Option, Schema, String as Str } from "effect";
 
-try {
-  if (destinationOf(process.env) !== undefined) {
-    const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-    const record = typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
-    const session = typeof record.session_id === "string" ? record.session_id : "";
-    const event = toolEvent(record, new Date().toISOString());
-    if (session !== "" && event !== undefined) append(session, event);
+import { emptyString, nowIso, quietly } from "./lib/hook-input.ts";
+import { append } from "./lib/spool.ts";
+import { ToolEventInputSchema, destination, toolEvent } from "./lib/telemetry.ts";
+
+const ToolHookInput = Schema.Struct({ ...ToolEventInputSchema.fields, session_id: emptyString });
+
+const telemetryTool = Effect.gen(function* telemetryToolHook() {
+  const to = yield* destination();
+  const input = yield* readHookInput(ToolHookInput);
+  if (Option.isNone(to) || Str.isEmpty(input.session_id)) {
+    return;
   }
-} catch (error) {
-  process.stderr.write(`mstyle telemetry: ${String(error)}\n`);
-}
+  const at = yield* nowIso;
+  const event = yield* toolEvent(input, at);
+  yield* Option.match(event, {
+    onNone: () => Effect.void,
+    onSome: (found) => append(input.session_id, found),
+  });
+});
+
+telemetryTool.pipe(quietly, runHook("mstyle"));

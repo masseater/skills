@@ -1,159 +1,267 @@
-import { emptyMessageState, type MessageState } from "./schema.ts";
+import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-export type TranslateBatch = (sources: string[]) => Promise<string[]>;
+export type TranslateBatch<Failure, Needs> = (
+  sources: readonly string[],
+) => Effect.Effect<readonly string[], Failure, Needs>;
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+export interface Rendered {
+  readonly text: string;
+  readonly fence: Option.Option<string>;
+}
+
+const FENCE = /^ {0,3}(?<fence>`{3,}|~{3,})/u;
 const BLOCK_PREFIX =
-  /^(\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|\s*[✓✱○]\s+|\s{0,3}#{1,6}\s+|\s*>\s?)/;
-const HEADING = /^\s{0,3}#{1,6}\s+$/;
-const LABEL = /^\s*(\*\*|__)[^*_]+\1:?\s*$/;
-const TABLE_ROW = /^\s*\|/;
-const THEMATIC_BREAK = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
-const JAPANESE = /[぀-ヿ㐀-鿿ｦ-ﾟ]/g;
-const LATIN = /[A-Za-z]/g;
+  /^(?<prefix>\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|\s*[✓✱○]\s+|\s{0,3}#{1,6}\s+|\s*>\s?)/u;
+const HEADING = /^\s{0,3}#{1,6}\s+$/u;
+const LABEL = /^\s*(?<mark>\*\*|__)[^*_]+\k<mark>:?\s*$/u;
+const TABLE_ROW = /^\s*\|/u;
+const THEMATIC_BREAK = /^\s{0,3}(?<mark>[-*_])(?:\s*\k<mark>){2,}\s*$/u;
+const CLOSING_FENCE = /^(?:`{3,}|~{3,})$/u;
+const INDENT = /^(?<indent>\s*)/u;
+const JAPANESE = /[぀-ヿ㐀-鿿ｦ-ﾟ]/gu;
+const LATIN = /[A-Za-z]/gu;
+const INLINE_CODE = /`[^`]*`/gu;
+const LINK_TARGET = /\]\([^)]*\)/gu;
+const WEB_ADDRESS = /https?:\/\/\S+/gu;
+const LINE = /[^\n]*\n|[^\n]+$/gu;
+const NEWLINE = "\n";
+const LINE_END = /\n$/u;
+const NONE = 0;
+const MARK_LENGTH = 1;
+const JAPANESE_WEIGHT = 3;
+const LONG_LATIN = 40;
+const FEW_JAPANESE = 5;
+const GROWTH = 3;
+const GROWTH_MARGIN = 200;
 
-function count(text: string, re: RegExp): number {
-  return text.match(re)?.length ?? 0;
-}
+const count = (text: string, pattern: RegExp): number =>
+  pipe(
+    Str.match(pattern)(text),
+    Option.match({ onNone: () => NONE, onSome: (found) => found.length }),
+  );
 
-function stripInlineCode(text: string): string {
-  return text
-    .replace(/`[^`]*`/g, "")
-    .replace(/\]\([^)]*\)/g, "]")
-    .replace(/https?:\/\/\S+/g, "");
-}
+const groupOf =
+  (pattern: RegExp, name: string) =>
+  (text: string): Option.Option<string> =>
+    pipe(
+      Str.match(pattern)(text),
+      Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+      Option.flatMap(Rec.get(name)),
+    );
 
-function countLatin(text: string): number {
-  return count(stripInlineCode(text), LATIN);
-}
+const fenceOf = groupOf(FENCE, "fence");
+const prefixOf = groupOf(BLOCK_PREFIX, "prefix");
+const indentOf = (line: string): string =>
+  pipe(
+    groupOf(INDENT, "indent")(line),
+    Option.getOrElse(() => ""),
+  );
 
-function needsTranslation(text: string): boolean {
-  const latin = countLatin(text);
-  return latin > 0 && count(stripInlineCode(text), JAPANESE) * 3 <= latin;
-}
+const withoutCode = (text: string): string =>
+  pipe(
+    text,
+    Str.replaceAll(INLINE_CODE, ""),
+    Str.replaceAll(LINK_TARGET, "]"),
+    Str.replaceAll(WEB_ADDRESS, ""),
+  );
 
-export function looksBroken(en: string, ja: string): boolean {
-  const latin = countLatin(en);
-  const japanese = count(ja, JAPANESE);
-  if (latin >= 40 && japanese < 5) return true;
-  return ja.length > en.length * 3 + 200;
-}
+const latinIn = (text: string): number => count(withoutCode(text), LATIN);
+
+const needsTranslation = (text: string): boolean => {
+  const latin = latinIn(text);
+  return latin > NONE && count(withoutCode(text), JAPANESE) * JAPANESE_WEIGHT <= latin;
+};
+
+export const looksBroken = (en: string, ja: string): boolean => {
+  if (latinIn(en) >= LONG_LATIN && count(ja, JAPANESE) < FEW_JAPANESE) {
+    return true;
+  }
+  return ja.length > en.length * GROWTH + GROWTH_MARGIN;
+};
 
 type Segment =
-  | { kind: "text"; text: string }
-  | { kind: "unit"; prefix: string; en: string; newline: boolean };
+  | { readonly kind: "text"; readonly text: string }
+  | {
+      readonly kind: "unit";
+      readonly prefix: string;
+      readonly en: string;
+      readonly newline: boolean;
+    };
 
-type OpenUnit = { prefix: string; parts: string[]; newline: boolean };
+interface OpenUnit {
+  readonly prefix: string;
+  readonly parts: readonly string[];
+  readonly newline: boolean;
+}
 
-function closesFence(line: string, fence: string): boolean {
-  const closing = line.trim();
+interface Fold {
+  readonly fence: Option.Option<string>;
+  readonly out: readonly Segment[];
+  readonly unit: Option.Option<OpenUnit>;
+}
+
+const textOf = (raw: string): Segment => ({ kind: "text", text: raw });
+
+const closesFence = (line: string, fence: string): boolean => {
+  const closing = Str.trim(line);
   return (
-    /^(`{3,}|~{3,})$/.test(closing) && closing[0] === fence[0] && closing.length >= fence.length
+    CLOSING_FENCE.test(closing) &&
+    Str.takeLeft(closing, MARK_LENGTH) === Str.takeLeft(fence, MARK_LENGTH) &&
+    closing.length >= fence.length
   );
-}
+};
 
-function isVerbatim(line: string): boolean {
-  return line.trim() === "" || TABLE_ROW.test(line) || THEMATIC_BREAK.test(line);
-}
+const isVerbatim = (line: string): boolean =>
+  Str.isEmpty(Str.trim(line)) || TABLE_ROW.test(line) || THEMATIC_BREAK.test(line);
 
-class Segmenter {
-  readonly out: Segment[] = [];
-  private unit: OpenUnit | null = null;
-
-  private readonly state: MessageState;
-
-  constructor(state: MessageState) {
-    this.state = state;
+const ending = (newline: boolean): string => {
+  if (newline) {
+    return NEWLINE;
   }
+  return "";
+};
 
-  push(raw: string): void {
-    const newline = raw.endsWith("\n");
-    const line = newline ? raw.slice(0, -1) : raw;
-    if (this.state.fence) {
-      this.out.push({ kind: "text", text: raw });
-      if (closesFence(line, this.state.fence)) this.state.fence = null;
-      return;
+const segmentOf = (unit: OpenUnit): Segment => {
+  const en = Arr.join(unit.parts, " ");
+  if (needsTranslation(en)) {
+    return { kind: "unit", prefix: unit.prefix, en, newline: unit.newline };
+  }
+  return { kind: "text", text: `${unit.prefix}${en}${ending(unit.newline)}` };
+};
+
+const flushed = (fold: Fold): Fold =>
+  Option.match(fold.unit, {
+    onNone: () => fold,
+    onSome: (unit) => ({
+      ...fold,
+      unit: Option.none(),
+      out: Arr.append(fold.out, segmentOf(unit)),
+    }),
+  });
+
+const verbatim = (fold: Fold, raw: string): Fold => {
+  const done = flushed(fold);
+  return { ...done, out: Arr.append(done.out, textOf(raw)) };
+};
+
+const opened = (fold: Fold, unit: OpenUnit): Fold => ({
+  ...flushed(fold),
+  unit: Option.some(unit),
+});
+
+const continued = (fold: Fold, line: string, newline: boolean): Fold =>
+  Option.match(fold.unit, {
+    onNone: () => opened(fold, { prefix: indentOf(line), parts: [Str.trim(line)], newline }),
+    onSome: (unit) => ({
+      ...fold,
+      unit: Option.some({ ...unit, parts: Arr.append(unit.parts, Str.trim(line)), newline }),
+    }),
+  });
+
+const prose = (fold: Fold, line: string, newline: boolean): Fold => {
+  const prefix = prefixOf(line);
+  if (Option.isSome(prefix)) {
+    const rest = Str.trim(Str.slice(prefix.value.length)(line));
+    const next = opened(fold, { prefix: prefix.value, parts: [rest], newline });
+    if (HEADING.test(prefix.value)) {
+      return flushed(next);
     }
-    const fence = FENCE.exec(line)?.[1];
-    if (fence) {
-      this.verbatim(raw);
-      this.state.fence = fence;
-      return;
-    }
-    if (isVerbatim(line)) {
-      this.verbatim(raw);
-      return;
-    }
-    this.prose(line, newline);
+    return next;
   }
-
-  flush(): void {
-    const unit = this.unit;
-    if (!unit) return;
-    this.unit = null;
-    const en = unit.parts.join(" ");
-    this.out.push(
-      needsTranslation(en)
-        ? { kind: "unit", prefix: unit.prefix, en, newline: unit.newline }
-        : { kind: "text", text: unit.prefix + en + (unit.newline ? "\n" : "") },
-    );
+  if (LABEL.test(line)) {
+    return flushed(opened(fold, { prefix: indentOf(line), parts: [Str.trim(line)], newline }));
   }
+  return continued(fold, line, newline);
+};
 
-  private verbatim(raw: string): void {
-    this.flush();
-    this.out.push({ kind: "text", text: raw });
+const insideFence = (fold: Fold, raw: string, fence: string): Fold => {
+  const line = Str.replace(LINE_END, "")(raw);
+  const out = Arr.append(fold.out, textOf(raw));
+  if (closesFence(line, fence)) {
+    return { ...fold, out, fence: Option.none() };
   }
+  return { ...fold, out };
+};
 
-  private prose(line: string, newline: boolean): void {
-    const prefix = BLOCK_PREFIX.exec(line)?.[1];
-    if (prefix !== undefined) {
-      this.flush();
-      this.unit = { prefix, parts: [line.slice(prefix.length).trim()], newline };
-      if (HEADING.test(prefix)) this.flush();
-    } else if (LABEL.test(line)) {
-      this.flush();
-      this.unit = { prefix: /^\s*/.exec(line)?.[0] ?? "", parts: [line.trim()], newline };
-      this.flush();
-    } else if (this.unit) {
-      this.unit.parts.push(line.trim());
-      this.unit.newline = newline;
-    } else {
-      this.unit = { prefix: /^\s*/.exec(line)?.[0] ?? "", parts: [line.trim()], newline };
-    }
+const pushed = (fold: Fold, raw: string): Fold => {
+  if (Option.isSome(fold.fence)) {
+    return insideFence(fold, raw, fold.fence.value);
   }
-}
+  const newline = Str.endsWith(NEWLINE)(raw);
+  const line = Str.replace(LINE_END, "")(raw);
+  const fence = fenceOf(line);
+  if (Option.isSome(fence)) {
+    return { ...verbatim(fold, raw), fence };
+  }
+  if (isVerbatim(line)) {
+    return verbatim(fold, raw);
+  }
+  return prose(fold, line, newline);
+};
 
-function segmentLines(lines: string[], state: MessageState): Segment[] {
-  const segmenter = new Segmenter(state);
-  for (const raw of lines) segmenter.push(raw);
-  segmenter.flush();
-  return segmenter.out;
-}
+const step = (fold: Fold, raw: string): [Fold, string] => [pushed(fold, raw), raw];
 
-export function translatableUnits(text: string): string[] {
-  return segmentLines(splitLines(text), emptyMessageState()).flatMap((segment) =>
-    segment.kind === "unit" ? [segment.en] : [],
+const segmented = (lines: readonly string[], fence: Option.Option<string>): Fold => {
+  const start: Fold = { fence, out: [], unit: Option.none() };
+  const [done] = Arr.mapAccum(lines, start, step);
+  return flushed(done);
+};
+
+const sourcesOf = (segments: readonly Segment[]): readonly string[] =>
+  pipe(
+    segments,
+    Arr.flatMap((segment) => {
+      if (segment.kind === "unit") {
+        return [segment.en];
+      }
+      return [];
+    }),
   );
-}
 
-export async function renderLines(
-  lines: string[],
-  state: MessageState,
-  translateBatch: TranslateBatch,
-): Promise<string> {
-  const segments = segmentLines(lines, state);
-  const sources = segments.flatMap((segment) => (segment.kind === "unit" ? [segment.en] : []));
-  const translations = sources.length > 0 ? await translateBatch(sources) : [];
-  let next = 0;
-  return segments
-    .map((segment) => {
-      if (segment.kind === "text") return segment.text;
-      const shown = translations[next++] ?? segment.en;
-      return segment.prefix + shown + (segment.newline ? "\n" : "");
-    })
-    .join("");
-}
+export const splitLines = (text: string): readonly string[] =>
+  pipe(
+    Str.match(LINE)(text),
+    Option.match({ onNone: (): readonly string[] => [], onSome: (lines) => [...lines] }),
+  );
 
-export function splitLines(text: string): string[] {
-  return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
-}
+export const translatableUnits = (text: string): readonly string[] =>
+  sourcesOf(segmented(splitLines(text), Option.none()).out);
+
+const shownOf = (segment: Segment, translations: readonly string[], next: number): string => {
+  if (segment.kind === "text") {
+    return segment.text;
+  }
+  const shown = pipe(
+    Arr.get(translations, next),
+    Option.getOrElse(() => segment.en),
+  );
+  return `${segment.prefix}${shown}${ending(segment.newline)}`;
+};
+
+const joined = (segments: readonly Segment[], translations: readonly string[]): string =>
+  pipe(
+    segments,
+    Arr.mapAccum(NONE, (next, segment): [number, string] => [
+      next + Number(segment.kind === "unit"),
+      shownOf(segment, translations, next),
+    ]),
+    ([, parts]) => Arr.join(parts, ""),
+  );
+
+export const renderLines = <Failure, Needs>(
+  lines: readonly string[],
+  fence: Option.Option<string>,
+  translateBatch: TranslateBatch<Failure, Needs>,
+): Effect.Effect<Rendered, Failure, Needs> => {
+  const fold = segmented(lines, fence);
+  const sources = sourcesOf(fold.out);
+  const translations = Effect.suspend(() => {
+    if (Arr.isReadonlyArrayEmpty(sources)) {
+      return Effect.succeed<readonly string[]>([]);
+    }
+    return translateBatch(sources);
+  });
+  return translations.pipe(
+    Effect.map((done) => ({ text: joined(fold.out, done), fence: fold.fence })),
+  );
+};

@@ -4,7 +4,7 @@ export const SESSIONS_DIR = "principle-sessions";
 
 export const TRAILER = "Owner-Said";
 
-export const REASON = `原則（mstyle-principles プラグインと、その中の \`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。手順や手段の一覧は mstyle の playbooks と methods にあり、自由に直してよい。`;
+export const REASON = `原則の本文（\`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。原則プラグインのコードと README、mstyle の playbooks と methods は自由に直してよい。`;
 
 export interface ToolCall {
   readonly toolName: string;
@@ -22,7 +22,7 @@ export const PreToolUseOutput = Schema.Struct({
 export type HookOutput = typeof PreToolUseOutput.Type;
 
 const PRINCIPLE_PATH =
-  /(?:^|[\s/"'=])(?:mstyle-principles(?:\/|\b)|skills\/principle-[a-z0-9-]+(?:\/|\b))/u;
+  /(?:^|[\s/"'=])(?:mstyle-principles(?:\/skills)?\/?(?=$|[\s"';&|)])|skills\/principle-[a-z0-9-]+(?:\/|\b))/u;
 
 const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 

@@ -3,15 +3,18 @@
   "private": true,
   "description": "判定モデルで要らないツール呼び出しと長い Bash 出力を削り、Claude のコンテキストを小さく保つフックと jevgrep MCP サーバー",
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@typesafe-ai/sdk": "0.7.0",
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.8.0",
+    "effect": "4.2.0",
     "ignore": "7.0.17",
     "tree-sitter-go": "0.25.0",
     "tree-sitter-python": "0.25.0",
     "tree-sitter-rust": "0.24.0",
     "typescript": "7.1.0-dev.20261202.1",
-    "web-tree-sitter": "0.27.2",
-    "zod": "4.6.7"
+    "web-tree-sitter": "0.27.2"
   }
 }

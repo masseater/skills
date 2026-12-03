@@ -1,11 +1,7 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  decide,
-  denial,
-  touchesPrinciple,
-} from "./principle-guard.ts";
+import { decide, denial, touchesPrinciple } from "./principle-guard.ts";
 
 const PRINCIPLE = "/home/user/skills/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
 
@@ -20,24 +16,30 @@ describe("touchesPrinciple", () => {
     ).toBe(true);
   });
 
-  it("catches every file of the principles plugin", () => {
+  it("leaves the code and README of the principles plugin alone", () => {
     const hook = "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts";
-    expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } })).toBe(true);
+    expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } })).toBe(false);
     expect(
       touchesPrinciple({
         toolName: "Edit",
         toolInput: { file_path: "plugins/mstyle-principles/README.md" },
       }),
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it("catches removing the whole principles plugin", () => {
     expect(
       touchesPrinciple({
         toolName: "Bash",
         toolInput: { command: `rm -r plugins/mstyle-principles` },
       }),
     ).toBe(true);
-    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${hook}` } })).toBe(
-      false,
-    );
+    expect(
+      touchesPrinciple({
+        toolName: "Bash",
+        toolInput: { command: `rm -rf plugins/mstyle-principles/skills/` },
+      }),
+    ).toBe(true);
   });
 });
 

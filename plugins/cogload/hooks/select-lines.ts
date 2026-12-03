@@ -1,68 +1,99 @@
+import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
+
 export type Role = "start" | "done" | "ask" | "detail";
 
-export type Unit = { text: string; isJudged: boolean };
+export interface Unit {
+  readonly text: string;
+  readonly isJudged: boolean;
+}
 
-const FENCE = /^\s*(```|~~~)/;
-const TABLE = /^\s*\|/;
-const HEADING = /^\s*#{1,6}\s/;
+interface Scan {
+  readonly block: Option.Option<readonly string[]>;
+  readonly isFenced: boolean;
+}
 
-export function splitUnits(message: string): Unit[] {
-  const units: Unit[] = [];
-  let block: string[] | null = null;
-  let isFenced = false;
+const FENCE = /^\s*(?:```|~~~)/u;
+const TABLE = /^\s*\|/u;
+const HEADING = /^\s*#{1,6}\s/u;
+const LINE_BREAK = "\n";
+const PARAGRAPH_BREAK = "\n\n";
+const OPEN: Scan = { block: Option.none(), isFenced: false };
 
-  const closeBlock = () => {
-    if (block !== null) {
-      units.push({ text: block.join("\n"), isJudged: false });
-      block = null;
-    }
-  };
+const closed = (block: Option.Option<readonly string[]>): readonly Unit[] =>
+  pipe(
+    block,
+    Option.map((lines) => ({ text: Arr.join(lines, LINE_BREAK), isJudged: false })),
+    Option.toArray,
+  );
 
-  for (const line of message.split("\n")) {
-    if (isFenced) {
-      block?.push(line);
-      if (FENCE.test(line)) {
-        isFenced = false;
-        closeBlock();
-      }
-    } else if (FENCE.test(line)) {
-      closeBlock();
-      block = [line];
-      isFenced = true;
-    } else if (TABLE.test(line)) {
-      block = block ?? [];
-      block.push(line);
-    } else {
-      closeBlock();
-      if (line.trim() !== "") {
-        units.push({ text: line, isJudged: !HEADING.test(line) });
-      }
-    }
+const plainUnit = (line: string): readonly Unit[] =>
+  pipe(
+    Option.liftPredicate(line, (text) => Str.isNonEmpty(Str.trim(text))),
+    Option.map((text) => ({ text, isJudged: !HEADING.test(text) })),
+    Option.toArray,
+  );
+
+const fencedStep = (scan: Scan, line: string): readonly [Scan, readonly Unit[]] => {
+  const block = pipe(
+    scan.block,
+    Option.map((lines) => Arr.append(lines, line)),
+  );
+  if (FENCE.test(line)) {
+    return [OPEN, closed(block)];
   }
-  closeBlock();
+  return [{ block, isFenced: true }, []];
+};
 
-  return units;
+const step = (scan: Scan, line: string): readonly [Scan, readonly Unit[]] => {
+  if (scan.isFenced) {
+    return fencedStep(scan, line);
+  }
+  if (FENCE.test(line)) {
+    return [{ block: Option.some([line]), isFenced: true }, closed(scan.block)];
+  }
+  if (TABLE.test(line)) {
+    const lines = Option.getOrElse(scan.block, (): readonly string[] => []);
+    return [{ block: Option.some(Arr.append(lines, line)), isFenced: false }, []];
+  }
+  return [OPEN, [...closed(scan.block), ...plainUnit(line)]];
+};
+
+export const splitUnits = (message: string): readonly Unit[] => {
+  const [last, units] = Arr.mapAccum(Str.split(message, LINE_BREAK), OPEN, step);
+  return [...Arr.flatten(units), ...closed(last.block)];
+};
+
+export interface Composed {
+  readonly shown: string;
+  readonly ask: readonly string[];
+  readonly dropped: number;
 }
 
-export type Composed = { shown: string; ask: string[]; dropped: number };
+const roleAt =
+  (roles: readonly Role[]) =>
+  (unit: Unit, index: number): readonly [Role, string] => [
+    Option.getOrElse(Arr.get(roles, index), (): Role => "detail"),
+    unit.text,
+  ];
 
-export function compose(units: readonly Unit[], roles: readonly Role[]): Composed {
-  const body: string[] = [];
-  const ask: string[] = [];
-  let dropped = 0;
+const textsWith = (
+  roled: readonly (readonly [Role, string])[],
+  wanted: readonly Role[],
+): readonly string[] =>
+  pipe(
+    roled,
+    Arr.filter(([role]) => Arr.contains(wanted, role)),
+    Arr.map(([, text]) => text),
+  );
 
-  units.forEach((unit, index) => {
-    const role = roles[index] ?? "detail";
-    if (role === "ask") {
-      ask.push(unit.text);
-    } else if (role === "detail") {
-      dropped += 1;
-    } else {
-      body.push(unit.text);
-    }
-  });
-
-  const shown = [body.join("\n"), ask.join("\n")].filter((part) => part !== "").join("\n\n");
-
-  return { shown, ask, dropped };
-}
+export const compose = (units: readonly Unit[], roles: readonly Role[]): Composed => {
+  const roled = pipe(units, Arr.map(roleAt(roles)));
+  const ask = textsWith(roled, ["ask"]);
+  const body = textsWith(roled, ["start", "done"]);
+  const shown = pipe(
+    [Arr.join(body, LINE_BREAK), Arr.join(ask, LINE_BREAK)],
+    Arr.filter((part) => Str.isNonEmpty(part)),
+    Arr.join(PARAGRAPH_BREAK),
+  );
+  return { shown, ask, dropped: textsWith(roled, ["detail"]).length };
+};

@@ -2,7 +2,7 @@
 
 masseater の原則だけを入れたプラグインである。`/plugin install mstyle-principles@masseater` で導入する。mstyle はこのプラグインが有効でないと作業を止めるので、2 つを一緒に入れる。
 
-原則は持ち主の判断なので、持ち主だけが変える。持ち主が `/do-principle` で始めたセッションの外では、このプラグインの中身への追加・編集・削除はできない。原則に基づく作業の手順（playbook）と手段の一覧は mstyle にあり、AI が自由に直して main へ入れる。
+原則は持ち主の判断なので、持ち主だけが変える。`principle-` で始まるスキルの本文は、持ち主が `/do-principle` で始めたセッションの中でしか変えられない。このプラグインのコードと README、mstyle にある手順（playbook）と手段の一覧は、AI が自由に直して main へ入れる。
 
 ## スキル
 

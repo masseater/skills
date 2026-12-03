@@ -1,131 +1,218 @@
-import type { HookContext } from "./context";
+import type { HttpInit } from "claude-code";
 
-export type ChoiceQuestion = {
-  type: "choice";
-  instructions: string;
-  criteria: Record<string, string>;
-};
+import { Engine, now } from "./engine.ts";
+import type { EnvName } from "./engine.ts";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Predicate,
+  Record as Rec,
+  Result,
+  Schema,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
-export type ChoiceAnswer = { choice: string; probabilities?: Record<string, number> };
+export interface ChoiceQuestion {
+  readonly type: "choice";
+  readonly instructions: string;
+  readonly criteria: Readonly<Record<string, string>>;
+}
 
-export type Decided = { answers: Record<string, ChoiceAnswer>; ms: number; chars: number };
+const ChoiceAnswerSchema = Schema.Struct({
+  choice: Schema.String,
+  probabilities: Schema.optional(Schema.Record(Schema.String, Schema.Finite)),
+});
 
-export type Gateway = { account: string; token: string; gateway: string };
+export type ChoiceAnswer = typeof ChoiceAnswerSchema.Type;
+
+export type Answers = Readonly<Record<string, ChoiceAnswer>>;
+
+export interface Decided {
+  readonly answers: Answers;
+  readonly ms: number;
+  readonly chars: number;
+}
+
+export interface Gateway {
+  readonly account: string;
+  readonly token: string;
+  readonly gateway: string;
+}
+
+export type Snippets = Readonly<Record<string, string>>;
+export type Questions = Readonly<Record<string, ChoiceQuestion>>;
+type Part = readonly (readonly [string, ChoiceQuestion])[];
+
+const taggedError = Schema.TaggedError;
+
+class FetchFailed extends taggedError<FetchFailed, { readonly brand: unique symbol }>()(
+  "FetchFailed",
+  { cause: Schema.Unknown },
+) {}
 
 const MODEL = "@cf/cloudflare/clef-flash";
 const MAX_QUESTIONS = 64;
+const DEFAULT_GATEWAY = "default";
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+const AnswerRecord = Schema.Record(Schema.String, Schema.Unknown);
+const Envelope = Schema.Struct({ result: Schema.Struct({ answers: AnswerRecord }) });
+const decodeEnvelope = Schema.decodeUnknownOption(Schema.fromJsonString(Envelope));
+const decodeAnswer = Schema.decodeUnknownOption(ChoiceAnswerSchema);
+const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+const toJson = (value: unknown): Effect.Effect<string> => Effect.orDie(encodeJson(value));
+
+const validAnswers = (answers: Readonly<Record<string, unknown>>): Answers =>
+  Rec.filterMap(answers, (answer) =>
+    Option.match(decodeAnswer(answer), {
+      onNone: () => Result.failVoid,
+      onSome: (decoded) => Result.succeed(decoded),
+    }),
+  );
+
+export const answersOf = (text: string): Option.Option<Answers> =>
+  pipe(
+    decodeEnvelope(text),
+    Option.map(({ result }) => validAnswers(result.answers)),
+  );
+
+const filled = (value: unknown): Option.Option<string> =>
+  pipe(
+    Option.liftPredicate(value, Predicate.isString),
+    Option.map((text) => Str.trim(text)),
+    Option.filter((text) => Str.isNonEmpty(text)),
+  );
+
+interface Asked {
+  readonly answers: Answers;
+  readonly chars: number;
 }
 
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-}
-
-export function answersOf(text: string): Record<string, ChoiceAnswer> | null {
-  const body = parseJson(text);
-  const result = isRecord(body) ? body.result : undefined;
-  const answers = isRecord(result) ? result.answers : undefined;
-  if (!isRecord(answers)) {
-    return null;
-  }
-  const out: Record<string, ChoiceAnswer> = {};
-  for (const [id, answer] of Object.entries(answers)) {
-    if (isRecord(answer) && typeof answer.choice === "string") {
-      const probabilities = isRecord(answer.probabilities)
-        ? (answer.probabilities as Record<string, number>)
-        : undefined;
-      out[id] = { choice: answer.choice, probabilities };
-    }
-  }
-  return out;
-}
-
-function filled(value: unknown): string | null {
-  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
-}
-
-export async function decide(
-  $: HookContext,
-  gateway: Gateway | null,
-  snippets: Record<string, string>,
-  questions: Record<string, ChoiceQuestion>,
-): Promise<Decided | null> {
-  if (gateway === null) {
-    return null;
-  }
-
-  const startedAt = await $.clock.now();
-  const entries = Object.entries(questions);
-  const answers: Record<string, ChoiceAnswer> = {};
-  let chars = 0;
-
-  for (let from = 0; from < entries.length; from += MAX_QUESTIONS) {
-    const body = JSON.stringify({
-      model: "clef-flash",
-      state: { snippets },
-      questions: Object.fromEntries(entries.slice(from, from + MAX_QUESTIONS)),
-    });
-    chars += body.length;
-    let part: Record<string, ChoiceAnswer> | null = null;
-    try {
-      const response = await $.http.fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${gateway.account}/ai/run/${MODEL}`,
-        {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${gateway.token}`,
-            "content-type": "application/json",
-            "cf-aig-gateway-id": gateway.gateway,
-            "cf-aig-metadata": JSON.stringify({ tool: "cogload" }),
-          },
-          body,
-        },
-      );
-      part = response.ok ? answersOf(response.text) : null;
-    } catch {
-      part = null;
-    }
-    if (part === null) {
-      return null;
-    }
-    Object.assign(answers, part);
-  }
-
-  return { answers, ms: (await $.clock.now()) - startedAt, chars };
-}
-
-export async function gatewayFrom(
-  $: { env: Pick<HookContext["env"], "get"> },
-  options: Readonly<Record<string, unknown>>,
-): Promise<Gateway | null> {
-  const account =
-    filled(options.cloudflare_account_id) ??
-    filled(
-      (await $.env.get("CLOUDFLARE_ACCOUNT_ID")) ?? (await $.env.get("CF_PERSONAL_ACCOUNT_ID")),
-    );
-  const token =
-    filled(options.cloudflare_api_token) ??
-    filled((await $.env.get("CLOUDFLARE_API_TOKEN")) ?? (await $.env.get("CF_PERSONAL_API_TOKEN")));
-  if (account === null || token === null) {
-    return null;
-  }
-
+const requestOf = Effect.fn("requestOf")(function* requestOf(gateway: Gateway, body: string) {
+  const metadata = yield* toJson({ tool: "cogload" });
   return {
-    account,
-    token,
-    gateway:
-      filled(options.cloudflare_ai_gateway) ??
-      filled(await $.env.get("CLOUDFLARE_AI_GATEWAY")) ??
-      "default",
-  };
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${gateway.token}`,
+      "content-type": "application/json",
+      "cf-aig-gateway-id": gateway.gateway,
+      "cf-aig-metadata": metadata,
+    },
+    body,
+  } satisfies HttpInit;
+});
+
+interface Open {
+  readonly gateway: Gateway;
+  readonly snippets: Snippets;
 }
 
-export function choiceOf(instructions: string, criteria: Record<string, string>): ChoiceQuestion {
-  return { type: "choice", instructions, criteria };
+const askPart = Effect.fn("askPart")(function* askPart(open: Open, part: Part) {
+  const engine = yield* Engine;
+  const { gateway, snippets } = open;
+  const body = yield* toJson({
+    model: "clef-flash",
+    state: { snippets },
+    questions: Rec.fromEntries(part),
+  });
+  const url = `https://api.cloudflare.com/client/v4/accounts/${gateway.account}/ai/run/${MODEL}`;
+  const init = yield* requestOf(gateway, body);
+  const response = yield* Effect.option(
+    Effect.tryPromise({
+      try: () => engine.fetch(url, init),
+      catch: (cause) => FetchFailed.make({ cause }),
+    }),
+  );
+  return pipe(
+    response,
+    Option.filter(({ ok }) => ok),
+    Option.flatMap(({ text }) => answersOf(text)),
+    Option.map((answers): Asked => ({ answers, chars: body.length })),
+  );
+});
+
+const merged = (parts: readonly Asked[], ms: number): Decided => ({
+  answers: pipe(
+    parts,
+    Arr.flatMap(({ answers }) => Rec.toEntries(answers)),
+    Rec.fromEntries,
+  ),
+  ms,
+  chars: pipe(
+    parts,
+    Arr.map(({ chars }) => chars),
+    Num.sumAll,
+  ),
+});
+
+const decideWith = Effect.fn("decideWith")(function* decideWith(open: Open, questions: Questions) {
+  const startedAt = yield* now();
+  const chunks = Arr.chunksOf(Rec.toEntries(questions), MAX_QUESTIONS);
+  const asks = pipe(
+    chunks,
+    Arr.map((part) => askPart(open, part)),
+  );
+  const parts = yield* Effect.all(asks, { concurrency: 1 });
+  const endedAt = yield* now();
+  return Option.map(Option.all(parts), (all) => merged(all, endedAt - startedAt));
+});
+
+export interface Asking {
+  readonly snippets: Snippets;
+  readonly questions: Questions;
 }
+
+export const decide = (
+  gateway: Option.Option<Gateway>,
+  { snippets, questions }: Asking,
+): Effect.Effect<Option.Option<Decided>, never, Engine> =>
+  Option.match(gateway, {
+    onNone: () => Effect.succeedNone,
+    onSome: (found) => decideWith({ gateway: found, snippets }, questions),
+  });
+
+export type Options = Readonly<Record<string, unknown>>;
+
+const fromEnv = Effect.fn("fromEnv")(function* fromEnv(names: readonly EnvName[]) {
+  const engine = yield* Engine;
+  const values = yield* Effect.promise(() => engine.env());
+  return Option.firstSomeOf(
+    pipe(
+      names,
+      Arr.map((name) => filled(values[name])),
+    ),
+  );
+});
+
+const settingOf = (
+  value: unknown,
+  names: readonly EnvName[],
+): Effect.Effect<Option.Option<string>, never, Engine> =>
+  Option.match(filled(value), {
+    onNone: () => fromEnv(names),
+    onSome: (text) => Effect.succeedSome(text),
+  });
+
+export const gatewayFrom = Effect.fn("gatewayFrom")(function* gatewayFrom(options: Options) {
+  const account = yield* settingOf(options.cloudflare_account_id, [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CF_PERSONAL_ACCOUNT_ID",
+  ]);
+  const token = yield* settingOf(options.cloudflare_api_token, [
+    "CLOUDFLARE_API_TOKEN",
+    "CF_PERSONAL_API_TOKEN",
+  ]);
+  const gateway = yield* settingOf(options.cloudflare_ai_gateway, ["CLOUDFLARE_AI_GATEWAY"]);
+  return Option.map(Option.all({ account, token }), (found): Gateway => ({
+    ...found,
+    gateway: Option.getOrElse(gateway, () => DEFAULT_GATEWAY),
+  }));
+});
+
+export const choiceOf = (
+  instructions: string,
+  criteria: Readonly<Record<string, string>>,
+): ChoiceQuestion => ({ type: "choice", instructions, criteria });

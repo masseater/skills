@@ -1,59 +1,58 @@
-import { spawnSync } from "node:child_process";
-import { parseArgs } from "node:util";
-import { loadPrompts } from "../../../lib/prompts.ts";
+import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { Effect, Runtime, Schema, Stream } from "effect";
+import { Argument, Command, Flag } from "effect/cli";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-const MODEL_IDS: Record<string, string> = { mythos: "claude-mythos-5-2" };
-const ISOLATE_ARGS = [
-  "--tools",
-  "Bash,Write,Edit,Read",
-  "--strict-mcp-config",
-  "--disable-slash-commands",
-  "--setting-sources",
-  "project",
-];
-const USAGE = "usage: run.ts --model <model> [--effort <effort>] [--permission-mode <mode>] <id>";
+import { findPrompt, loadPrompts } from "#/lib/prompts.ts";
 
-const { values, positionals } = parseArgs({
-  args: process.argv.slice(2),
-  options: {
-    model: { type: "string" },
-    effort: { type: "string" },
-    "permission-mode": { type: "string" },
-  },
-  allowPositionals: true,
+import { claudeArgs } from "./run-args.ts";
+import type { RunRequest } from "./run-args.ts";
+
+const EXIT_SUCCESS = 0;
+const VERSION = "0.0.0";
+
+const taggedError = Schema.TaggedError;
+
+class ClaudeExited extends taggedError<ClaudeExited, { readonly brand: unique symbol }>()(
+  "ClaudeExited",
+  { code: Schema.Finite },
+) {
+  public override get [Runtime.errorExitCode](): number {
+    return this.code;
+  }
+
+  public override readonly [Runtime.errorReported] = false;
+}
+
+const runPrompt = Effect.fn("runPrompt")(function* runPrompt(request: RunRequest) {
+  const prompts = yield* loadPrompts();
+  const prompt = yield* findPrompt(prompts, request.id);
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const code = yield* spawner.exitCode(
+    ChildProcess.make("claude", claudeArgs(request), {
+      stdin: Stream.make(prompt.text).pipe(Stream.encodeText),
+      stdout: "inherit",
+      stderr: "inherit",
+    }),
+  );
+  if (code !== EXIT_SUCCESS) {
+    return yield* ClaudeExited.make({ code });
+  }
+  return code;
 });
 
-const model = values.model ?? "";
-const effort = values.effort;
-const permissionMode = values["permission-mode"];
-if (model === "" || positionals.length !== 1) {
-  console.error(USAGE);
-  process.exit(2);
-}
-
-const prompt = loadPrompts().find((candidate) => candidate.id === positionals[0]);
-if (!prompt) {
-  console.error(`no prompt with id ${positionals[0]}\n${USAGE}`);
-  process.exit(1);
-}
-
-const result = spawnSync(
-  "claude",
-  [
-    "-p",
-    "--model",
-    MODEL_IDS[model] ?? model,
-    ...(effort ? ["--effort", effort] : []),
-    ...(permissionMode ? ["--permission-mode", permissionMode] : []),
-    ...ISOLATE_ARGS,
-  ],
+const command = Command.make(
+  "run",
   {
-    input: prompt.text,
-    stdio: ["pipe", "inherit", "inherit"],
+    model: Flag.String("model").pipe(Flag.withDescription("haiku, opus, mythos or a model ID")),
+    effort: Flag.String("effort").pipe(Flag.withDescription("The effort level"), Flag.optional),
+    permissionMode: Flag.String("permission-mode").pipe(
+      Flag.withDescription("The permission mode of the run"),
+      Flag.optional,
+    ),
+    id: Argument.String("id").pipe(Argument.withDescription("The ID of the prompt")),
   },
+  runPrompt,
 );
-if (result.error) {
-  console.error(`could not run claude: ${result.error.message}`);
-  process.exit(1);
-}
-process.exit(result.status ?? 1);
+
+runMain("oneshot-prompts")(Command.run(command, { version: VERSION }));

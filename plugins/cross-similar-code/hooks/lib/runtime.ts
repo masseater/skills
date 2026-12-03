@@ -1,67 +1,139 @@
-import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { promisify } from "node:util";
-
-const run = promisify(execFile);
+import { Clock, Duration, Effect, FileSystem, Option, Path, Schema, Stream, pipe } from "effect";
+import { ChildProcess } from "effect/process";
+import type { ChildProcessSpawner } from "effect/process";
 
 export const FALLOW_VERSION = "3.49.0";
 
-const LOCK_STALE_MS = 30 * 60 * 1000;
-
 export const CACHE_SEGMENTS = ["cross-similar-code"];
 
-export function fallowDir(root: string): string {
-  return path.join(root, `fallow-${FALLOW_VERSION}`);
-}
+const LOCK_STALE_MINUTES = 30;
+const LOCK_STALE = Duration.minutes(LOCK_STALE_MINUTES);
+export const MODEL_READY = /^\s*Ready:\s*yes\s*$/mu;
+const SUCCESS = 0;
 
-export function fallowBin(root: string): string {
-  return path.join(fallowDir(root), "node_modules", ".bin", "fallow");
-}
+const taggedError = Schema.TaggedError;
 
-export function isModelReady(status: string): boolean {
-  return /^\s*Ready:\s*yes\s*$/m.test(status);
-}
+export class CommandFailed extends taggedError<CommandFailed, { readonly brand: unique symbol }>()(
+  "CommandFailed",
+  { command: Schema.String, code: Schema.Finite, output: Schema.String },
+) {}
 
-async function modelReady(bin: string): Promise<boolean> {
-  try {
-    const { stdout } = await run(bin, ["similar-code", "status"]);
-    return isModelReady(stdout);
-  } catch {
-    return false;
+export const fallowDir = (root: string): string => `${root}/fallow-${FALLOW_VERSION}`;
+
+export const fallowBin = (root: string): string => `${fallowDir(root)}/node_modules/.bin/fallow`;
+
+const outputOf = Effect.fn("outputOf")(function* outputOf(
+  command: string,
+  args: readonly string[],
+) {
+  const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
+  const text = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
+  const exitCode = yield* handle.exitCode;
+  return { code: Number(exitCode), text };
+}, Effect.scoped);
+
+const succeeded = Effect.fn("succeeded")(function* succeeded(
+  command: string,
+  args: readonly string[],
+) {
+  const { code, text } = yield* outputOf(command, args);
+  if (code !== SUCCESS) {
+    return yield* CommandFailed.make({ command, code, output: text });
   }
-}
+  return text;
+});
 
-export async function ensureRuntime(root: string): Promise<string> {
+const modelReady = (
+  bin: string,
+): Effect.Effect<boolean, never, ChildProcessSpawner.ChildProcessSpawner> =>
+  succeeded(bin, ["similar-code", "status"]).pipe(
+    Effect.map((status) => MODEL_READY.test(status)),
+    Effect.orElseSucceed(() => false),
+  );
+
+const installFallow = Effect.fn("installFallow")(function* installFallow(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
   const dir = fallowDir(root);
-  const bin = fallowBin(root);
-  if (!existsSync(bin)) {
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, "package.json"), '{"private":true}\n');
-    await run("npm", [
-      "install",
-      "--prefix",
-      dir,
-      "--no-audit",
-      "--no-fund",
-      `fallow@${FALLOW_VERSION}`,
-      `fallow-similar-code@${FALLOW_VERSION}`,
-    ]);
-  }
-  if (!(await modelReady(bin))) await run(bin, ["similar-code", "setup", "--local", "--yes"]);
-  return bin;
-}
+  yield* fs.makeDirectory(dir, { recursive: true });
+  yield* fs.writeFileString(path.join(dir, "package.json"), '{"private":true}\n');
+  yield* succeeded("npm", [
+    "install",
+    "--prefix",
+    dir,
+    "--no-audit",
+    "--no-fund",
+    `fallow@${FALLOW_VERSION}`,
+    `fallow-similar-code@${FALLOW_VERSION}`,
+  ]);
+});
 
-export function takeLock(root: string, now: number = Date.now()): (() => void) | undefined {
-  mkdirSync(root, { recursive: true });
+const missing = <Failure, Needs>(
+  present: Effect.Effect<boolean, Failure, Needs>,
+): Effect.Effect<boolean, Failure, Needs> => present.pipe(Effect.map((found) => !found));
+
+/** @internal */
+export const ensureRuntime = Effect.fn("ensureRuntime")(function* ensureRuntime(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const bin = fallowBin(root);
+  yield* Effect.when(installFallow(root), missing(fs.exists(bin)));
+  yield* Effect.when(
+    succeeded(bin, ["similar-code", "setup", "--local", "--yes"]),
+    missing(modelReady(bin)),
+  );
+  return bin;
+});
+
+const isStale = Effect.fn("isStale")(function* isStale(lock: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const now = yield* Clock.currentTimeMillis;
+  const info = yield* fs.stat(lock).pipe(Effect.option);
+  return pipe(
+    info,
+    Option.flatMap(({ mtime }) => mtime),
+    Option.exists((mtime) => now - mtime.getTime() > Duration.toMillis(LOCK_STALE)),
+  );
+});
+
+const acquireLock = Effect.fn("acquireLock")(function* acquireLock(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* fs.makeDirectory(root, { recursive: true });
   const lock = path.join(root, "install.lock");
-  if (existsSync(lock) && now - statSync(lock).mtimeMs > LOCK_STALE_MS) {
-    rmSync(lock, { recursive: true, force: true });
-  }
-  try {
-    mkdirSync(lock);
-  } catch {
-    return undefined;
-  }
-  return () => rmSync(lock, { recursive: true, force: true });
-}
+  yield* Effect.when(fs.remove(lock, { recursive: true }), isStale(lock));
+  return yield* fs.makeDirectory(lock).pipe(
+    Effect.as(Option.some(lock)),
+    Effect.orElseSucceed(() => Option.none<string>()),
+  );
+});
+
+const releaseLock = (
+  held: Option.Option<string>,
+): Effect.Effect<void, never, FileSystem.FileSystem> =>
+  Option.match(held, {
+    onNone: () => Effect.void,
+    onSome: (lock) =>
+      FileSystem.FileSystem.pipe(
+        Effect.flatMap((fs) => fs.remove(lock, { recursive: true })),
+        Effect.ignore,
+      ),
+  });
+
+/** @internal */
+export const withInstallLock = <Success, Failure, Needs>(
+  root: string,
+  work: Effect.Effect<Success, Failure, Needs>,
+): Effect.Effect<
+  Option.Option<Success>,
+  Failure | Effect.Error<ReturnType<typeof acquireLock>>,
+  Needs | FileSystem.FileSystem | Path.Path
+> =>
+  Effect.acquireUseRelease(
+    acquireLock(root),
+    (held) =>
+      Option.match(held, {
+        onNone: () => Effect.succeedNone,
+        onSome: () => Effect.asSome(work),
+      }),
+    releaseLock,
+  );

@@ -1,0 +1,88 @@
+import { jsonText } from "./backend.ts";
+import { chunkOutput, diagnosticsOf, MAX_CHUNKS, splitLongLines } from "./output-chunks.ts";
+import type { OutputChunk } from "./output-chunks.ts";
+import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.ts";
+import { minimumRetainedChars } from "./output-render.ts";
+import { stateFor } from "./output-requests.ts";
+import type { Scoring } from "./output-requests.ts";
+import { untrimmed } from "./output-types.ts";
+import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
+import { estimateStateTokens } from "./tokens.ts";
+import { Result } from "./vendor/effect.js";
+
+const MAX_HISTORY_TOKENS = 4000;
+const FEW_CHUNKS = 2;
+const HALF = 2;
+const NONE = 0;
+
+export interface Prepared {
+  readonly chunks: readonly OutputChunk[];
+  readonly scoring: Scoring;
+}
+
+const skipped = (input: TrimInput, options: TrimOptions): Result.Result<string, TrimResult> => {
+  const keep = { output: input.output, chunks: NONE, scores: [] };
+  if (!exceedsOutputThreshold(input.output, options.minTokens)) {
+    return Result.fail(untrimmed("below_threshold", keep));
+  }
+  if (looksBinary(input.output)) {
+    return Result.fail(untrimmed("binary", keep));
+  }
+  if (classifyOutput(input.command, input.output) === "document") {
+    return Result.fail(untrimmed("document", keep));
+  }
+  return Result.succeed(input.output);
+};
+
+const chunksOf = (input: TrimInput, options: TrimOptions): readonly OutputChunk[] => {
+  const lineCount = splitLongLines(input.output).length;
+  const perChunk = Math.max(options.chunkLines, Math.ceil(lineCount / MAX_CHUNKS));
+  return chunkOutput(input.output, perChunk, Math.max(NONE, options.chunkChars));
+};
+
+const fitsBudget = (
+  input: TrimInput,
+  options: TrimOptions,
+  chunks: readonly OutputChunk[],
+): boolean => {
+  if (options.maxChars <= NONE) {
+    return true;
+  }
+  const minimum = minimumRetainedChars({
+    chunks,
+    compact: options.compactMarkers,
+    fullOutputPath: input.fullOutputPath,
+    fixed: new Map(),
+  });
+  return minimum <= options.maxChars;
+};
+
+const scoringOf = (input: TrimInput): Scoring => ({
+  command: input.command,
+  goal: input.goal,
+  category: classifyOutput(input.command, input.output),
+  diagnosticsAndResults: diagnosticsOf(input.output),
+});
+
+export const prepare = (
+  input: TrimInput,
+  options: TrimOptions,
+): Result.Result<Prepared, TrimResult> =>
+  Result.flatMap(skipped(input, options), () => {
+    const chunks = chunksOf(input, options);
+    const keep = { output: input.output, chunks: chunks.length, scores: [] };
+    if (chunks.length <= FEW_CHUNKS) {
+      return Result.fail(untrimmed("few_chunks", keep));
+    }
+    if (!fitsBudget(input, options, chunks)) {
+      return Result.fail(untrimmed("budget_unfit", keep));
+    }
+    return Result.succeed({ chunks, scoring: scoringOf(input) });
+  });
+
+export const historyTokens = (prepared: Prepared, maxStateTokens: number): number => {
+  const state = stateFor(prepared.scoring, prepared.chunks, []);
+  const outputTokens = estimateStateTokens(jsonText(state));
+  const reserved = Math.min(outputTokens, Math.ceil(maxStateTokens / HALF));
+  return Math.min(MAX_HISTORY_TOKENS, maxStateTokens - reserved);
+};

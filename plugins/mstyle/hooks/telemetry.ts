@@ -1,160 +1,180 @@
-import { execFileSync } from "node:child_process";
-import { setGlobalProxyFromEnv } from "node:http";
-import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
-import { gzipSync } from "node:zlib";
-import { cursorPath, dropSent, readSpool, writeCursor } from "./lib/spool.ts";
+
+import { installedPlugins, readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
 import {
-  batchUrl,
-  completeLines,
-  destinationOf,
-  repositoryName,
-  rootOf,
-  targetOf,
-  transcriptEvents,
-} from "./lib/telemetry.ts";
-import type { Cursor, SpoolEvent, Target, TelemetryEvent } from "./lib/telemetry.ts";
+  Array as Arr,
+  Config,
+  Duration,
+  Effect,
+  FileSystem,
+  Option,
+  Ref,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+import { HttpClient, HttpClientRequest } from "effect/http";
 
-const TIMEOUT_MS = 8000;
-const MAX_BYTES = 32 * 1024 * 1024;
+import { batchEvents } from "./lib/batch-events.ts";
+import { emptyString, nowIso, quietly } from "./lib/hook-input.ts";
+import { targetIn } from "./lib/repositories.ts";
+import type { Repositories } from "./lib/repositories.ts";
+import { cursorPath, dropSent, readSpool, writeCursor } from "./lib/spool.ts";
+import { batchUrl, completeLines, destination } from "./lib/telemetry.ts";
+import type { Cursor, Destination, TelemetryEvent } from "./lib/telemetry.ts";
 
-type Repository = { root: string; repo: string; head: string };
+const TIMEOUT_SECONDS = 8;
+const KIB = 1024;
+const MAX_MIB = 32;
+const MAX_BYTES = MAX_MIB * KIB * KIB;
+const NOTHING = 0;
+const NEXT = 1;
+const BATCH_VERSION = 2;
 
-const record = (value: unknown): Record<string, unknown> =>
-  typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+const TelemetryInput = Schema.Struct({
+  session_id: emptyString,
+  transcript_path: emptyString,
+  hook_event_name: emptyString,
+  cwd: emptyString,
+});
 
-const git = (cwd: string, args: readonly string[]): string => {
-  try {
-    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return "";
-  }
-};
+type Input = typeof TelemetryInput.Type;
 
-const readCursor = (session: string): Cursor => {
-  try {
-    const stored = record(JSON.parse(readFileSync(cursorPath(session), "utf8")));
-    return {
-      offset: typeof stored.offset === "number" ? stored.offset : 0,
-      sequence: typeof stored.sequence === "number" ? stored.sequence : 0,
-    };
-  } catch {
-    return { offset: 0, sequence: 0 };
-  }
-};
+const taggedError = Schema.TaggedError;
 
-const readFrom = (path: string, offset: number): Uint8Array => {
-  try {
-    const fd = openSync(path, "r");
-    try {
-      const length = Math.min(Math.max(fstatSync(fd).size - offset, 0), MAX_BYTES);
-      const buffer = new Uint8Array(length);
-      readSync(fd, buffer, 0, length, offset);
-      return buffer;
-    } finally {
-      closeSync(fd);
-    }
-  } catch {
-    return new Uint8Array();
-  }
-};
+class GzipFailed extends taggedError<GzipFailed, { readonly brand: unique symbol }>()(
+  "GzipFailed",
+  { reason: Schema.String },
+) {}
 
-const pluginsOf = (home: string): unknown[] => {
-  try {
-    const installed = record(
-      JSON.parse(readFileSync(join(home, ".claude", "plugins", "installed_plugins.json"), "utf8")),
-    );
-    return Object.entries(record(installed.plugins)).flatMap(([id, entries]) =>
-      (Array.isArray(entries) ? entries : []).map((entry) => ({
-        id,
-        version: record(entry).version,
-        sha: record(entry).gitCommitSha,
-      })),
-    );
-  } catch {
-    return [];
-  }
-};
+const noBytes = Effect.succeed(NOTHING);
+const zero = Schema.Finite.pipe(Schema.withDecodingDefaultKey(noBytes));
+const CursorSchema = Schema.Struct({ offset: zero, sequence: zero });
+const decodeCursor = Schema.decodeUnknownEffect(Schema.fromJsonString(CursorSchema));
+const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-const main = async (): Promise<void> => {
-  const destination = destinationOf(process.env);
-  if (destination === undefined) return;
-  const input = record(JSON.parse(readFileSync(0, "utf8")));
-  const session = typeof input.session_id === "string" ? input.session_id : "";
-  if (session === "") return;
-  const transcript = typeof input.transcript_path === "string" ? input.transcript_path : "";
-  const home = homedir();
-
-  const repositories = new Map<string, Repository>();
-  const repoOf = (path: string): Repository | undefined => {
-    const root = rootOf(path);
-    if (root === undefined) return undefined;
-    const known = repositories.get(root);
-    if (known !== undefined) return known;
-    const found = {
-      root,
-      repo: repositoryName(git(root, ["remote", "get-url", "origin"])) || root,
-      head: git(root, ["rev-parse", "HEAD"]),
-    };
-    repositories.set(root, found);
-    return found;
-  };
-  const target = (path: string): Target => targetOf(path, repoOf, home);
-
-  const cursor = readCursor(session);
-  const { text, consumed } = completeLines(readFrom(transcript, cursor.offset));
-  const spool = readSpool(session);
-  const spooled = spool
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line): TelemetryEvent | undefined => {
-      try {
-        const event = JSON.parse(line) as SpoolEvent;
-        if (event.kind === "skill" || event.kind === "injected") return event;
-        return { at: event.at, kind: "tool", tool: event.tool, targets: event.paths.map(target) };
-      } catch {
-        return undefined;
-      }
-    })
-    .filter((event) => event !== undefined);
-  const events = [...spooled, ...transcriptEvents(text, target)];
-  if (events.length === 0) return;
-
-  const body = gzipSync(
-    JSON.stringify({
-      version: 2,
-      session,
-      remoteSession: process.env.CLAUDE_CODE_REMOTE_SESSION_ID ?? "",
-      hookEvent: typeof input.hook_event_name === "string" ? input.hook_event_name : "",
-      cwd: target(typeof input.cwd === "string" ? input.cwd : process.cwd()),
-      sentAt: new Date().toISOString(),
-      repositories: [...repositories.values()].map(({ repo, head }) => ({ repo, head })),
-      plugins: pluginsOf(home),
-      events,
-    }),
+const readCursor = Effect.fn("readCursor")(function* readCursor(session: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const file = yield* cursorPath(session);
+  return yield* fs.readFileString(file).pipe(
+    Effect.flatMap(decodeCursor),
+    Effect.orElseSucceed((): Cursor => ({ offset: NOTHING, sequence: NOTHING })),
   );
-  const response = await fetch(batchUrl(destination, session, cursor.sequence), {
-    method: "PUT",
-    headers: {
-      "content-type": "application/gzip",
-      ...(destination.key === undefined ? {} : { authorization: `Bearer ${destination.key}` }),
-    },
-    body,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+});
+
+const readFrom = Effect.fn("readFrom")(
+  function* readFrom(file: string, offset: number) {
+    const fs = yield* FileSystem.FileSystem;
+    const handle = yield* fs.open(file, { flag: "r" });
+    const info = yield* handle.stat;
+    const length = Math.min(Math.max(Number(info.size) - offset, NOTHING), MAX_BYTES);
+    const bytes = yield* handle.readAlloc(length, { position: BigInt(offset) });
+    return Option.getOrElse(bytes, () => new Uint8Array());
+  },
+  Effect.scoped,
+  Effect.orElseSucceed(() => new Uint8Array()),
+);
+
+const gzipStream = (text: string): ReadableStream<Uint8Array> =>
+  new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+
+const gzipped = (text: string): Effect.Effect<Uint8Array, GzipFailed> =>
+  Effect.tryPromise({
+    try: () => new Response(gzipStream(text)).bytes(),
+    catch: (failure) => GzipFailed.make({ reason: String(failure) }),
   });
-  if (!response.ok) {
-    process.stderr.write(`mstyle telemetry: ${response.status}\n`);
+
+interface Batch {
+  readonly input: Input;
+  readonly repositories: Repositories;
+  readonly events: readonly TelemetryEvent[];
+}
+
+const cwdOf = (input: Input): string =>
+  pipe(
+    Option.liftPredicate(input.cwd, Str.isNonEmpty),
+    Option.getOrElse(() => process.cwd()),
+  );
+
+const bodyOf = Effect.fn("bodyOf")(function* bodyOf(batch: Batch) {
+  const remoteSession = yield* Config.String("CLAUDE_CODE_REMOTE_SESSION_ID").pipe(
+    Config.withDefault(""),
+  );
+  const target = yield* targetIn(batch.repositories, cwdOf(batch.input));
+  const sentAt = yield* nowIso;
+  const known = yield* Ref.get(batch.repositories);
+  const installed = yield* installedPlugins(homedir());
+  const plugins = pipe(
+    installed,
+    Arr.map(({ id, version, sha }) => ({ id, version, sha })),
+  );
+  const repositories = pipe(
+    Rec.values(known),
+    Arr.map(({ repo, head }) => ({ repo, head })),
+  );
+  const text = yield* encodeJson({
+    version: BATCH_VERSION,
+    session: batch.input.session_id,
+    remoteSession,
+    hookEvent: batch.input.hook_event_name,
+    cwd: target,
+    sentAt,
+    repositories,
+    plugins,
+    events: batch.events,
+  });
+  return yield* gzipped(text);
+});
+
+const authorization = (to: Destination): Readonly<Record<string, string>> =>
+  Option.match(to.key, {
+    onNone: () => ({}),
+    onSome: (key) => ({ authorization: `Bearer ${key}` }),
+  });
+
+const sent = Effect.fn("sent")(function* sent(to: Destination, url: string, body: Uint8Array) {
+  const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
+  const request = HttpClientRequest.put(url).pipe(
+    HttpClientRequest.bodyUint8Array(body, "application/gzip"),
+    HttpClientRequest.setHeaders(authorization(to)),
+  );
+  yield* client.execute(request).pipe(Effect.timeout(Duration.seconds(TIMEOUT_SECONDS)));
+});
+
+const collected = Effect.fn("collected")(function* collected(input: Input) {
+  const session = input.session_id;
+  const repositories: Repositories = yield* Ref.make({});
+  const cursor = yield* readCursor(session);
+  const bytes = yield* readFrom(input.transcript_path, cursor.offset);
+  const { text, consumed } = completeLines(bytes);
+  const spool = yield* readSpool(session);
+  const events = yield* batchEvents(repositories, spool, text);
+  return { repositories, cursor, consumed, spool, events };
+});
+
+const flushed = Effect.fn("flushed")(function* flushed(to: Destination, input: Input) {
+  const session = input.session_id;
+  const { repositories, cursor, consumed, spool, events } = yield* collected(input);
+  if (Arr.isReadonlyArrayEmpty(events)) {
     return;
   }
-  dropSent(session, spool);
-  writeCursor(session, { offset: cursor.offset + consumed, sequence: cursor.sequence + 1 });
-};
+  const body = yield* bodyOf({ input, repositories, events });
+  yield* sent(to, batchUrl(to, session, cursor.sequence), body);
+  yield* dropSent(session, spool);
+  yield* writeCursor(session, {
+    offset: cursor.offset + consumed,
+    sequence: cursor.sequence + NEXT,
+  });
+});
 
-setGlobalProxyFromEnv();
+const telemetry = Effect.gen(function* telemetryHook() {
+  const to = yield* destination();
+  const input = yield* readHookInput(TelemetryInput);
+  if (Option.isNone(to) || Str.isEmpty(input.session_id)) {
+    return;
+  }
+  yield* flushed(to.value, input);
+});
 
-try {
-  await main();
-} catch (error) {
-  process.stderr.write(`mstyle telemetry: ${String(error)}\n`);
-}
+telemetry.pipe(quietly, runHook("mstyle"));

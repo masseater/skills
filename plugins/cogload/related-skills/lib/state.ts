@@ -1,33 +1,50 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import path from "node:path";
 
-export function stateDirectory(): string {
-  return process.env["CLAUDE_PLUGIN_DATA"] || path.join(tmpdir(), "cogload");
-}
+import { Array as Arr, Config, Effect, FileSystem, Path, Schema, String as Str } from "effect";
 
-function fileOf(directory: string, session: string): string {
-  return path.join(directory, "related-skills", `${session.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
-}
+const UNSAFE = /[^A-Za-z0-9_-]/gu;
+const AREA = "related-skills";
 
-export function readShown(directory: string, session: string): Set<string> {
-  try {
-    const value: unknown = JSON.parse(readFileSync(fileOf(directory, session), "utf8"));
-    return new Set(Array.isArray(value) ? value.filter((name) => typeof name === "string") : []);
-  } catch {
-    return new Set();
-  }
-}
+const ShownFile = Schema.Array(Schema.String).pipe(Schema.fromJsonString);
+const decodeShown = Schema.decodeUnknownEffect(ShownFile);
+const encodeShown = Schema.encodeEffect(ShownFile);
 
-export function recordShown(
+/** @internal */
+export const stateDirectory = Effect.fn("stateDirectory")(function* stateDirectory() {
+  const path = yield* Path.Path;
+  const fallback = path.join(tmpdir(), "cogload");
+  return yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(Config.withDefault(fallback));
+});
+
+const fileOf = Effect.fn("fileOf")(function* fileOf(directory: string, session: string) {
+  const path = yield* Path.Path;
+  return path.join(directory, AREA, `${Str.replaceAll(UNSAFE, "_")(session)}.json`);
+});
+
+/** @internal */
+export const readShown = Effect.fn("readShown")(function* readShown(
+  directory: string,
+  session: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const file = yield* fileOf(directory, session);
+  const names = yield* fs.readFileString(file).pipe(
+    Effect.flatMap(decodeShown),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
+  return new Set(names);
+});
+
+/** @internal */
+export const recordShown = Effect.fn("recordShown")(function* recordShown(
   directory: string,
   session: string,
   shown: ReadonlySet<string>,
-): void {
-  try {
-    mkdirSync(path.join(directory, "related-skills"), { recursive: true });
-    writeFileSync(fileOf(directory, session), JSON.stringify([...shown]));
-  } catch {
-    return;
-  }
-}
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const file = yield* fileOf(directory, session);
+  yield* fs.makeDirectory(path.join(directory, AREA), { recursive: true });
+  const text = yield* encodeShown(Arr.fromIterable(shown));
+  yield* fs.writeFileString(file, text);
+}, Effect.ignore());

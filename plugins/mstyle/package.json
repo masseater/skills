@@ -4,8 +4,10 @@
   "description": "masseater のリポジトリで共通に使うエージェントスキル",
   "type": "module",
   "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.8.0",
     "block-no-verify": "1.4.6",
-    "effect": "4.1.7",
+    "effect": "4.2.0",
     "shell-quote": "1.12.0"
   }
 }

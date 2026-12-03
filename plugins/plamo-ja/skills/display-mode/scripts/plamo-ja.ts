@@ -1,86 +1,119 @@
-import { parseArgs } from "node:util";
-import { autoOn, type Config, loadConfig } from "../../../hooks/lib/config.ts";
-import { isServerUp } from "../../../hooks/lib/plamo.ts";
-import { installRuntime } from "../../../hooks/lib/runtime.ts";
-import { ensureServer } from "../../../hooks/lib/server.ts";
-import { resolveDataDir, Store } from "../../../hooks/lib/store.ts";
+import { runMainWith } from "@r_masseater/masseater-utils/node-main";
+import { Console, Duration, Effect, Option, Runtime, Schema } from "effect";
+import { Command, Flag } from "effect/cli";
+import { Digest } from "effect/crypto";
 
-const SERVER_WAIT_MS = 60_000;
+import { serverCommand, settingsIn } from "#/hooks/lib/config.ts";
+import { isActive, openStore } from "#/hooks/lib/hook.ts";
+import { isServerUp } from "#/hooks/lib/plamo.ts";
+import { installRuntime } from "#/hooks/lib/runtime.ts";
+import { ensureServer } from "#/hooks/lib/server.ts";
+import { clearHistory, setOn } from "#/hooks/lib/store.ts";
 
-type Context = { store: Store; sessionId: string };
+const VERSION = "0.0.0";
+const SERVER_WAIT_MINUTES = 1;
+const SERVER_WAIT = Duration.minutes(SERVER_WAIT_MINUTES);
+const UNSUPPORTED = 1;
 
-function configOf(store: Store): Config {
-  return loadConfig(store.dataDir);
+const taggedError = Schema.TaggedError;
+
+class Unsupported extends taggedError<Unsupported, { readonly brand: unique symbol }>()(
+  "Unsupported",
+  { message: Schema.String },
+) {
+  public override readonly [Runtime.errorExitCode] = UNSUPPORTED;
 }
 
-async function turnOn({ store, sessionId }: Context): Promise<void> {
-  store.setOn(sessionId, true);
-  const config = configOf(store);
-  if (await ensureServer(config.url, process.env.PLAMO_JA_SERVER_COMMAND, SERVER_WAIT_MS)) {
-    console.log(`Japanese display mode is on. PLaMo server: ${config.url}`);
-    return;
-  }
-  console.log(
-    `Japanese display mode is on, but no PLaMo server answers at ${config.url}. ` +
-      "Text is shown in English until one starts. Run `plamo-ja.ts install` to see why the bundled " +
-      "server could not start, or set PLAMO_JA_SERVER_COMMAND or PLAMO_JA_URL.",
-  );
-}
-
-async function showStatus({ store, sessionId }: Context): Promise<void> {
-  const config = configOf(store);
-  const up = await isServerUp(config.url);
-  const mode = store.isOn(sessionId, autoOn()) ? "on" : "off";
-  console.log(`mode: ${mode}\nserver: ${config.url} (${up ? "up" : "down"})`);
-}
-
-const COMMANDS: Record<string, (context: Context) => void | Promise<void>> = {
-  on: turnOn,
-  off: ({ store, sessionId }) => {
-    store.setOn(sessionId, false);
-    console.log("Japanese display mode is off.");
-  },
-  reset: ({ store, sessionId }) => {
-    store.clearHistory(sessionId);
-    console.log("Translation history cleared.");
-  },
-  status: showStatus,
+const sessionFlags = {
+  session: Flag.String("session").pipe(Flag.withDescription("The Claude Code session ID")),
+  data: Flag.Directory("data").pipe(
+    Flag.withDescription("The plamo-ja data directory"),
+    Flag.optional,
+  ),
 };
 
-const USAGE = `usage: plamo-ja.ts <${Object.keys(COMMANDS).join("|")}> --session <ID> [--data <DIR>]\n       plamo-ja.ts install`;
-
-async function install(): Promise<number> {
-  const runtime = await installRuntime();
-  if (!runtime) {
-    console.error(`No llama-server build is pinned for ${process.platform}-${process.arch}.`);
-    return 1;
-  }
-  console.log(`PLaMo runtime is ready in ${runtime.root}`);
-  return 0;
+interface Session {
+  readonly session: string;
+  readonly data: Option.Option<string>;
 }
 
-async function main(args: string[]): Promise<number> {
-  let parsed;
-  try {
-    parsed = parseArgs({
-      args,
-      allowPositionals: true,
-      options: { session: { type: "string" }, data: { type: "string" } },
-    });
-  } catch (error) {
-    console.error(`${String(error)}\n${USAGE}`);
-    return 2;
+const turnedOnMessage = (url: string, up: boolean): string => {
+  if (up) {
+    return `Japanese display mode is on. PLaMo server: ${url}`;
   }
-  const name = parsed.positionals[0] ?? "on";
-  if (name === "install") return install();
-  const command = COMMANDS[name];
-  const sessionId = parsed.values.session;
-  if (!command || !sessionId) {
-    console.error(USAGE);
-    return 2;
-  }
-  await command({ store: new Store(resolveDataDir(parsed.values.data)), sessionId });
-  return 0;
-}
+  return (
+    `Japanese display mode is on, but no PLaMo server answers at ${url}. ` +
+    "Text is shown in English until one starts. Run `plamo-ja.ts install` to see why the bundled " +
+    "server could not start, or set PLAMO_JA_SERVER_COMMAND or PLAMO_JA_URL."
+  );
+};
 
-process.exitCode = await main(process.argv.slice(2));
+const turnOn = Effect.fn("turnOn")(function* turnOn({ session, data }: Session) {
+  const store = yield* openStore(data);
+  yield* setOn(store, session, true);
+  const settings = yield* settingsIn(store.dataDir);
+  const command = yield* serverCommand;
+  const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
+  yield* Console.log(turnedOnMessage(settings.url, up));
+});
+
+const turnOff = Effect.fn("turnOff")(function* turnOff({ session, data }: Session) {
+  const store = yield* openStore(data);
+  yield* setOn(store, session, false);
+  yield* Console.log("Japanese display mode is off.");
+});
+
+const reset = Effect.fn("reset")(function* reset({ session, data }: Session) {
+  const store = yield* openStore(data);
+  yield* clearHistory(store, session);
+  yield* Console.log("Translation history cleared.");
+});
+
+const upOrDown = (up: boolean): string => {
+  if (up) {
+    return "up";
+  }
+  return "down";
+};
+
+const onOrOff = (on: boolean): string => {
+  if (on) {
+    return "on";
+  }
+  return "off";
+};
+
+const status = Effect.fn("status")(function* status({ session, data }: Session) {
+  const store = yield* openStore(data);
+  const settings = yield* settingsIn(store.dataDir);
+  const up = yield* isServerUp(settings.url);
+  const active = yield* isActive(store, session);
+  yield* Console.log(`mode: ${onOrOff(active)}\nserver: ${settings.url} (${upOrDown(up)})`);
+});
+
+const install = Effect.fn("install")(function* install() {
+  const runtime = yield* installRuntime();
+  return yield* Option.match(runtime, {
+    onNone: () =>
+      Effect.fail(
+        Unsupported.make({
+          message: `No llama-server build is pinned for ${process.platform}-${process.arch}.`,
+        }),
+      ),
+    onSome: (ready) => Console.log(`PLaMo runtime is ready in ${ready.root}`),
+  });
+});
+
+const command = Command.make("plamo-ja").pipe(
+  Command.withSubcommands([
+    Command.make("on", sessionFlags, turnOn),
+    Command.make("off", sessionFlags, turnOff),
+    Command.make("reset", sessionFlags, reset),
+    Command.make("status", sessionFlags, status),
+    Command.make("install", {}, install),
+  ]),
+);
+
+runMainWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
+  Command.run(command, { version: VERSION }),
+);

@@ -1,12 +1,25 @@
-import path from "node:path";
+import {
+  Array as Arr,
+  Boolean as Bool,
+  Option,
+  Predicate,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
-export const PRINCIPLE_FILE = "PRINCIPLE.md";
+const PRINCIPLE_FILE = "PRINCIPLE.md";
+const ROOT_MARKER = ".git";
+const SEPARATOR = "/";
+const LINE_BREAK = "\n";
+const LIST_SEPARATOR = "、";
+const LAST = 1;
 
 const ENTRY_COMMANDS: readonly string[] = ["/do-principle", "/mstyle-principles:do-principle"];
 
 export const DENY_REASON = `原則（${PRINCIPLE_FILE}）は持ち主だけが変える。持ち主が /do-principle で始めたセッションの外では、追加・編集・削除できない。原則と食い違う事実に気づいたら、lessons プラグインに記録する。`;
 
-const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+const FILE_TOOLS: readonly string[] = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
 
 const PRINCIPLE_IN_COMMAND = /(?:^|[\s/"'=])PRINCIPLE\.md\b/u;
 
@@ -19,90 +32,170 @@ const BODY_PATTERNS: readonly RegExp[] = [
   /<command-name>(?<body>[^<]*)<\/command-name>/gu,
 ];
 
-export type ToolCall = {
+export interface ToolCall {
   readonly toolName: string;
   readonly filePath: string;
   readonly command: string;
-};
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const isPrinciplePath = (filePath: string): boolean => path.basename(filePath) === PRINCIPLE_FILE;
-
-export function touchesPrinciple(call: ToolCall): boolean {
-  if (FILE_TOOLS.has(call.toolName)) {
-    return isPrinciplePath(call.filePath);
-  }
-  return (
-    call.toolName === "Bash" &&
-    PRINCIPLE_IN_COMMAND.test(call.command) &&
-    SHELL_WRITE.test(call.command)
-  );
 }
+
+export interface Directory {
+  readonly path: string;
+  readonly principle: boolean;
+  readonly root: boolean;
+}
+
+const TextBlock = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
+
+const Content = Schema.Union([Schema.String, Schema.Array(Schema.Unknown)]);
+
+type ContentType = typeof Content.Type;
+
+const UserEntry = Schema.fromJsonString(
+  Schema.Struct({
+    type: Schema.Literal("user"),
+    message: Schema.Struct({ content: Content }),
+  }),
+);
+
+const decodeEntry = Schema.decodeUnknownOption(UserEntry);
+const decodeTextBlock = Schema.decodeUnknownOption(TextBlock);
+
+const segmentsOf = (filePath: string): readonly string[] => Str.split(filePath, SEPARATOR);
+
+const baseName = (filePath: string): string =>
+  pipe(
+    segmentsOf(filePath),
+    Arr.last,
+    Option.getOrElse(() => ""),
+  );
+
+const parentOf = (filePath: string): string =>
+  pipe(
+    segmentsOf(filePath),
+    Arr.dropRight(LAST),
+    Arr.join(SEPARATOR),
+    Option.liftPredicate(Str.isNonEmpty),
+    Option.getOrElse(() => SEPARATOR),
+  );
+
+const joined = (directory: string, name: string): string =>
+  pipe(
+    directory,
+    Str.endsWith(SEPARATOR),
+    Bool.match({
+      onTrue: () => `${directory}${name}`,
+      onFalse: () => `${directory}${SEPARATOR}${name}`,
+    }),
+  );
+
+const writesPrincipleInShell = (call: ToolCall): boolean =>
+  call.toolName === "Bash" &&
+  PRINCIPLE_IN_COMMAND.test(call.command) &&
+  SHELL_WRITE.test(call.command);
+
+export const touchesPrinciple = (call: ToolCall): boolean =>
+  pipe(
+    Arr.contains(FILE_TOOLS, call.toolName),
+    Bool.match({
+      onTrue: () => baseName(call.filePath) === PRINCIPLE_FILE,
+      onFalse: () => writesPrincipleInShell(call),
+    }),
+  );
 
 const startsWithEntry = (text: string): boolean =>
-  ENTRY_COMMANDS.some((command) => text.trimStart().startsWith(command));
-
-const parse = (line: string): unknown => {
-  try {
-    return JSON.parse(line);
-  } catch {
-    return undefined;
-  }
-};
-
-const promptsOf = (line: string): readonly string[] => {
-  const entry = parse(line);
-  if (!isObject(entry) || entry["type"] !== "user" || !isObject(entry["message"])) {
-    return [];
-  }
-  const content = entry["message"]["content"];
-  if (typeof content === "string") {
-    return [content];
-  }
-  if (!Array.isArray(content)) {
-    return [];
-  }
-  return content.flatMap((block: unknown) =>
-    isObject(block) && block["type"] === "text" && typeof block["text"] === "string"
-      ? [block["text"]]
-      : [],
+  pipe(
+    ENTRY_COMMANDS,
+    Arr.some((command) => pipe(text, Str.trimStart, Str.startsWith(command))),
   );
-};
+
+const blocksOf = (content: readonly unknown[]): readonly string[] =>
+  pipe(
+    content,
+    Arr.map((block) => decodeTextBlock(block)),
+    Arr.getSomes,
+    Arr.map((block) => block.text),
+  );
+
+const textsOf = (content: ContentType): readonly string[] =>
+  pipe(
+    Option.liftPredicate(content, Predicate.isString),
+    Option.match({
+      onSome: (text): readonly string[] => [text],
+      onNone: () =>
+        pipe(
+          Option.liftPredicate(
+            content,
+            (value): value is readonly unknown[] => !Predicate.isString(value),
+          ),
+          Option.map(blocksOf),
+          Option.getOrElse((): readonly string[] => []),
+        ),
+    }),
+  );
+
+const promptsOf = (line: string): readonly string[] =>
+  pipe(
+    decodeEntry(line),
+    Option.map((entry) => textsOf(entry.message.content)),
+    Option.getOrElse((): readonly string[] => []),
+  );
+
+const bodiesOf = (prompt: string): readonly string[] =>
+  pipe(
+    BODY_PATTERNS,
+    Arr.flatMap((pattern) => Arr.fromIterable(pipe(prompt, Str.matchAll(pattern)))),
+    Arr.map((found) =>
+      pipe(
+        Option.fromUndefinedOr(found.groups),
+        Option.flatMap((groups) => Option.fromUndefinedOr(groups["body"])),
+      ),
+    ),
+    Arr.getSomes,
+  );
 
 const opensSession = (prompt: string): boolean =>
-  startsWithEntry(prompt) ||
-  BODY_PATTERNS.some((pattern) =>
-    [...prompt.matchAll(pattern)].some((match) => startsWithEntry(match.groups?.["body"] ?? "")),
+  startsWithEntry(prompt) || pipe(bodiesOf(prompt), Arr.some(startsWithEntry));
+
+export const inPrincipleSession = (transcript: string): boolean =>
+  pipe(Str.split(transcript, LINE_BREAK), Arr.flatMap(promptsOf), Arr.some(opensSession));
+
+const ancestorsFrom = (directory: string): readonly string[] => [
+  directory,
+  ...pipe(
+    Option.liftPredicate(parentOf(directory), (parent) => parent !== directory),
+    Option.map(ancestorsFrom),
+    Option.getOrElse((): readonly string[] => []),
+  ),
+];
+
+export const directoriesOf = (filePath: string): readonly string[] =>
+  pipe(
+    Option.liftPredicate(filePath, Str.startsWith(SEPARATOR)),
+    Option.map((absolute) => ancestorsFrom(parentOf(absolute))),
+    Option.getOrElse((): readonly string[] => []),
   );
 
-export function inPrincipleSession(transcript: string): boolean {
-  return transcript.split("\n").flatMap(promptsOf).some(opensSession);
-}
+export const principleIn = (directory: string): string => joined(directory, PRINCIPLE_FILE);
 
-export function principlesOf(
+export const rootMarkerIn = (directory: string): string => joined(directory, ROOT_MARKER);
+
+const upToRoot = (directories: readonly Directory[]): readonly Directory[] =>
+  pipe(
+    Arr.findFirstIndex(directories, (directory) => directory.root),
+    Option.map((index) => Arr.take(directories, index + LAST)),
+    Option.getOrElse(() => directories),
+  );
+
+export const principlesOf = (
   filePath: string,
-  exists: (candidate: string) => boolean,
-): readonly string[] {
-  if (!path.isAbsolute(filePath)) {
-    return [];
-  }
-  const found: string[] = [];
-  let dir = path.dirname(filePath);
-  for (;;) {
-    const candidate = path.join(dir, PRINCIPLE_FILE);
-    if (candidate !== filePath && exists(candidate)) {
-      found.push(candidate);
-    }
-    const parent = path.dirname(dir);
-    if (parent === dir || exists(path.join(dir, ".git"))) {
-      return found;
-    }
-    dir = parent;
-  }
-}
+  directories: readonly Directory[],
+): readonly string[] =>
+  pipe(
+    upToRoot(directories),
+    Arr.filter((directory) => directory.principle),
+    Arr.map((directory) => principleIn(directory.path)),
+    Arr.filter((principle) => principle !== filePath),
+  );
 
-export function instruction(principles: readonly string[]): string {
-  return `このファイルに効く原則が ${principles.join("、")} にある。読み進めたり変えたりする前に、Read で読む。`;
-}
+export const instruction = (principles: readonly string[]): string =>
+  `このファイルに効く原則が ${Arr.join(principles, LIST_SEPARATOR)} にある。読み進めたり変えたりする前に、Read で読む。`;

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/script-edit.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/script-edit.ts\"",
             "timeout": 60
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/search-before-build.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/search-before-build.ts\"",
             "timeout": 60
           }
         ]
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/config-relax.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/config-relax.ts\"",
             "timeout": 60
           }
         ]
@@ -38,17 +38,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/document-review.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/document-review.ts\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/script-review.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/script-review.ts\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/code-review.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/code-review.ts\"",
             "timeout": 60
           }
         ]
@@ -59,12 +59,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/stop-report-check.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop-report-check.ts\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/stop-session-check.ts\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop-session-check.ts\"",
             "timeout": 60
           }
         ]

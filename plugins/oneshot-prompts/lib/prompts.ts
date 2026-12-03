@@ -1,17 +1,80 @@
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Number as Num,
+  Option,
+  Order,
+  Path,
+  Runtime,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
-export const promptsRoot = path.resolve(import.meta.dirname, "../prompts");
+const SUFFIX = /\.txt$/u;
+const LEVEL = /^l(?<level>\d)-/u;
+const NO_LEVEL = 0;
+const EXIT_FAILURE = 1;
+const PROMPTS_DIRECTORY = "../prompts";
 
-export type Prompt = { id: string; level: number; text: string };
-
-export function loadPrompts(): Prompt[] {
-  return readdirSync(promptsRoot, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".txt"))
-    .map((file) => {
-      const id = file.split(path.sep).join("/").slice(0, -".txt".length);
-      const level = Number(/^l(\d)-/.exec(id)?.[1] ?? 0);
-      return { id, level, text: readFileSync(path.join(promptsRoot, file), "utf8") };
-    })
-    .sort((a, b) => a.id.localeCompare(b.id));
+export interface Prompt {
+  readonly id: string;
+  readonly level: number;
+  readonly text: string;
 }
+
+const taggedError = Schema.TaggedError;
+
+export class ScriptFailed extends taggedError<ScriptFailed, { readonly brand: unique symbol }>()(
+  "ScriptFailed",
+  { message: Schema.String },
+) {
+  public override readonly [Runtime.errorExitCode]: number = EXIT_FAILURE;
+}
+
+export const levelOf = (id: string): number =>
+  pipe(
+    Str.match(LEVEL)(id),
+    Option.flatMapNullishOr((found) => found.groups),
+    Option.flatMapNullishOr((groups) => groups["level"]),
+    Option.flatMap(Num.parse),
+    Option.getOrElse(() => NO_LEVEL),
+  );
+
+export const idOf = (file: string, separator: string): string =>
+  pipe(Str.split(file, separator), Arr.join("/"), Str.replace(SUFFIX, ""));
+
+const byId = Order.mapInput(Str.Order, (prompt: Prompt) => prompt.id);
+
+const promptAt = Effect.fn("promptAt")(function* promptAt(root: string, file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs.readFileString(path.join(root, file));
+  const id = idOf(file, path.sep);
+  return { id, level: levelOf(id), text } satisfies Prompt;
+});
+
+/** @internal */
+export const loadPrompts = Effect.fn("loadPrompts")(function* loadPrompts() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, PROMPTS_DIRECTORY);
+  const files = yield* fs.readDirectory(root, { recursive: true });
+  const texts = pipe(files, Arr.filter(Str.endsWith(".txt")));
+  const prompts = yield* Effect.forEach(texts, (file) => promptAt(root, file), {
+    concurrency: "unbounded",
+  });
+  return pipe(prompts, Arr.sortBy(byId));
+});
+
+export const findPrompt = (
+  prompts: readonly Prompt[],
+  id: string,
+): Effect.Effect<Prompt, ScriptFailed> =>
+  pipe(
+    prompts,
+    Arr.findFirst((prompt) => prompt.id === id),
+    Effect.fromOption,
+    Effect.mapError(() => ScriptFailed.make({ message: `no prompt with id ${id}` })),
+  );

@@ -1,12 +1,9 @@
-import { execFile, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, openSync, renameSync, rmSync } from "node:fs";
-import path from "node:path";
-import { promisify } from "node:util";
-import { cacheRootOf } from "@r_masseater/masseater-utils/plugin-kit";
-import { MODEL_ALIAS } from "./plamo.ts";
+import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, FileSystem, Option, Path, Record as Rec, Schema, Stream } from "effect";
+import { Digest } from "effect/crypto";
+import { ChildProcess } from "effect/process";
 
-const run = promisify(execFile);
+import { MODEL_ALIAS } from "./plamo.ts";
 
 const LLAMA_TAG = "b12228";
 const LLAMA_RELEASES = `https://github.com/ggml-org/llama.cpp/releases/download/${LLAMA_TAG}`;
@@ -15,10 +12,14 @@ const MODEL_BASE = `https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/res
 const MODEL_FILE = "plamo-3-translate-0.8b-Q4_K_M.gguf";
 const TEMPLATE_FILE = "chat_template.jinja";
 const CONTEXT_SIZE = "16384";
+const SUCCESS = 0;
 
-type Pinned = { name: string; sha256: string };
+export interface Pinned {
+  readonly name: string;
+  readonly sha256: string;
+}
 
-const SERVER_ARCHIVES: Record<string, Pinned> = {
+const SERVER_ARCHIVES: Readonly<Record<string, Pinned>> = {
   "linux-x64": {
     name: `llama-${LLAMA_TAG}-bin-ubuntu-x64.tar.gz`,
     sha256: "61672e52aefe54ef3f90babf6a9fa4489f019ae61a5bdcd55d91caa6dc6e1cee",
@@ -29,7 +30,7 @@ const SERVER_ARCHIVES: Record<string, Pinned> = {
   },
 };
 
-const MODEL_FILES: Pinned[] = [
+const MODEL_FILES: readonly Pinned[] = [
   { name: MODEL_FILE, sha256: "70891ec70dc7ab4205745a38307867c2881b99239f20327927633abfe4bc9ec6" },
   {
     name: TEMPLATE_FILE,
@@ -39,108 +40,200 @@ const MODEL_FILES: Pinned[] = [
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
-const CACHE_SEGMENTS = ["plamo-ja", "runtime"];
+export const RUNTIME_SEGMENTS = ["plamo-ja", "runtime"];
 
-export type Runtime = { server: string; modelDir: string; root: string };
-
-export function serverArchive(platform: string, arch: string): Pinned | undefined {
-  return SERVER_ARCHIVES[`${platform}-${arch}`];
+export interface Runtime {
+  readonly server: string;
+  readonly modelDir: string;
+  readonly root: string;
 }
 
-export function isLocalUrl(url: string): boolean {
-  return LOCAL_HOSTS.has(new URL(url).hostname);
-}
+const taggedError = Schema.TaggedError;
 
-export function serverArgs(port: string): string[] {
-  return [
-    "-m",
-    MODEL_FILE,
-    "-c",
-    CONTEXT_SIZE,
-    "--host",
-    "127.0.0.1",
-    "--port",
-    port,
-    "--alias",
-    MODEL_ALIAS,
-    "--chat-template-file",
-    TEMPLATE_FILE,
-    "--no-prefill-assistant",
-    "--metrics",
-  ];
-}
+export class RuntimeFailed extends taggedError<RuntimeFailed, { readonly brand: unique symbol }>()(
+  "RuntimeFailed",
+  { message: Schema.String },
+) {}
 
-async function sha256Of(file: string): Promise<string> {
-  const hash = createHash("sha256");
-  for await (const chunk of createReadStream(file)) hash.update(chunk);
-  return hash.digest("hex");
-}
+export const serverArchive = (platform: string, arch: string): Option.Option<Pinned> =>
+  Rec.get(SERVER_ARCHIVES, `${platform}-${arch}`);
 
-async function fetchPinned(url: string, file: string, sha256: string): Promise<void> {
-  if (existsSync(file) && (await sha256Of(file)) === sha256) return;
-  const partial = `${file}.part`;
-  await run("curl", [
-    "--fail",
-    "--silent",
-    "--show-error",
-    "--location",
-    "--retry",
-    "3",
-    "--continue-at",
-    "-",
-    "--output",
-    partial,
-    url,
-  ]);
-  const actual = await sha256Of(partial);
-  if (actual !== sha256) {
-    rmSync(partial, { force: true });
-    throw new Error(`plamo-ja: ${path.basename(file)} has sha256 ${actual}, expected ${sha256}`);
+export const isLocalUrl = (url: string): boolean => LOCAL_HOSTS.has(new URL(url).hostname);
+
+export const serverArgs = (port: string): readonly string[] => [
+  "-m",
+  MODEL_FILE,
+  "-c",
+  CONTEXT_SIZE,
+  "--host",
+  "127.0.0.1",
+  "--port",
+  port,
+  "--alias",
+  MODEL_ALIAS,
+  "--chat-template-file",
+  TEMPLATE_FILE,
+  "--no-prefill-assistant",
+  "--metrics",
+];
+
+const sha256Of = Effect.fn("sha256Of")(function* sha256Of(file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const digest = yield* Digest.Digest;
+  const bytes = yield* fs.readFile(file);
+  return yield* digest.digestHex(Digest.sha256, bytes);
+});
+
+const succeeded = Effect.fn("succeeded")(function* succeeded(
+  command: string,
+  args: readonly string[],
+) {
+  const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
+  const output = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
+  const code = yield* handle.exitCode;
+  yield* Effect.when(
+    RuntimeFailed.make({ message: `${command} exited with ${code}: ${output}` }),
+    Effect.succeed(Number(code) !== SUCCESS),
+  );
+}, Effect.scoped);
+
+const isVerified = Effect.fn("isVerified")(function* isVerified(file: string, sha256: string) {
+  const fs = yield* FileSystem.FileSystem;
+  if (!(yield* fs.exists(file))) {
+    return false;
   }
-  renameSync(partial, file);
+  return (yield* sha256Of(file)) === sha256;
+});
+
+const CURL_ARGS = [
+  "--fail",
+  "--silent",
+  "--show-error",
+  "--location",
+  "--retry",
+  "3",
+  "--continue-at",
+  "-",
+] as const;
+
+const verifiedPart = Effect.fn("verifiedPart")(function* verifiedPart(
+  file: string,
+  sha256: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const partial = `${file}.part`;
+  const actual = yield* sha256Of(partial);
+  if (actual === sha256) {
+    return yield* fs.rename(partial, file);
+  }
+  yield* fs.remove(partial, { force: true });
+  return yield* RuntimeFailed.make({
+    message: `plamo-ja: ${path.basename(file)} has sha256 ${actual}, expected ${sha256}`,
+  });
+});
+
+interface Download {
+  readonly url: string;
+  readonly file: string;
+  readonly sha256: string;
 }
 
-async function installServer(root: string, archive: Pinned): Promise<string> {
+const fetchPinned = Effect.fn("fetchPinned")(function* fetchPinned(download: Download) {
+  if (yield* isVerified(download.file, download.sha256)) {
+    return;
+  }
+  yield* succeeded("curl", [...CURL_ARGS, "--output", `${download.file}.part`, download.url]);
+  yield* verifiedPart(download.file, download.sha256);
+});
+
+const unpacked = Effect.fn("unpacked")(function* unpacked(
+  root: string,
+  archive: string,
+  dir: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const staging = path.join(root, "staging");
+  yield* fs.remove(staging, { recursive: true, force: true });
+  yield* fs.makeDirectory(staging, { recursive: true });
+  yield* succeeded("tar", ["-xzf", archive, "-C", staging]);
+  yield* fs.rename(path.join(staging, `llama-${LLAMA_TAG}`), dir);
+  yield* fs.remove(staging, { recursive: true, force: true });
+  yield* fs.remove(archive, { force: true });
+});
+
+const installServer = Effect.fn("installServer")(function* installServer(
+  root: string,
+  archive: Pinned,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
   const dir = path.join(root, `llama-${LLAMA_TAG}`);
   const server = path.join(dir, "llama-server");
-  if (existsSync(server)) return server;
+  if (yield* fs.exists(server)) {
+    return server;
+  }
   const file = path.join(root, archive.name);
-  await fetchPinned(`${LLAMA_RELEASES}/${archive.name}`, file, archive.sha256);
-  const staging = path.join(root, "staging");
-  rmSync(staging, { recursive: true, force: true });
-  mkdirSync(staging, { recursive: true });
-  await run("tar", ["-xzf", file, "-C", staging]);
-  renameSync(path.join(staging, `llama-${LLAMA_TAG}`), dir);
-  rmSync(staging, { recursive: true, force: true });
-  rmSync(file, { force: true });
+  yield* fetchPinned({ url: `${LLAMA_RELEASES}/${archive.name}`, file, sha256: archive.sha256 });
+  yield* unpacked(root, file, dir);
   return server;
-}
+});
 
-async function installModel(root: string): Promise<string> {
+const installModel = Effect.fn("installModel")(function* installModel(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
   const dir = path.join(root, `model-${MODEL_REVISION}`);
-  mkdirSync(dir, { recursive: true });
-  await Promise.all(
-    MODEL_FILES.map((pinned) =>
-      fetchPinned(`${MODEL_BASE}/${pinned.name}`, path.join(dir, pinned.name), pinned.sha256),
-    ),
+  yield* fs.makeDirectory(dir, { recursive: true });
+  yield* Effect.forEach(
+    MODEL_FILES,
+    (pinned) =>
+      fetchPinned({
+        url: `${MODEL_BASE}/${pinned.name}`,
+        file: path.join(dir, pinned.name),
+        sha256: pinned.sha256,
+      }),
+    { concurrency: "unbounded", discard: true },
   );
   return dir;
-}
+});
 
-export async function installRuntime(root?: string): Promise<Runtime | undefined> {
+/** @internal */
+export const installRuntime = Effect.fn("installRuntime")(function* installRuntime() {
+  const fs = yield* FileSystem.FileSystem;
   const archive = serverArchive(process.platform, process.arch);
-  if (!archive) return undefined;
-  const base = root ?? (await cacheRootOf(CACHE_SEGMENTS));
-  mkdirSync(base, { recursive: true });
-  const [server, modelDir] = await Promise.all([installServer(base, archive), installModel(base)]);
-  return { server, modelDir, root: base };
-}
+  if (Option.isNone(archive)) {
+    return Option.none<Runtime>();
+  }
+  const root = yield* cacheRootEffect(RUNTIME_SEGMENTS);
+  yield* fs.makeDirectory(root, { recursive: true });
+  const [server, modelDir] = yield* Effect.all(
+    [installServer(root, archive.value), installModel(root)],
+    { concurrency: "unbounded" },
+  );
+  return Option.some<Runtime>({ server, modelDir, root });
+});
 
-export function startRuntime(runtime: Runtime, port: string): void {
-  const log = openSync(path.join(runtime.root, "server.log"), "a");
-  spawn(runtime.server, serverArgs(port), {
-    cwd: runtime.modelDir,
-    detached: true,
-    stdio: ["ignore", log, log],
-  }).unref();
-}
+const APPEND_TO_LOG = 'exec "$@" >>"$PLAMO_JA_LOG" 2>&1';
+
+/** @internal */
+export const startRuntime = Effect.fn("startRuntime")(function* startRuntime(
+  runtime: Runtime,
+  port: string,
+) {
+  const path = yield* Path.Path;
+  const server = yield* ChildProcess.make(
+    "sh",
+    ["-c", APPEND_TO_LOG, "sh", runtime.server, ...serverArgs(port)],
+    {
+      cwd: runtime.modelDir,
+      detached: true,
+      extendEnv: true,
+      env: { PLAMO_JA_LOG: path.join(runtime.root, "server.log") },
+      stdin: "ignore",
+      stdout: "ignore",
+      stderr: "ignore",
+    },
+  );
+  yield* Effect.asVoid(server.unref);
+}, Effect.scoped);
