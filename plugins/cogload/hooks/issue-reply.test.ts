@@ -31,6 +31,7 @@ test("a reply posted with gh api asks to fold it into the issue body", (engine: 
       const result = yield* awaited(() =>
         engine.tool.call(bash("gh api repos/o/r/issues/368/comments -F body=@c.md --jq .html_url")),
       );
+
       expect(asksForBody(result.context)).toBe(true);
     }),
   );
@@ -42,9 +43,11 @@ test("gh issue comment, gh pr comment and the GitHub MCP comment tool count as r
   return runTest(
     Effect.gen(function* otherWays() {
       const cli = yield* awaited(() => engine.tool.call(bash('gh issue comment 3 --body "more"')));
+
       expect(asksForBody(cli.context)).toBe(true);
 
       const pr = yield* awaited(() => engine.tool.call(bash('gh pr comment 5 --body "more"')));
+
       expect(asksForBody(pr.context)).toBe(true);
 
       const mcp = yield* awaited(() =>
@@ -56,6 +59,7 @@ test("gh issue comment, gh pr comment and the GitHub MCP comment tool count as r
           body: "more",
         }),
       );
+
       expect(asksForBody(mcp.context)).toBe(true);
     }),
   );
@@ -80,6 +84,7 @@ test("reading comments, editing the body, deleting a reply or opening an issue i
         ),
         { concurrency: 1 },
       );
+
       expect(
         pipe(
           results,
@@ -100,6 +105,7 @@ test("a reply that failed does not ask", (engine: TestEngine, on: On) => {
       const result = yield* awaited(() =>
         engine.tool.call(bash("gh api repos/o/r/issues/1/comments -f body=x")),
       );
+
       expect(asksForBody(result.context)).toBe(false);
     }),
   );
