@@ -32,7 +32,7 @@ describe("readsStyleNow", () => {
   it("ignores other skills and other tools", () => {
     expect(readsStyleNow("Skill", { skill: "mstyle:writing" })).toBe(false);
     expect(readsStyleNow("Bash", { skill: "mstyle" })).toBe(false);
-    expect(readsStyleNow("Skill", undefined)).toBe(false);
+    expect(readsStyleNow("Skill", "mstyle")).toBe(false);
   });
 });
 
