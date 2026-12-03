@@ -1,7 +1,7 @@
 ---
 description: 何をどのリポジトリに置くか決めるとき、新しいリポジトリ、アプリ、ライブラリを作るときに読む。
 metadata:
-  keywords: リポジトリ, 新規作成, 置き場所, CREATES, IaC, モノレポ, 切り出し
+  keywords: リポジトリ, 新規作成, リポジトリを作る, 置き場所, 公開, アーカイブ, IaC, モノレポ, 切り出し
 ---
 
 # リポジトリの役割と置き場所
@@ -27,6 +27,6 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 
 msch の検査は msch に置く。リポジトリの中や Claude のフックに検査を書かない。検査の理由が形式やツールの振る舞いなら、その形式のエンジン（fu4、y8、wism など）に置き、msch はそれを有効にする。
 
-リポジトリの作成、公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行う。新しいリポジトリは `CREATES` に名前を足し、`PUBLIC_PROFILES` に説明を足す。手作業で作らず、持ち主にも頼まない。
+新しいリポジトリは、作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作る。masseater.dev の IaC の `CREATES` は、GitHub App のトークンでは個人アカウントにリポジトリを作れず、deploy が止まるので使わない。作ったあとの設定、公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行い、持ち主に手作業を頼まない。
 
 依存の向きは `masseater.dev → ecosystems` の片方向である。masseater.dev のものを ecosystems から使いたくなったら、ecosystems へ移す。

@@ -1,6 +1,6 @@
 # 音声入力対応モデルで「聴く」際の扱い
 
-2026-11-28 にクラウドから使える音声入力モデルを調べて試した結果、`@cf/cloudflare/clef-omni` は音の有無と大まかな種類しか判定できず、リズムの細部には使えないと分かった。
+クラウドから使える音声入力モデルを調べて試した結果、`@cf/cloudflare/clef-omni` は音の有無と大まかな種類しか判定できず、リズムの細部には使えないと分かった。
 
 ## クラウドから使える経路
 
@@ -24,7 +24,7 @@ Flovia の `flovia_openai` と `flovia_minimax` はテキスト専用で音声�
 
 ## 手順
 
-0. REST で呼ぶときはヘッダーに `cf-aig-gateway-id: default` と `cf-aig-metadata`（`{"tool":"compose-music"}`）を付けること。2026-11-28 の試行では付けずに呼び、ゲートウェイを通さず（上限なしで）clef-omni を 10 回実行した。
+0. REST で呼ぶときはヘッダーに `cf-aig-gateway-id: default` と `cf-aig-metadata`（`{"tool":"compose-music"}`）を付けること。試行では付けずに呼び、ゲートウェイを通さず（上限なしで）clef-omni を 10 回実行した。
 
 1. 聴かせる音は書き出した 16 ビットのモノラル WAV とし、8 秒前後の区間に切る。
 2. 質問する前に正解を変えた対照音を作って同じ質問を投げ、回答が正解に追従するか確かめる。追従しない質問の回答は報告に使わない。
@@ -33,7 +33,7 @@ Flovia の `flovia_openai` と `flovia_minimax` はテキスト専用で音声�
 
 ## 持ち主の PC の GPU で聴く
 
-持ち主は 2026-11-28 に、PC の GPU で聴く経路を決めた。`ssh win` で `E:\claude-listen\listen.ps1 <16kHz モノラル WAV> "<質問>" <最大トークン>` を実行する。中身は llama.cpp と Music Flamingo の量子化モデルで、NVIDIA の非商用研究ライセンスである。RTX 3080 では 2 分半の曲が約 60 秒で終わる。
+持ち主は PC の GPU で聴く経路を決めた。`ssh win` で `E:\claude-listen\listen.ps1 <16kHz モノラル WAV> "<質問>" <最大トークン>` を実行する。中身は llama.cpp と Music Flamingo の量子化モデルで、NVIDIA の非商用研究ライセンスである。RTX 3080 では 2 分半の曲が約 60 秒で終わる。
 
 信用できるのはジャンル・年代・ムードの大づかみだけである。ドラムだけの音から「ベースとパッドがある」と答え、2 ステップのキックもすべて「four-on-the-floor」と答える。楽器の有無とリズムの細部、区間ごとの和声や明暗は計測で確かめる。
 

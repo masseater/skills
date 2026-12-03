@@ -30,7 +30,7 @@
 
 ### Renovate の PR
 
-Renovate の PR は `verify` なしでマージし、壊れたら main で直す。(owner, 2026-11-17)
+Renovate の PR は `verify` なしでマージし、壊れたら main で直す。(owner)
 
 ### Renovate の PR は 1 日 1 本
 
@@ -38,4 +38,4 @@ Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`�
 
 ### 版を下げない
 
-バージョンを下げず、`version-downgrade` の検査に例外も足さない。上流の食い違いで install が止まったら、原因を直す。(owner, 2026-11-29)
+バージョンを下げず、`version-downgrade` の検査に例外も足さない。上流の食い違いで install が止まったら、原因を直す。(owner)

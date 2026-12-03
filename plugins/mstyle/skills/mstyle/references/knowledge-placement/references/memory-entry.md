@@ -16,13 +16,12 @@
 
 ```yaml
 name: long-runs-location
-description: Long runs go to the cloud now; ask the owner again after 2026-12-17
+description: Long runs go to the cloud now; ask the owner again in a month
 kind: pending # pointer | pending | observation
 authority: owner # owner | derived | observed
 next-home: project instructions of this project
-exit: the owner answers the question again after 2026-12-17
-as-of: 2026-11-17
-source: decision card answer, 2026-11-17
+exit: the owner answers the question again
+source: decision card answer
 ```
 
 次の置き場所と外す条件のどちらかがないエントリは、次の昇格で移すか削除する。1つのエントリは1つのストアに置く。1つのプロジェクトならエージェント自身のメモリ、別のプロジェクトやツールも必要とするなら MCP 経由の共有メモリを使う。
