@@ -59,11 +59,6 @@
       "name": "principle-md",
       "source": "./plugins/principle-md",
       "description": "ディレクトリごとの PRINCIPLE.md を読ませ、持ち主が /do-principle で始めたセッションの外では変えさせない"
-    },
-    {
-      "name": "repo-gates",
-      "source": "./plugins/repo-gates",
-      "description": "リポジトリでの作業を検査で囲むフック。pnpm の直接実行を止め、編集ごとに fallow、コミットごとに /simplify、終了時に vp run verify と別の目の審査を走らせる"
     }
   ]
 }
