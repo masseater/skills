@@ -35,6 +35,7 @@ export interface Usage {
 
 export interface Trace {
   readonly id: string;
+  readonly error: string;
   readonly session: string;
   readonly steps: readonly Step[];
   readonly hooks: readonly HookOutput[];
@@ -58,6 +59,7 @@ export interface Expectation {
 
 export interface Score {
   readonly id: string;
+  readonly error: string;
   readonly control: boolean;
   readonly expectations: readonly Expectation[];
   readonly docsRead: readonly string[];
@@ -135,6 +137,7 @@ export const score = (liveCase: LiveCase, trace: Trace, observed: Observed): Sco
   );
   return {
     id: liveCase.id,
+    error: trace.error,
     control: Arr.isReadonlyArrayEmpty(liveCase.expect),
     expectations: pipe(
       liveCase.expect,

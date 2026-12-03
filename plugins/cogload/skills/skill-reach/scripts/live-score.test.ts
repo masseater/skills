@@ -2,10 +2,10 @@ import { describe, expect, it } from "@effect/vitest";
 import { Option } from "effect";
 
 import { batchKindsOf, otelEventsOf } from "./live-otel.ts";
-import { mutates, readsOf, traceOf, transcriptToolsOf } from "./live-run.ts";
 import { score, tally } from "./live-score.ts";
 import type { LiveCase, Step, Trace } from "./live-score.ts";
 import { bodyOf } from "./live-sink.ts";
+import { mutates, readsOf, traceOf, transcriptToolsOf } from "./live-trace.ts";
 
 const SECOND = 1;
 const COST = 0.25;
@@ -31,6 +31,7 @@ const edit = (target: string): Step => ({
 
 const traceWith = (steps: readonly Step[], reply: string, hookText: string): Trace => ({
   id: "case",
+  error: "",
   session: "s1",
   steps,
   hooks: [
