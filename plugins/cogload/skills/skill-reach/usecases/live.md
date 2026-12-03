@@ -1,40 +1,35 @@
 ---
-description: スキル、フック、description の施策が実際のセッションで効いたかを、サブエージェントを走らせて確かめるときに読む。
+description: スキル、フック、description の施策が実際のセッションで効いたかを、promptfoo で前後のプラグインを走らせて確かめるときに読む。
 metadata:
-  keywords: 効果検証 施策の効果 前後比較 A/B OpenTelemetry OTel ローカル トランスクリプト解析 テレメトリ 発火 呼ばれたか 計測 サブエージェント
+  keywords: 効果検証 施策の効果 前後比較 A/B promptfoo eval 評価 トランスクリプト解析 発火 呼ばれたか 計測 サブエージェント
 ---
 
 # live
 
-施策の前後のプラグインで同じ依頼を Agent SDK のセッションに投げ、提示されたもの、読んだもの、変更しようとした時点、返事で名指ししたものを数える。ローカルに OTLP とテレメトリの受け口を立てるので、外の受け口には何も送らない。
+施策の前後のプラグインで同じ依頼を promptfoo の `anthropic:claude-agent-sdk` に流す。提示されたもの、読んだもの、変更しようとした時点、返事で名指ししたものは、`scripts/assert.ts` がトランスクリプトから判定する。変更系のツールは拒まれるので、作業先のリポジトリは書き換わらない。
 
 1. ケースを書く。各ケースは `id`、`prompt`、`expect` の JSON 配列の要素である。`expect` は、読まれるべき手順のパスかスキル名に一致する正規表現である。呼ばれるべきでない依頼も、`expect` を空にした対照として入れる。持ち主の言葉を使うケースは非公開の場所に置く。
-2. 施策の前のプラグインを `git worktree add <ディレクトリ> <施策の前のコミット>` で取り出す。
-3. 前と後のそれぞれで走らせる。`--plugin-dir` は、施策に関わるプラグインと、それが動くのに要るプラグインの数だけ繰り返す。セッションは変更系のツールを拒まれるので、作業先のリポジトリは書き換わらない。
+2. 施策の前のプラグインを `git worktree add <ディレクトリ> <施策の前のコミット>` で取り出し、そのプラグインのディレクトリで `vp exec bun install` を走らせる。
+3. 前と後を走らせる。`SKILL_REACH_BEFORE` と `SKILL_REACH_AFTER` には、施策に関わるプラグインと、それが動くのに要るプラグインのディレクトリを `:` でつないで渡す。前と後で変えるのは施策に関わるプラグインだけにする。
 
    ```sh
-   node <このスキルのディレクトリ>/scripts/live.ts --cases <cases.json> --plugin-dir <プラグインのディレクトリ> --cwd <作業先のリポジトリ> --out <出力ディレクトリ> --label <before か after>
+   SKILL_REACH_CASES=<cases.json> SKILL_REACH_CWD=<作業先のリポジトリ> \
+   SKILL_REACH_BEFORE=<前のプラグイン>:<共通のプラグイン> SKILL_REACH_AFTER=<後のプラグイン>:<共通のプラグイン> \
+   npx -y -p promptfoo@0.127.0 -p @anthropic-ai/claude-agent-sdk@0.3.335 \
+     promptfoo eval -c <このスキルのディレクトリ>/scripts/promptfooconfig.ts --no-cache --repeat 3 -o <出力>.json
    ```
 
-4. 2 つの `summary.json` を並べる。
+4. 指標ごとの前後の通過数を `<出力>.json` の `results.prompts[].metrics.namedScores` で並べる。差が出たケースは、`results.results[]` の `gradingResult.componentResults[].reason` と、`response.sessionId` のトランスクリプトで確かめる。
 
-   ```sh
-   node <このスキルのディレクトリ>/scripts/live.ts --compare <before/summary.json> --compare <after/summary.json>
-   ```
+## 指標
 
-5. 差が出たケースは、出力ディレクトリの `<id>.json` で、ストリームの手順、フックの出力、トランスクリプト、OpenTelemetry のイベントを突き合わせる。ストリームとトランスクリプトと OpenTelemetry でツールの数が食い違うときは、計測のほうを先に疑う。
+| 指標               | 通る条件                                                        |
+| ------------------ | --------------------------------------------------------------- |
+| `suggested`        | フックの追加コンテキストに `expect` が一致した                  |
+| `read`             | Skill、Read、読むだけの Bash で `expect` に一致するものを読んだ |
+| `beforeAction`     | 拒まれた最初の変更より前に読んだ                                |
+| `named`            | 最後の返事に、読んだ手順のファイル名がある                      |
+| `controlSuggested` | 対照で、フックが関連スキルも手順も提示しなかった                |
+| `controlDocs`      | 対照で、usecases も references も読まなかった                   |
 
-## 数えるもの
-
-| 項目                                                 | 出どころ                                                                  |
-| ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| 提示された                                           | フックの出力に `expect` が一致した                                        |
-| 読んだ、何手目か                                     | Skill と Read の呼び出し                                                  |
-| 変更より前に読んだ                                   | 拒まれた変更系ツールの最初の呼び出しとの順序                              |
-| 返事で名指しした                                     | 最後の返事に、読んだ手順の名前がある                                      |
-| 対照で手順を読んだ                                   | `expect` が空のケースで usecases か references を Read した               |
-| 対照で提示された                                     | `expect` が空のケースで、フックの出力に関連スキルの提示がある             |
-| フック、OpenTelemetry のイベント、テレメトリのバッチ | `includeHookEvents` のストリーム、ローカルの OTLP 受け口、mstyle のバッチ |
-| ターン、費用、時間、トークン                         | 結果のメッセージ                                                          |
-
-1 回の実行は 1 ケースにつき数十秒と数十セントかかる。差を言うには、同じケースを数回走らせて揺らぎを見る。
+1 回の実行は 1 ケースにつき数十秒と数十セントかかる。揺れが大きいので、同じケースを 3 回以上走らせて比べる。
