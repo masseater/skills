@@ -1,11 +1,11 @@
-import { runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
+import { defineHook, runHookWithServices } from "@r_masseater/cc-effect-hooks";
+import type { HookOutput } from "@r_masseater/cc-effect-hooks";
 import { Array as Arr, Console, Duration, Effect, Option, Ref, Schema, pipe } from "effect";
-import type { Stdio } from "effect";
 import { Digest } from "effect/crypto";
 
 import { serverCommand, settingsIn } from "./lib/config.ts";
 import type { Settings } from "./lib/config.ts";
-import { emit, isActive, toolCall } from "./lib/hook.ts";
+import { isActive, toolCall } from "./lib/hook.ts";
 import type { ToolCall as Call } from "./lib/hook.ts";
 import { renderLines, splitLines, translatableUnits } from "./lib/render.ts";
 import { ensureServer } from "./lib/server.ts";
@@ -29,17 +29,24 @@ const UNREACHABLE =
 const PROMPTLESS_TOOLS = new Set(["AskUserQuestion"]);
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+const asObject = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
+
+type Answer = HookOutput<"PreToolUse">;
+
+const NOTHING: Answer = {};
 
 interface Translated {
   readonly value: unknown;
   readonly json: string;
 }
 
-const deny = (reason: string): Effect.Effect<void, never, Stdio.Stdio> =>
-  emit({
-    hookEventName: "PreToolUse",
-    permissionDecision: "deny",
-    permissionDecisionReason: reason,
+const deny = (reason: string): Effect.Effect<Answer> =>
+  Effect.succeed({
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: reason,
+    },
   });
 
 const untranslatedReason = (failed: readonly string[], json: string): string => {
@@ -55,23 +62,24 @@ const untranslatedReason = (failed: readonly string[], json: string): string => 
   );
 };
 
-const rewriteOutput = (
-  call: Call,
-  translated: Translated,
-  mode: RewriteMode,
-): Readonly<Record<string, unknown>> => ({
-  hookEventName: "PreToolUse",
-  ...(PROMPTLESS_TOOLS.has(call.input.tool_name) && {
-    permissionDecision: "allow",
-    permissionDecisionReason: "plamo-ja translated the user-facing text into Japanese",
-  }),
-  updatedInput: translated.value,
-  ...(mode === "unknown" && {
-    additionalContext:
-      "plamo-ja replaced the user-facing text of this call with a Japanese translation. " +
-      "If the call ran, do not send it again. If it was refused because a hook changed its " +
-      `input, ${RESEND}\n${translated.json}`,
-  }),
+const rewriteOutput = (call: Call, translated: Translated, mode: RewriteMode): Answer => ({
+  hookSpecificOutput: {
+    hookEventName: "PreToolUse",
+    ...(PROMPTLESS_TOOLS.has(call.input.tool_name) && {
+      permissionDecision: "allow",
+      permissionDecisionReason: "plamo-ja translated the user-facing text into Japanese",
+    }),
+    ...Option.match(asObject(translated.value), {
+      onNone: () => ({}),
+      onSome: (updatedInput) => ({ updatedInput }),
+    }),
+    ...(mode === "unknown" && {
+      additionalContext:
+        "plamo-ja replaced the user-facing text of this call with a Japanese translation. " +
+        "If the call ran, do not send it again. If it was refused because a hook changed its " +
+        `input, ${RESEND}\n${translated.json}`,
+    }),
+  },
 });
 
 const recordingFailures =
@@ -91,7 +99,7 @@ const issued = Effect.fn("issued")(function* issued(call: Call, translated: Tran
         `call's input in this environment, so ${RESEND}\n${translated.json}`,
     );
   }
-  return yield* emit(rewriteOutput(call, translated, mode));
+  return rewriteOutput(call, translated, mode);
 });
 
 const translatedCall = Effect.fn("translatedCall")(function* translatedCall(
@@ -112,7 +120,7 @@ const translatedCall = Effect.fn("translatedCall")(function* translatedCall(
     return yield* deny(untranslatedReason(untranslated, json));
   }
   if (!translation.changed) {
-    return yield* Effect.void;
+    return NOTHING;
   }
   return yield* issued(call, { value: translation.value, json });
 });
@@ -142,7 +150,7 @@ const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* transla
 ) {
   const texts = fieldTexts(call.input.tool_input, call.paths);
   if ((yield* alreadyIssued(call, texts)) || !hasProse(texts)) {
-    return yield* Effect.void;
+    return NOTHING;
   }
   const settings = yield* settingsIn(call.store.dataDir);
   const command = yield* serverCommand;
@@ -152,15 +160,35 @@ const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* transla
   return yield* translatedCall(call, settings);
 });
 
-runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
-  Effect.gen(function* translateToolInputHook() {
-    const call = yield* toolCall();
-    if (Option.isNone(call)) {
-      return;
-    }
-    if (!(yield* isActive(call.value.store, call.value.input.session_id))) {
-      return;
-    }
-    yield* translatedWhenNeeded(call.value);
-  }),
-);
+export const translateToolInputHook = defineHook({
+  entry: import.meta.url,
+  on: {
+    PreToolUse: {
+      tools: [
+        "AskUserQuestion",
+        "mcp__hearthbot__post_message",
+        "mcp__hearthbot__edit_message",
+        "mcp__hearthbot__update_progress_checklist",
+      ],
+    },
+  },
+  timeout: 300,
+  run: (input) =>
+    Effect.gen(function* translating() {
+      const call = yield* toolCall(input);
+      if (Option.isNone(call)) {
+        return NOTHING;
+      }
+      if (!(yield* isActive(call.value.store, call.value.input.session_id))) {
+        return NOTHING;
+      }
+      return yield* translatedWhenNeeded(call.value);
+    }),
+});
+
+if (import.meta.main) {
+  runHookWithServices(translateToolInputHook, {
+    serviceName: "plamo-ja",
+    services: Digest.layerWebCrypto,
+  });
+}

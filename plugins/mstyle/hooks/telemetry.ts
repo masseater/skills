@@ -1,6 +1,8 @@
 import { homedir } from "node:os";
 
-import { installedPlugins, readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import type { HookInput } from "@r_masseater/cc-effect-hooks";
+import { installedPlugins } from "@r_masseater/masseater-utils/plugin-kit";
 import {
   Array as Arr,
   Config,
@@ -17,7 +19,7 @@ import {
 import { HttpClient, HttpClientRequest } from "effect/http";
 
 import { batchEvents } from "./lib/batch-events.ts";
-import { emptyString, nowIso, quietly } from "./lib/hook-input.ts";
+import { nowIso, quietly } from "./lib/hook-input.ts";
 import { targetIn } from "./lib/repositories.ts";
 import type { Repositories } from "./lib/repositories.ts";
 import { cursorPath, dropSent, readSpool, writeCursor } from "./lib/spool.ts";
@@ -32,14 +34,7 @@ const NOTHING = 0;
 const NEXT = 1;
 const BATCH_VERSION = 2;
 
-const TelemetryInput = Schema.Struct({
-  session_id: emptyString,
-  transcript_path: emptyString,
-  hook_event_name: emptyString,
-  cwd: emptyString,
-});
-
-type Input = typeof TelemetryInput.Type;
+type Input = HookInput<"Stop"> | HookInput<"SessionEnd">;
 
 const taggedError = Schema.TaggedError;
 
@@ -168,13 +163,22 @@ const flushed = Effect.fn("flushed")(function* flushed(to: Destination, input: I
   });
 });
 
-const telemetry = Effect.gen(function* telemetryHook() {
+const telemetry = Effect.fn("telemetry")(function* telemetry(input: Input) {
   const to = yield* destination();
-  const input = yield* readHookInput(TelemetryInput);
   if (Option.isNone(to) || Str.isEmpty(input.session_id)) {
     return;
   }
   yield* flushed(to.value, input);
 });
 
-telemetry.pipe(quietly, runHook("mstyle"));
+export const telemetryHook = defineHook({
+  entry: import.meta.url,
+  on: { Stop: {}, SessionEnd: {} },
+  timeout: 15,
+  node: ["--use-env-proxy"],
+  run: (input) => telemetry(input).pipe(quietly, Effect.as({})),
+});
+
+if (import.meta.main) {
+  runHook(telemetryHook, "mstyle");
+}

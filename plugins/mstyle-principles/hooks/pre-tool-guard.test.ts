@@ -24,9 +24,13 @@ const guarded = Effect.fn("guarded")(function* guarded(session: string) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const data = yield* pluginData();
   const text = yield* encodeJson({
+    session_id: session,
+    transcript_path: "/t.jsonl",
+    cwd: "/",
+    hook_event_name: "PreToolUse",
     tool_name: "Edit",
     tool_input: { file_path: PRINCIPLE },
-    session_id: session,
+    tool_use_id: "t",
   });
   const entry = path.join(import.meta.dirname, "pre-tool-guard.ts");
   return yield* spawner.string(

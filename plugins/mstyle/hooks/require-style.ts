@@ -1,23 +1,15 @@
 import { tmpdir } from "node:os";
 
-import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
-import { Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
-import type { Stdio } from "effect";
+import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import type { HookInput } from "@r_masseater/cc-effect-hooks";
+import { Effect, FileSystem, Option, Path, String as Str } from "effect";
 
 import { readsStyleNow, styleRequirement, isSkillTool, styleRead } from "./lib/require-style.ts";
 import { readsUsecaseNow, usecaseRead, usecaseRequirement } from "./lib/require-usecase.ts";
-import { PreToolUseOutput, denial } from "./lib/tool-call.ts";
+import { denial } from "./lib/tool-call.ts";
+import type { HookOutput } from "./lib/tool-call.ts";
 
-const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
-
-const RequireInput = Schema.Struct({
-  tool_name: emptyString,
-  session_id: emptyString,
-  transcript_path: emptyString,
-  tool_input: Schema.optionalKey(Schema.Unknown),
-});
-
-type Input = typeof RequireInput.Type;
+type Input = HookInput<"PreToolUse">;
 
 interface Gate {
   readonly dir: string;
@@ -80,21 +72,25 @@ const remembered = Effect.fn("remembered")(function* remembered(gate: Gate, inpu
   return read;
 });
 
-const denied = (reason: Option.Option<string>): Effect.Effect<void, never, Stdio.Stdio> =>
-  Option.match(reason, {
-    onNone: () => Effect.void,
-    onSome: (text) => writeHookOutput(PreToolUseOutput)(denial(text)),
-  });
+const denied = (reason: Option.Option<string>): HookOutput =>
+  Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
 
-runHook("mstyle")(
-  Effect.gen(function* requireStyle() {
-    const input = yield* readHookInput(RequireInput);
-    const styled = isSkillTool(input.tool_name) || (yield* remembered(STYLE, input));
-    const unstyled = styleRequirement(input.tool_name, styled);
-    if (Option.isSome(unstyled)) {
-      return yield* denied(unstyled);
-    }
-    const playbook = yield* remembered(USECASE, input);
-    return yield* denied(usecaseRequirement(input.tool_name, playbook));
-  }),
-);
+export const requireStyle = defineHook({
+  entry: import.meta.url,
+  on: { PreToolUse: {} },
+  timeout: 10,
+  run: (input) =>
+    Effect.gen(function* requiring() {
+      const styled = isSkillTool(input.tool_name) || (yield* remembered(STYLE, input));
+      const unstyled = styleRequirement(input.tool_name, styled);
+      if (Option.isSome(unstyled)) {
+        return denied(unstyled);
+      }
+      const playbook = yield* remembered(USECASE, input);
+      return denied(usecaseRequirement(input.tool_name, playbook));
+    }),
+});
+
+if (import.meta.main) {
+  runHook(requireStyle, "mstyle");
+}

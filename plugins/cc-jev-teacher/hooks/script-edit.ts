@@ -1,7 +1,8 @@
+import { runHook } from "@r_masseater/cc-effect-hooks";
 import { noul } from "@typesafe-ai/sdk";
 import { Effect } from "effect";
 
-import { ToolInput, teacherHook, toolFields } from "./lib/hook.ts";
+import { preToolTeacher, toolFields } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
 import { stringOf } from "./lib/transcript-entry.ts";
@@ -15,10 +16,17 @@ const checks = {
   ),
 };
 
-teacherHook("script-edit", ToolInput, ({ input, jev }) =>
-  Effect.gen(function* scriptEdit() {
-    const command = stringOf(toolFields(input), "command");
-    const failed = yield* failedOf(jev, { command }, checks);
-    return reportOf(failed, "");
-  }),
+export const scriptEdit = preToolTeacher(
+  "script-edit",
+  { entry: import.meta.url, matcher: String.raw`^Bash$` },
+  ({ input, jev }) =>
+    Effect.gen(function* scriptEdit() {
+      const command = stringOf(toolFields(input), "command");
+      const failed = yield* failedOf(jev, { command }, checks);
+      return reportOf(failed, "");
+    }),
 );
+
+if (import.meta.main) {
+  runHook(scriptEdit, "cc-jev-teacher");
+}

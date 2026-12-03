@@ -6,13 +6,9 @@ import {
   Option,
   Path,
   Predicate,
-  Schema,
   String as Str,
   pipe,
 } from "effect";
-
-import { emptyString } from "./hook-input.ts";
-import { ToolCallInput } from "./tool-call.ts";
 
 export type Target =
   | { readonly repo: string; readonly path: string }
@@ -154,12 +150,12 @@ export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
   return pipe(Arr.dedupe(files), Arr.take(MAX_COMMAND_PATHS));
 });
 
-export const ToolEventInputSchema = Schema.Struct({
-  ...ToolCallInput.fields,
-  cwd: emptyString,
-});
-
-export type ToolEventInput = typeof ToolEventInputSchema.Type;
+/** The tool call that a telemetry event records. */
+export type ToolEventInput = Readonly<{
+  tool_name: string;
+  tool_input: Readonly<Record<string, unknown>>;
+  cwd: string;
+}>;
 
 const skillEvent = (
   args: Readonly<Record<string, unknown>>,

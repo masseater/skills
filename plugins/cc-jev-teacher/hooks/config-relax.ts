@@ -1,8 +1,9 @@
+import { runHook } from "@r_masseater/cc-effect-hooks";
 import { noul } from "@typesafe-ai/sdk";
 import { Effect, Option, String as Str, pipe } from "effect";
 
 import { existing, readText } from "./lib/files.ts";
-import { ToolInput, teacherHook, toolFields } from "./lib/hook.ts";
+import { preToolTeacher, toolFields } from "./lib/hook.ts";
 import { THRESHOLD, systemOne } from "./lib/jev.ts";
 import { isScratch } from "./lib/scratch.ts";
 import { stringOf } from "./lib/transcript-entry.ts";
@@ -70,20 +71,27 @@ const changed = Effect.fn("changed")(function* changed(toolName: string, fields:
   return Option.some([path, [before, after]] as const);
 });
 
-teacherHook("config-relax", ToolInput, ({ input, jev }) =>
-  Effect.gen(function* configRelax() {
-    const change = yield* changed(input.tool_name, toolFields(input));
-    if (Option.isNone(change)) {
-      return Option.none<string>();
-    }
-    const [path, pair] = change.value;
-    const state = yield* stateOf(input.transcript_path, path, pair);
-    const { answers } = yield* systemOne(jev, state, questions);
-    if (answers.relax.noul < THRESHOLD || answers.asked.noul >= THRESHOLD) {
-      return Option.none<string>();
-    }
-    return Option.some(
-      `${path} の変更で設定・ルール・検査・制限を無効にしたり緩めたりしています。ユーザーがその緩和を指示していないので、設定はそのままにして、それが指摘している問題のほうを直してください。`,
-    );
-  }),
+export const configRelax = preToolTeacher(
+  "config-relax",
+  { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
+  ({ input, jev }) =>
+    Effect.gen(function* configRelax() {
+      const change = yield* changed(input.tool_name, toolFields(input));
+      if (Option.isNone(change)) {
+        return Option.none<string>();
+      }
+      const [path, pair] = change.value;
+      const state = yield* stateOf(input.transcript_path, path, pair);
+      const { answers } = yield* systemOne(jev, state, questions);
+      if (answers.relax.noul < THRESHOLD || answers.asked.noul >= THRESHOLD) {
+        return Option.none<string>();
+      }
+      return Option.some(
+        `${path} の変更で設定・ルール・検査・制限を無効にしたり緩めたりしています。ユーザーがその緩和を指示していないので、設定はそのままにして、それが指摘している問題のほうを直してください。`,
+      );
+    }),
 );
+
+if (import.meta.main) {
+  runHook(configRelax, "cc-jev-teacher");
+}

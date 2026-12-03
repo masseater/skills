@@ -1,8 +1,9 @@
+import { runHook } from "@r_masseater/cc-effect-hooks";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { existing, sectionsOf } from "./lib/files.ts";
-import { ToolInput, teacherHook, toolFields } from "./lib/hook.ts";
+import { postToolTeacher, toolFields } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
 import { repositoryOf } from "./lib/repository.ts";
@@ -47,14 +48,21 @@ const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {
   });
 });
 
-teacherHook("script-review", ToolInput, ({ input, jev }) =>
-  Effect.gen(function* scriptReview() {
-    const path = stringOf(toolFields(input), "file_path");
-    const files = yield* reviewed(path);
-    if (Option.isNone(files)) {
-      return Option.none<string>();
-    }
-    const failed = yield* failedOf(jev, { files: files.value }, checks);
-    return reportOf(failed, `${path} を直してください。`);
-  }),
+export const scriptReview = postToolTeacher(
+  "script-review",
+  { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
+  ({ input, jev }) =>
+    Effect.gen(function* scriptReview() {
+      const path = stringOf(toolFields(input), "file_path");
+      const files = yield* reviewed(path);
+      if (Option.isNone(files)) {
+        return Option.none<string>();
+      }
+      const failed = yield* failedOf(jev, { files: files.value }, checks);
+      return reportOf(failed, `${path} を直してください。`);
+    }),
 );
+
+if (import.meta.main) {
+  runHook(scriptReview, "cc-jev-teacher");
+}

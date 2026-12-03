@@ -1,9 +1,9 @@
-import { readHookInput, runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
+import { addContext, defineHook, runHookWithServices } from "@r_masseater/cc-effect-hooks";
 import { Array as Arr, Duration, Effect, Option, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
 import { serverCommand, settingsIn } from "./lib/config.ts";
-import { SessionInput, emit, isActive, openStore } from "./lib/hook.ts";
+import { isActive, openStore } from "./lib/hook.ts";
 import { pruneMessages } from "./lib/messages.ts";
 import { ensureServer } from "./lib/server.ts";
 import { TRANSLATED_FIELDS } from "./lib/tool-input.ts";
@@ -32,17 +32,24 @@ const contextOf = (up: boolean): string => {
   return SERVER_DOWN;
 };
 
-runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
-  Effect.gen(function* sessionStart() {
-    const input = yield* readHookInput(SessionInput);
-    const store = yield* openStore(Option.none());
-    yield* pruneMessages(store);
-    if (!(yield* isActive(store, input.session_id))) {
-      return;
-    }
-    const settings = yield* settingsIn(store.dataDir);
-    const command = yield* serverCommand;
-    const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
-    yield* emit({ hookEventName: "SessionStart", additionalContext: contextOf(up) });
-  }),
-);
+export const sessionStart = defineHook({
+  entry: import.meta.url,
+  on: { SessionStart: {} },
+  timeout: 240,
+  run: (input) =>
+    Effect.gen(function* starting() {
+      const store = yield* openStore(Option.none());
+      yield* pruneMessages(store);
+      if (!(yield* isActive(store, input.session_id))) {
+        return {};
+      }
+      const settings = yield* settingsIn(store.dataDir);
+      const command = yield* serverCommand;
+      const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
+      return addContext("SessionStart", contextOf(up));
+    }),
+});
+
+if (import.meta.main) {
+  runHookWithServices(sessionStart, { serviceName: "plamo-ja", services: Digest.layerWebCrypto });
+}

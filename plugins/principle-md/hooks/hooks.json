@@ -1,5 +1,4 @@
 {
-  "description": "principle-md plugin hooks",
   "hooks": {
     "SessionStart": [
       {
@@ -15,7 +14,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit)$",
+        "matcher": "^(Bash|Write|Edit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",
@@ -28,7 +27,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^(Read|Write|Edit|MultiEdit|NotebookEdit)$",
+        "matcher": "^(Read|Write|Edit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",

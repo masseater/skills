@@ -1,6 +1,6 @@
 {
   "name": "cc-jev-teacher",
-  "description": "Claude Code hooks that make Claude finish the job: a decision model on OpenRouter judges each tool call and final report, and sends Claude back to work on script edits, unrequested config relaxation, building before searching, and unfinished, verbose or unmeasured reports",
+  "description": "判定モデルがツール呼び出しと最終報告を採点し、足りなければ Claude を作業に戻すフック",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"
@@ -13,8 +13,8 @@
       "type": "string",
       "title": "OpenRouter API key",
       "description": "API key for https://openrouter.ai. Every judgment goes through OpenRouter",
-      "sensitive": true,
-      "required": false
+      "required": false,
+      "sensitive": true
     },
     "openrouter_model": {
       "type": "string",
