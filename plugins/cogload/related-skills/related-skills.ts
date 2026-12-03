@@ -7,7 +7,7 @@ import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from
 import { Digest } from "effect/crypto";
 
 import type { Hit } from "./lib/bm25.ts";
-import { findSkills, matchListing, skillRoots } from "./lib/catalog.ts";
+import { findSkills, listedName, matchListing, skillRoots } from "./lib/catalog.ts";
 import type { Listed } from "./lib/catalog.ts";
 import { startIndexing } from "./lib/indexer.ts";
 import { readShown, recordShown, stateDirectory } from "./lib/state.ts";
@@ -93,7 +93,7 @@ const listedSkills = Effect.fn("listedSkills")(function* listedSkills(
   }
   return pipe(
     found,
-    Arr.map((skill): Listed => ({ ...skill, listed: skill.name })),
+    Arr.map((skill): Listed => ({ ...skill, listed: listedName(skill) })),
   );
 });
 

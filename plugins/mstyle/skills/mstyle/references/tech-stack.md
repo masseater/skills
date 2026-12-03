@@ -1,3 +1,9 @@
+---
+description: ライブラリ、ランタイム、フレームワーク、モデルの呼び方などの技術を選ぶとき、自作か借用かを決めるときに読む。
+metadata:
+  keywords: 技術選定, スタック, Effect, Cloudflare, Vite+, Agent SDK, 自作か借用か
+---
+
 # 技術スタックと自作の境目
 
 masseater エコシステム全体の完成形と、自作するもの・借りるものの境目を定める。完成形への移行は依頼があった時点で実施し、それまでは各リポジトリの現行規則に従う。正確なバージョンは `masseater.dev` の `pnpm-workspace.yaml` の `catalogs` が決める。
