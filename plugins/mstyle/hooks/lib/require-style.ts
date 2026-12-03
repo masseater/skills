@@ -23,14 +23,16 @@ const decodeEntry = Schema.decodeUnknownOption(TranscriptEntry);
 const readsStyle = (block: unknown): boolean =>
   Option.exists(decodeCall(block), (call) => STYLE_NAME.test(call.input.skill));
 
-const lineReadsStyle = (line: string): boolean =>
-  Str.includes(`"${SKILL_TOOL}"`)(line) &&
+export const lineHasBlock = (line: string, keep: (block: unknown) => boolean): boolean =>
   Option.exists(decodeEntry(line), (entry) =>
     pipe(
       entry.message.content,
-      Arr.some((block) => readsStyle(block)),
+      Arr.some((block) => keep(block)),
     ),
   );
+
+const lineReadsStyle = (line: string): boolean =>
+  Str.includes(`"${SKILL_TOOL}"`)(line) && lineHasBlock(line, readsStyle);
 
 export const readsStyleNow = (toolName: string, toolInput: unknown): boolean =>
   readsStyle({ type: "tool_use", name: toolName, input: toolInput });
