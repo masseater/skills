@@ -15,15 +15,11 @@ import {
 
 import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
 
-export interface Skill {
-  readonly name: string;
-  readonly description: string;
-  readonly body: string;
-  readonly file: string;
-  readonly invocable: boolean;
-}
+import { SKIP, docsOf, ownerDirectory } from "./docs.ts";
+import type { Skill } from "./docs.ts";
 
-const SKIP = new Set([".git", "node_modules", "dist", "build", ".cache"]);
+export type { Skill } from "./docs.ts";
+
 const MAX_DEPTH = 5;
 const START_DEPTH = 0;
 const NEXT = 1;
@@ -37,6 +33,7 @@ const skillIn = (file: string, fallbackName: string, content: string): Skill => 
     body,
     file,
     invocable: !Option.contains(Rec.get(fields, "disable-model-invocation"), "true"),
+    owner: Option.none(),
   };
 };
 
@@ -178,8 +175,10 @@ export const findSkills = Effect.fn("findSkills")(function* findSkills(roots: re
   const files = yield* Effect.forEach(roots, (root) => walk(root, { seen, depth: START_DEPTH }), {
     concurrency: 1,
   });
-  const skills = yield* Effect.forEach(Arr.flatten(files), skillOf, { concurrency: 1 });
-  return Arr.getSomes(skills);
+  const read = yield* Effect.forEach(Arr.flatten(files), skillOf, { concurrency: 1 });
+  const skills = Arr.getSomes(read);
+  const docs = yield* Effect.forEach(skills, docsOf, { concurrency: 1 });
+  return [...skills, ...Arr.flatten(docs)];
 });
 
 const baseName = (listed: string): string =>
@@ -199,6 +198,9 @@ export interface Listed extends Skill {
   readonly listed: string;
 }
 
+export const listedName = (skill: Skill): string =>
+  Option.match(skill.owner, { onNone: () => skill.name, onSome: () => skill.file });
+
 const chosen = (group: readonly Skill[], listed: string): Option.Option<Skill> =>
   pipe(
     prefixOf(listed),
@@ -210,12 +212,26 @@ const chosen = (group: readonly Skill[], listed: string): Option.Option<Skill> =
 
 const listedAs = (skill: Skill, listed: string): Listed => ({ ...skill, listed });
 
+const docsFor = (skills: readonly Skill[], owner: Skill): readonly Listed[] =>
+  pipe(
+    skills,
+    Arr.filter(
+      (doc) =>
+        Option.contains(doc.owner, owner.name) && Str.startsWith(ownerDirectory(owner))(doc.file),
+    ),
+    Arr.map((doc) => listedAs(doc, doc.file)),
+  );
+
 export const matchListing = (
   skills: readonly Skill[],
   names: readonly string[],
 ): readonly Listed[] => {
-  const byName = Arr.groupBy(skills, (skill) => skill.name);
-  return pipe(
+  const byName = pipe(
+    skills,
+    Arr.filter((skill) => Option.isNone(skill.owner)),
+    Arr.groupBy((skill) => skill.name),
+  );
+  const listed = pipe(
     names,
     Arr.map((name) =>
       pipe(
@@ -226,4 +242,9 @@ export const matchListing = (
     ),
     Arr.getSomes,
   );
+  const docs = pipe(
+    listed,
+    Arr.flatMap((skill) => docsFor(skills, skill)),
+  );
+  return [...listed, ...docs];
 };

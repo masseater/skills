@@ -6,6 +6,7 @@ const TRANSCRIPT = [
   '{"type":"attachment","attachment":{"type":"skill_listing","names":["mstyle","writing"]}}',
   '{"type":"attachment","attachment":{"type":"instructions","files":[{"path":"/r/CLAUDE.md","content":"secret"}]}}',
   String.raw`{"type":"attachment","attachment":{"type":"hook_additional_context","hookEvent":"UserPromptSubmit","command":"command hook 2","content":"[\"cogload（関係しそうなスキル）: writing, db\\n説明\"]"}}`,
+  String.raw`{"type":"attachment","attachment":{"type":"hook_additional_context","hookEvent":"PostToolUse","command":"command hook 3","content":["cogload（関係しそうなスキル）: build-ui\n- build-ui: 画面"]}}`,
   '{"type":"assistant","message":{"content":[{"type":"text","text":"secret"}]}}',
   "not json",
   "",
@@ -23,6 +24,13 @@ describe("transcriptEvents", () => {
         command: "command hook 2",
       },
       { kind: "suggested", source: "cogload", names: ["writing", "db"] },
+      {
+        kind: "hook",
+        hookEvent: "PostToolUse",
+        type: "hook_additional_context",
+        command: "command hook 3",
+      },
+      { kind: "suggested", source: "cogload", names: ["build-ui"] },
     ]);
   });
 });

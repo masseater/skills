@@ -1,3 +1,7 @@
+---
+description: AI が Cloudflare Access やパスキーの認証を通って画面や API を触る経路を組むときに読む。
+---
+
 # AI が認証経路を通る組み方
 
 | 対象                       | AI が通る正規経路の組み方                                                                                                                                                                                                                                                                                                                                                     |
