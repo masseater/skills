@@ -2,8 +2,10 @@ import { tmpdir } from "node:os";
 
 import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
+import type { Stdio } from "effect";
 
 import { readsStyleNow, styleRequirement, isSkillTool, styleRead } from "./lib/require-style.ts";
+import { readsUsecaseNow, usecaseRead, usecaseRequirement } from "./lib/require-usecase.ts";
 import { PreToolUseOutput, denial } from "./lib/tool-call.ts";
 
 const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
@@ -17,9 +19,21 @@ const RequireInput = Schema.Struct({
 
 type Input = typeof RequireInput.Type;
 
-const MARKER_DIR = "mstyle-read";
+interface Gate {
+  readonly dir: string;
+  readonly readsNow: (toolName: string, toolInput: unknown) => boolean;
+  readonly readIn: (transcript: string) => boolean;
+}
 
-const transcriptReadsStyle = Effect.fn("transcriptReadsStyle")(function* transcriptReadsStyle(
+const STYLE: Gate = { dir: "mstyle-read", readsNow: readsStyleNow, readIn: styleRead };
+const USECASE: Gate = {
+  dir: "mstyle-usecase-read",
+  readsNow: readsUsecaseNow,
+  readIn: usecaseRead,
+};
+
+const transcriptReads = Effect.fn("transcriptReads")(function* transcriptReads(
+  gate: Gate,
   transcript: string,
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -27,7 +41,7 @@ const transcriptReadsStyle = Effect.fn("transcriptReadsStyle")(function* transcr
     return false;
   }
   const text = yield* fs.readFileString(transcript);
-  return styleRead(text);
+  return gate.readIn(text);
 });
 
 const marked = Effect.fn("marked")(function* marked(dir: string, marker: string) {
@@ -36,9 +50,9 @@ const marked = Effect.fn("marked")(function* marked(dir: string, marker: string)
   yield* fs.writeFileString(marker, "");
 });
 
-const markerOf = Effect.fn("markerOf")(function* markerOf(session: string) {
+const markerOf = Effect.fn("markerOf")(function* markerOf(gate: Gate, session: string) {
   const path = yield* Path.Path;
-  const dir = path.join(tmpdir(), MARKER_DIR);
+  const dir = path.join(tmpdir(), gate.dir);
   return { dir, marker: path.join(dir, session) };
 });
 
@@ -53,28 +67,34 @@ const knownSession = Effect.fn("knownSession")(function* knownSession(
   return yield* fs.exists(marker);
 });
 
-const remembered = Effect.fn("remembered")(function* remembered(input: Input) {
-  const { dir, marker } = yield* markerOf(input.session_id);
-  const readsNow =
-    readsStyleNow(input.tool_name, input.tool_input) && Str.isNonEmpty(input.session_id);
+const remembered = Effect.fn("remembered")(function* remembered(gate: Gate, input: Input) {
+  const { dir, marker } = yield* markerOf(gate, input.session_id);
+  const hasSession = Str.isNonEmpty(input.session_id);
+  const readsNow = gate.readsNow(input.tool_name, input.tool_input) && hasSession;
   yield* Effect.when(marked(dir, marker), Effect.succeed(readsNow));
-  const known = yield* knownSession(input.session_id, marker);
-  if (known) {
+  if (yield* knownSession(input.session_id, marker)) {
     return true;
   }
-  const read = yield* transcriptReadsStyle(input.transcript_path);
-  const remembers = read && Str.isNonEmpty(input.session_id);
-  yield* Effect.when(marked(dir, marker), Effect.succeed(remembers));
+  const read = yield* transcriptReads(gate, input.transcript_path);
+  yield* Effect.when(marked(dir, marker), Effect.succeed(read && hasSession));
   return read;
 });
+
+const denied = (reason: Option.Option<string>): Effect.Effect<void, never, Stdio.Stdio> =>
+  Option.match(reason, {
+    onNone: () => Effect.void,
+    onSome: (text) => writeHookOutput(PreToolUseOutput)(denial(text)),
+  });
 
 runHook("mstyle")(
   Effect.gen(function* requireStyle() {
     const input = yield* readHookInput(RequireInput);
-    const read = isSkillTool(input.tool_name) || (yield* remembered(input));
-    yield* Option.match(styleRequirement(input.tool_name, read), {
-      onNone: () => Effect.void,
-      onSome: (reason) => writeHookOutput(PreToolUseOutput)(denial(reason)),
-    });
+    const styled = isSkillTool(input.tool_name) || (yield* remembered(STYLE, input));
+    const unstyled = styleRequirement(input.tool_name, styled);
+    if (Option.isSome(unstyled)) {
+      return yield* denied(unstyled);
+    }
+    const playbook = yield* remembered(USECASE, input);
+    return yield* denied(usecaseRequirement(input.tool_name, playbook));
   }),
 );
