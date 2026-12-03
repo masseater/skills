@@ -1,6 +1,9 @@
-import { Array as Arr, Option, Schema, pipe } from "effect";
+import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-export const SESSIONS_DIR = "principle-sessions";
+export const ENTRY_COMMANDS: readonly string[] = [
+  "/mstyle-principles:do-principle",
+  "/do-principle",
+];
 
 export const TRAILER = "Owner-Said";
 
@@ -32,6 +35,65 @@ const SHELL_WRITE =
 const GIT_COMMIT = /\bgit\s+commit\b/u;
 
 const OWNER_TRAILER = new RegExp(`\\b${TRAILER}\\s*:`, "u");
+
+const OWNER_MESSAGE =
+  /<message\b[^>]*\bfrom="human"[^>]*\btrust="principal"[^>]*>(?<message>[\s\S]*?)<\/message>|<cited\b[^>]*\bauthor="user"[^>]*>(?<cited>[\s\S]*?)<\/cited>/gu;
+
+const COMMAND_NAME =
+  /^\s*<command-message>[^<]*<\/command-message>\s*<command-name>(?<name>[^<]*)<\/command-name>/u;
+
+const startsWithEntry = (text: string): boolean =>
+  pipe(
+    ENTRY_COMMANDS,
+    Arr.some((command) => Str.startsWith(command)(Str.trimStart(text))),
+  );
+
+const ownerMessages = (prompt: string): readonly string[] =>
+  pipe(
+    Arr.fromIterable(Str.matchAll(OWNER_MESSAGE)(prompt)),
+    Arr.flatMap((found) =>
+      pipe(
+        Option.fromUndefinedOr(found.groups),
+        Option.flatMap((groups) =>
+          Option.orElse(Option.fromUndefinedOr(groups["message"]), () =>
+            Option.fromUndefinedOr(groups["cited"]),
+          ),
+        ),
+        Option.toArray,
+      ),
+    ),
+  );
+
+const commandName = (prompt: string): string =>
+  pipe(
+    Option.fromNullishOr(COMMAND_NAME.exec(prompt)),
+    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+    Option.flatMap((groups) => Option.fromUndefinedOr(groups["name"])),
+    Option.getOrElse(() => prompt),
+  );
+
+export const opensPrincipleSession = (prompt: string): boolean =>
+  startsWithEntry(commandName(prompt)) || Arr.some(ownerMessages(prompt), startsWithEntry);
+
+const HUMAN = "human";
+
+const HumanOrigin = Schema.Struct({ kind: Schema.Literal(HUMAN) });
+
+const TranscriptEntry = Schema.Struct({
+  type: Schema.Literal("user"),
+  isMeta: Schema.optionalKey(Schema.Literal(false)),
+  origin: Schema.optionalKey(HumanOrigin),
+  message: Schema.Struct({ content: Schema.String }),
+});
+
+const decodeEntry = Schema.decodeUnknownOption(Schema.fromJsonString(TranscriptEntry));
+
+const lineOpens = (line: string): boolean =>
+  Str.includes("do-principle")(line) &&
+  Option.exists(decodeEntry(line), (entry) => opensPrincipleSession(entry.message.content));
+
+export const transcriptOpensSession = (transcript: string): boolean =>
+  pipe(transcript, Str.split("\n"), Arr.some(lineOpens));
 
 const isString = Schema.is(Schema.String);
 
