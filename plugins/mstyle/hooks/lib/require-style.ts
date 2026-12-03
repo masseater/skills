@@ -26,6 +26,10 @@ const lineReadsStyle = (line: string): boolean => {
   }
 };
 
+export function readsStyleNow(toolName: string, toolInput: unknown): boolean {
+  return readsStyle({ type: "tool_use", name: toolName, input: toolInput });
+}
+
 export function styleRead(transcript: string): boolean {
   return transcript.split("\n").some(lineReadsStyle);
 }
