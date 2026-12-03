@@ -1,4 +1,13 @@
-import { readFileSync } from "node:fs";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Predicate,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
 export interface SessionView {
   readonly listed: readonly string[];
@@ -6,72 +15,150 @@ export interface SessionView {
   readonly described: ReadonlySet<string>;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+const COMMAND_NAME = /<command-name>(?<name>[^<]+)<\/command-name>/gu;
+const DESCRIBED = /^- (?<name>\S+?)(?: \([^)]*\))?: \S/gmu;
+const LEADING_SLASH = /^\//u;
+const MENTIONS = ["skill", "Skill", "command-name"];
 
-function namesOf(value: unknown): string[] {
-  if (Array.isArray(value)) return value.filter((name): name is string => typeof name === "string");
+const strip = (name: string): string => pipe(name, Str.replace(LEADING_SLASH, ""), Str.trim);
+
+const namedGroups = (text: string, pattern: RegExp): readonly string[] =>
+  pipe(
+    Arr.fromIterable(Str.matchAll(pattern)(text)),
+    Arr.map((found) => Option.fromUndefinedOr(found.groups)),
+    Arr.getSomes,
+    Arr.map((groups) => Option.fromUndefinedOr(groups["name"])),
+    Arr.getSomes,
+  );
+
+const SkillCall = Schema.Struct({
+  type: Schema.Literal("tool_use"),
+  name: Schema.Literal("Skill"),
+  input: Schema.Struct({ skill: Schema.String }),
+});
+const TextBlock = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
+const decodeCall = Schema.decodeUnknownOption(SkillCall);
+const decodeText = Schema.decodeUnknownOption(TextBlock);
+
+const commandsIn = (text: string): readonly string[] =>
+  pipe(namedGroups(text, COMMAND_NAME), Arr.map(strip));
+
+const blockUses = (block: unknown): readonly string[] => [
+  ...pipe(
+    decodeCall(block),
+    Option.map((call) => strip(call.input.skill)),
+    Option.toArray,
+  ),
+  ...pipe(
+    decodeText(block),
+    Option.map((text) => commandsIn(text.text)),
+    Option.getOrElse((): readonly string[] => []),
+  ),
+];
+
+const usedIn = (content: unknown): readonly string[] => {
+  if (Predicate.isString(content)) {
+    return commandsIn(content);
+  }
+  if (Arr.isArray(content)) {
+    return pipe(content, Arr.flatMap(blockUses));
+  }
   return [];
+};
+
+const listDefault = Schema.Array(Schema.Unknown).pipe(
+  Schema.withDecodingDefaultKey(Effect.succeed([])),
+);
+const unknownDefault = Schema.Unknown.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
+
+const noContent = Effect.succeed({ content: "" });
+const LineMessage = Schema.Struct({ content: unknownDefault }).pipe(
+  Schema.withDecodingDefaultKey(noContent),
+);
+const Line = Schema.Struct({ attachment: unknownDefault, message: LineMessage }).pipe(
+  Schema.fromJsonString,
+);
+const Listing = Schema.Struct({
+  type: Schema.Literal("skill_listing"),
+  names: listDefault,
+  content: unknownDefault,
+});
+const decodeLine = Schema.decodeUnknownOption(Line);
+const decodeListing = Schema.decodeUnknownOption(Listing);
+
+interface LineView {
+  readonly listed: readonly string[];
+  readonly used: readonly string[];
+  readonly described: readonly string[];
 }
 
-function strip(name: string): string {
-  return name.replace(/^\//, "").trim();
-}
+const EMPTY: LineView = { listed: [], used: [], described: [] };
 
-function collectUsed(content: unknown, used: Set<string>): void {
-  if (typeof content === "string") {
-    for (const match of content.matchAll(/<command-name>([^<]+)<\/command-name>/g)) {
-      used.add(strip(match[1] ?? ""));
-    }
-    return;
-  }
-  if (!Array.isArray(content)) return;
-  for (const block of content) {
-    if (!isRecord(block)) continue;
-    if (block["type"] === "tool_use" && block["name"] === "Skill" && isRecord(block["input"])) {
-      const skill = block["input"]["skill"];
-      if (typeof skill === "string") used.add(strip(skill));
-    }
-    if (block["type"] === "text" && typeof block["text"] === "string") collectUsed(block["text"], used);
-  }
-}
+const lineView = (line: typeof Line.Type): LineView => {
+  const listing = decodeListing(line.attachment);
+  return {
+    listed: pipe(
+      listing,
+      Option.map((found) => pipe(found.names, Arr.filter(Predicate.isString))),
+      Option.getOrElse((): readonly string[] => []),
+    ),
+    described: pipe(
+      listing,
+      Option.map((found) => found.content),
+      Option.filter(Predicate.isString),
+      Option.map((content) => namedGroups(content, DESCRIBED)),
+      Option.getOrElse((): readonly string[] => []),
+    ),
+    used: usedIn(line.message.content),
+  };
+};
 
-export function readSession(text: string): SessionView {
-  const listed = new Set<string>();
-  const used = new Set<string>();
-  const described = new Set<string>();
-  for (const line of text.split("\n")) {
-    if (!line.includes("skill") && !line.includes("Skill") && !line.includes("command-name")) {
-      continue;
-    }
-    let entry: unknown;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (!isRecord(entry)) continue;
-    const attachment = entry["attachment"];
-    if (isRecord(attachment) && attachment["type"] === "skill_listing") {
-      for (const name of namesOf(attachment["names"])) listed.add(name);
-      const content = attachment["content"];
-      if (typeof content === "string") {
-        for (const match of content.matchAll(/^- (\S+?)(?: \([^)]*\))?: \S/gm)) {
-          described.add(match[1] ?? "");
-        }
-      }
-    }
-    const message = entry["message"];
-    if (isRecord(message)) collectUsed(message["content"], used);
-  }
-  return { listed: [...listed], used, described };
-}
+const mentionsSkills = (line: string): boolean =>
+  pipe(
+    MENTIONS,
+    Arr.some((mention) => Str.includes(mention)(line)),
+  );
 
-export function readSessionFile(file: string): SessionView {
-  try {
-    return readSession(readFileSync(file, "utf8"));
-  } catch {
-    return { listed: [], used: new Set(), described: new Set() };
-  }
-}
+export const readSession = (text: string): SessionView => {
+  const views = pipe(
+    Str.split("\n")(text),
+    Arr.filter(mentionsSkills),
+    Arr.map((line) => decodeLine(line)),
+    Arr.getSomes,
+    Arr.map(lineView),
+  );
+  return {
+    listed: pipe(
+      views,
+      Arr.flatMap((view) => view.listed),
+      Arr.dedupe,
+    ),
+    used: new Set(
+      pipe(
+        views,
+        Arr.flatMap((view) => view.used),
+      ),
+    ),
+    described: new Set(
+      pipe(
+        views,
+        Arr.flatMap((view) => view.described),
+      ),
+    ),
+  };
+};
+
+/** @internal */
+export const readSessionFile = Effect.fn("readSessionFile")(function* readSessionFile(
+  file: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.readFileString(file).pipe(
+    Effect.map(readSession),
+    Effect.orElseSucceed((): SessionView => ({
+      listed: EMPTY.listed,
+      used: new Set(),
+      described: new Set(),
+    })),
+  );
+});

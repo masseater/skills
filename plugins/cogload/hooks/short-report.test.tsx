@@ -1,15 +1,35 @@
+import type { HttpResponse, On } from "claude-code";
 import { expect, test } from "claude-code/testing";
+import type { Engine as TestEngine } from "claude-code/testing";
 
-import { CONFIDENT } from "./short-report";
+import {
+  OPTIONS,
+  answeredWith,
+  awaited,
+  choiceAnswer,
+  nothing,
+  runTest,
+  withoutHost,
+} from "./kit.test.support.ts";
+import { CONFIDENT } from "./short-report.ts";
+import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
-const LINES = [
-  "ログイン画面の入力チェックを直します。",
-  "まず src/login.tsx を読みました。",
-  "検証関数が空文字を通していました。",
-  "正規表現を直し、テストを足しました。",
-  "メール欄の検証を直し、テストが通りました。",
-  "パスワード欄も同じ直し方でよいですか。",
-];
+const START = "ログイン画面の入力チェックを直します。";
+const DONE = "メール欄の検証を直し、テストが通りました。";
+const ASK = "パスワード欄も同じ直し方でよいですか。";
+
+const WHOLE = Arr.join(
+  [
+    START,
+    "まず src/login.tsx を読みました。",
+    "検証関数が空文字を通していました。",
+    "正規表現を直し、テストを足しました。",
+    DONE,
+    ASK,
+  ],
+  "\n",
+);
+const SHORT = Arr.join([START, DONE, "", ASK], "\n");
 
 const ROLES = ["start", "detail", "detail", "detail", "done", "ask"];
 
@@ -18,141 +38,144 @@ const MESSAGE = {
   component: "AssistantMessage",
   requestId: "m",
   surface: "desktop",
-  props: { text: LINES.join("\n"), isFirstOfReply: true },
+  props: { text: WHOLE, isFirstOfReply: true },
 } as const;
 
 const TURN = {
-  answer: LINES.join("\n"),
+  answer: WHOLE,
   durationMs: 1,
   isAborted: false,
   turnId: "t",
   reason: "answer",
 } as const;
 
-function answered(kind: string, roles: readonly string[]) {
-  const answers = {
-    kind: { type: "choice", choice: kind, probabilities: { [kind]: CONFIDENT } },
-    ...Object.fromEntries(
-      roles.map((choice, index) => [
-        `s${index}`,
-        { type: "choice", choice, probabilities: { [choice]: CONFIDENT } },
-      ]),
+const answered = (
+  kind: string,
+  roles: readonly string[],
+): Promise<{ readonly value: HttpResponse }> =>
+  answeredWith({
+    kind: choiceAnswer(kind, CONFIDENT),
+    ...pipe(
+      roles,
+      Arr.map((choice, index) => [`s${index}`, choiceAnswer(choice, CONFIDENT)] as const),
+      Rec.fromEntries,
     ),
-  };
+  });
 
-  return {
-    value: { ok: true, status: 200, text: JSON.stringify({ result: { answers } }) } as never,
-  };
-}
+const drawing = (on: On): void => {
+  on("turn.complete", (_host, event) => ({ text: event.answer }));
+  on("ui.render", (host, event) => {
+    const { Text } = host.ui.resolve(event);
+    if (event.component === "AssistantMessage") {
+      return <Text>{event.props.text}</Text>;
+    }
 
-const OPTIONS = { options: { cloudflare_account_id: "account", cloudflare_api_token: "token" } };
+    return <Text />;
+  });
+};
+
+const textsOf = (elements: readonly { readonly text: string }[]): readonly string[] =>
+  pipe(
+    elements,
+    Arr.map((element) => element.text),
+  );
+
+const shownAfterTurn = Effect.fn("shownAfterTurn")(function* shownAfterTurn(engine: TestEngine) {
+  const ui = yield* awaited(() => engine.ui.mount(MESSAGE));
+  yield* awaited(() => engine.turn.complete(TURN));
+  const found = yield* awaited(() => ui.findAll({ type: "Text" }));
+
+  return textsOf(found);
+});
 
 test(
   "a report is drawn whole while it is written, then as start, result and question",
   OPTIONS,
-  async ($, on) => {
-    on("env.get", () => ({ value: undefined }));
-    on("clock.now", () => ({ value: 0 }));
-    on("store.get", () => ({ value: undefined }));
-    on("store.set", () => ({ value: undefined }));
-    on("turn.complete", (_, e) => ({ text: e.answer }));
+  (engine: TestEngine, on: On) => {
+    withoutHost(on);
+    drawing(on);
     on("http.fetch", () => answered("report", ROLES));
-    on("ui.render", ($, e) => {
-      const { Text } = $.ui.resolve(e);
 
-      return <Text>{e.component === "AssistantMessage" ? e.props.text : ""}</Text>;
-    });
+    return runTest(
+      Effect.gen(function* reportShortened() {
+        const ui = yield* awaited(() => engine.ui.mount(MESSAGE));
+        const written = yield* awaited(() => ui.findAll({ type: "Text" }));
+        expect(textsOf(written)).toEqual([WHOLE]);
 
-    const ui = await $.ui.mount(MESSAGE);
-    expect((await ui.find({ type: "Text" }))?.text).toBe(LINES.join("\n"));
-
-    await $.turn.complete(TURN);
-
-    expect((await ui.find({ type: "Text" }))?.text).toBe(
-      [LINES[0], LINES[4], "", LINES[5]].join("\n"),
+        yield* awaited(() => engine.turn.complete(TURN));
+        const shown = yield* awaited(() => ui.findAll({ type: "Text" }));
+        expect(textsOf(shown)).toEqual([SHORT]);
+      }),
     );
   },
 );
 
-test("a message the model calls an answer stays whole", OPTIONS, async ($, on) => {
-  on("env.get", () => ({ value: undefined }));
-  on("clock.now", () => ({ value: 0 }));
-  on("turn.complete", (_, e) => ({ text: e.answer }));
+test("a message the model calls an answer stays whole", OPTIONS, (engine: TestEngine, on: On) => {
+  withoutHost(on);
+  drawing(on);
   on("http.fetch", () => answered("answer", []));
-  on("ui.render", ($, e) => {
-    const { Text } = $.ui.resolve(e);
 
-    return <Text>{e.component === "AssistantMessage" ? e.props.text : ""}</Text>;
-  });
-
-  const ui = await $.ui.mount(MESSAGE);
-  await $.turn.complete(TURN);
-
-  expect((await ui.find({ type: "Text" }))?.text).toBe(LINES.join("\n"));
+  return runTest(
+    Effect.gen(function* answerStays() {
+      const shown = yield* shownAfterTurn(engine);
+      expect(shown).toEqual([WHOLE]);
+    }),
+  );
 });
 
-test("when the gateway cannot be reached the message stays whole", OPTIONS, async ($, on) => {
-  on("env.get", () => ({ value: undefined }));
-  on("clock.now", () => ({ value: 0 }));
-  on("http.fetch", () => {
-    throw new Error("offline");
-  });
-  on("turn.complete", (_, e) => ({ text: e.answer }));
-  on("ui.render", ($, e) => {
-    const { Text } = $.ui.resolve(e);
+test(
+  "when the gateway cannot be reached the message stays whole",
+  OPTIONS,
+  (engine: TestEngine, on: On) => {
+    withoutHost(on);
+    drawing(on);
+    on("http.fetch", () => Promise.reject(new Error("offline")));
 
-    return <Text>{e.component === "AssistantMessage" ? e.props.text : ""}</Text>;
-  });
+    return runTest(
+      Effect.gen(function* offline() {
+        const shown = yield* shownAfterTurn(engine);
+        expect(shown).toEqual([WHOLE]);
+      }),
+    );
+  },
+);
 
-  const ui = await $.ui.mount(MESSAGE);
-  await $.turn.complete(TURN);
+test("without an API key the message stays whole and nothing is sent", (engine: TestEngine, on: On) => {
+  const sent: string[] = [];
+  withoutHost(on);
+  drawing(on);
+  on("http.fetch", (_host, event) => {
+    sent.push(event.url);
 
-  expect((await ui.find({ type: "Text" }))?.text).toBe(LINES.join("\n"));
-});
-
-test("without an API key the message stays whole and nothing is sent", async ($, on) => {
-  on("env.get", () => ({ value: undefined }));
-  let sent = 0;
-  on("clock.now", () => ({ value: 0 }));
-  on("http.fetch", () => {
-    sent += 1;
     return answered("report", ROLES);
   });
-  on("turn.complete", (_, e) => ({ text: e.answer }));
-  on("ui.render", ($, e) => {
-    const { Text } = $.ui.resolve(e);
 
-    return <Text>{e.component === "AssistantMessage" ? e.props.text : ""}</Text>;
-  });
-
-  const ui = await $.ui.mount(MESSAGE);
-  await $.turn.complete(TURN);
-
-  expect((await ui.find({ type: "Text" }))?.text).toBe(LINES.join("\n"));
-  expect(sent).toBe(0);
+  return runTest(
+    Effect.gen(function* withoutKey() {
+      const shown = yield* shownAfterTurn(engine);
+      expect(shown).toEqual([WHOLE]);
+      expect(sent).toEqual([]);
+    }),
+  );
 });
 
-test("the environment variables send the judgement when the configuration is empty", async ($, on) => {
-  const env: Record<string, string> = {
-    CLOUDFLARE_ACCOUNT_ID: "account",
-    CLOUDFLARE_API_TOKEN: "token",
-  };
-  on("env.get", (_, e) => ({ value: env[e.name] }));
+const ENV: Readonly<Record<string, string>> = {
+  CLOUDFLARE_ACCOUNT_ID: "account",
+  CLOUDFLARE_API_TOKEN: "token",
+};
+
+test("the environment variables send the judgement when the configuration is empty", (engine: TestEngine, on: On) => {
+  on("env.get", (_host, event) => ({ value: ENV[event.name] }));
   on("clock.now", () => ({ value: 0 }));
-  on("store.get", () => ({ value: undefined }));
-  on("store.set", () => ({ value: undefined }));
+  on("store.get", nothing);
+  on("store.set", nothing);
+  drawing(on);
   on("http.fetch", () => answered("report", ROLES));
-  on("turn.complete", (_, e) => ({ text: e.answer }));
-  on("ui.render", ($, e) => {
-    const { Text } = $.ui.resolve(e);
 
-    return <Text>{e.component === "AssistantMessage" ? e.props.text : ""}</Text>;
-  });
-
-  const ui = await $.ui.mount(MESSAGE);
-  await $.turn.complete(TURN);
-
-  expect((await ui.find({ type: "Text" }))?.text).toBe(
-    [LINES[0], LINES[4], "", LINES[5]].join("\n"),
+  return runTest(
+    Effect.gen(function* fromEnvironment() {
+      const shown = yield* shownAfterTurn(engine);
+      expect(shown).toEqual([SHORT]);
+    }),
   );
 });

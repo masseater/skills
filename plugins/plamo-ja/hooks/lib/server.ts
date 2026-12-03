@@ -1,34 +1,73 @@
-import { spawn } from "node:child_process";
-import { setTimeout as sleep } from "node:timers/promises";
+import { Duration, Effect, Option, Schedule } from "effect";
+import { ChildProcess } from "effect/process";
+
 import { isServerUp } from "./plamo.ts";
 import { installRuntime, isLocalUrl, startRuntime } from "./runtime.ts";
 
-async function start(url: string, command: string | undefined): Promise<boolean> {
-  if (command) {
-    spawn("sh", ["-c", command], { detached: true, stdio: "ignore" }).unref();
+const POLL_SECONDS = 1;
+const POLL = Duration.seconds(POLL_SECONDS);
+const DEFAULT_PORT = "80";
+
+const startCommand = Effect.fn("startCommand")(function* startCommand(command: string) {
+  const child = yield* ChildProcess.make("sh", ["-c", command], {
+    detached: true,
+    extendEnv: true,
+    stdin: "ignore",
+    stdout: "ignore",
+    stderr: "ignore",
+  });
+  yield* Effect.asVoid(child.unref);
+  return true;
+}, Effect.scoped);
+
+const portOf = (url: string): string => {
+  const { port } = new URL(url);
+  if (port === "") {
+    return DEFAULT_PORT;
+  }
+  return port;
+};
+
+const startLocal = Effect.fn("startLocal")(function* startLocal(url: string) {
+  if (!isLocalUrl(url)) {
+    return false;
+  }
+  const runtime = yield* installRuntime().pipe(
+    Effect.tapCause((cause) => Effect.logError(cause)),
+    Effect.orElseSucceed(() => Option.none()),
+  );
+  if (Option.isNone(runtime)) {
+    return false;
+  }
+  yield* startRuntime(runtime.value, portOf(url));
+  return true;
+});
+
+const started = Effect.fn("started")(function* started(
+  url: string,
+  command: Option.Option<string>,
+) {
+  if (Option.isSome(command)) {
+    return yield* startCommand(command.value);
+  }
+  return yield* startLocal(url);
+});
+
+/** @internal */
+export const ensureServer = Effect.fn("ensureServer")(function* ensureServer(
+  url: string,
+  command: Option.Option<string>,
+  wait: Duration.Duration,
+) {
+  if (yield* isServerUp(url)) {
     return true;
   }
-  if (!isLocalUrl(url)) return false;
-  const runtime = await installRuntime().catch((error: unknown) => {
-    process.stderr.write(`${String(error)}\n`);
-    return undefined;
-  });
-  if (!runtime) return false;
-  startRuntime(runtime, new URL(url).port || "80");
-  return true;
-}
-
-export async function ensureServer(
-  url: string,
-  command: string | undefined,
-  waitMs: number,
-): Promise<boolean> {
-  if (await isServerUp(url)) return true;
-  if (!(await start(url, command))) return false;
-  const deadline = Date.now() + waitMs;
-  while (Date.now() < deadline) {
-    await sleep(1000);
-    if (await isServerUp(url)) return true;
+  if (!(yield* started(url, command))) {
+    return false;
   }
-  return false;
-}
+  const up = yield* Effect.delay(isServerUp(url), POLL).pipe(
+    Effect.repeat({ schedule: Schedule.spaced(POLL), until: (isUp) => isUp }),
+    Effect.timeoutOption(wait),
+  );
+  return Option.getOrElse(up, () => false);
+});

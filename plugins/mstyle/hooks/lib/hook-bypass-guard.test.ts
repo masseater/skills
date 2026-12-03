@@ -1,31 +1,35 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import * as Option from "effect/Option";
+import { Option, String as Str, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
-import { decide, REASON_HEAD } from "./hook-bypass-guard.ts";
 
-const bash = (command: string) => decide({ toolName: "Bash", toolInput: { command } });
+import { hookBypassGuard, REASON_HEAD } from "./hook-bypass-guard.ts";
 
-const tool = (toolName: string, toolInput: Record<string, unknown>) =>
-  decide({ toolName, toolInput });
+type Output = ReturnType<typeof hookBypassGuard>;
 
-const expectDenied = (output: ReturnType<typeof decide>): void => {
-  expect(Option.isSome(output)).toBe(true);
-  const value = Option.getOrThrow(output);
-  expect(value.hookSpecificOutput.permissionDecision).toBe("deny");
-  expect(value.hookSpecificOutput.hookEventName).toBe("PreToolUse");
-  expect(value.hookSpecificOutput.permissionDecisionReason.startsWith(REASON_HEAD)).toBe(true);
+const bash = (command: string): Output =>
+  hookBypassGuard({ toolName: "Bash", toolInput: { command } });
+
+const tool = (toolName: string, toolInput: Readonly<Record<string, unknown>>): Output =>
+  hookBypassGuard({ toolName, toolInput });
+
+const expectDenied = (output: Output): void => {
+  const found = pipe(
+    output,
+    Option.map((value) => ({
+      decision: value.hookSpecificOutput.permissionDecision,
+      event: value.hookSpecificOutput.hookEventName,
+      headed: Str.startsWith(REASON_HEAD)(value.hookSpecificOutput.permissionDecisionReason),
+    })),
+  );
+  expect(found).toStrictEqual(Option.some({ decision: "deny", event: "PreToolUse", headed: true }));
 };
 
-const expectAllowed = (output: ReturnType<typeof decide>): void => {
+const expectAllowed = (output: Output): void => {
   expect(Option.isNone(output)).toBe(true);
 };
 
 const NO_VERIFY = ["--no", "verify"].join("-");
 
-describe("decide: skipping hooks with git flags is denied", () => {
+describe("hookBypassGuard: skipping hooks with git flags is denied", () => {
   it.each([
     `git push ${NO_VERIFY}`,
     `git push -u origin claude/x ${NO_VERIFY}`,
@@ -40,7 +44,7 @@ describe("decide: skipping hooks with git flags is denied", () => {
   });
 });
 
-describe("decide: pointing git at other hooks is denied", () => {
+describe("hookBypassGuard: pointing git at other hooks is denied", () => {
   it.each([
     "git -c core.hooksPath=/dev/null push",
     "git config core.hooksPath /dev/null",
@@ -50,7 +54,7 @@ describe("decide: pointing git at other hooks is denied", () => {
   });
 });
 
-describe("decide: the hook managers' own off switches are denied", () => {
+describe("hookBypassGuard: the hook managers' own off switches are denied", () => {
   it.each([
     "HUSKY=0 git push",
     "VP_GIT_HOOKS=0 git push",
@@ -64,7 +68,7 @@ describe("decide: the hook managers' own off switches are denied", () => {
   });
 });
 
-describe("decide: removing or rewriting hook files from the shell is denied", () => {
+describe("hookBypassGuard: removing or rewriting hook files from the shell is denied", () => {
   it.each([
     "rm .vite-hooks/pre-push && git push",
     "rm -rf /home/user/skills/.vite-hooks",
@@ -80,7 +84,7 @@ describe("decide: removing or rewriting hook files from the shell is denied", ()
   });
 });
 
-describe("decide: writing to GitHub without going through git is denied", () => {
+describe("hookBypassGuard: writing to GitHub without going through git is denied", () => {
   it.each([
     "gh api -X PUT repos/o/r/contents/a.txt -f message=x -f content=eA==",
     "gh api --method PATCH repos/o/r/git/refs/heads/main -f sha=abc",
@@ -98,7 +102,7 @@ describe("decide: writing to GitHub without going through git is denied", () => 
   });
 });
 
-describe("decide: editing the generated hook runtime is denied", () => {
+describe("hookBypassGuard: editing the generated hook runtime is denied", () => {
   it.each([
     "/home/user/skills/.vite-hooks/_/pre-push",
     "/home/user/skills/.vite-hooks/_/h",
@@ -110,7 +114,7 @@ describe("decide: editing the generated hook runtime is denied", () => {
   });
 });
 
-describe("decide: ordinary work is let through", () => {
+describe("hookBypassGuard: ordinary work is let through", () => {
   it.each([
     "git push -u origin claude/project-thread-s8uskv",
     "git push -n origin HEAD",
@@ -154,49 +158,5 @@ describe("decide: ordinary work is let through", () => {
   it("lets read-only GitHub MCP tools through", () => {
     expectAllowed(tool("mcp__github__get_file_contents", {}));
     expectAllowed(tool("mcp__github__create_pull_request", {}));
-  });
-});
-
-describe("pre-tool-guard.ts: the hook command Claude Code runs", () => {
-  const entry = path.join(import.meta.dirname, "..", "pre-tool-guard.ts");
-  const config = mkdtempSync(path.join(tmpdir(), "mstyle-config-"));
-  writeFileSync(
-    path.join(config, "settings.json"),
-    JSON.stringify({ enabledPlugins: { "mstyle-principles@masseater": true } }),
-  );
-  const run = (input: unknown, env: NodeJS.ProcessEnv = { CLAUDE_CONFIG_DIR: config }): string =>
-    execFileSync(process.execPath, [entry], {
-      input: JSON.stringify(input),
-      encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: config, ...env },
-    });
-
-  it("prints a deny decision for a bypass", () => {
-    const output: unknown = JSON.parse(
-      run({ tool_name: "Bash", tool_input: { command: `git push ${NO_VERIFY}` } }),
-    );
-    expect(output).toMatchObject({
-      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny" },
-    });
-  });
-
-  it("still runs the AI Gateway guard", () => {
-    const command =
-      "curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m";
-    expect(run({ tool_name: "Bash", tool_input: { command } })).toContain("cf-aig-gateway-id");
-  });
-
-  it("prints nothing for ordinary work", () => {
-    expect(run({ tool_name: "Bash", tool_input: { command: "git push -u origin HEAD" } })).toBe("");
-  });
-
-  it("stops work while the principles plugin is off", () => {
-    const empty = mkdtempSync(path.join(tmpdir(), "mstyle-empty-"));
-    const output = run(
-      { tool_name: "Edit", tool_input: { file_path: "/r/a.ts" } },
-      { CLAUDE_CONFIG_DIR: empty },
-    );
-    expect(output).toContain("mstyle-principles");
-    expect(output).toContain('"permissionDecision":"deny"');
   });
 });

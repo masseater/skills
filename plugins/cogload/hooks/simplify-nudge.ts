@@ -1,37 +1,33 @@
-import { atom, read, update } from "claude-code";
-
-import type { HookContext, On } from "./context";
-
-const edited = atom({ plugin: "cogload", key: "edited" } as const, false);
+import { succeeded } from "./artifact-review.ts";
+import type { Outcome } from "./artifact-review.ts";
+import { pluginName, readAtom, updateAtom } from "./engine.ts";
+import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
 export const SIMPLIFY = "/simplify";
 
-const EDIT_TOOLS = ["Edit", "MultiEdit", "Write", "NotebookEdit"] as const;
+const EDIT_TOOLS: readonly string[] = ["Edit", "MultiEdit", "Write", "NotebookEdit"];
 
-export function registerSimplifyNudge(on: On): void {
-  for (const tool of EDIT_TOOLS) {
-    on("tool.call", { tool }, async ($, e, next) => {
-      const result = await next(e);
-      if (result.deny === undefined && result.isError !== true) {
-        await update($, edited, () => true);
-      }
-
-      return result;
-    });
+export const afterEditCall = Effect.fn("afterEditCall")(function* afterEditCall(
+  tool: string,
+  outcome: Outcome,
+) {
+  if (Arr.contains(EDIT_TOOLS, tool) && succeeded(outcome)) {
+    yield* updateAtom("edited", () => true);
   }
-}
+});
 
-export async function simplifyBlock(
-  $: HookContext,
-  isRepeat: boolean,
-): Promise<string | undefined> {
-  if (!(await read($, edited))) {
-    return undefined;
+const simplifyRequest = (name: string): string =>
+  `${name}: you changed files in this turn. Run ${SIMPLIFY} on those changes, apply what it finds, then end the turn.`;
+
+export const simplifyBlock = Effect.fn("simplifyBlock")(function* simplifyBlock(isRepeat: boolean) {
+  const wasEdited = yield* readAtom("edited");
+  if (!wasEdited) {
+    return Option.none<string>();
   }
-  await update($, edited, () => false);
+  yield* updateAtom("edited", () => false);
   if (isRepeat) {
-    return undefined;
+    return Option.none<string>();
   }
-
-  return `${$.plugin.name}: you changed files in this turn. Run ${SIMPLIFY} on those changes, apply what it finds, then end the turn.`;
-}
+  const name = yield* pluginName();
+  return Option.some(simplifyRequest(name));
+});

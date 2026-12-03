@@ -1,49 +1,55 @@
-import { parseArgs } from "node:util";
-import { loadPrompts, type Prompt } from "../../../lib/prompts.ts";
+import { runMain } from "@r_masseater/masseater-utils/node-main";
+import type { Option } from "effect";
+import { Array as Arr, Console, Effect, Stdio, Stream } from "effect";
+import { Argument, Command, Flag } from "effect/cli";
 
-const USAGE = "usage: search.ts [--level <1-4>] [keywords...]\n       search.ts show <id>";
-const PREVIEW_LENGTH = 60;
+import { ScriptFailed, findPrompt, loadPrompts } from "#/lib/prompts.ts";
 
-function preview(text: string): string {
-  const first = text.split("\n")[0] ?? "";
-  return first.length > PREVIEW_LENGTH ? `${first.slice(0, PREVIEW_LENGTH)}…` : first;
+import { searchLines } from "./search-lines.ts";
+
+const VERSION = "0.0.0";
+
+interface SearchInput {
+  readonly level: Option.Option<number>;
+  readonly keywords: readonly string[];
 }
 
-function search(prompts: Prompt[], keywords: string[], level: number | undefined): string[] {
-  const needles = keywords.map((keyword) => keyword.toLowerCase());
-  return prompts
-    .filter((prompt) => level === undefined || prompt.level === level)
-    .filter((prompt) => {
-      const haystack = `${prompt.id}\n${prompt.text}`.toLowerCase();
-      return needles.every((needle) => haystack.includes(needle));
-    })
-    .map((prompt) => `${prompt.id}\tL${prompt.level}\t${preview(prompt.text)}`);
-}
-
-const { values, positionals } = parseArgs({
-  args: process.argv.slice(2),
-  options: { level: { type: "string" } },
-  allowPositionals: true,
+const showPrompt = Effect.fn("showPrompt")(function* showPrompt({ id }: { readonly id: string }) {
+  const prompts = yield* loadPrompts();
+  const prompt = yield* findPrompt(prompts, id);
+  const stdio = yield* Stdio.Stdio;
+  yield* Stream.make(prompt.text).pipe(Stream.run(stdio.stdout()), Effect.orDie);
 });
-const prompts = loadPrompts();
 
-if (positionals[0] === "show") {
-  const prompt = prompts.find((candidate) => candidate.id === positionals[1]);
-  if (!prompt) {
-    console.error(`no prompt with id ${positionals[1] ?? "(none)"}\n${USAGE}`);
-    process.exit(1);
+const searchPrompts = Effect.fn("searchPrompts")(function* searchPrompts(input: SearchInput) {
+  const prompts = yield* loadPrompts();
+  const lines = searchLines(prompts, input.keywords, input.level);
+  if (!Arr.isReadonlyArrayNonEmpty(lines)) {
+    return yield* ScriptFailed.make({ message: "no prompts matched" });
   }
-  process.stdout.write(prompt.text);
-} else {
-  const level = values.level === undefined ? undefined : Number(values.level);
-  if (level !== undefined && !Number.isInteger(level)) {
-    console.error(USAGE);
-    process.exit(1);
-  }
-  const lines = search(prompts, positionals, level);
-  if (lines.length === 0) {
-    console.error("no prompts matched");
-    process.exit(1);
-  }
-  console.log(lines.join("\n"));
-}
+  yield* Console.log(Arr.join(lines, "\n"));
+  return lines;
+});
+
+const show = Command.make(
+  "show",
+  { id: Argument.String("id").pipe(Argument.withDescription("The ID of the prompt")) },
+  showPrompt,
+);
+
+const search = Command.make(
+  "search",
+  {
+    level: Flag.Int("level").pipe(
+      Flag.withDescription("Only prompts of this level, 1 to 4"),
+      Flag.optional,
+    ),
+    keywords: Argument.String("keywords").pipe(
+      Argument.withDescription("Words every listed prompt contains"),
+      Argument.variadic(),
+    ),
+  },
+  searchPrompts,
+).pipe(Command.withSubcommands([show]));
+
+runMain("oneshot-prompts")(Command.run(search, { version: VERSION }));

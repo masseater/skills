@@ -1,41 +1,80 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { decide, readsStyleNow, styleRead } from "./lib/require-style.ts";
 
-const input: unknown = JSON.parse(readFileSync(0, "utf8"));
-const record = typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
-const toolName = typeof record["tool_name"] === "string" ? record["tool_name"] : "";
-const session = typeof record["session_id"] === "string" ? record["session_id"] : "";
-const transcript = typeof record["transcript_path"] === "string" ? record["transcript_path"] : "";
+import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
 
-const marker = join(tmpdir(), "mstyle-read", session);
+import { readsStyleNow, styleRequirement, isSkillTool, styleRead } from "./lib/require-style.ts";
+import { PreToolUseOutput, denial } from "./lib/tool-call.ts";
 
-const remember = (): void => {
-  if (session === "") return;
-  mkdirSync(join(tmpdir(), "mstyle-read"), { recursive: true });
-  writeFileSync(marker, "");
-};
+const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
 
-if (readsStyleNow(toolName, record["tool_input"])) remember();
+const RequireInput = Schema.Struct({
+  tool_name: emptyString,
+  session_id: emptyString,
+  transcript_path: emptyString,
+  tool_input: Schema.optionalKey(Schema.Unknown),
+});
 
-const read = (): boolean => {
-  if (session !== "" && existsSync(marker)) return true;
-  if (transcript === "" || !existsSync(transcript)) return false;
-  if (!styleRead(readFileSync(transcript, "utf8"))) return false;
-  remember();
-  return true;
-};
+type Input = typeof RequireInput.Type;
 
-const denial = decide(toolName, toolName === "Skill" || read());
-if (denial !== undefined) {
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: denial.reason,
-      },
-    }),
-  );
-}
+const MARKER_DIR = "mstyle-read";
+
+const transcriptReadsStyle = Effect.fn("transcriptReadsStyle")(function* transcriptReadsStyle(
+  transcript: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  if (Str.isEmpty(transcript) || !(yield* fs.exists(transcript))) {
+    return false;
+  }
+  const text = yield* fs.readFileString(transcript);
+  return styleRead(text);
+});
+
+const marked = Effect.fn("marked")(function* marked(dir: string, marker: string) {
+  const fs = yield* FileSystem.FileSystem;
+  yield* fs.makeDirectory(dir, { recursive: true });
+  yield* fs.writeFileString(marker, "");
+});
+
+const markerOf = Effect.fn("markerOf")(function* markerOf(session: string) {
+  const path = yield* Path.Path;
+  const dir = path.join(tmpdir(), MARKER_DIR);
+  return { dir, marker: path.join(dir, session) };
+});
+
+const knownSession = Effect.fn("knownSession")(function* knownSession(
+  session: string,
+  marker: string,
+) {
+  if (Str.isEmpty(session)) {
+    return false;
+  }
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.exists(marker);
+});
+
+const remembered = Effect.fn("remembered")(function* remembered(input: Input) {
+  const { dir, marker } = yield* markerOf(input.session_id);
+  const readsNow =
+    readsStyleNow(input.tool_name, input.tool_input) && Str.isNonEmpty(input.session_id);
+  yield* Effect.when(marked(dir, marker), Effect.succeed(readsNow));
+  const known = yield* knownSession(input.session_id, marker);
+  if (known) {
+    return true;
+  }
+  const read = yield* transcriptReadsStyle(input.transcript_path);
+  const remembers = read && Str.isNonEmpty(input.session_id);
+  yield* Effect.when(marked(dir, marker), Effect.succeed(remembers));
+  return read;
+});
+
+runHook("mstyle")(
+  Effect.gen(function* requireStyle() {
+    const input = yield* readHookInput(RequireInput);
+    const read = isSkillTool(input.tool_name) || (yield* remembered(input));
+    yield* Option.match(styleRequirement(input.tool_name, read), {
+      onNone: () => Effect.void,
+      onSome: (reason) => writeHookOutput(PreToolUseOutput)(denial(reason)),
+    });
+  }),
+);

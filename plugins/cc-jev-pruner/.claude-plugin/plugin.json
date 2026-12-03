@@ -25,8 +25,8 @@
   },
   "mcpServers": {
     "jevgrep": {
-      "command": "bun",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/src/grep/server.ts"],
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/jevgrep/server.ts"],
       "env": {
         "CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY": "${user_config.openrouter_api_key}",
         "CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL": "${user_config.openrouter_model}",

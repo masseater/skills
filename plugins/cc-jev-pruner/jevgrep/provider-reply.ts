@@ -1,0 +1,127 @@
+import {
+  Array as Arr,
+  Option,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+
+import { jsonParsed } from "#/hooks/backend.ts";
+import { choose } from "#/hooks/choose.ts";
+
+const NONE = 0;
+const ONE = 1;
+const SECOND_MS = 1000;
+const MAX_MESSAGE = 500;
+
+export type Answers = Readonly<Record<string, number>>;
+
+const probability = (value: unknown): Option.Option<number> =>
+  pipe(
+    Option.some(value),
+    Option.filter(Predicate.isNumber),
+    Option.filter((number) => Number.isFinite(number) && number >= NONE && number <= ONE),
+  );
+
+const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
+const Reply = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
+const decodeReply = Schema.decodeUnknownOption(Reply);
+
+const answerEntry = (
+  answers: Readonly<Record<string, { readonly noul?: unknown }>>,
+  id: string,
+): Option.Option<readonly [string, number]> =>
+  pipe(
+    Rec.get(answers, id),
+    Option.flatMap((answer) => probability(answer.noul)),
+    Option.map((value) => [id, value] as const),
+  );
+
+export const answersIn = (text: string, ids: readonly string[]): Option.Option<Answers> =>
+  pipe(
+    jsonParsed(text),
+    Option.flatMap(decodeReply),
+    Option.flatMap((reply) =>
+      pipe(
+        ids,
+        Arr.map((id) => answerEntry(reply.answers, id)),
+        Option.all,
+      ),
+    ),
+    Option.map(Rec.fromEntries),
+  );
+
+export const validCached = (answers: Answers, ids: readonly string[]): boolean =>
+  Rec.size(answers) === ids.length &&
+  pipe(
+    ids,
+    Arr.every((id) => Option.isSome(Option.flatMap(Rec.get(answers, id), probability))),
+  );
+
+export const retryAfterMs = (raw: Option.Option<string>, now: number): number =>
+  pipe(
+    raw,
+    Option.flatMap((text) => {
+      const seconds = Number(text);
+      if (Str.isNonEmpty(Str.trim(text)) && Number.isFinite(seconds) && seconds >= NONE) {
+        return Option.some(seconds * SECOND_MS);
+      }
+      const date = Date.parse(text);
+      return pipe(
+        Option.some(date),
+        Option.filter(Number.isFinite),
+        Option.map((value) => Math.max(NONE, value - now)),
+      );
+    }),
+    Option.getOrElse(() => SECOND_MS),
+  );
+
+const ErrorBody = Schema.Struct({
+  message: Schema.optional(Schema.Unknown),
+  error: Schema.optional(Schema.Unknown),
+  detail: Schema.optional(Schema.Unknown),
+});
+const decodeErrorBody = Schema.decodeUnknownOption(ErrorBody);
+
+const textOf = (value: unknown): Option.Option<string> =>
+  pipe(Option.some(value), Option.filter(Predicate.isString));
+
+const nestedMessage = (value: unknown): Option.Option<string> =>
+  pipe(
+    decodeErrorBody(value),
+    Option.flatMap((body) => textOf(body.message)),
+  );
+
+const messageOf = (data: unknown): Option.Option<string> =>
+  pipe(
+    decodeErrorBody(data),
+    Option.flatMap((body) =>
+      pipe(
+        textOf(body.message),
+        Option.orElse(() => textOf(body.error)),
+        Option.orElse(() => nestedMessage(body.error)),
+        Option.orElse(() => textOf(body.detail)),
+      ),
+    ),
+  );
+
+const cleaned = (message: string): string =>
+  pipe(message, Str.replaceAll(/[\p{Cc}\p{Cf}]+/gu, " "), Str.trim);
+
+export const providerMessage = (text: string, apiKey: string): Option.Option<string> =>
+  pipe(
+    jsonParsed(text),
+    Option.flatMap(messageOf),
+    Option.map(cleaned),
+    Option.map((safe) =>
+      choose(Str.isNonEmpty(apiKey), Str.replaceAll(apiKey, "[redacted]")(safe), safe),
+    ),
+    Option.filter(
+      (redacted) =>
+        Str.isEmpty(apiKey) || !Str.includes(apiKey)(Str.replaceAll(/\s/gu, "")(redacted)),
+    ),
+    Option.map((redacted) => Str.slice(NONE, MAX_MESSAGE)(redacted)),
+    Option.filter(Str.isNonEmpty),
+  );

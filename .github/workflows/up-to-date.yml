@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - if: github.event_name == 'pull_request'
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
       - if: github.event_name == 'pull_request'
@@ -48,7 +48,7 @@ jobs:
       - if: github.event_name == 'pull_request'
         env:
           VPA_BASE: HEAD^1
-        run: vp exec msch-unbumped
+        run: vp exec msch unbumped
 
   wake:
     needs: [up-to-date]

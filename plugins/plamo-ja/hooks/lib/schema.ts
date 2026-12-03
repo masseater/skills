@@ -1,54 +1,24 @@
-import { isRecord } from "@r_masseater/masseater-utils/plugin-kit";
+import { Option, Schema } from "effect";
 
-export type TranslationPair = { en: string; ja: string };
+export const TranslationPairSchema = Schema.Struct({ en: Schema.String, ja: Schema.String });
 
-export type MessageState = {
-  fence: string | null;
-  done: Record<string, string>;
-};
+export type TranslationPair = typeof TranslationPairSchema.Type;
 
-export function emptyMessageState(): MessageState {
-  return { fence: null, done: {} };
-}
+export const MessageStateSchema = Schema.Struct({
+  fence: Schema.OptionFromNullOr(Schema.String),
+  done: Schema.Record(Schema.String, Schema.String),
+});
 
-export type GlossaryEntry = { source: string; target: string };
+export type MessageState = typeof MessageStateSchema.Type;
 
-function fail(what: string): never {
-  throw new TypeError(`plamo-ja: unexpected ${what}`);
-}
+export const emptyMessageState: MessageState = { fence: Option.none(), done: {} };
 
-export function parseTranslationPair(value: unknown): TranslationPair {
-  if (isRecord(value) && typeof value.en === "string" && typeof value.ja === "string") {
-    return { en: value.en, ja: value.ja };
-  }
-  return fail("history entry");
-}
+export const GlossaryEntrySchema = Schema.Struct({ source: Schema.String, target: Schema.String });
 
-export function parseMessageState(value: unknown): MessageState {
-  if (!isRecord(value) || !(value.fence === null || typeof value.fence === "string")) {
-    return fail("message state");
-  }
-  const done: Record<string, string> = {};
-  if (isRecord(value.done)) {
-    for (const [key, shown] of Object.entries(value.done)) {
-      if (typeof shown === "string") done[key] = shown;
-    }
-  }
-  return { fence: value.fence, done };
-}
+export type GlossaryEntry = typeof GlossaryEntrySchema.Type;
 
-export function parseGlossary(value: unknown): GlossaryEntry[] {
-  if (!Array.isArray(value)) return fail("glossary");
-  return value.map((entry) =>
-    isRecord(entry) && typeof entry.source === "string" && typeof entry.target === "string"
-      ? { source: entry.source, target: entry.target }
-      : fail("glossary entry"),
-  );
-}
+export const Glossary = Schema.Array(GlossaryEntrySchema);
 
-export function parseCompletionContent(value: unknown): string {
-  const choice = isRecord(value) && Array.isArray(value.choices) ? value.choices[0] : undefined;
-  const message = isRecord(choice) ? choice.message : undefined;
-  if (isRecord(message) && typeof message.content === "string") return message.content;
-  return fail("completion response");
-}
+const Choice = Schema.Struct({ message: Schema.Struct({ content: Schema.String }) });
+
+export const Completion = Schema.Struct({ choices: Schema.NonEmptyArray(Choice) });

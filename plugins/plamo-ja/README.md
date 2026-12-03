@@ -2,7 +2,7 @@
 
 Claude に英語で考えさせ、ローカルの [PLaMo 3 Translate](https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF) で訳した日本語だけを画面に出すプラグインである。transcript と Claude のコンテキストは英語のまま保たれる。
 
-Linux x64 と macOS arm64 ではセッション開始フックが固定バージョンの `llama-server` とモデルを自動で取得・起動するため手動準備は不要であり、それ以外の環境では自前の `llama-server` を起動して使う。インストールは `/plugin install plamo-ja@masseater`、有効化は `/plamo-ja:do-display`、無効化は `/plamo-ja:do-display off` で行う（詳細は [display-mode](skills/display-mode/SKILL.md) を参照）。
+Linux x64 と macOS arm64 では、セッション開始フックが固定バージョンの `llama-server` とモデルを自動で取得して起動する。それ以外の環境では自前の `llama-server` を起動して使う。インストールは `/plugin install plamo-ja@masseater` で行う。有効にするには `/plamo-ja:do-display` を、無効にするには `/plamo-ja:do-display off` を打つ（詳細は [display-mode](skills/display-mode/SKILL.md) を参照）。
 
 着想は kat0h の [X のポスト](https://x.com/kat0h/status/2118175639262175376)と [gist の plamo-ja-v2 skill](https://gist.github.com/kat0h/61951d19c606374aa1dd901b0303cc6c)（2026-11-05）に基づき、ライセンス表記がないためコードは一から書き直した。モデルは同梱せずフックが Hugging Face から取得するため、利用は [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-ja) に従う。
 

@@ -1,22 +1,26 @@
+import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
-import { decide, REASON } from "./style-check.ts";
+
+import { CHECK_REASON, styleCheckBlock } from "./style-check.ts";
 
 const base = { stopHookActive: false, masseaterRepository: true, hasChanges: true };
 
-describe("decide", () => {
+describe("styleCheckBlock", () => {
   it("blocks the first stop of a masseater repository with changes", () => {
-    expect(decide(base)).toEqual({ decision: "block", reason: REASON });
+    expect(styleCheckBlock(base)).toStrictEqual(
+      Option.some({ decision: "block", reason: CHECK_REASON }),
+    );
   });
 
   it("lets the stop after the reminder through", () => {
-    expect(decide({ ...base, stopHookActive: true })).toBeUndefined();
+    expect(styleCheckBlock({ ...base, stopHookActive: true })).toStrictEqual(Option.none());
   });
 
   it("stays out of other repositories", () => {
-    expect(decide({ ...base, masseaterRepository: false })).toBeUndefined();
+    expect(styleCheckBlock({ ...base, masseaterRepository: false })).toStrictEqual(Option.none());
   });
 
   it("stays out of a turn that changed nothing", () => {
-    expect(decide({ ...base, hasChanges: false })).toBeUndefined();
+    expect(styleCheckBlock({ ...base, hasChanges: false })).toStrictEqual(Option.none());
   });
 });

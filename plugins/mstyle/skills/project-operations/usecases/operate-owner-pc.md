@@ -5,7 +5,7 @@
 1. 接続は `ssh win` だけで行い、Remote Control は使わない。つなぎ方は [`connect-to-luna`](../../music/usecases/connect-to-luna.md) の手順 1 に従う。
 2. 設定の編集、アプリの操作、トークンの発行は Claude が自分で行う。「〜を足してください」と持ち主の作業にしない。
 3. 前面ウィンドウとフォーカスは、ゲーム中でも変えない。UI Automation、PostMessage、CDP、API で操作する。Chromium はボタンを押すとそのウィンドウを前面に出すため、URL は背面の既存タブのアドレスバーに入れ、新しいタブを開くボタンは押さない。PC 側のフックは、msedge の起動、URL 付きの `Start-Process`、デスクトップエージェントのフォーカスと起動の呼び出しを拒否する。
-4. 決めた経路が失敗したら、別の経路に切り替えず、失敗の原因を直す。持ち主が許していない経路（フォルダアクセスの要求、`device_bash`、computer use、PC 上のファイルの読み取り）は、使う前に持ち主へ聞く。
+4. 決めた経路が失敗したら、別の経路に切り替えず、失敗の原因を直す。持ち主が許していない経路（フォルダアクセスの要求・`device_bash`・computer use・PC 上のファイルの読み取り）は、使う前に持ち主へ聞く。
 5. 複数行の PowerShell は、UTF-16LE を base64 にして `pwsh -EncodedCommand` で渡す。標準入力は、エラーなしで何も実行されないことがある。
 6. クラウドから取得できない YouTube は、`ssh win` で yt-dlp を動かして `scp` で持ってくる。Windows の Claude Code は `winget upgrade --id Anthropic.ClaudeCode --silent` で更新する。
 

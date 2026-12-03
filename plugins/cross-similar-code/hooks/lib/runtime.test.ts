@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { describe, expect, it } from "vite-plus/test";
-import { FALLOW_VERSION, fallowBin, isModelReady, takeLock } from "./runtime.ts";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Effect, FileSystem, Option } from "effect";
+
+import { FALLOW_VERSION, MODEL_READY, fallowBin, withInstallLock } from "./runtime.ts";
 
 describe("fallowBin", () => {
   it("sits under a directory named after the pinned version", () => {
@@ -12,24 +12,22 @@ describe("fallowBin", () => {
   });
 });
 
-describe("isModelReady", () => {
+describe("MODEL_READY", () => {
   it("reads the Ready line of fallow similar-code status", () => {
-    expect(isModelReady("Similar-code local provider\n  Ready: yes\n")).toBe(true);
-    expect(isModelReady("Similar-code local provider\n  Ready: no\n")).toBe(false);
+    expect(MODEL_READY.test("Similar-code local provider\n  Ready: yes\n")).toBe(true);
+    expect(MODEL_READY.test("Similar-code local provider\n  Ready: no\n")).toBe(false);
   });
 });
 
-describe("takeLock", () => {
-  it("lets one installer run at a time and frees the lock when released", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "cross-similar-code-"));
-    try {
-      const release = takeLock(root);
-      expect(release).toBeDefined();
-      expect(takeLock(root)).toBeUndefined();
-      release?.();
-      expect(takeLock(root)).toBeDefined();
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
+layer(nodeServices)("withInstallLock", (test) => {
+  test.effect("lets one installer run at a time and frees the lock when it ends", () =>
+    Effect.gen(function* oneAtATime() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "cross-similar-code-" });
+      const nested = yield* withInstallLock(root, withInstallLock(root, Effect.succeed("inner")));
+      expect(nested).toStrictEqual(Option.some(Option.none()));
+      const again = yield* withInstallLock(root, Effect.succeed("again"));
+      expect(again).toStrictEqual(Option.some("again"));
+    }).pipe(Effect.scoped),
+  );
 });

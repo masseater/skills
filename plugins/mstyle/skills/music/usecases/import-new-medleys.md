@@ -1,13 +1,18 @@
 # 新着メドレーを med-db に 1 動画 1 行で追加する
 
-`med-db`（https://med-db.masseater.dev）は投稿されたメドレーが載っていて初めて役に立つが、動画 ID の一意制約がないため未確認で足せば行が重複し、登録済み動画に対して `register_video` を呼べば手入力済みのパート表が丸ごと上書きされて消える。
+`med-db`（<https://med-db.masseater.dev>）は、投稿されたメドレーが載っていて初めて役に立つ。ただし動画 ID の一意制約がないので、確かめずに足すと行が重複する。登録済みの動画に `register_video` を呼ぶと、手入力したパート表が丸ごと上書きされて消える。
 
 直近 7 日間に投稿された対象メドレーがすべて `med-db` にちょうど 1 行ずつ入り、既存の登録データが一切失われず、追加内容（または未完了の理由）がスレッドに明記されている状態を保つ。
 
 ## 情報源とスコープ
 
-- **ニコニコ動画 API**：スナップショット検索 API（`https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search`、`_context=meddb`）で `ニコニコメドレーシリーズ`・`ニコメド`・`ニコニコメドレー`・`ニコニコ動画メドレー` のいずれかにタグ完全一致（`targets=tagsExact`）し、実行時刻の 7 日前（JST）以降に投稿された動画を `totalCount` まで全ページ読む。投稿者名は `https://ext.nicovideo.jp/api/getthumbinfo/<contentId>` の `user_nickname` から取る（取得不能なら推測せず空文字にする）。上記 4 タグを持たない動画と YouTube は読まない。
-- **med-db（ポータル経由）**：`masseater-mcp` ポータルの `med-db` 上流にある `find_catalog`（`kind: "video"`）で既存行を読み、`register_video` と `correct_entry` で書き込む（`med-db` が提供する `registering-medleys` スキルの決まりに従い、パート表は読まない）。
+### ニコニコ動画 API
+
+スナップショット検索 API（`https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search` を `_context=meddb` で呼ぶ）で動画を探す。対象は、`ニコニコメドレーシリーズ`・`ニコメド`・`ニコニコメドレー`・`ニコニコ動画メドレー` のいずれかにタグが完全一致（`targets=tagsExact`）し、実行時刻の 7 日前（JST）以降に投稿された動画である。`totalCount` まで全ページを読む。投稿者名は `https://ext.nicovideo.jp/api/getthumbinfo/<contentId>` の `user_nickname` から取る（取得不能なら推測せず空文字にする）。上記 4 タグを持たない動画と YouTube は読まない。
+
+### med-db（ポータル経由）
+
+`masseater-mcp` ポータルの `med-db` 上流にある `find_catalog`（`kind: "video"`）で既存行を読み、`register_video` と `correct_entry` で書き込む。`med-db` が提供する `registering-medleys` スキルの決まりに従い、パート表は読まない。
 
 ## 既存行との照合と書き込み
 
@@ -19,5 +24,10 @@
 
 ## 報告と解決
 
-- **完了時**：追加・紐付けした件数と各動画の `contentId`・タイトルを最終メッセージに並べてスレッドを解決する。対象が 0 件なら `新着なし（API の該当 N 件はすべて登録済み）` の 1 行だけにする。
-- **未完了時**：ポータル上の `med-db` 欠落・未認可・API 読取失敗などで完了できなかった場合は、最終メッセージの先頭に「読めなかった情報源・エラー文・持ち主に必要な 1 手（`med-db` 未認可なら claude.ai のコネクタ設定で `masseater-mcp` を再接続しパスキーで `med-db` を認可する手順）」を書き、未書き込みならその旨も明記してスレッドを解決する。
+### 完了時
+
+追加・紐付けした件数と各動画の `contentId`・タイトルを最終メッセージに並べてスレッドを解決する。対象が 0 件なら `新着なし（API の該当 N 件はすべて登録済み）` の 1 行だけにする。
+
+### 未完了時
+
+ポータル上の `med-db` の欠落・未認可・API の読み取り失敗などで完了できなかったときは、最終メッセージの先頭に、読めなかった情報源とエラー文と持ち主に必要な 1 手を書く。`med-db` が未認可なら、その 1 手は claude.ai のコネクタ設定で `masseater-mcp` を再接続し、パスキーで `med-db` を認可する手順である。書き込んでいなければそのことも書いて、スレッドを解決する。

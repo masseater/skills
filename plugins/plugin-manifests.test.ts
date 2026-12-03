@@ -1,158 +1,277 @@
-import { execFileSync } from "node:child_process";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, layer } from "@effect/vitest";
 import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  type Dirent,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
-import { claude as runClaude } from "./claude-cli.test.support.ts";
+  Array as Arr,
+  Context,
+  Effect,
+  FileSystem,
+  Layer,
+  Option,
+  Order,
+  Path,
+  Predicate,
+  Result,
+  Schema,
+  Stream,
+  String as Str,
+  pipe,
+} from "effect";
+import { ChildProcess } from "effect/process";
 
-type NpmSource = { source: "npm"; package: string };
-type MarketplaceEntry = { name: string; source: string | NpmSource };
-type LocalEntry = { name: string; source: string };
-type Marketplace = { name: string; plugins: MarketplaceEntry[] };
-type Finding = { warnings: { path: string; message: string }[] };
+import { claude } from "./claude-cli.test.support.ts";
+import type { Ran } from "./claude-cli.test.support.ts";
 
-const root = path.resolve(import.meta.dirname, "..");
-const marketplace: Marketplace = JSON.parse(
-  readFileSync(path.join(root, ".claude-plugin/marketplace.json"), "utf8"),
+const PASSED = 0;
+const MD = ".md";
+const MD_SUFFIX = /\.md$/u;
+const SKILL_FILE = "SKILL.md";
+const NO_VERSION = "No version specified";
+const NO_DESCRIPTION = "description: No marketplace description";
+const LISTED = /^\s*\S+ \(\d+\)\s*/u;
+
+const MarketplaceEntry = Schema.Struct({ name: Schema.String, source: Schema.Unknown });
+const Marketplace = Schema.fromJsonString(
+  Schema.Struct({ name: Schema.String, plugins: Schema.Array(MarketplaceEntry) }),
 );
-const localPlugins = marketplace.plugins.filter(
-  (p): p is LocalEntry => typeof p.source === "string",
+
+const Warning = Schema.Struct({ path: Schema.String, message: Schema.String });
+const Finding = Schema.Struct({ warnings: Schema.Array(Warning) });
+
+const Report = Schema.fromJsonString(
+  Schema.Struct({ manifest: Finding, contents: Schema.Array(Finding) }),
 );
-const tracked = execFileSync(
-  "git",
-  ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-  {
-    cwd: root,
-    encoding: "utf8",
-  },
-)
-  .split("\0")
-  .filter((f) => f !== "" && existsSync(path.join(root, f)));
 
-let work: string;
-let repo: string;
-let env: NodeJS.ProcessEnv;
-
-const claude = (args: string[]) => runClaude(args, { cwd: repo, env });
-
-function listed(details: string, kind: string): string[] {
-  const line = details.split("\n").find((l) => l.trimStart().startsWith(`${kind} (`));
-  if (line === undefined) return [];
-  const names = line.replace(/^\s*\S+ \(\d+\)\s*/, "").trim();
-  return names === "" ? [] : names.split(", ").sort();
+interface LocalPlugin {
+  readonly name: string;
+  readonly source: string;
 }
 
-beforeAll(() => {
-  work = mkdtempSync(path.join(tmpdir(), "plugin-manifests-"));
-  repo = path.join(work, "repo");
-  for (const file of tracked) {
-    mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
-    cpSync(path.join(root, file), path.join(repo, file), { verbatimSymlinks: true });
-  }
-  env = { ...process.env, CLAUDE_CONFIG_DIR: path.join(work, "config") };
-  const added = claude(["plugin", "marketplace", "add", repo]);
-  expect(added.status, added.output).toBe(0);
+interface SandboxShape {
+  readonly root: string;
+  readonly repo: string;
+  readonly env: Readonly<Record<string, string>>;
+  readonly marketplace: string;
+  readonly plugins: readonly LocalPlugin[];
+}
+
+class Sandbox extends Context.Service<Sandbox, SandboxShape>()(
+  "masseater/plugins/plugin-manifests.test/Sandbox",
+) {}
+
+const trackedFiles = Effect.fn("trackedFiles")(function* trackedFiles(root: string) {
+  const handle = yield* ChildProcess.make(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    { cwd: root, stdin: "ignore" },
+  );
+  const listing = yield* handle.stdout.pipe(Stream.decodeText(), Stream.mkString);
+  return pipe(Str.split(listing, "\0"), Arr.filter(Str.isNonEmpty));
+}, Effect.scoped);
+
+const copyFile = Effect.fn("copyFile")(function* copyFile(
+  root: string,
+  repo: string,
+  file: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const from = path.join(root, file);
+  const to = path.join(repo, file);
+  const copied = fs
+    .makeDirectory(path.dirname(to), { recursive: true })
+    .pipe(Effect.andThen(fs.copyFile(from, to)));
+  yield* Effect.when(copied, fs.exists(from));
 });
 
-afterAll(() => {
-  rmSync(work, { recursive: true, force: true });
-});
-
-describe("marketplace", () => {
-  it("passes claude plugin validate with no warning but the description msch does not generate and the version plugins leave out", () => {
-    const result = claude(["plugin", "validate", ".", "--json"]);
-    expect(result.status, result.output).toBe(0);
-    const report: { manifest: Finding; contents: Finding[] } = JSON.parse(result.output);
-    const warnings = [report.manifest, ...report.contents].flatMap((entry) =>
-      entry.warnings.map((warning) => `${warning.path}: ${warning.message}`),
-    );
-    const unexpected = warnings.filter(
-      (warning) =>
-        !warning.startsWith("description: No marketplace description") &&
-        !warning.includes("No version specified"),
-    );
-    expect(unexpected, result.output).toEqual([]);
-  });
-
-  describe.each(localPlugins)("$name", ({ name, source }) => {
-    it("passes claude plugin validate with no warning but the missing version", () => {
-      const result = claude(["plugin", "validate", source, "--json"]);
-      expect(result.status, result.output).toBe(0);
-      const report: { manifest: Finding; contents: Finding[] } = JSON.parse(result.output);
-      const warnings = [report.manifest, ...report.contents].flatMap((entry) =>
-        entry.warnings.map((warning) => `${warning.path}: ${warning.message}`),
-      );
-      const unexpected = warnings.filter((warning) => !warning.includes("No version specified"));
-      expect(unexpected, result.output).toEqual([]);
-    });
-
-    it("installs from the marketplace", () => {
-      const result = claude([
-        "plugin",
-        "install",
-        `${name}@${marketplace.name}`,
-        "--scope",
-        "user",
-      ]);
-      expect(result.status, result.output).toBe(0);
-    });
-  });
-});
-
-describe.each(localPlugins)("$name contents", ({ name, source }) => {
-  it("loads every skill and every agent in the plugin", () => {
-    const pluginRoot = path.join(root, source);
-    const installed = claude([
-      "plugin",
-      "install",
-      `${name}@${marketplace.name}`,
-      "--scope",
-      "user",
-    ]);
-    expect(installed.status, installed.output).toBe(0);
-    const details = claude(["plugin", "details", `${name}@${marketplace.name}`]);
-    expect(details.status, details.output).toBe(0);
-
-    const namesIn = (
-      directory: string,
-      isEntry: (entry: Dirent) => boolean,
-      strip: (entry: string) => string,
-    ) => {
-      const dir = path.join(pluginRoot, directory);
-      return (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : [])
-        .filter(isEntry)
-        .map((entry) => strip(entry.name));
-    };
-    const skills = [
-      ...namesIn(
-        "skills",
-        (entry) =>
-          entry.isDirectory() &&
-          existsSync(path.join(pluginRoot, "skills", entry.name, "SKILL.md")),
-        (entry) => entry,
+const pluginsOf = (marketplace: typeof Marketplace.Type): readonly LocalPlugin[] =>
+  pipe(
+    marketplace.plugins,
+    Arr.filterMap(({ name, source }) =>
+      pipe(
+        Option.liftPredicate(source, Predicate.isString),
+        Option.map((local): LocalPlugin => ({ name, source: local })),
+        Option.match({
+          onNone: () => Result.failVoid,
+          onSome: (plugin) => Result.succeed(plugin),
+        }),
       ),
-      ...namesIn(
-        "commands",
-        (entry) => entry.name.endsWith(".md"),
-        (entry) => entry.slice(0, -".md".length),
-      ),
-    ].sort();
-    const agents = namesIn(
-      "agents",
-      (entry) => entry.name.endsWith(".md"),
-      (entry) => entry.slice(0, -".md".length),
-    ).sort();
+    ),
+  );
 
-    expect(listed(details.output, "Skills"), details.output).toEqual(skills);
-    expect(listed(details.output, "Agents"), details.output).toEqual(agents);
+const copyTracked = Effect.fn("copyTracked")(function* copyTracked(root: string, repo: string) {
+  const files = yield* trackedFiles(root);
+  yield* Effect.all(
+    pipe(
+      files,
+      Arr.map((file) => copyFile(root, repo, file)),
+    ),
+    { concurrency: "unbounded" },
+  );
+});
+
+const marketplaceOf = Effect.fn("marketplaceOf")(function* marketplaceOf(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs.readFileString(path.join(root, ".claude-plugin/marketplace.json"));
+  return yield* Schema.decodeEffect(Marketplace)(text);
+});
+
+const addMarketplace = Effect.fn("addMarketplace")(function* addMarketplace(
+  repo: string,
+  env: Readonly<Record<string, string>>,
+) {
+  const added = yield* claude(["plugin", "marketplace", "add", repo], { cwd: repo, env });
+  expect(added.status, added.output).toBe(PASSED);
+});
+
+const sandbox = Effect.gen(function* sandbox() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, "..");
+  const work = yield* fs.makeTempDirectoryScoped({ prefix: "plugin-manifests-" });
+  const repo = path.join(work, "repo");
+  const env = { CLAUDE_CONFIG_DIR: path.join(work, "config") };
+  yield* copyTracked(root, repo);
+  const marketplace = yield* marketplaceOf(root);
+  yield* addMarketplace(repo, env);
+  return { root, repo, env, marketplace: marketplace.name, plugins: pluginsOf(marketplace) };
+});
+
+const SandboxLive = Layer.effect(Sandbox, sandbox).pipe(Layer.provideMerge(nodeServices));
+
+const inSandbox = Effect.fn("inSandbox")(function* inSandbox(args: readonly string[]) {
+  const { repo, env } = yield* Sandbox;
+  return yield* claude(args, { cwd: repo, env });
+});
+
+const warningsOf = Effect.fn("warningsOf")(function* warningsOf(ran: Ran) {
+  expect(ran.status, ran.output).toBe(PASSED);
+  const report = yield* Schema.decodeEffect(Report)(ran.output);
+  return pipe(
+    [report.manifest, ...report.contents],
+    Arr.flatMap(({ warnings }) => warnings),
+    Arr.map((warning) => `${warning.path}: ${warning.message}`),
+  );
+});
+
+const listed = (details: string, kind: string): readonly string[] =>
+  pipe(
+    Str.split(details, "\n"),
+    Arr.findFirst((line) => Str.startsWith(`${kind} (`)(Str.trimStart(line))),
+    Option.map((line) => Str.trim(Str.replace(LISTED, "")(line))),
+    Option.filter(Str.isNonEmpty),
+    Option.map((names) => pipe(Str.split(names, ", "), Arr.sortBy(Order.String))),
+    Option.getOrElse((): readonly string[] => []),
+  );
+
+const namesIn = Effect.fn("namesIn")(function* namesIn(directory: string) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
+});
+
+const markdownNames = Effect.fn("markdownNames")(function* markdownNames(directory: string) {
+  const names = yield* namesIn(directory);
+  return pipe(
+    names,
+    Arr.filter((name) => Str.endsWith(MD)(name)),
+    Arr.map((name) => Str.replace(MD_SUFFIX, "")(name)),
+  );
+});
+
+const skillNames = Effect.fn("skillNames")(function* skillNames(pluginRoot: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = path.join(pluginRoot, "skills");
+  const names = yield* namesIn(directory);
+  return yield* Effect.filter(names, (name) => fs.exists(path.join(directory, name, SKILL_FILE)), {
+    concurrency: "unbounded",
+  });
+});
+
+const expectedNames = Effect.fn("expectedNames")(function* expectedNames(pluginRoot: string) {
+  const path = yield* Path.Path;
+  const skills = yield* skillNames(pluginRoot);
+  const commands = yield* markdownNames(path.join(pluginRoot, "commands"));
+  const agents = yield* markdownNames(path.join(pluginRoot, "agents"));
+  return {
+    skills: pipe([...skills, ...commands], Arr.sortBy(Order.String)),
+    agents: pipe(agents, Arr.sortBy(Order.String)),
+  };
+});
+
+const detailsOf = Effect.fn("detailsOf")(function* detailsOf(plugin: LocalPlugin) {
+  const { marketplace } = yield* Sandbox;
+  const id = `${plugin.name}@${marketplace}`;
+  const installed = yield* inSandbox(["plugin", "install", id, "--scope", "user"]);
+  expect(installed.status, installed.output).toBe(PASSED);
+  const details = yield* inSandbox(["plugin", "details", id]);
+  expect(details.status, details.output).toBe(PASSED);
+  return details.output;
+});
+
+const contentsMatch = Effect.fn("contentsMatch")(function* contentsMatch(plugin: LocalPlugin) {
+  const { root } = yield* Sandbox;
+  const path = yield* Path.Path;
+  const details = yield* detailsOf(plugin);
+  const expected = yield* expectedNames(path.join(root, plugin.source));
+  expect(listed(details, "Skills"), details).toStrictEqual(expected.skills);
+  expect(listed(details, "Agents"), details).toStrictEqual(expected.agents);
+});
+
+const pluginWarnings = Effect.fn("pluginWarnings")(function* pluginWarnings(plugin: LocalPlugin) {
+  const ran = yield* inSandbox(["plugin", "validate", plugin.source, "--json"]);
+  const warnings = yield* warningsOf(ran);
+  return pipe(
+    warnings,
+    Arr.filter((warning) => !Str.includes(NO_VERSION)(warning)),
+    Arr.map((warning) => `${plugin.name} ${warning}`),
+  );
+});
+
+layer(SandboxLive, { timeout: "10 minutes" })("plugin manifests", (it) => {
+  describe("marketplace", () => {
+    it.effect(
+      "passes claude plugin validate with no warning but the description msch does not generate and the version plugins leave out",
+      () =>
+        Effect.gen(function* marketplaceValidates() {
+          const ran = yield* inSandbox(["plugin", "validate", ".", "--json"]);
+          const warnings = yield* warningsOf(ran);
+          const unexpected = pipe(
+            warnings,
+            Arr.filter(
+              (warning) =>
+                !Str.startsWith(NO_DESCRIPTION)(warning) && !Str.includes(NO_VERSION)(warning),
+            ),
+          );
+          expect(unexpected, ran.output).toStrictEqual([]);
+        }),
+    );
+
+    it.effect("validates every local plugin with no warning but the missing version", () =>
+      Effect.gen(function* pluginsValidate() {
+        const { plugins } = yield* Sandbox;
+        const warnings = yield* Effect.all(
+          pipe(
+            plugins,
+            Arr.map((plugin) => pluginWarnings(plugin)),
+          ),
+          { concurrency: 1 },
+        );
+        expect(Arr.flatten(warnings)).toStrictEqual([]);
+      }),
+    );
+
+    it.effect("installs every local plugin and loads each of its skills and agents", () =>
+      Effect.gen(function* pluginsInstall() {
+        const { plugins } = yield* Sandbox;
+        yield* Effect.all(
+          pipe(
+            plugins,
+            Arr.map((plugin) => contentsMatch(plugin)),
+          ),
+          { concurrency: 1 },
+        );
+      }),
+    );
   });
 });

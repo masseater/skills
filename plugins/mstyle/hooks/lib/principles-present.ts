@@ -1,7 +1,18 @@
-import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import path from "node:path";
-import { isObject } from "effect/Predicate";
+
+import {
+  Array as Arr,
+  Config,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
 export const PRINCIPLES_PLUGIN = "mstyle-principles";
 
@@ -10,52 +21,96 @@ const INSTALL = `/plugin install ${PRINCIPLES_PLUGIN}@masseater`;
 export const MISSING = `${PRINCIPLES_PLUGIN} プラグインが有効になっていない。原則なしで作業してはならない。作業を始めず、持ち主に「${INSTALL} で ${PRINCIPLES_PLUGIN} を入れて有効にしてほしい」と伝えて止まること。ファイルの変更とコマンドは、${PRINCIPLES_PLUGIN} を入れるもの以外すべて止める。`;
 
 const PREFIX = `${PRINCIPLES_PLUGIN}@`;
+const MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
 
-export function principlesEnabled(layers: readonly unknown[]): boolean {
-  let enabled = false;
-  for (const layer of layers) {
-    const plugins = isObject(layer) && isObject(layer["enabledPlugins"]) ? layer["enabledPlugins"] : {};
-    for (const [key, value] of Object.entries(plugins)) {
-      if (key.startsWith(PREFIX) && typeof value === "boolean") {
-        enabled = value;
-      }
-    }
-  }
-  return enabled;
+const SettingsLayer = Schema.Struct({
+  enabledPlugins: Schema.Record(Schema.String, Schema.Unknown),
+});
+
+const decodeLayer = Schema.decodeUnknownOption(SettingsLayer);
+const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
+
+const switchesIn = (layer: unknown): readonly boolean[] =>
+  pipe(
+    decodeLayer(layer),
+    Option.map((settings) =>
+      pipe(
+        Rec.toEntries(settings.enabledPlugins),
+        Arr.filter(([key]) => Str.startsWith(PREFIX)(key)),
+        Arr.map(([, value]) => value),
+        Arr.filter(Predicate.isBoolean),
+      ),
+    ),
+    Option.getOrElse((): readonly boolean[] => []),
+  );
+
+export const principlesEnabled = (layers: readonly unknown[]): boolean =>
+  pipe(
+    layers,
+    Arr.flatMap(switchesIn),
+    Arr.last,
+    Option.getOrElse(() => false),
+  );
+
+export interface SettingsDirs {
+  readonly configDir: string;
+  readonly projectDir: string;
 }
 
-export function settingsFiles(env: NodeJS.ProcessEnv): readonly string[] {
-  const config = env["CLAUDE_CONFIG_DIR"] ?? path.join(homedir(), ".claude");
-  const project = env["CLAUDE_PROJECT_DIR"] ?? process.cwd();
+/** @internal */
+export const settingsFiles = Effect.fn("settingsFiles")(function* settingsFiles(
+  dirs: SettingsDirs,
+) {
+  const path = yield* Path.Path;
   return [
-    path.join(config, "settings.json"),
-    path.join(project, ".claude", "settings.json"),
-    path.join(project, ".claude", "settings.local.json"),
-    "/etc/claude-code/managed-settings.json",
+    path.join(dirs.configDir, "settings.json"),
+    path.join(dirs.projectDir, ".claude", "settings.json"),
+    path.join(dirs.projectDir, ".claude", "settings.local.json"),
+    MANAGED_SETTINGS,
   ];
-}
+});
 
-const readLayer = (file: string): unknown => {
-  try {
-    return JSON.parse(readFileSync(file, "utf8"));
-  } catch {
-    return {};
-  }
-};
+const settingsDirs = Effect.fn("settingsDirs")(function* settingsDirs() {
+  const path = yield* Path.Path;
+  const home = path.join(homedir(), ".claude");
+  const configDir = yield* Config.NonEmptyString("CLAUDE_CONFIG_DIR").pipe(
+    Config.withDefault(home),
+  );
+  const here = process.cwd();
+  const projectDir = yield* Config.NonEmptyString("CLAUDE_PROJECT_DIR").pipe(
+    Config.withDefault(here),
+  );
+  return { configDir, projectDir } satisfies SettingsDirs;
+});
 
-export function principlesPresent(env: NodeJS.ProcessEnv): boolean {
-  return principlesEnabled(settingsFiles(env).map(readLayer));
-}
+const readLayer = Effect.fn("readLayer")(function* readLayer(file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.readFileString(file).pipe(
+    Effect.flatMap(decodeJson),
+    Effect.orElseSucceed((): unknown => ({})),
+  );
+});
+
+/** @internal */
+export const principlesPresent = Effect.fn("principlesPresent")(function* principlesPresent() {
+  const dirs = yield* settingsDirs();
+  const files = yield* settingsFiles(dirs);
+  const layers = yield* Effect.forEach(files, readLayer, { concurrency: 1 });
+  return principlesEnabled(layers);
+});
 
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
-export function blocksWithoutPrinciples(call: {
+export const blocksWithoutPrinciples = (call: {
   readonly toolName: string;
   readonly toolInput: Readonly<Record<string, unknown>>;
-}): boolean {
+}): boolean => {
   if (FILE_TOOLS.has(call.toolName)) {
     return true;
   }
-  const command = call.toolInput["command"];
-  return call.toolName === "Bash" && !(typeof command === "string" && command.includes(PRINCIPLES_PLUGIN));
-}
+  const { command } = call.toolInput;
+  return (
+    call.toolName === "Bash" &&
+    !(Predicate.isString(command) && Str.includes(PRINCIPLES_PLUGIN)(command))
+  );
+};

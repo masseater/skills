@@ -1,20 +1,25 @@
-import type { HookContext } from "./context";
+import { Engine } from "./engine.ts";
+import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
-export type Measure = {
-  hook: "short-report" | "source-check";
-  at: number;
-  ms: number;
-  chars: number;
-  units: number;
-  dropped: number;
-  isShortened: boolean;
-};
+export interface Measure {
+  readonly hook: "short-report" | "source-check";
+  readonly at: number;
+  readonly ms: number;
+  readonly chars: number;
+  readonly units: number;
+  readonly dropped: number;
+  readonly isShortened: boolean;
+}
 
 const KEY = "measure";
 const KEPT = 2000;
 
-export async function record($: HookContext, entry: Measure): Promise<void> {
-  const stored = await $.store.get(KEY);
-  const list = Array.isArray(stored) ? stored : [];
-  await $.store.set(KEY, [...list, entry].slice(-KEPT));
-}
+const decodeList = Schema.decodeUnknownOption(Schema.Array(Schema.Unknown));
+
+export const record = Effect.fn("record")(function* record(entry: Measure) {
+  const engine = yield* Engine;
+  const stored = yield* Effect.promise(() => engine.storeGet(KEY));
+  const list = Option.getOrElse(decodeList(stored), (): readonly unknown[] => []);
+  const kept = pipe(Arr.append(list, entry), Arr.takeRight(KEPT));
+  yield* Effect.promise(() => engine.storeSet(KEY, kept));
+});
