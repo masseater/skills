@@ -1,6 +1,6 @@
 # Claude Code
 
-2026-12-01時点、https://code.claude.com/docs/en/memory より。
+https://code.claude.com/docs/en/memory より。
 
 ## メモリ
 
