@@ -1,52 +1,55 @@
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import type { SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import { runMain } from "@r_masseater/masseater-utils/node-main";
-import { Effect, Runtime, Schema, Stream } from "effect";
+import { Console, Effect, Stream } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { findPrompt, loadPrompts } from "#/lib/prompts.ts";
+import { ScriptFailed, findPrompt, loadPrompts } from "#/lib/prompts.ts";
 
-import { claudeArgs } from "./run-args.ts";
+import { Effort, Permission, runOptions } from "./run-args.ts";
 import type { RunRequest } from "./run-args.ts";
 
-const EXIT_SUCCESS = 0;
 const VERSION = "0.0.0";
 
-const taggedError = Schema.TaggedError;
+const isResult = (message: SDKMessage): message is SDKResultMessage => message.type === "result";
 
-class ClaudeExited extends taggedError<ClaudeExited, { readonly brand: unique symbol }>()(
-  "ClaudeExited",
-  { code: Schema.Finite },
-) {
-  public override get [Runtime.errorExitCode](): number {
-    return this.code;
+const reasonOf = (cause: unknown): ScriptFailed => {
+  if (cause instanceof Error) {
+    return ScriptFailed.make({ message: cause.message });
   }
+  return ScriptFailed.make({ message: String(cause) });
+};
 
-  public override readonly [Runtime.errorReported] = false;
-}
+const answerOf = (message: SDKResultMessage): Effect.Effect<string, ScriptFailed> => {
+  if (message.subtype === "success" && !message.is_error) {
+    return Effect.succeed(message.result);
+  }
+  return Effect.fail(ScriptFailed.make({ message: `the run ended with ${message.subtype}` }));
+};
 
 const runPrompt = Effect.fn("runPrompt")(function* runPrompt(request: RunRequest) {
   const prompts = yield* loadPrompts();
   const prompt = yield* findPrompt(prompts, request.id);
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const code = yield* spawner.exitCode(
-    ChildProcess.make("claude", claudeArgs(request), {
-      stdin: Stream.make(prompt.text).pipe(Stream.encodeText),
-      stdout: "inherit",
-      stderr: "inherit",
-    }),
+  const last = yield* Stream.fromAsyncIterable(
+    query({ prompt: prompt.text, options: runOptions(request) }),
+    reasonOf,
+  ).pipe(Stream.filter(isResult), Stream.runLast);
+  const message = yield* Effect.fromOption(last).pipe(
+    Effect.mapError(() => ScriptFailed.make({ message: "the run ended without a result" })),
   );
-  if (code !== EXIT_SUCCESS) {
-    return yield* ClaudeExited.make({ code });
-  }
-  return code;
+  const answer = yield* answerOf(message);
+  yield* Console.log(answer);
 });
 
 const command = Command.make(
   "run",
   {
     model: Flag.String("model").pipe(Flag.withDescription("haiku, opus, mythos or a model ID")),
-    effort: Flag.String("effort").pipe(Flag.withDescription("The effort level"), Flag.optional),
-    permissionMode: Flag.String("permission-mode").pipe(
+    effort: Flag.Literals("effort", Effort.literals).pipe(
+      Flag.withDescription("The effort level"),
+      Flag.optional,
+    ),
+    permissionMode: Flag.Literals("permission-mode", Permission.literals).pipe(
       Flag.withDescription("The permission mode of the run"),
       Flag.optional,
     ),
