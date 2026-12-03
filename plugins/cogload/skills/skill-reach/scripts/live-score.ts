@@ -2,6 +2,8 @@ import { Array as Arr, Number as Num, Option, Record as Rec, String as Str, pipe
 
 const DOC_PATH = /(?:^|\/)(?:usecases|references)\/.+\.md$/u;
 const EXTENSION = /\.[^.]+$/u;
+const SUGGESTION = /^[a-z0-9-]+（[^）]*）: (?<names>.+)$/u;
+const NAME_SEPARATOR = /[,、]\s*/u;
 
 export interface LiveCase {
   readonly id: string;
@@ -63,6 +65,7 @@ export interface Score {
   readonly control: boolean;
   readonly expectations: readonly Expectation[];
   readonly docsRead: readonly string[];
+  readonly suggestions: readonly string[];
   readonly firstActionAt: Option.Option<number>;
   readonly denied: number;
   readonly hooks: Readonly<Record<string, number>>;
@@ -124,6 +127,24 @@ const expectationOf = (
   };
 };
 
+const namesIn = (line: string): readonly string[] =>
+  pipe(
+    Option.fromNullishOr(SUGGESTION.exec(line)),
+    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+    Option.flatMap((groups) => Option.fromUndefinedOr(groups["names"])),
+    Option.map((names) => pipe(Str.split(NAME_SEPARATOR)(names), Arr.map(Str.trim))),
+    Option.getOrElse((): readonly string[] => []),
+  );
+
+const suggestionsOf = (hooks: readonly HookOutput[]): readonly string[] =>
+  pipe(
+    hooks,
+    Arr.flatMap((hook) => Str.split("\n")(hook.text)),
+    Arr.flatMap(namesIn),
+    Arr.filter(Str.isNonEmpty),
+    Arr.dedupe,
+  );
+
 export interface Observed {
   readonly otel: readonly OtelEvent[];
   readonly batchKinds: readonly string[];
@@ -149,6 +170,7 @@ export const score = (liveCase: LiveCase, trace: Trace, observed: Observed): Sco
       Arr.filter((read) => DOC_PATH.test(read)),
       Arr.dedupe,
     ),
+    suggestions: suggestionsOf(trace.hooks),
     firstActionAt,
     denied: countWhere(trace.steps, (step) => step.denied),
     hooks: countsOf(
@@ -178,6 +200,7 @@ export interface Tally {
   readonly beforeAction: number;
   readonly named: number;
   readonly controlsWithDocs: number;
+  readonly controlsSuggested: number;
   readonly costUsd: number;
 }
 
@@ -196,6 +219,10 @@ export const tally = (scores: readonly Score[]): Tally => {
     controlsWithDocs: countWhere(
       scores,
       (each) => each.control && Arr.isReadonlyArrayNonEmpty(each.docsRead),
+    ),
+    controlsSuggested: countWhere(
+      scores,
+      (each) => each.control && Arr.isReadonlyArrayNonEmpty(each.suggestions),
     ),
     costUsd: Num.sumAll(
       pipe(

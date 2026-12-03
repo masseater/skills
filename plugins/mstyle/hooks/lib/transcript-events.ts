@@ -117,13 +117,43 @@ const eventsOf = (
   return [];
 };
 
+const REASON_CHARS = 100;
+const DENIAL = /^(?:Error: )?(?<event>[A-Za-z]+):(?<tool>\S+) hook error: (?<reason>[^\n]*)/u;
+
+const DeniedLine = Schema.Struct({
+  toolUseResult: Schema.String,
+  permissionDecision: Schema.Struct({
+    decision: Schema.Literal("reject"),
+    source: Schema.Literal("hook"),
+  }),
+}).pipe(Schema.fromJsonString);
+
+const decodeDenied = Schema.decodeUnknownOption(DeniedLine);
+
+const deniedOf = (line: string): Option.Option<TelemetryEvent> =>
+  pipe(
+    decodeDenied(line),
+    Option.flatMap((entry) => Option.fromNullishOr(DENIAL.exec(entry.toolUseResult))),
+    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
+    Option.map((groups): TelemetryEvent => ({
+      kind: "denied",
+      hookEvent: textOf(groups["event"]),
+      tool: textOf(groups["tool"]),
+      reason: Str.takeLeft(textOf(groups["reason"]), REASON_CHARS),
+    })),
+  );
+
+const lineEvents = (line: string, target: (file: string) => Target): readonly TelemetryEvent[] =>
+  Option.match(decodeAttachment(line), {
+    onSome: (entry) => eventsOf(entry.attachment, target),
+    onNone: () => Option.toArray(deniedOf(line)),
+  });
+
 export const transcriptEvents = (
   lines: string,
   target: (file: string) => Target,
 ): readonly TelemetryEvent[] =>
   pipe(
     Str.split("\n")(lines),
-    Arr.map((line) => decodeAttachment(line)),
-    Arr.getSomes,
-    Arr.flatMap((entry) => eventsOf(entry.attachment, target)),
+    Arr.flatMap((line) => lineEvents(line, target)),
   );
