@@ -1,47 +1,44 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { claudeArgs } from "./run-args.ts";
+import { runOptions } from "./run-args.ts";
 
-const ISOLATION = [
-  "--tools",
-  "Bash,Write,Edit,Read",
-  "--strict-mcp-config",
-  "--disable-slash-commands",
-  "--setting-sources",
-  "project",
-];
+const ISOLATION = {
+  tools: ["Bash", "Write", "Edit", "Read"],
+  mcpServers: {},
+  strictMcpConfig: true,
+  skills: [],
+  settingSources: ["project"],
+  persistSession: false,
+};
 
 const ID = "l1-hands-off/ec-site";
 
-describe("claudeArgs", () => {
+describe("runOptions", () => {
   it.each([
     ["haiku", "haiku"],
     ["opus", "opus"],
     ["mythos", "claude-mythos-5-2"],
-  ])("passes %s as %s to claude -p", (model, id) => {
+  ])("passes %s as %s to the Agent SDK", (model, id) => {
     expect(
-      claudeArgs({ model, id: ID, effort: Option.none(), permissionMode: Option.none() }),
-    ).toStrictEqual(["-p", "--model", id, ...ISOLATION]);
+      runOptions({ model, id: ID, effort: Option.none(), permissionMode: Option.none() }),
+    ).toStrictEqual({ model: id, ...ISOLATION });
   });
 
-  it("passes --effort and --permission-mode when given", () => {
+  it("passes the effort and the permission mode when given", () => {
     expect(
-      claudeArgs({
+      runOptions({
         model: "haiku",
         id: ID,
         effort: Option.some("medium"),
         permissionMode: Option.some("bypassPermissions"),
       }),
-    ).toStrictEqual([
-      "-p",
-      "--model",
-      "haiku",
-      "--effort",
-      "medium",
-      "--permission-mode",
-      "bypassPermissions",
+    ).toStrictEqual({
+      model: "haiku",
+      effort: "medium",
+      permissionMode: "bypassPermissions",
+      allowDangerouslySkipPermissions: true,
       ...ISOLATION,
-    ]);
+    });
   });
 });
