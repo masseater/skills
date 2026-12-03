@@ -55,6 +55,7 @@ test("fully disposable refined chunks join into omitted runs", () =>
         importantAsk(["c2", "c3"]),
         { maxChars: TIGHT_BUDGET },
       );
+
       expect([
         result.trimmed,
         result.kept,
@@ -83,6 +84,7 @@ test("context across chunk edges stays even when Jev drops every line", () =>
         scoringAll(NONE),
         { maxChars: BUDGET },
       );
+
       expect([
         result.trimmed,
         allKept(result.output, lines, [
@@ -137,6 +139,7 @@ test("the final failure is in every request while early chunks are scored", () =
         diagnosticAsk(watched, expected),
         { maxChars: BUDGET },
       );
+
       expect([
         yield* Ref.get(watched.diagnostics),
         (yield* Ref.get(watched.refinements)) > NONE,
@@ -164,6 +167,7 @@ test("output stays whole when the diagnostics cannot fit the scoring budget", ()
         maxStateTokens: SMALL_STATE,
       });
       const calls = yield* jev.calls;
+
       expect([calls, result.output === output, result.trimmed]).toEqual([NONE, true, false]);
     }),
   ));

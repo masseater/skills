@@ -16,6 +16,7 @@ layer(TestServices)("retrieve", (it) => {
         result.files,
         Arr.map((file) => file.path),
       );
+
       expect([
         result.status,
         Arr.contains(paths, "src/events.py"),
@@ -31,6 +32,7 @@ layer(TestServices)("retrieve", (it) => {
       const evaluator = yield* fakeEvaluator();
       const result = yield* inventory(reader);
       const requests = yield* evaluator.requests;
+
       expect([result.status, requests]).toStrictEqual(["complete", NONE]);
     }).pipe(Effect.scoped),
   );

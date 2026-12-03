@@ -29,6 +29,7 @@ const wave = (amplitude: number, period: number): readonly Point[] =>
 describe("analyze", () => {
   it("flags a line that keeps changing direction in small steps", () => {
     const { flagged } = analyze(wave(SMALL, SHORT_PERIOD), SETTINGS);
+
     expect(Arr.isReadonlyArrayNonEmpty(flagged)).toBe(true);
   });
 

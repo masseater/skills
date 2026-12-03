@@ -66,6 +66,7 @@ layer(Parsing)("inspect for TypeScript", (it) => {
   it.effect("splits TypeScript into declarations, class members and comments", () =>
     Effect.gen(function* splits() {
       const summary = yield* summarize("src/store.ts", TS);
+
       expect(summary).toStrictEqual({
         mode: "typescript",
         fallback: "none",
@@ -79,6 +80,7 @@ layer(Parsing)("inspect for TypeScript", (it) => {
     Effect.gen(function* jsx() {
       const tsx = yield* summarize("src/counter.tsx", TSX);
       const plain = yield* summarize("src/app.jsx", JSX);
+
       expect([tsx.units, tsx.comments, plain.units, plain.comments]).toStrictEqual([
         ["source 1-1", "Counter 4-12", "View.context 14-14 [14-14]", "View.render 15-17 [14-14]"],
         ["3-3"],
@@ -93,6 +95,7 @@ layer(Parsing)("inspect for TypeScript", (it) => {
       const summaries = yield* Effect.forEach(JS_PATHS, (path) => summarize(path, JS), {
         concurrency: 1,
       });
+
       expect(
         pipe(
           summaries,
@@ -118,6 +121,7 @@ layer(Parsing)("inspect variants", (it) => {
         ["src/identity.ts", "export const identity = <T>(value: T) => value;\n"],
         ["src/identity.tsx", "export const identity = <T>(value: T) => value;\n"],
       ]);
+
       expect(modes).toStrictEqual([
         "typescript:none",
         "typescript:none",
@@ -133,6 +137,7 @@ layer(Parsing)("inspect fallbacks", (it) => {
     Effect.gen(function* broken() {
       const source = "// Broken.\nexport function broken( {\n  return 1;\n}\n/* after */\n";
       const summary = yield* summarize("src/broken.ts", source);
+
       expect(summary).toStrictEqual({
         mode: "text",
         fallback: "syntax",
@@ -151,6 +156,7 @@ layer(Parsing)("inspect fallbacks", (it) => {
           Arr.map((source) => ["src/loose.js", source] as const),
         ),
       );
+
       expect([broken, parsed]).toStrictEqual([
         Arr.makeBy(BROKEN.length, () => "text:syntax"),
         Arr.makeBy(LOOSE.length, () => "typescript:none"),
@@ -163,6 +169,7 @@ layer(Parsing)("inspect units", (it) => {
   it.effect("keeps a file of only comments as one text unit", () =>
     Effect.gen(function* comments() {
       const summary = yield* summarize("src/notes.ts", "// one\n/* two\n   three */\n");
+
       expect([summary.units, summary.comments]).toStrictEqual([["source 1-4"], ["1-1", "2-3"]]);
     }),
   );
@@ -172,6 +179,7 @@ layer(Parsing)("inspect units", (it) => {
       const source = "const a = '日本';\nclass B {\n  c() {}\n}\n";
       const inspection = yield* inspected("x.ts", source);
       const bytes = bytesOf(source);
+
       expect(
         pipe(
           inspection.units,

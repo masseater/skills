@@ -33,6 +33,7 @@ describe("frontmatterOf", () => {
     const { fields } = frontmatterOf(
       '---\nname: a\ndescription: >\n  one\n  two\nmetadata: "x"\n---\nbody',
     );
+
     expect([fields["description"], fields["metadata"]]).toStrictEqual(["one two", "x"]);
   });
 });
@@ -62,6 +63,7 @@ describe("scoresOf", () => {
   it("scores the document that shares rare words with the query highest", () => {
     const index = indexOf(["音楽の制作", "ワークスペースはドメインで分ける"]);
     const [music = NO_SCORE, layout = NO_SCORE] = scoresOf(index, "ドメインで整理する");
+
     expect(layout).toBeGreaterThan(music);
   });
 });
@@ -70,6 +72,7 @@ describe("chunkLinesOf", () => {
   it("makes one chunk per rule line with its skill and heading, skipping short and repeated lines", () => {
     const body = "---\nname: layout\n---\n## 配置\n- ワークスペースはドメインで分ける。\n- 短い";
     const chunks = uniqueChunks([...chunkLinesOf("layout", body), ...chunkLinesOf("layout", body)]);
+
     expect(chunks).toStrictEqual([
       { skill: "layout", text: "layout 配置 - ワークスペースはドメインで分ける。" },
     ]);
@@ -88,6 +91,7 @@ describe("markersMatch", () => {
 describe("describedUnder", () => {
   it("shows descriptions in listing order until the budget runs out", () => {
     const entries = [entry("first", Str.repeat(LONG)("x")), entry("second", Str.repeat(LONG)("y"))];
+
     expect([
       [...describedUnder(entries, SMALL_BUDGET)],
       [...describedUnder(entries, LARGE_BUDGET)],

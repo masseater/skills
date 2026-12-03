@@ -102,6 +102,7 @@ describe("principlesOf", () => {
   it("finds every PRINCIPLE.md from the file up to the repository root", () => {
     const directories = directoriesIn(["/r/.git", PRINCIPLE, ROOT_PRINCIPLE, FEATURE_PRINCIPLE]);
     const file = "/r/libs/msch/src/features/a.ts";
+
     expect(principlesOf(file, directories(file))).toStrictEqual([
       FEATURE_PRINCIPLE,
       PRINCIPLE,
@@ -111,12 +112,14 @@ describe("principlesOf", () => {
 
   it("does not point a principle at itself", () => {
     const directories = directoriesIn(["/r/.git", PRINCIPLE, ROOT_PRINCIPLE]);
+
     expect(principlesOf(PRINCIPLE, directories(PRINCIPLE))).toStrictEqual([ROOT_PRINCIPLE]);
   });
 
   it("stops at the repository root", () => {
     const directories = directoriesIn(["/r/.git", "/PRINCIPLE.md"]);
     const file = "/r/libs/h56m/src/a.ts";
+
     expect(principlesOf(file, directories(file))).toStrictEqual([]);
   });
 
@@ -128,6 +131,7 @@ describe("principlesOf", () => {
 describe("instruction", () => {
   it("names every file to read", () => {
     const text = instruction([PRINCIPLE, ROOT_PRINCIPLE]);
+
     expect(text).toContain(PRINCIPLE);
     expect(text).toContain(ROOT_PRINCIPLE);
   });

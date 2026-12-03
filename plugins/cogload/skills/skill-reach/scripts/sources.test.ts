@@ -70,6 +70,7 @@ layer(nodeServices)("sources", (test) => {
         { ...layout, body: "## 配置\n- ワークスペースはドメインで分ける。\n- 短い" },
       ]);
       const chunks = yield* chunksOf([...entries, ...entries]);
+
       expect(chunks).toStrictEqual([
         { skill: "layout", text: "layout 配置 - ワークスペースはドメインで分ける。" },
       ]);
@@ -81,6 +82,7 @@ layer(nodeServices)("sources", (test) => {
       const entries = yield* entriesIn([layout, music]);
       const context = yield* contextOf(entries, ROOMY);
       const verdict = evaluate(reachCase, context);
+
       expect([verdict.foundIn, verdict.reachedBy]).toStrictEqual([["layout"], ["listing"]]);
     }),
   );
@@ -90,16 +92,20 @@ layer(nodeServices)("sources", (test) => {
       const entries = yield* entriesIn([layout]);
       const context = yield* contextOf(entries, TIGHT);
       const verdict = evaluate(reachCase, context);
+
       expect([verdict.written, verdict.reached]).toStrictEqual([true, false]);
     }),
   );
+});
 
+layer(nodeServices)("sources in the hub", (test) => {
   test.effect("reaches a rule written in the hub itself", () =>
     Effect.gen(function* hub() {
       const entries = yield* entriesIn([
         { repository: "repo", name: "mstyle", description: "入口", body: layout.body },
       ]);
       const context = yield* contextOf(entries, TIGHT);
+
       expect(evaluate(reachCase, context).reachedBy).toStrictEqual(["inline"]);
     }),
   );
@@ -108,6 +114,7 @@ layer(nodeServices)("sources", (test) => {
     Effect.gen(function* unwritten() {
       const entries = yield* entriesIn([music]);
       const context = yield* contextOf(entries, ROOMY);
+
       expect(evaluate(reachCase, context).written).toBe(false);
     }),
   );

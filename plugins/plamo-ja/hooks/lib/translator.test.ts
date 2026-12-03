@@ -178,6 +178,7 @@ layer(TestServices)("batchTranslator の履歴", (it) => {
         Arr.get(sent, SECOND),
         Option.map((one) => one.chat_template_kwargs),
       );
+
       expect(first).toStrictEqual(["テストは通った。"]);
       expect(kept).toStrictEqual([{ en: "The test passed.", ja: "テストは通った。" }]);
       expect(rolesAt(sent, SECOND)).toStrictEqual(["user", "assistant", "user"]);
@@ -192,11 +193,14 @@ layer(TestServices)("batchTranslator の履歴", (it) => {
       yield* appendHistory(store, "s", [{ en: "Old.", ja: "古い。" }]);
       const done = yield* translate([LONG_EN]);
       const roles = yield* secondRoles(server);
+
       expect(done).toStrictEqual([fixed]);
       expect(roles).toHaveLength(ONLY);
     }),
   );
+});
 
+layer(TestServices)("batchTranslator の並列", (it) => {
   it.effect("同じバッチの本文は同じ履歴で並列に訳し、順に履歴へ足す", () =>
     Effect.gen(function* parallel() {
       const answers = [Option.some("一つ目。"), Option.some("二つ目。")];
@@ -208,6 +212,7 @@ layer(TestServices)("batchTranslator の履歴", (it) => {
         kept,
         Arr.map((pair) => pair.en),
       );
+
       expect(done).toStrictEqual(["一つ目。", "二つ目。"]);
       expect(roles).toHaveLength(ONLY);
       expect(sources).toStrictEqual(["One.", "Two."]);
@@ -225,6 +230,7 @@ layer(TestServices)("batchTranslator の失敗", (it) => {
       const done = yield* translate(["Hello."]);
       const reported = yield* Ref.get(failed);
       const kept = yield* history(store, "s", SETTINGS.historyBudget);
+
       expect([done, reported, kept]).toStrictEqual([["Hello."], ["Hello."], []]);
     }),
   );
@@ -235,6 +241,7 @@ layer(TestServices)("batchTranslator の失敗", (it) => {
       const sources = Arr.makeBy(MANY, (index) => `Line ${index}.`);
       const done = yield* translate(sources);
       const peak = yield* Ref.get(server.peak);
+
       expect(done).toHaveLength(MANY);
       expect(peak).toBe(SERVER_SLOTS);
     }),
@@ -246,6 +253,7 @@ layer(TestServices)("batchTranslator の失敗", (it) => {
       yield* appendHistory(store, "s", [{ en: "Old.", ja: "古い。" }]);
       const done = yield* translate(["Hi."]);
       const roles = yield* secondRoles(server);
+
       expect(done).toStrictEqual(["やあ。"]);
       expect(roles).toHaveLength(ONLY);
     }),

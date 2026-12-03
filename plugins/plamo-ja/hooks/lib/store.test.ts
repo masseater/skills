@@ -77,6 +77,7 @@ layer(TestServices)("Store のモード", (it) => {
       const on = yield* modesOf(store, false);
       yield* setOn(store, "a", false);
       const off = yield* modesOf(store, false);
+
       expect([before, on, off]).toStrictEqual([
         [false, false],
         [true, false],
@@ -93,6 +94,7 @@ layer(TestServices)("Store のモード", (it) => {
       const off = yield* isOn(store, "a", true);
       yield* setOn(store, "a", true);
       const on = yield* isOn(store, "a", true);
+
       expect([before, off, on]).toStrictEqual([true, false, true]);
     }),
   );
@@ -107,6 +109,7 @@ layer(TestServices)("Store のモード", (it) => {
       const message = yield* readMessage(store, "m");
       const sessions = yield* fs.exists(path.join(store.dataDir, "sessions"));
       const messages = yield* fs.exists(path.join(store.dataDir, "messages"));
+
       expect([on, sessions, messages]).toStrictEqual([false, false, false]);
       expect(message).toStrictEqual(emptyMessageState);
     }),
@@ -121,6 +124,7 @@ layer(TestServices)("Store の履歴", (it) => {
       const kept = yield* history(store, "s", ROOMY);
       yield* clearHistory(store, "s");
       const cleared = yield* history(store, "s", ROOMY);
+
       expect([kept, cleared]).toStrictEqual([[PAIR], []]);
     }),
   );
@@ -132,6 +136,7 @@ layer(TestServices)("Store の履歴", (it) => {
       const dropped = yield* history(store, "s", TIGHT);
       yield* appendHistory(store, "s", [LATER]);
       const kept = yield* history(store, "s", TIGHT);
+
       expect(dropped).toHaveLength(ONE);
       expect(kept).toStrictEqual([SMALL, LATER]);
     }),
@@ -144,6 +149,7 @@ layer(TestServices)("Store の履歴", (it) => {
       const all = yield* history(store, "s", SIXTY);
       yield* appendedTimes(store, FOUR, FIVE);
       const trimmed = yield* history(store, "s", SIXTY);
+
       expect([all.length, trimmed.length]).toStrictEqual([SIX, THREE]);
     }),
   );
@@ -159,6 +165,7 @@ layer(TestServices)("Store の書き換え状態", (it) => {
       const other = yield* wasIssued(store, "t", GREETING);
       yield* clearHistory(store, "s");
       const cleared = yield* wasIssued(store, "s", GREETING);
+
       expect([before, marked, other, cleared]).toStrictEqual([false, true, false, false]);
     }),
   );
@@ -169,6 +176,7 @@ layer(TestServices)("Store の書き換え状態", (it) => {
       const unknown = yield* rewriteMode(store, "s");
       yield* setRewriteMode(store, "s", "refused");
       const refused = yield* rewriteMode(store, "s");
+
       expect([unknown, refused]).toStrictEqual(["unknown", "refused"]);
     }),
   );
@@ -185,6 +193,7 @@ layer(TestServices)("メッセージの状態", (it) => {
       yield* pruneMessages(store);
       const pruned = yield* readMessage(store, "old");
       const kept = yield* readMessage(store, "new");
+
       expect([pruned, kept]).toStrictEqual([emptyMessageState, fence]);
     }),
   );

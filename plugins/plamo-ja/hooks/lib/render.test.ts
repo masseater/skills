@@ -65,6 +65,7 @@ describe("renderLines", () => {
   it.effect.each(CASES)("$name", (one) =>
     Effect.gen(function* each() {
       const text = yield* shown(one.text);
+
       expect(text).toBe(one.expected);
     }),
   );
@@ -73,6 +74,7 @@ describe("renderLines", () => {
     Effect.gen(function* carried() {
       const opened = yield* rendered("```\n", Option.none());
       const closed = yield* rendered("echo hi\n```\nDone.\n", opened.fence);
+
       expect(opened.fence).toStrictEqual(Option.some("```"));
       expect(closed).toStrictEqual({ text: "echo hi\n```\nJA(Done.)\n", fence: Option.none() });
     }),
@@ -82,6 +84,7 @@ describe("renderLines", () => {
 describe("translatableUnits", () => {
   it("訳す本文だけを返し、リンク先の URL は英字に数えない", () => {
     const link = "[#1087](https://github.com/masseater/masseater.dev/pull/1087)";
+
     expect(translatableUnits("Merged.\n\nテストは通った\n")).toStrictEqual(["Merged."]);
     expect(looksBroken(link, link)).toBe(false);
   });
@@ -90,6 +93,7 @@ describe("translatableUnits", () => {
 describe("looksBroken", () => {
   it("長い英文の訳に日本語が無ければ壊れているとみなす", () => {
     const en = "This sentence is long enough to need a Japanese translation here.";
+
     expect(looksBroken(en, en)).toBe(true);
     expect(looksBroken(en, "この文は日本語に訳す必要があるほど長い。")).toBe(false);
   });

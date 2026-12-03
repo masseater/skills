@@ -84,6 +84,7 @@ test("a quiet needle beyond the start of a middle chunk is scored", () =>
       );
       const seen = yield* Ref.get(needled.seen);
       const largest = yield* Ref.get(needled.largest);
+
       expect([
         seen,
         largest <= STATE_TOKENS,
@@ -111,6 +112,7 @@ test("no request goes out when the allowed requests cannot cover the output", ()
     Effect.gen(function* noRequest() {
       const none = yield* unfitCalls(NONE);
       const one = yield* unfitCalls(ONE);
+
       expect([none, one]).toEqual([NONE, NONE]);
     }),
   ));
@@ -124,6 +126,7 @@ test("token-limit retries share the request limit", () =>
         maxScoringRequests: ONE,
       });
       const calls = yield* jev.calls;
+
       expect([contains(reason, "max_tokens_exceeded"), calls]).toEqual([true, RETRIES]);
     }),
   ));
@@ -140,6 +143,7 @@ test("unscored tails stay when the request allowance runs out", () =>
         scoringAll(NONE),
         { maxScoringRequests: NONE },
       );
+
       expect(contains(result.output, "serial=unseen-release")).toBe(true);
     }),
   ));
@@ -164,6 +168,7 @@ test("only the chunks its one allowed request scored are trimmed", () =>
         { maxStateTokens: SMALL_STATE, maxScoringRequests: NONE },
       );
       const calls = yield* jev.calls;
+
       expect([
         calls,
         result.trimmed,
@@ -180,6 +185,7 @@ test("unscored content is not dropped to meet the output budget", () =>
         maxScoringRequests: NONE,
         maxChars: BUDGET,
       });
+
       expect([result.output === output, result.trimmed]).toEqual([true, false]);
     }),
   ));

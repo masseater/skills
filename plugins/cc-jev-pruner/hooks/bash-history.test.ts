@@ -79,13 +79,16 @@ test("history keeps ordered text, full tool inputs and both result forms", () =>
         callOf(second),
         Option.map(({ id, tool, input }) => ({ id, tool, input })),
       );
+
       expect([segments.length, outline(history), Option.getOrNull(call)]).toEqual([
         ONE,
         EXPECTED_OUTLINE,
         { id: "read-1", tool: "Read", input: '{"file_path":"artifacts.txt"}' },
       ]);
+
       const embeddedText = callResult(second);
       const returnedText = resultOf(entryAt(history, TWO));
+
       expect([
         Option.getOrNull(jsonParsed(embeddedText)),
         Option.getOrNull(jsonParsed(returnedText)),
@@ -108,6 +111,7 @@ test("identical results are sent once and orphan results stay", () =>
       const segments = yield* splitHistory(messages, WIDE);
       const history = Arr.flatten(segments);
       const third = resultOf(entryAt(history, TWO));
+
       expect([
         history.length,
         callResult(entryAt(history, NONE)),
@@ -147,6 +151,7 @@ test("tight budgets keep every message whole across segments", () =>
         REVIEWED,
         Arr.every((original, index) => textOf(fragments, index) === original.text),
       );
+
       expect([segments.length > ONE, fits, whole]).toEqual([true, true, true]);
     }),
   ));
@@ -155,6 +160,7 @@ test("a budget too small even for fragment metadata fails", () =>
   run(
     Effect.gen(function* tooSmall() {
       const failure = yield* Effect.flip(splitHistory([message("user", "Keep alpha.")], ONE));
+
       expect(Str.includes("cannot fit")(failure.reason)).toBe(true);
     }),
   ));

@@ -31,5 +31,6 @@ test("content is classified by what it holds", () => {
     CASES,
     Arr.map(([category]) => category),
   );
+
   expect(found).toEqual(expected);
 });

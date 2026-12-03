@@ -34,10 +34,10 @@ const engineOf = (host: EngineInterface): EngineShape => {
     exists: (path) => host.fs.exists(path),
     read: (path) => host.fs.read(path),
     write: (path, text) => host.fs.write(path, text),
-    log: (text) => {
+    log: (text): void => {
       host.ui.log(text);
     },
-    toast: (text, timeoutMs) => {
+    toast: (text, timeoutMs): void => {
       host.ui.toast(text, { timeoutMs });
     },
   };

@@ -32,6 +32,7 @@ test("each command reads fresh history and sends it in the request", () =>
       const later = [...MESSAGES, { role: "user" as const, text: "Also keep beta.", toolUses: [] }];
       const second = yield* hooked({ messages: () => Promise.resolve(later) });
       const secondBody = Option.getOrElse(Arr.head(second.bodies), () => "");
+
       expect(firstBody(first.bodies)).toMatchObject({
         state: {
           task: "Continue.\nRun checks.\nBuild now.",
@@ -58,6 +59,7 @@ test("the original stays when the history cannot fit", () =>
   runPlain(
     Effect.gen(function* noRoom() {
       const run = yield* hooked({ options: { maxStateTokens: NO_ROOM } });
+
       expect([
         run.trimmed.answer === run.original,
         run.bodies.length,
@@ -72,6 +74,7 @@ test("the original stays when reading history fails", () =>
       const run = yield* hooked({
         messages: () => Promise.reject(new Error("transcript unavailable")),
       });
+
       expect([
         run.trimmed.answer === run.original,
         run.bodies.length,
@@ -107,6 +110,7 @@ test("the original stays when one parallel history request fails", () =>
           return answer(body);
         },
       });
+
       expect([
         run.trimmed.answer === run.original,
         run.bodies.length > ONE,

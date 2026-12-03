@@ -43,16 +43,19 @@ test("the request log records the hook, the model, the count and a token estimat
     yield* counted(tally, "x");
     yield* writeRequestLog("bash-output", "respan/span-01-lite", tally);
     const written = MutableRef.get(writes);
+
     expect(lineOf(written)).toMatchObject({
       hook: "bash-output",
       model: "respan/span-01-lite",
       requests: TWO,
       at: "1970-01-01T00:00:00.000Z",
     });
+
     const ignored = pipe(
       written,
       Arr.some((found) => found.path === REQUEST_LOG_IGNORE && found.text === "*\n"),
     );
+
     expect(ignored).toBe(true);
   }).pipe(engine, Effect.runPromise);
 });
@@ -69,11 +72,13 @@ test("nothing is written when no request was sent", () => {
     const tally = yield* makeTally;
     yield* writeRequestLog("bash-output", "m", tally);
     const count = MutableRef.get(writes);
+
     expect(count).toBe(NONE);
   }).pipe(engine, Effect.runPromise);
 });
 
 test("only the newest part of a long log is kept", () => {
   const log = appendedLog(Str.repeat(OLD_LINES)("old\n"), "new\n");
+
   expect([Str.length(log) <= MAX_CHARS, Str.endsWith("old\nnew\n")(log)]).toEqual([true, true]);
 });

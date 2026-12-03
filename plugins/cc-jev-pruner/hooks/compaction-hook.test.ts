@@ -100,6 +100,7 @@ test("a session compacts over the engine fetch and keeps the untouched handles",
       );
       const bodies = MutableRef.get(session.bodies);
       const first = Option.getOrElse(Arr.head(bodies), () => "");
+
       expect([
         bodies.length,
         modelOf(first),
@@ -124,6 +125,7 @@ test("a missing key and a failed request fall back to the built-in summary", () 
     Effect.gen(function* fallback() {
       const noKey = yield* unkeyed(compactSession(TRANSCRIPT, config, {}));
       const failed = yield* broken(compactSession(TRANSCRIPT, config, { openrouter_api_key: "k" }));
+
       expect([noKey, failed]).toEqual([{ kind: "fallback" }, { kind: "fallback" }]);
     }),
   );

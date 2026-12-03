@@ -58,6 +58,7 @@ test("a file listing full of error-named files is not kept as errors", () =>
         scoringAll(BARELY),
         { maxChars: LISTING_BUDGET },
       );
+
       expect(result.charsAfter <= LISTING_BUDGET).toBe(true);
     }),
   ));
@@ -109,6 +110,7 @@ test("a reported failure and its neighbours stay at every budget", () =>
         ),
       );
       const results = yield* Effect.all(cases, { concurrency: 1 });
+
       expect(
         pipe(
           results,
@@ -132,6 +134,7 @@ test("source excerpts stay whole without asking Jev", () =>
       const output = joined(sourceLines);
       const result = yield* trim({ ...GREP, output }, jev.ask, { maxChars: SOURCE_BUDGET });
       const calls = yield* jev.calls;
+
       expect([
         estimateTokens(output) > MIN_TOKENS,
         result.output === output,
@@ -149,6 +152,7 @@ test("source excerpts and a failure among them stay whole", () =>
       const output = joined(withFailure(sourceLines, SOURCE_FAILURE_AT, SOURCE_FAILURE));
       const result = yield* trim({ ...GREP, output }, jev.ask, { maxChars: SOURCE_BUDGET });
       const calls = yield* jev.calls;
+
       expect([result.output === output, result.trimmed, calls, result.decision]).toEqual([
         true,
         false,

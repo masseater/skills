@@ -93,6 +93,7 @@ layer(nodeServices)("build", (test) => {
   test.effect("makes one page per SUMMARY entry, the first as the published page", () =>
     Effect.gen(function* pages() {
       const { names, index, child } = yield* builtPages;
+
       expect(names).toStrictEqual(["index.html", "sub-child.html"]);
       expect(index).toMatch(/^<title>Doc<\/title>/u);
       expect(index).toContain('href="sub-child.html#part"');
@@ -111,6 +112,7 @@ layer(nodeServices)("build refusals", (test) => {
       const unsafe = yield* Effect.forEach(UNSAFE_LINKS, failureOf, sequential);
       const outside = yield* failureOf("![x](../../../../etc/hostname)");
       const broken = yield* failureOf("[x](b%zz.md)");
+
       expect(unlisted).toBe("a.md links b.md, which SUMMARY.md does not list");
       expect(
         pipe(
@@ -126,6 +128,7 @@ layer(nodeServices)("build refusals", (test) => {
   test.effect("keeps a link with a safe scheme", () =>
     Effect.gen(function* safe() {
       const reasons = yield* Effect.forEach(SAFE_LINKS, failureOf, sequential);
+
       expect(
         pipe(
           reasons,
@@ -143,6 +146,7 @@ layer(nodeServices)("build refusals", (test) => {
         Arr.flatMap((group) => group.entries),
         Arr.map((entry) => [entry.title, entry.children.length]),
       );
+
       expect(entries).toStrictEqual([
         ["A", NESTED],
         ["C", LEAF],

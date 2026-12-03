@@ -124,37 +124,40 @@ const recorded = (): Recorded => ({
 const missing = (): Promise<never> => Promise.reject(new Error("not available in tests"));
 
 const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
-  now: () => Promise.resolve(NONE),
-  env: () => Promise.resolve(Option.getOrUndefined(Option.none<string>())),
-  fetch: (_url, init) => {
+  now: (): ReturnType<EngineShape["now"]> => Promise.resolve(NONE),
+  env: (): ReturnType<EngineShape["env"]> =>
+    Promise.resolve(Option.getOrUndefined(Option.none<string>())),
+  fetch: (_url, init): ReturnType<EngineShape["fetch"]> => {
     const body = bodyOf(init);
     appended(record.bodies, body);
     appended(record.events, "fetch");
-    return (setup.respond ?? answering(setup.score ?? (() => DEFAULT_SCORE)))(body);
+    return (setup.respond ?? answering(setup.score ?? ((): number => DEFAULT_SCORE)))(body);
   },
-  sessionId: () => Promise.resolve("s"),
-  sessionRoot: () => Promise.resolve("/p"),
-  messages: () => {
+  sessionId: (): ReturnType<EngineShape["sessionId"]> => Promise.resolve("s"),
+  sessionRoot: (): ReturnType<EngineShape["sessionRoot"]> => Promise.resolve("/p"),
+  messages: (): ReturnType<EngineShape["messages"]> => {
     MutableRef.update(record.messageReads, (count) => count + ONE);
-    return (setup.messages ?? (() => Promise.resolve(MESSAGES)))();
+    return (
+      setup.messages ?? ((): Promise<readonly SessionMessage[]> => Promise.resolve(MESSAGES))
+    )();
   },
   usage: missing,
   compact: missing,
-  exists: () => Promise.resolve(false),
-  read: (path) => {
+  exists: (): ReturnType<EngineShape["exists"]> => Promise.resolve(false),
+  read: (path): ReturnType<EngineShape["read"]> => {
     appended(record.reads, path);
-    return (setup.read ?? (() => Promise.resolve("")))(path);
+    return (setup.read ?? ((): Promise<string> => Promise.resolve("")))(path);
   },
-  write: (path, text) => {
+  write: (path, text): ReturnType<EngineShape["write"]> => {
     appended(record.writes, [path, text] as const);
     appended(record.events, `write ${path}`);
-    return (setup.write ?? (() => Promise.resolve()))(path);
+    return (setup.write ?? ((): Promise<void> => Promise.resolve()))(path);
   },
-  log: (text) => {
+  log: (text): ReturnType<EngineShape["log"]> => {
     appended(record.logs, text);
     (setup.log ?? ((): void => Option.getOrUndefined(Option.none())))(text);
   },
-  toast: () => Option.getOrUndefined(Option.none()),
+  toast: (): ReturnType<EngineShape["toast"]> => Option.getOrUndefined(Option.none()),
 });
 
 const originalOf = (setup: Setup): ToolCallResult =>

@@ -38,6 +38,7 @@ describe("isLocalUrl", () => {
 describe("serverArgs", () => {
   it("binds to loopback on the configured port", () => {
     const args = serverArgs("8123");
+
     expect(valueAfter(args, "--host")).toStrictEqual(Option.some("127.0.0.1"));
     expect(valueAfter(args, "--port")).toStrictEqual(Option.some("8123"));
   });

@@ -52,6 +52,7 @@ test("options fill in defaults and ignore non-finite values", () => {
 
 test("the token estimate charges words, digits and symbols and does not undercount JSON", () => {
   const json = jsonText({ file_path: "/Users/x/src/a.ts", old_string: "a = 1;", count: 42 });
+
   expect([
     estimateTokens(""),
     estimateTokens("hello world"),
@@ -63,6 +64,7 @@ test("the token estimate charges words, digits and symbols and does not undercou
 
 test("each tool call pairs with its result and recent ones are pinned", () => {
   const calls = collectToolCalls(transcript(), THREE);
+
   expect(
     pipe(
       calls,
@@ -118,6 +120,7 @@ test("the whole history is sent with tool results replaced by a note", () =>
       const fitted = yield* fitState(messages, collectToolCalls(messages, NONE), FIT);
       const json = jsonText(fitted.state);
       const { history } = fitted.state;
+
       expect([
         fitted.stage,
         Str.includes("export const a = 1;")(json),
@@ -145,6 +148,7 @@ test("the goal defaults to the latest user prompts", () =>
   run(
     Effect.gen(function* goal() {
       const fitted = yield* fitState(transcript(), [], { ...FIT, goal: "" });
+
       expect([
         Str.includes("Fix the failing test")(fitted.state.goal),
         Str.includes("go ahead")(fitted.state.goal),

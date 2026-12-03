@@ -106,6 +106,7 @@ test("real runner output is classified", () => {
     RUNNER_LINES,
     Arr.map(([, category]) => [category !== "progress", category] as const),
   );
+
   expect(found).toEqual(expected);
 });
 
@@ -124,6 +125,7 @@ test("compact markers fit kept facts by naming the archive once", () =>
     Effect.gen(function* compact() {
       const legacy = yield* trim(INPUT, uncertainAsk, { maxChars: FITTING });
       const result = yield* trim(INPUT, uncertainAsk, { maxChars: FITTING, compactMarkers: true });
+
       expect([
         legacy.trimmed,
         result.trimmed,
@@ -145,6 +147,7 @@ test("compact markers still leave output whole when kept content cannot fit", ()
         maxChars: TOO_SMALL,
         compactMarkers: true,
       });
+
       expect([result.trimmed, result.output === INPUT.output]).toEqual([false, true]);
     }),
   ));

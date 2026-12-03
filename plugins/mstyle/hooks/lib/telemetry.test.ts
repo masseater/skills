@@ -45,6 +45,7 @@ describe("destination", () => {
         CLAUDE_PLUGIN_OPTION_TELEMETRY_URL: "https://b.example",
         CLAUDE_PLUGIN_OPTION_TELEMETRY_API_KEY: " ",
       });
+
       expect([none, keyOnly]).toStrictEqual([Option.none(), Option.none()]);
       expect(agent).toStrictEqual(Option.some({ url: "https://a.example", key: Option.none() }));
       expect(plugin).toStrictEqual(
@@ -90,6 +91,7 @@ layer(nodeServices)("toolEvent", (test) => {
       );
       const file = path.join(root, "src", "a.ts");
       const dir = path.join(root, "src");
+
       expect(edit).toStrictEqual(
         Option.some({ at: AT, kind: "tool", tool: "Edit", paths: [file], cwd: root }),
       );
@@ -110,6 +112,7 @@ layer(nodeServices)("commandPaths and rootOf", (test) => {
         "cat src/a.ts AGENTS.md missing.ts --flag=x | grep -n foo",
         root,
       );
+
       expect(found).toStrictEqual([path.join(root, "src", "a.ts"), path.join(root, "AGENTS.md")]);
     }),
   );
@@ -124,6 +127,7 @@ layer(nodeServices)("commandPaths and rootOf", (test) => {
         found,
         Option.map((dir) => ({ root: dir, repo: "o/r" })),
       );
+
       expect(targetOf(file, repo, "/home/u")).toStrictEqual({ repo: "o/r", path: "src/a.ts" });
     }),
   );

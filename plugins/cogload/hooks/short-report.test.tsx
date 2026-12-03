@@ -100,10 +100,12 @@ test(
       Effect.gen(function* reportShortened() {
         const ui = yield* awaited(() => engine.ui.mount(MESSAGE));
         const written = yield* awaited(() => ui.findAll({ type: "Text" }));
+
         expect(textsOf(written)).toEqual([WHOLE]);
 
         yield* awaited(() => engine.turn.complete(TURN));
         const shown = yield* awaited(() => ui.findAll({ type: "Text" }));
+
         expect(textsOf(shown)).toEqual([SHORT]);
       }),
     );
@@ -118,6 +120,7 @@ test("a message the model calls an answer stays whole", OPTIONS, (engine: TestEn
   return runTest(
     Effect.gen(function* answerStays() {
       const shown = yield* shownAfterTurn(engine);
+
       expect(shown).toEqual([WHOLE]);
     }),
   );
@@ -134,6 +137,7 @@ test(
     return runTest(
       Effect.gen(function* offline() {
         const shown = yield* shownAfterTurn(engine);
+
         expect(shown).toEqual([WHOLE]);
       }),
     );
@@ -153,6 +157,7 @@ test("without an API key the message stays whole and nothing is sent", (engine: 
   return runTest(
     Effect.gen(function* withoutKey() {
       const shown = yield* shownAfterTurn(engine);
+
       expect(shown).toEqual([WHOLE]);
       expect(sent).toEqual([]);
     }),
@@ -175,6 +180,7 @@ test("the environment variables send the judgement when the configuration is emp
   return runTest(
     Effect.gen(function* fromEnvironment() {
       const shown = yield* shownAfterTurn(engine);
+
       expect(shown).toEqual([SHORT]);
     }),
   );

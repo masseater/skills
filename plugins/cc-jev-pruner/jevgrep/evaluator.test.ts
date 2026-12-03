@@ -31,6 +31,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator", (it) => {
       ]);
       const answers = yield* evaluator.evaluate(REQUEST, false);
       const sent = yield* Ref.get(fake.sent);
+
       expect(answers).toStrictEqual({ useful: 0.8 });
       expect(Option.getOrNull(Arr.head(sent))).toMatchObject({
         url: "https://openrouter.ai/api/v1/systemone",
@@ -52,6 +53,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator", (it) => {
       ]);
       const answers = yield* evaluator.evaluate(REQUEST, false);
       const requests = yield* evaluator.requests;
+
       expect([answers, requests]).toStrictEqual([{ useful: 0.3 }, TWICE]);
     }).pipe(TestClock.withLive),
   );
@@ -64,6 +66,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator failures", (it) => {
         reply(UNAUTHORIZED, { error: { message: "bad key secret-key" } }),
       ]);
       const failure = yield* Effect.flip(evaluator.evaluate(REQUEST, false));
+
       expect([failure.kind, failure.message]).toStrictEqual([
         "authentication",
         "HTTP 401: bad key [redacted]",
@@ -78,6 +81,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator failures", (it) => {
         reply(OK, { answers: { useful: { type: "noul", noul: TWICE } } }),
       ]);
       const failure = yield* Effect.flip(evaluator.evaluate(REQUEST, false));
+
       expect(failure.kind).toBe("provider");
     }).pipe(TestClock.withLive),
   );
@@ -91,6 +95,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator failures", (it) => {
       const again = yield* evaluator.evaluate(REQUEST, false);
       const hits = yield* evaluator.cacheHits;
       const requests = yield* evaluator.requests;
+
       expect([again, hits, requests]).toStrictEqual([{ useful: 0.6 }, ONCE, ONCE]);
     }),
   );

@@ -56,6 +56,7 @@ test("scoring is bounded by the visible preview, not the archive size", () =>
         [limitFor(SMALL_PREVIEW), limitFor(MIDDLE_PREVIEW), limitFor(LARGE_PREVIEW)],
         { concurrency: 1 },
       );
+
       expect(
         pipe(
           results,
@@ -85,6 +86,7 @@ test("a one-call allowance is shared with token-limit retries", () =>
       const run = yield* hooked(
         withOptions({ maxScoringRequests: NONE }, { respond: overflowing }),
       );
+
       expect([
         run.trimmed.answer === run.original,
         run.bodies.length,
@@ -106,6 +108,7 @@ test("scoring is skipped when one request cannot cover enough output to fit the 
       const result = persisted("/project/full.txt", STDOUT);
       const text = Str.repeat(PER_REQUEST)("p");
       const run = yield* hooked(withOptions({}, { result, text, read: fullRead(full) }));
+
       expect([
         run.trimmed.answer === run.original,
         run.bodies.length,
@@ -139,6 +142,7 @@ test("saved output is capped at the native visible size", () =>
         concurrency: 1,
       });
       const expected = [false, true, true, true, "", NONE, NATIVE_BUDGET];
+
       expect(results).toEqual([expected, expected]);
     }),
   ));
@@ -158,6 +162,7 @@ test("native output stays unscored when its visible budget cannot fit a footer",
     Effect.gen(function* footer() {
       const results = yield* Effect.all([footerUnfit(""), footerUnfit("tiny")], { concurrency: 1 });
       const expected = [true, NONE, "footer_exceeds_budget"];
+
       expect(results).toEqual([expected, expected]);
     }),
   ));
@@ -169,6 +174,7 @@ test("small output is recorded without history, requests or output text", () =>
         withOptions({}, { result: { stdout: PRIVATE }, text: NATIVE_TEXT }),
       );
       const decision = Option.getOrElse(Arr.head(decisionsOf(run)), () => ({}));
+
       expect(decision).toMatchObject({
         decision: "below_threshold",
         requests: NONE,
@@ -194,6 +200,7 @@ test("protected documents are skipped before history is read", () =>
     Effect.gen(function* document() {
       const stdout = `{"data":"${Str.repeat(DOCUMENT_WORDS)("cache ")}"}`;
       const run = yield* hooked(withOptions({}, { result: { stdout } }));
+
       expect([
         run.trimmed.answer === run.original,
         lastDecision(run).decision,
@@ -214,6 +221,7 @@ test("the archived source, hook preview and native visible text are told apart",
         ),
       );
       const decision = lastDecision(run);
+
       expect(decision).toMatchObject({
         decision: "pruned",
         persisted: true,
@@ -237,6 +245,7 @@ test("a scoring failure keeps the original and names the stage", () =>
       const run = yield* hooked(
         withOptions({}, { respond: () => Promise.reject(new Error("unavailable")) }),
       );
+
       expect([
         run.trimmed.answer === run.original,
         lastDecision(run).decision,
@@ -259,6 +268,7 @@ test("a failing diagnostic logger is ignored", () =>
           },
         ),
       );
+
       expect(run.trimmed.answer === run.original).toBe(true);
     }),
   ));

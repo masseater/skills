@@ -18,6 +18,7 @@ describe("frontmatterOf", () => {
     const { fields, body } = frontmatterOf(
       '---\nname: db\ndescription: >-\n  one\n  two\nhint: "x"\n---\n# body\n',
     );
+
     expect(fields).toStrictEqual({ name: "db", description: "one two", hint: "x" });
     expect(body).toBe("# body\n");
   });
@@ -26,6 +27,7 @@ describe("frontmatterOf", () => {
     const { fields } = frontmatterOf(
       "---\ndescription: d\nmetadata:\n  keywords: PR, マージ\n  role: index\n---\n",
     );
+
     expect(fields).toStrictEqual({
       description: "d",
       "metadata.keywords": "PR, マージ",
@@ -75,6 +77,7 @@ layer(nodeServices)("findSkills and matchListing", (test) => {
       );
       const hidden = Arr.findFirst(skills, (skill) => skill.name === "hidden");
       const listed = matchListing(skills, ["db", "cogload:slides", "missing"]);
+
       expect(names).toStrictEqual(["db", "hidden", "slides", "slides/usecases/outline"]);
       expect(
         pipe(

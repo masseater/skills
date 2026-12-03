@@ -43,6 +43,7 @@ layer(nodeServices)("links", (test) => {
         (href) => refused(safeLink(href, "a.md")),
         sequential,
       );
+
       expect(allRefused(unsafe)).toBe(true);
       expect(
         pipe(
@@ -61,6 +62,7 @@ layer(nodeServices)("links", (test) => {
         (target) => refused(resolveInside("", target, "a.md")),
         sequential,
       );
+
       expect(joined).toBe("img/a.png");
       expect(allRefused(outside)).toBe(true);
       expect([EXTERNAL_LINK.test("https://a"), EXTERNAL_LINK.test("a/b:c.png")]).toStrictEqual([

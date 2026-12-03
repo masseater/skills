@@ -46,6 +46,7 @@ const expectGateway = Effect.fn("expectGateway")(function* expectGateway(
   expected: Option.Option<Gateway>,
 ) {
   const gateway = yield* gatewayWith(env, options);
+
   expect(gateway).toEqual(expected);
 });
 

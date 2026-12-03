@@ -58,6 +58,7 @@ test("an incomplete answer for one history segment fails the trim", () =>
         { maxStateTokens: STATE_TOKENS },
       );
       const made = yield* Ref.get(calls);
+
       expect([contains(reason, "Invalid Jev answer"), made > SECOND_CALL]).toEqual([true, true]);
     }),
   ));
@@ -103,6 +104,7 @@ test("a context overflow retries with a smaller state and the newest history", (
         Arr.map((state) => historyTextOf(state)),
         Arr.dedupe,
       );
+
       expect([
         histories.length,
         contains(Arr.join(histories, ""), "Last decision."),
@@ -123,6 +125,7 @@ test("output stays whole when the fixed state fields cannot fit", () =>
         },
       );
       const calls = yield* jev.calls;
+
       expect([calls, result.output === OUTPUT, result.trimmed]).toEqual([NONE, true, false]);
     }),
   ));

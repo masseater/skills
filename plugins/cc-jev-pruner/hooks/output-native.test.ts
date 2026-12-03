@@ -69,6 +69,7 @@ test("required lines are isolated from noise before a tight budget is fit", () =
       const refined = yield* Ref.make<readonly string[]>([]);
       const result = yield* trim(NATIVE_INPUT, isolatingAsk(refined), { maxChars: BUDGET });
       const texts = yield* Ref.get(refined);
+
       expect([
         estimateTokens(NATIVE_INPUT.output) > MIN_TOKENS,
         texts.length > NONE,
@@ -117,6 +118,7 @@ test("the original stays when line refinement is uncertain, missing or fails", (
         [untouchedWhen("uncertain"), untouchedWhen("missing"), untouchedWhen("failed")],
         { concurrency: 1 },
       );
+
       expect(results).toEqual([true, true, true]);
     }),
   ));

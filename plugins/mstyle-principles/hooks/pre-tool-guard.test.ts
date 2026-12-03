@@ -42,6 +42,7 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
   test.effect("denies an edit of a principle outside a principle session", () =>
     Effect.gen(function* denies() {
       const output = yield* guarded("other-session");
+
       expect(output).toStrictEqual(expect.stringContaining(DENY));
     }),
   );
@@ -49,6 +50,7 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
   test.effect("allows it in a session the owner opened with the entry command", () =>
     Effect.gen(function* allows() {
       const output = yield* guarded(OPENED);
+
       expect(output).toBe("");
     }),
   );

@@ -29,6 +29,7 @@ describe("gatewayGuard: real REST calls without cf-aig-gateway-id are denied", (
   it("denies a curl whose account id is a shell variable", () => {
     const command =
       'curl -X POST "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/run/@cf/m"';
+
     expect(bash(command)).toStrictEqual(denied);
   });
 

@@ -29,11 +29,14 @@ layer(nodeServices)("loadPrompts", (test) => {
         Arr.map((prompt) => prompt.level),
         Arr.dedupe,
       );
+
       expect(levels).toHaveLength(LEVEL_COUNT);
+
       const ids = pipe(
         prompts,
         Arr.map((prompt) => prompt.id),
       );
+
       expect(ids).toStrictEqual(pipe(ids, Arr.sortBy(Order.String)));
     }),
   );
@@ -42,6 +45,7 @@ layer(nodeServices)("loadPrompts", (test) => {
     Effect.gen(function* refuses() {
       const prompts = yield* loadPrompts();
       const exit = yield* Effect.exit(findPrompt(prompts, "../../.claude-plugin/plugin.json"));
+
       expect(Exit.isFailure(exit)).toBe(true);
     }),
   );

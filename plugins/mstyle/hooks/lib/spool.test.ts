@@ -26,6 +26,7 @@ layer(nodeServices)("spool", (test) => {
       const result = yield* sendTwice(session);
       const file = yield* spoolPath(session);
       yield* fs.remove(file);
+
       expect(result).toStrictEqual(['{"count":2}\n', ""]);
     }),
   );

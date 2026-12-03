@@ -15,6 +15,7 @@ layer(TestServices)("readEntry", (test) => {
       const file = yield* entrySkillFile();
       const exists = yield* fs.exists(file);
       const { context, sha } = yield* readEntry(file);
+
       expect([exists, context]).toStrictEqual([true, INSTRUCTION]);
       expect(sha).toMatch(/^[0-9a-f]{12}$/u);
     }),

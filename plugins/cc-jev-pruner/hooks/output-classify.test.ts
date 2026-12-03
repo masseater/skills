@@ -151,6 +151,7 @@ test("whole-document commands are left alone", () =>
         ),
         { concurrency: 1 },
       );
+
       expect(results).toEqual(
         pipe(
           DOCUMENT,
@@ -180,6 +181,7 @@ test("an output format wins over a build command", () =>
         ),
         { concurrency: 1 },
       );
+
       expect(results).toEqual(
         pipe(
           FORMATTED,

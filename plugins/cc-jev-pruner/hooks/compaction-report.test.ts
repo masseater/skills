@@ -43,6 +43,7 @@ test("the report summarizes the reduction and splits the decision log", () =>
     Effect.gen(function* reported() {
       const kept = yield* scoredBy(secondKept);
       const dropped = yield* scoredBy(() => LOW);
+
       expect([
         SUMMARY.test(summarize(kept)),
         decisionLog(kept),
@@ -118,6 +119,7 @@ const resultText = (messages: readonly SessionMessage[]): string =>
 test("untouched messages stay the engine objects and rebuilt ones lose their handle", () => {
   const long = withTexts(Str.repeat(LONG)("x"));
   const out = mapped(long);
+
   expect([
     out.length,
     sameAt(out, long, NONE),
@@ -139,5 +141,6 @@ test("untouched messages stay the engine objects and rebuilt ones lose their han
 test("short dropped results keep the engine objects and their handles", () => {
   const short = withTexts(Str.repeat(SHORT)("y"));
   const kept = mapped(short);
+
   expect([sameAt(kept, short, ONE), sameAt(kept, short, TWO)]).toEqual([true, true]);
 });

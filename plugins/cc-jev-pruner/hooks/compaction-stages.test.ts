@@ -79,6 +79,7 @@ test("tool inputs are cut before message text", () =>
         Option.map((found) => inputOf(found)),
         Option.getOrElse(() => ""),
       );
+
       expect([
         fitted.stage,
         fitted.tokens <= TIGHT,
@@ -128,6 +129,7 @@ test("old tool calls shrink to one line each, then merge", () =>
       const firstCompacted = Option.getOrNull(Arr.head(callsAt(compacted.state.history, ONE)));
       const lastText = textAt(compacted.state.history, compacted.state.history.length - ONE);
       const lastMerged = String(Option.getOrNull(Arr.get(mergedCalls, LAST_CALL)));
+
       expect([
         compacted.stage,
         compacted.tokens <= compactLimit,
@@ -176,6 +178,7 @@ test("long texts are abridged oldest first and old messages collapse last", () =
         ...options,
         maxStateTokens: COLLAPSED,
       });
+
       expect([
         shortened.stage,
         shortened.tokens <= ABRIDGED,
@@ -200,6 +203,7 @@ test("a history that cannot fit fails", () =>
       const failure = yield* Effect.flip(
         fitState(messages, [], { ...FIT, maxStateTokens: NO_ROOM }),
       );
+
       expect(Str.includes("too large")(failure.reason)).toBe(true);
     }),
   ));

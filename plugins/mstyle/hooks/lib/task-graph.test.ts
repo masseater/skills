@@ -59,6 +59,7 @@ describe("parseChecklist", () => {
 describe("applyChecklist", () => {
   it("creates a run task for a thread no task holds", () => {
     const next = applyChecklist(graph([]), { threadId: THREAD, checklist, at: AT });
+
     expect(next.generatedAt).toBe(AT);
     expect(next.tasks).toStrictEqual([
       {
@@ -77,6 +78,7 @@ describe("applyChecklist", () => {
 
   it("refreshes now of a run task that has one thread", () => {
     const next = applyChecklist(graph([task({})]), { threadId: THREAD, checklist, at: AT });
+
     expect(firstTask(next)).toMatchObject({ now: "調べる", updatedAt: AT, status: "run" });
   });
 
@@ -86,6 +88,7 @@ describe("applyChecklist", () => {
       checklist,
       at: AT,
     });
+
     expect(firstTask(next).updatedAt).toBe("2026-11-28T10:00:00Z");
   });
 
@@ -97,6 +100,7 @@ describe("applyChecklist", () => {
       ],
     });
     const next = applyChecklist(graph([shared]), { threadId: THREAD, checklist, at: AT });
+
     expect(firstTask(next).now).toBe("前の作業");
   });
 });
@@ -109,6 +113,7 @@ describe("applyChecklist on a task in another state", () => {
       threads: [{ id: THREAD, title: "a", resolvedAt: "2026-11-28T12:00:00Z" }],
     });
     const next = applyChecklist(graph([done]), { threadId: THREAD, checklist, at: AT });
+
     expect(firstTask(next)).toMatchObject({
       status: "run",
       now: "調べる",
@@ -120,6 +125,7 @@ describe("applyChecklist on a task in another state", () => {
   it("leaves a waiting-on-the-owner task as it is", () => {
     const asking = task({ status: "you", ask: "答える" });
     const next = applyChecklist(graph([asking]), { threadId: THREAD, checklist, at: AT });
+
     expect(firstTask(next)).toMatchObject({ status: "you", ask: "答える", now: "前の作業" });
   });
 
@@ -129,6 +135,7 @@ describe("applyChecklist on a task in another state", () => {
       checklist,
       at: AT,
     });
+
     expect(firstTask(next)).toMatchObject({ status: "sched", now: "前の作業" });
   });
 
@@ -137,6 +144,7 @@ describe("applyChecklist on a task in another state", () => {
       { ...graph([]), goals: [{ id: "g-msch", title: "msch" }] },
       { threadId: THREAD, checklist, at: AT },
     );
+
     expect(firstTask(next).goal).toBe("g-msch");
   });
 });
@@ -144,6 +152,7 @@ describe("applyChecklist on a task in another state", () => {
 describe("applyResolved", () => {
   it("closes a task whose threads are all resolved", () => {
     const next = resolvedTask(graph([task({ ask: "x" })]), "できた");
+
     expect(next).toMatchObject({
       status: "done",
       result: "できた",
@@ -162,6 +171,7 @@ describe("applyResolved", () => {
       ],
     });
     const next = resolvedTask(graph([shared]), "できた");
+
     expect(next).toMatchObject({ status: "run", now: "前の作業" });
     expect(Arr.head(next.threads)).toMatchObject(Option.some({ resolvedAt: AT }));
   });
@@ -175,6 +185,7 @@ describe("applyResolved on a resolved or missing thread", () => {
         { id: "cmsg_other", title: "b", resolvedAt: "2026-11-28T09:00:00Z" },
       ],
     });
+
     expect(resolvedTask(graph([shared]), "できた").status).toBe("done");
   });
 
@@ -188,14 +199,18 @@ describe("applyResolved on a resolved or missing thread", () => {
       result: "もう一度",
       at: "2026-11-28T14:00:00Z",
     });
+
     expect(isResolved(first, THREAD)).toBe(true);
     expect(again).toStrictEqual(Option.none());
   });
 
   it("does nothing for a thread no task holds or a recurring task", () => {
     const update = { threadId: THREAD, result: "x", at: AT };
+
     expect(applyResolved(graph([]), update)).toStrictEqual(Option.none());
+
     const recurring = graph([task({ status: "sched" })]);
+
     expect(applyResolved(recurring, update)).toStrictEqual(Option.none());
   });
 });

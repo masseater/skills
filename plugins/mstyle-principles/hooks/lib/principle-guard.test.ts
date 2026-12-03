@@ -18,6 +18,7 @@ describe("touchesPrinciple", () => {
 
   it("leaves the code and README of the principles plugin alone", () => {
     const hook = "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts";
+
     expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } })).toBe(false);
     expect(
       touchesPrinciple({

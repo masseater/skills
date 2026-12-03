@@ -45,6 +45,7 @@ test("a large recovery read of an archive is not trimmed again", () =>
         command: `sed -n "1,2000p" ${ARCHIVE}`,
       });
       const later = yield* hooked({ options: { diagnostics: true }, archives });
+
       expect([
         Str.includes("fast-jev-output trimmed")(stdoutOf(first)),
         again.trimmed.answer === again.original,
@@ -64,6 +65,7 @@ test("the archive footer counts toward the saved-output budget", () =>
         result: persisted(path, "short host preview"),
         read: fullRead(STDOUT),
       });
+
       expect([
         run.trimmed.answer === run.original,
         Str.length(stdoutOf(run)) <= BUDGET,
@@ -80,6 +82,7 @@ test("saved output is left alone when persisted-output pruning is off", () =>
         options: { persistedOutputs: false },
         result: persisted("/project/output.txt", STDOUT),
       });
+
       expect([run.trimmed.answer === run.original, run.reads.length, run.bodies.length]).toEqual([
         true,
         NONE,
@@ -101,6 +104,7 @@ test("complete host-saved output is scored and its archive reused", () =>
         },
         read: fullRead(complete),
       });
+
       expect([
         run.reads,
         archiveWrites(run).length,
@@ -143,6 +147,7 @@ test("the host archive stays when the output is small, unreadable or scoring fai
         { concurrency: 1 },
       );
       const expected = [true, NONE, true];
+
       expect(results).toEqual([expected, expected, expected]);
     }),
   ));
@@ -153,6 +158,7 @@ test("complete output is saved before scoring and its reference follows the last
       const run = yield* hooked({ options: { chunkLines: ONE } });
       const archiveAt = Arr.findFirstIndex(run.events, (event) => event === `write ${ARCHIVE}`);
       const fetchAt = Arr.findFirstIndex(run.events, (event) => event === "fetch");
+
       expect([
         pipe(
           run.writes,
@@ -179,6 +185,7 @@ test("output stays whole without scoring when the archive cannot be written", ()
           return Promise.reject(new Error("disk full"));
         },
       });
+
       expect([run.trimmed.answer === run.original, run.bodies.length]).toEqual([true, NONE]);
     }),
   ));
@@ -187,6 +194,7 @@ test("credential-like output passes through without being sent or saved", () =>
   runPlain(
     Effect.gen(function* secret() {
       const run = yield* hooked({ result: { stdout: `${STDOUT}\npassword=synthetic-test-value` } });
+
       expect([
         archiveWrites(run).length,
         run.bodies.length,
