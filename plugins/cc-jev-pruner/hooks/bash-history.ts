@@ -1,5 +1,5 @@
 import { jsonText } from "./backend.ts";
-import type { Role } from "./compaction-types.ts";
+import type { HistoryToolCall, Role } from "./compaction-types.ts";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 export interface ConversationMessage {
@@ -23,12 +23,7 @@ export interface ConversationMessage {
 
 export type PartField = "text" | "tool_calls.input" | "tool_calls.result" | "tool_results.result";
 
-export interface OutputHistoryCall {
-  readonly id: string;
-  readonly tool: string;
-  readonly input: string;
-  readonly result: string;
-}
+export type OutputHistoryCall = HistoryToolCall;
 
 export interface OutputHistoryEntry {
   readonly index: number;

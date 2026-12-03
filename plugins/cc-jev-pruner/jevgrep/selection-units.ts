@@ -7,7 +7,7 @@ import { SOURCE_UNIT_BYTES } from "#/jevgrep/excerpts.ts";
 import { WHOLE_FILE_CONTEXT_BYTES } from "#/jevgrep/selection-context.ts";
 import { DEFAULT_BOUNDS, MAX_PARSE_BYTES, inspect } from "#/jevgrep/source.ts";
 import type { Inspection } from "#/jevgrep/source.ts";
-import { byteLength, lineAt, lineEnd, lineStart, linesIn, sourceText } from "#/jevgrep/text.ts";
+import { byteLength, lineAt, offsetAt, lineStart, linesIn, sourceText } from "#/jevgrep/text.ts";
 import type { SourceText } from "#/jevgrep/text.ts";
 import type { Snapshot } from "#/jevgrep/types.ts";
 import { splitSource } from "#/jevgrep/units.ts";
@@ -50,7 +50,7 @@ const blocksOf = (text: SourceText, unit: SourceUnit): readonly SourceUnit[] => 
         id: `${unit.name}:${String(start)}:${String(end)}`,
         name: unit.name,
         range: { startLine: start, endLine: end },
-        bytes: { start: lineStart(text, start), end: lineEnd(text, end) },
+        bytes: { start: lineStart(text, start), end: offsetAt(text, end) },
         partial: true,
         ownerHeaders: [],
       };

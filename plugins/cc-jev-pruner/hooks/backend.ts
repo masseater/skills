@@ -1,3 +1,5 @@
+import type { JevBackend, Origin, Place } from "@r_masseater/masseater-utils/plugin-kit";
+
 import { Engine } from "./engine.ts";
 import {
   Array as Arr,
@@ -10,23 +12,7 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-export type Place = "ci" | "cloud" | "local";
-
-export interface Origin {
-  readonly place: Place;
-  readonly project: string;
-  readonly hook: string;
-  readonly sessionId: string;
-}
-
-export interface JevBackend {
-  readonly apiKey: string;
-  readonly baseURL: string;
-  readonly model: string;
-  readonly extra: Readonly<Record<string, unknown>>;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly textState: boolean;
-}
+export type { JevBackend, Origin, Place } from "@r_masseater/masseater-utils/plugin-kit";
 
 export interface BackendEnv {
   readonly OPENROUTER_API_KEY: string;

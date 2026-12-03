@@ -4,11 +4,12 @@ import { Array as Arr, Context, Effect, Layer, Option, String as Str, pipe } fro
 import { Language, Parser } from "web-tree-sitter";
 import type { Node } from "web-tree-sitter";
 
+import type { Mode } from "#/jevgrep/source.ts";
 import type { Range } from "#/jevgrep/types.ts";
 
 export type { Language, Node } from "web-tree-sitter";
 
-export type LanguageName = "python" | "go" | "rust";
+export type LanguageName = Exclude<Mode, "typescript" | "text">;
 
 const ONE = 1;
 const NONE = 0;

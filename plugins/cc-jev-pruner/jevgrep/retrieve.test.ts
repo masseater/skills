@@ -1,10 +1,10 @@
 import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, pipe } from "effect";
 
-import { inventory } from "#/jevgrep/inventory.ts";
-import { renderResult } from "#/jevgrep/render.ts";
-import { NONE, TestServices, fakeEvaluator, repository } from "#/jevgrep/retrieve.test.support.ts";
-import { retrieve } from "#/jevgrep/retrieve.ts";
+import { inventory } from "./inventory.ts";
+import { renderResult } from "./render.ts";
+import { NONE, TestServices, fakeEvaluator, repository } from "./retrieve.test.support.ts";
+import { retrieve } from "./retrieve.ts";
 
 layer(TestServices)("retrieve", (it) => {
   it.effect("returns the file that implements the behavior with its parsed source", () =>

@@ -65,7 +65,7 @@ const isControl = (byte: number): boolean =>
   byte === VERTICAL_TAB ||
   (byte >= SHIFT_OUT && byte <= UNIT_SEPARATOR) ||
   byte === DELETE;
-const PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/u;
+export const PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/u;
 
 export const looksBinary = (bytes: Uint8Array): boolean => {
   for (const byte of bytes) {
@@ -75,5 +75,3 @@ export const looksBinary = (bytes: Uint8Array): boolean => {
   }
   return false;
 };
-
-export const holdsPrivateKey = (source: string): boolean => PRIVATE_KEY.test(source);

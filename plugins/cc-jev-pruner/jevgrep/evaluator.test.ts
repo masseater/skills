@@ -3,9 +3,9 @@ import { Array as Arr, Effect, Option, Ref } from "effect";
 import { Digest } from "effect/crypto";
 import { TestClock } from "effect/testing";
 
-import type { HttpReply } from "#/jevgrep/evaluator-attempts.ts";
-import { configFor, fakeSend, memoryCache, reply } from "#/jevgrep/evaluator.test.support.ts";
-import { makeEvaluator } from "#/jevgrep/evaluator.ts";
+import type { HttpReply } from "./evaluator-attempts.ts";
+import { configFor, fakeSend, memoryCache, reply } from "./evaluator.test.support.ts";
+import { makeEvaluator } from "./evaluator.ts";
 
 const OK = 200;
 const UNAUTHORIZED = 401;

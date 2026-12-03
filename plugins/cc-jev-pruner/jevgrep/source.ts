@@ -5,7 +5,7 @@ import type { Declarations } from "#/jevgrep/declarations.ts";
 import { inspectPython } from "#/jevgrep/python-units.ts";
 import type { NamedRange } from "#/jevgrep/python-units.ts";
 import { validPython } from "#/jevgrep/python-valid.ts";
-import { byteLength, linesOf, lineEnd, lineStart, sourceText } from "#/jevgrep/text.ts";
+import { byteLength, linesOf, offsetAt, lineStart, sourceText } from "#/jevgrep/text.ts";
 import type { SourceText } from "#/jevgrep/text.ts";
 import { Parsers } from "#/jevgrep/tree.ts";
 import type { Language, Node } from "#/jevgrep/tree.ts";
@@ -73,7 +73,7 @@ const fallbackOf = (snapshot: Snapshot, bounds: Bounds, reason: Fallback): Inspe
 
 const unitOf = (text: SourceText, unit: NamedRange, maxBytes: number): readonly SourceUnit[] => {
   const start = Math.min(text.bytes.length, lineStart(text, unit.startLine));
-  const end = Math.min(text.bytes.length, lineEnd(text, unit.endLine));
+  const end = Math.min(text.bytes.length, offsetAt(text, unit.endLine));
   const range = { startLine: unit.startLine, endLine: unit.endLine };
   if (end - start <= maxBytes) {
     return [

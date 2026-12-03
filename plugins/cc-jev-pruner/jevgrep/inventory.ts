@@ -12,7 +12,7 @@ import {
 import { choose } from "#/hooks/choose.ts";
 import { foldLeft } from "#/hooks/fold.ts";
 import type { DirectoryEntry, DirectoryPage, Reader } from "#/jevgrep/filesystem.ts";
-import type { Tally } from "#/jevgrep/types.ts";
+import type { Status, Tally } from "#/jevgrep/types.ts";
 
 const MAX_ENTRIES = 100_000;
 const NONE = 0;
@@ -25,7 +25,7 @@ export interface DirectoryTally {
 }
 
 export interface Inventory {
-  readonly status: "complete" | "incomplete";
+  readonly status: Exclude<Status, "interrupted">;
   readonly files: number;
   readonly bytes: number;
   readonly directories: readonly DirectoryTally[];

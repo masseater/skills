@@ -48,8 +48,6 @@ export const offsetAt = (text: SourceText, index: number): number =>
 
 export const lineStart = (text: SourceText, line: number): number => offsetAt(text, line - ONE);
 
-export const lineEnd = (text: SourceText, line: number): number => offsetAt(text, line);
-
 export const lineAt = (text: SourceText, byte: number): number => {
   let low = NONE;
   let high = text.lines.length;

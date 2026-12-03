@@ -2,7 +2,7 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import { isPartial, rangeForSpan } from "#/jevgrep/evidence-text.ts";
 import { intersection, mergeSpans, overlapsAny } from "#/jevgrep/spans.ts";
-import { lineEnd, lineStart, linesIn, sliceBytes } from "#/jevgrep/text.ts";
+import { offsetAt, lineStart, linesIn, sliceBytes } from "#/jevgrep/text.ts";
 import type { SourceText } from "#/jevgrep/text.ts";
 import type { ByteSpan, EvidenceRange, Excerpt, Range } from "#/jevgrep/types.ts";
 import type { SourceUnit } from "#/jevgrep/units.ts";
@@ -64,7 +64,7 @@ const widened = (source: ExcerptSource, range: Range): Range => {
 };
 
 const longLineSpans = (source: ExcerptSource, line: number): readonly ByteSpan[] => {
-  const span = { start: lineStart(source.text, line), end: lineEnd(source.text, line) };
+  const span = { start: lineStart(source.text, line), end: offsetAt(source.text, line) };
   return pipe(
     source.chosen,
     Arr.flatMap((chosen) => Option.toArray(intersection(chosen, span))),
@@ -76,13 +76,13 @@ const windowSpans = (source: ExcerptSource, window: Range): readonly ByteSpan[] 
   let segmentStart = lineStart(source.text, window.startLine);
   for (let line = window.startLine; line <= window.endLine; line += ONE) {
     const start = lineStart(source.text, line);
-    const end = lineEnd(source.text, line);
+    const end = offsetAt(source.text, line);
     if (end - start > SOURCE_UNIT_BYTES) {
       spans.push({ start: segmentStart, end: start }, ...longLineSpans(source, line));
       segmentStart = end;
     }
   }
-  spans.push({ start: segmentStart, end: lineEnd(source.text, window.endLine) });
+  spans.push({ start: segmentStart, end: offsetAt(source.text, window.endLine) });
   return spans;
 };
 
@@ -156,7 +156,7 @@ const headersOf = (
     Arr.flatMap((unit) => unit.ownerHeaders),
     Arr.filter(
       (header) =>
-        lineEnd(source.text, header.endLine) - lineStart(source.text, header.startLine) <=
+        offsetAt(source.text, header.endLine) - lineStart(source.text, header.startLine) <=
         SOURCE_UNIT_BYTES,
     ),
     Arr.map((header) => [`${String(header.startLine)}:${String(header.endLine)}`, header] as const),

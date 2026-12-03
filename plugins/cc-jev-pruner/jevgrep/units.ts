@@ -5,7 +5,7 @@ import {
   byteAt,
   decoded,
   lastNewline,
-  lineEnd,
+  offsetAt,
   lineStart,
   sliceBytes,
   sourceText,
@@ -110,7 +110,7 @@ export const textUnits = (
 ): readonly SourceUnit[] => {
   const whole = {
     start: Math.min(text.bytes.length, lineStart(text, range.startLine)),
-    end: Math.min(text.bytes.length, lineEnd(text, range.endLine)),
+    end: Math.min(text.bytes.length, offsetAt(text, range.endLine)),
   };
   return lastLineFixed(text, range, piecesOf(text, { whole, line: range.startLine }, chunking));
 };
