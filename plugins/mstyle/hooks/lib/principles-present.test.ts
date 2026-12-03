@@ -28,6 +28,7 @@ layer(nodeServices)("settingsFiles", (test) => {
   test.effect("reads the user, project, local and managed settings in order of precedence", () =>
     Effect.gen(function* ordered() {
       const files = yield* settingsFiles({ configDir: "/c", projectDir: "/p" });
+
       expect(files).toStrictEqual([
         "/c/settings.json",
         "/p/.claude/settings.json",

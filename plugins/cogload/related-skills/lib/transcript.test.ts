@@ -13,6 +13,7 @@ const lines = [
 describe("readSession", () => {
   it("collects listed and used skills", () => {
     const view = readSession(`${lines}\nnot json skill`);
+
     expect(view.listed).toStrictEqual(["db", "cogload:slides"]);
     expect(pipe(Arr.fromIterable(view.used), Arr.sortBy(Order.String))).toStrictEqual([
       "cogload:slides",

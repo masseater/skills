@@ -25,8 +25,11 @@ layer(nodeServices)("withInstallLock", (test) => {
       const fs = yield* FileSystem.FileSystem;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "cross-similar-code-" });
       const nested = yield* withInstallLock(root, withInstallLock(root, Effect.succeed("inner")));
+
       expect(nested).toStrictEqual(Option.some(Option.none()));
+
       const again = yield* withInstallLock(root, Effect.succeed("again"));
+
       expect(again).toStrictEqual(Option.some("again"));
     }).pipe(Effect.scoped),
   );

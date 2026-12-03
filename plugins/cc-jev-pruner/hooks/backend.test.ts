@@ -48,6 +48,7 @@ test("other models get structured state and training is allowed only when asked"
     { ...CLOUD, CC_JEV_TEACHER_ALLOW_TRAINING: "1" },
     { ...ORIGIN, sessionId: "" },
   );
+
   expect([backend.textState, backend.extra]).toEqual([
     false,
     { provider: { data_collection: "allow" }, user: "cloud:app:script-edit" },
@@ -65,6 +66,7 @@ test("the place tells GitHub Actions, the cloud and a local machine apart", () =
 test("Respan models get the state as Markdown sections with the request's origin", () => {
   const backend = backendFrom(KEYED, CLOUD, ORIGIN);
   const request = systemOneRequest(backend, { goal: "ship", history: [ONE] }, { question: {} });
+
   expect([
     request.url,
     request.headers.authorization,
@@ -102,6 +104,7 @@ test("the plugin options win over the environment and the environment fills the 
       "compaction",
     );
     const fromEnv = yield* backendOf({ typesafe_api_key: "ts" }, "compaction");
+
     expect([optioned.apiKey, optioned.model, optioned.extra.user, fromEnv.apiKey]).toEqual([
       "from-option",
       "typesafe/jev-1.13",

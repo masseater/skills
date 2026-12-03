@@ -7,6 +7,7 @@ import { parseMarkdown } from "./markdown.ts";
 describe("parseMarkdown", () => {
   it("keeps a bullet list and a following numbered list apart", () => {
     const blocks = parseMarkdown("- a\n  - b\n- c\n\n1. one\n2. two");
+
     expect(
       pipe(
         blocks,

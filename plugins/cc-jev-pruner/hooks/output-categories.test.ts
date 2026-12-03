@@ -166,6 +166,7 @@ test("build and search guidance holds at every budget", () =>
         ),
         { concurrency: 1 },
       );
+
       expect(results).toEqual(
         pipe(
           BUDGETED,
@@ -237,6 +238,7 @@ test("every bounded request carries its category guidance", () =>
         ),
         { concurrency: 1 },
       );
+
       expect(results).toEqual(
         pipe(
           GUIDED,
@@ -282,6 +284,7 @@ test("an unknown command leaves the state and questions unchanged", () =>
     Effect.gen(function* unknown() {
       const general = yield* firstCall("custom-command");
       const build = yield* firstCall("npm test");
+
       expect([
         contains(stateText(general), '"category"'),
         contains(stateText(general), '"categoryGuidance"'),

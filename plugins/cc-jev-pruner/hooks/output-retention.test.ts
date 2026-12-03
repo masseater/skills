@@ -95,6 +95,7 @@ test("reference content above the token floor stays whole", () =>
         ),
         { concurrency: 1 },
       );
+
       expect(results).toEqual(
         pipe(
           REFERENCES,
@@ -136,6 +137,7 @@ test("confirmed noise goes while diagnostics, results and their context stay", (
         { maxChars: WIDE_BUDGET },
       );
       const calls = yield* jev.calls;
+
       expect([
         estimateTokens(output) > MIN_TOKENS,
         calls > NONE,
@@ -170,6 +172,7 @@ test("uncertain or needed content stays despite budget pressure", () =>
         ),
         { concurrency: 1 },
       );
+
       expect(
         pipe(
           results,
@@ -208,6 +211,7 @@ test("task facts stay when refinement fails", () =>
         { maxChars: BUDGET },
       );
       const calls = yield* refinements.calls;
+
       expect([calls > NONE, result.output === output]).toEqual([true, true]);
     }),
   ));
@@ -257,6 +261,7 @@ test("chunks are scored against the newest instructions in history", () =>
         { maxStateTokens: STATE_TOKENS, maxScoringRequests: MANY_REQUESTS },
       );
       const calls = yield* jev.calls;
+
       expect([
         calls > NONE,
         result.trimmed,

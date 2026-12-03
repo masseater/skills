@@ -56,6 +56,7 @@ test("a large log of two line-based chunks is pruned by character-based chunks",
       const input = { command: "make", goal: "check build status", output: LOG };
       const byLines = yield* trim(input, jev.ask);
       const byChars = yield* trim(input, jev.ask, { chunkChars: CHUNK_CHARS });
+
       expect([estimateTokens(LOG) > MIN_TOKENS, byLines.trimmed, byChars.trimmed]).toEqual([
         true,
         false,
@@ -94,6 +95,7 @@ test("documents and errors survive character-based chunks", () =>
           chunkChars: CHUNK_CHARS,
         },
       );
+
       expect([document.output === LOG, calls]).toEqual([true, NONE]);
       expect([result.trimmed, contains(result.output, "engine.o")]).toEqual([true, true]);
     }),
@@ -113,6 +115,7 @@ test("decisions are capped and every character stays when all chunks are kept", 
           maxStateTokens: WIDE_STATE_TOKENS,
         },
       );
+
       expect([result.chunks <= MAX_CHUNKS, result.output === large]).toEqual([true, true]);
     }),
   ));
@@ -127,6 +130,7 @@ test("the token floor cannot be lowered", () =>
         minTokens: NONE,
       });
       const calls = yield* jev.calls;
+
       expect([result.output === short, calls]).toEqual([true, NONE]);
     }),
   ));
@@ -140,6 +144,7 @@ test("a JSON document is left alone", () =>
         { command: "cat items.json", goal: "g", output: json },
         scoringAll(NONE),
       );
+
       expect([result.trimmed, result.output === json, Option.isSome(jsonParsed(json))]).toEqual([
         false,
         true,
@@ -156,6 +161,7 @@ test("binary output is left alone", () =>
         "",
       );
       const result = yield* trim({ command: "run", goal: "g", output: binary }, scoringAll(NONE));
+
       expect(result.trimmed).toBe(false);
     }),
   ));
@@ -173,6 +179,7 @@ test("a chunk that looks like an error stays even when Jev drops it", () =>
         ),
       );
       const result = yield* trim({ command: "npm run build", goal: "g", output }, scoringAll(NONE));
+
       expect([result.trimmed, contains(result.output, "ERROR: boom")]).toEqual([true, true]);
     }),
   ));
@@ -190,6 +197,7 @@ test("chunks that were never scored are kept instead of dropped", () =>
           maxStateTokens: SMALL_STATE_TOKENS,
         },
       );
+
       expect(contains(result.output, "[3000]")).toBe(true);
     }),
   ));
@@ -204,6 +212,7 @@ test("one enormous line is split so it can still be trimmed", () =>
           chunkLines: FEW_LINES,
         },
       );
+
       expect(result.chunks > FEW_CHUNKS).toBe(true);
     }),
   ));

@@ -74,6 +74,7 @@ test("short output passes through without asking Jev", () =>
       const output = "short output";
       const result = yield* trim({ command: "printf short", goal: "test", output }, jev.ask);
       const calls = yield* jev.calls;
+
       expect(calls).toBe(NONE);
       expect(result).toEqual({
         output,
@@ -108,6 +109,7 @@ const expectMarkersAndOrder = (output: string, lines: readonly string[]): void =
   const run = markerFor(CHUNK_LINES * DROPPED_RUN_CHUNKS, middleChars(lines) + DROPPED_RUN_JOINS);
   const at = positionsOf(output, lines);
   const second = markerFor(CHUNK_LINES, chunkText(lines, SECOND).length);
+
   expect([
     contains(output, second),
     contains(output, run),
@@ -126,6 +128,7 @@ test("selected chunks stay and dropped runs collapse into markers", () =>
         { chunkLines: CHUNK_LINES },
       );
       const made = yield* jev.calls;
+
       expect([result.trimmed, result.chunks, result.kept, result.dropped, made]).toEqual([
         true,
         CHUNKS,
@@ -134,6 +137,7 @@ test("selected chunks stay and dropped runs collapse into markers", () =>
         ONE,
       ]);
       expect(Option.getOrElse(Arr.last(result.scores), () => NONE)).toBe(DROP);
+
       expectMarkersAndOrder(result.output, lines);
     }),
   ));
@@ -143,6 +147,7 @@ test("the original output comes back when every chunk is kept", () =>
     Effect.gen(function* allKept() {
       const output = joined(cacheLines());
       const result = yield* trim({ ...RUN, output }, scoringAll(KEEP), { chunkLines: CHUNK_LINES });
+
       expect([result.trimmed, result.decision, result.output === output]).toEqual([
         false,
         "kept_all",
@@ -159,6 +164,7 @@ test("a failing Jev call fails the trim", () =>
         failingWith("network unavailable"),
         { chunkLines: CHUNK_LINES },
       );
+
       expect(reason).toBe("network unavailable");
     }),
   ));
@@ -184,6 +190,7 @@ test("a context overflow is retried with a smaller state", () =>
         chunkLines: CHUNK_LINES,
       });
       const made = yield* Ref.get(calls);
+
       expect([result.trimmed, made > ONE]).toEqual([true, true]);
     }),
   ));
@@ -218,6 +225,7 @@ test("retries stop when the context keeps overflowing", () =>
         { chunkLines: CHUNK_LINES },
       );
       const seen = yield* Ref.get(attempts);
+
       expect(contains(reason, "max_tokens_exceeded")).toBe(true);
       expect(Arr.fromIterable(seen.values())).toEqual(Arr.makeBy(CHUNKS, () => ATTEMPTS));
     }),
@@ -246,6 +254,7 @@ test("digit-heavy output fits the state budget", () =>
       yield* trim(SEQUENCE_RUN, recordingStates(small), { maxStateTokens: SMALL_STATE_TOKENS });
       const largest = Math.max(...(yield* Ref.get(defaults)));
       const smallest = Math.max(...(yield* Ref.get(small)));
+
       expect([
         result.trimmed,
         contains(result.output, "1\n2"),

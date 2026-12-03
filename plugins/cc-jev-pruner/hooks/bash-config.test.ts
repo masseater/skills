@@ -18,6 +18,7 @@ const PERSISTED_CHARS = 8000;
 
 test("the configuration has documented defaults", () => {
   const config = resolveBashConfig({});
+
   expect([
     config.minTokens,
     config.chunkLines,
@@ -37,6 +38,7 @@ test("options override the defaults", () => {
     keepThreshold: HIGH_THRESHOLD,
     maxStateTokens: SMALL_STATE_TOKENS,
   });
+
   expect([
     config.minTokens,
     config.persistedOutputs,
@@ -68,6 +70,7 @@ test("the Jev body goes to OpenRouter without allowing training", () =>
         Option.flatMap((body) => jsonParsed(body)),
         Option.getOrElse((): unknown => ({})),
       );
+
       expect(first).toMatchObject({
         provider: { data_collection: "deny" },
         model: "typesafe/jev-1.13",

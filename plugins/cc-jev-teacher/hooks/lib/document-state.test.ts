@@ -40,6 +40,7 @@ layer(nodeServices)("documentStateOf", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const real = yield* fs.realPath(root);
       const state = yield* documentStateOf(`${real}/docs/guide.md`, false);
+
       expect([state.file, state.repository_files]).toStrictEqual([
         "docs/guide.md",
         [

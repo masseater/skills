@@ -20,6 +20,7 @@ layer(nodeServices)("index lock", (it) => {
       const stale = yield* takeLock(directory, STALE);
       yield* releaseLock(directory);
       const released = yield* isIndexing(directory, LATER);
+
       expect([first, running, second, stale, released]).toStrictEqual([
         true,
         true,

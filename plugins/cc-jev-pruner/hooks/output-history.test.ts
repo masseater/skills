@@ -53,6 +53,7 @@ test("the state carries the task, command, history and chunks", () =>
         recording(states),
       );
       const sent = yield* Ref.get(states);
+
       expect(sent.length).toBe(ONE);
       expect(Option.getOrElse(Arr.head(sent), () => ({}))).toMatchObject({
         task: "Build now.",
@@ -170,6 +171,7 @@ test("only the newest history segment is sent and chunks are scored in parallel"
       const seen = yield* Ref.get(waiting.seen);
       const unasked = yield* Ref.get(waiting.unasked);
       const histories = Arr.join(Arr.fromIterable(seen.keys()), "");
+
       expect([
         startedBefore > ONE,
         seenBefore,

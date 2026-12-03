@@ -27,6 +27,7 @@ describe("render", () => {
         },
       ],
     });
+
     expect(html).toContain('<section class="slide cover" id="slide-1" data-title="A"');
     expect(html).toContain('<div class="note"><p>n</p></div>');
     expect(html).toContain("<h2>G</h2>");
@@ -40,6 +41,7 @@ describe("script", () => {
       css: "",
       slides: [slide("A", "<p>one &amp; two</p><p>three</p>"), slide("B", "<p>four</p>")],
     });
+
     expect(text).toBe("# Deck\n\n## 1. A\n\none & two\n\nthree\n\n## 2. B\n\nfour\n");
   });
 });

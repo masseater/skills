@@ -57,6 +57,7 @@ describe("translateToolInput", () => {
     Effect.gen(function* translates() {
       const input = questionsInput();
       const result = yield* translateToolInput(input, QUESTIONS, upper);
+
       expect(result).toStrictEqual(TRANSLATED);
       expect(input).toStrictEqual(questionsInput());
     }),
@@ -65,6 +66,7 @@ describe("translateToolInput", () => {
   it.effect("訳が変わらなければ changed は false", () =>
     Effect.gen(function* unchanged() {
       const result = yield* translateToolInput({ text: "済み" }, ["text"], Effect.succeed);
+
       expect(result.changed).toBe(false);
     }),
   );
@@ -81,6 +83,7 @@ layer(nodeServices)("hooks.json", (test) => {
       for (const tool of Rec.keys(TRANSLATED_FIELDS)) {
         expect(pattern.test(tool)).toBe(true);
       }
+
       expect(pattern.test("mcp__hearthbot__request_decision")).toBe(false);
       expect(pattern.test("Bash")).toBe(false);
     }),

@@ -121,6 +121,7 @@ const addMarketplace = Effect.fn("addMarketplace")(function* addMarketplace(
   env: Readonly<Record<string, string>>,
 ) {
   const added = yield* claude(["plugin", "marketplace", "add", repo], { cwd: repo, env });
+
   expect(added.status, added.output).toBe(PASSED);
 });
 
@@ -146,6 +147,7 @@ const inSandbox = Effect.fn("inSandbox")(function* inSandbox(args: readonly stri
 
 const warningsOf = Effect.fn("warningsOf")(function* warningsOf(ran: Ran) {
   expect(ran.status, ran.output).toBe(PASSED);
+
   const report = yield* Schema.decodeEffect(Report)(ran.output);
   return pipe(
     [report.manifest, ...report.contents],
@@ -203,9 +205,13 @@ const detailsOf = Effect.fn("detailsOf")(function* detailsOf(plugin: LocalPlugin
   const { marketplace } = yield* Sandbox;
   const id = `${plugin.name}@${marketplace}`;
   const installed = yield* inSandbox(["plugin", "install", id, "--scope", "user"]);
+
   expect(installed.status, installed.output).toBe(PASSED);
+
   const details = yield* inSandbox(["plugin", "details", id]);
+
   expect(details.status, details.output).toBe(PASSED);
+
   return details.output;
 });
 
@@ -214,6 +220,7 @@ const contentsMatch = Effect.fn("contentsMatch")(function* contentsMatch(plugin:
   const path = yield* Path.Path;
   const details = yield* detailsOf(plugin);
   const expected = yield* expectedNames(path.join(root, plugin.source));
+
   expect(listed(details, "Skills"), details).toStrictEqual(expected.skills);
   expect(listed(details, "Agents"), details).toStrictEqual(expected.agents);
 });
@@ -243,6 +250,7 @@ layer(SandboxLive, { timeout: "10 minutes" })("plugin manifests", (it) => {
                 !Str.startsWith(NO_DESCRIPTION)(warning) && !Str.includes(NO_VERSION)(warning),
             ),
           );
+
           expect(unexpected, ran.output).toStrictEqual([]);
         }),
     );
@@ -257,6 +265,7 @@ layer(SandboxLive, { timeout: "10 minutes" })("plugin manifests", (it) => {
           ),
           { concurrency: 1 },
         );
+
         expect(Arr.flatten(warnings)).toStrictEqual([]);
       }),
     );

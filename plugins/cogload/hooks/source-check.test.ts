@@ -75,9 +75,11 @@ test(
     return runTest(
       Effect.gen(function* sentBackOnce() {
         const first = yield* awaited(() => engine.classic.Stop(STOP));
+
         expect(first.block).toContain(BLOG);
 
         const again = yield* awaited(() => engine.classic.Stop(STOP_AGAIN));
+
         expect(again.block).toBeUndefined();
       }),
     );
@@ -95,6 +97,7 @@ const passes = (
     return runTest(
       Effect.gen(function* passed() {
         const stopped = yield* awaited(() => engine.classic.Stop(STOP));
+
         expect(stopped.block).toBeUndefined();
       }),
     );
@@ -126,6 +129,7 @@ test("a turn that read no web page makes no model call", OPTIONS, (engine: TestE
   return runTest(
     Effect.gen(function* noCall() {
       const stopped = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(stopped.block).toBeUndefined();
       expect(calls).toEqual([]);
     }),

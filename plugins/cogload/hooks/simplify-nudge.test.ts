@@ -25,13 +25,16 @@ test("a turn that edited a file is sent back to run /simplify once", (engine: Te
         engine.tool.call({ tool: "Edit", file_path: "/r/a.ts", old_string: "a", new_string: "b" }),
       );
       const first = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(first.block).toContain(SIMPLIFY);
 
       yield* awaited(() => engine.tool.call({ tool: "Write", file_path: "/r/a.ts", content: "b" }));
       const second = yield* awaited(() => engine.classic.Stop(STOP_AGAIN));
+
       expect(second.block).toBeUndefined();
 
       const later = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(later.block).toBeUndefined();
     }),
   );
@@ -44,6 +47,7 @@ test("a turn that only read files is not sent back", (engine: TestEngine, on: On
     Effect.gen(function* readOnly() {
       yield* awaited(() => engine.tool.call({ tool: "Read", file_path: "/r/a.ts" }));
       const stop = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(stop.block).toBeUndefined();
     }),
   );

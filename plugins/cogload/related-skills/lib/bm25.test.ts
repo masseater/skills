@@ -25,6 +25,7 @@ describe("rank", () => {
       rank(items, "マイグレーションを書いて"),
       Arr.map((hit) => hit.item.name),
     );
+
     expect(names).toStrictEqual(["db", "writing"]);
   });
 
@@ -33,6 +34,7 @@ describe("rank", () => {
       rank(items, "squash"),
       Arr.map((hit) => hit.item.name),
     );
+
     expect(names).toStrictEqual(["github"]);
   });
 

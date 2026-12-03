@@ -73,6 +73,7 @@ test("an oversized chunk that cannot fit leaves the output whole", () =>
           maxChars: BUDGET,
         },
       );
+
       expect([result.output === output, result.trimmed, result.decision]).toEqual([
         true,
         false,
@@ -127,6 +128,7 @@ test("needed chunks stay and omission markers count toward the budget", () =>
     Effect.gen(function* markers() {
       const tight = yield* markersAt(BUDGET, false);
       const wide = yield* markersAt(WIDE_BUDGET, true);
+
       expect([tight, wide]).toEqual([
         [true, true, true, true],
         [true, true, true, true],
@@ -171,6 +173,7 @@ test("shrinking inside chunks is kept even when no whole chunk is dropped", () =
         SHARDS / SHARD_GAP,
         (index) => `ERROR: shard ${String(index * SHARD_GAP + SHARD_AT)} is unavailable`,
       );
+
       expect([
         estimateTokens(output) > MIN_TOKENS,
         yield* Ref.get(named),
@@ -203,6 +206,7 @@ test("every failure stays when the failures alone exceed the budget", () =>
           maxChars: SMALL_BUDGET,
         },
       );
+
       expect([
         estimateTokens(output) > MIN_TOKENS,
         result.output === output,
@@ -253,6 +257,7 @@ test("refining a kept chunk uses every history segment", () =>
         requirementAsk(refining),
         { chunkLines: LARGE_CHUNKS, maxStateTokens: STATE_TOKENS, maxChars: SERIAL_BUDGET },
       );
+
       expect([
         yield* Ref.get(refining.withRequirement),
         (yield* Ref.get(refining.largest)) <= STATE_TOKENS,

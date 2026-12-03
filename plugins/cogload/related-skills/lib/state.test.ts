@@ -13,6 +13,7 @@ layer(nodeServices)("state", (test) => {
       yield* recordShown(directory, "s/1", new Set(["db"]));
       const after = yield* readShown(directory, "s/1");
       const other = yield* readShown(directory, "other");
+
       expect([before, after, other]).toStrictEqual([new Set(), new Set(["db"]), new Set()]);
     }),
   );

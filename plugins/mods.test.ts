@@ -104,7 +104,9 @@ const failuresOf = <Failure, Needs>(
   Effect.gen(function* runEach() {
     const plugins = import.meta.dirname;
     const mods = yield* modsIn(plugins);
+
     expect(mods).not.toStrictEqual([]);
+
     const failed = yield* Effect.all(
       pipe(
         mods,
@@ -120,6 +122,7 @@ layer(nodeServices)("mods", (it) => {
     it.effect("passes claude plugin validate", () =>
       Effect.gen(function* validates() {
         const failed = yield* failuresOf(validatedMod);
+
         expect(failed).toStrictEqual([]);
       }),
     );
@@ -127,6 +130,7 @@ layer(nodeServices)("mods", (it) => {
     it.effect("passes its own tests in a copy that holds only the mod", () =>
       Effect.gen(function* passesTests() {
         const failed = yield* failuresOf(testedMod);
+
         expect(failed).toStrictEqual([]);
       }),
     );

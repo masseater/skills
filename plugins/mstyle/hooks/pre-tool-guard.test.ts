@@ -44,6 +44,7 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
         bash("curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m"),
         PRINCIPLES_ON,
       );
+
       expect([bypass, gateway]).toStrictEqual([
         expect.stringContaining(DENY),
         expect.stringContaining("cf-aig-gateway-id"),
@@ -54,6 +55,7 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
   test.effect("prints nothing for ordinary work", () =>
     Effect.gen(function* ordinary() {
       const output = yield* guarded(bash("git push -u origin HEAD"), PRINCIPLES_ON);
+
       expect(output).toBe("");
     }),
   );
@@ -64,6 +66,7 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
         { tool_name: "Edit", tool_input: { file_path: "/r/a.ts" } },
         "{}",
       );
+
       expect(output).toStrictEqual(expect.stringContaining("mstyle-principles"));
       expect(output).toStrictEqual(expect.stringContaining(DENY));
     }),

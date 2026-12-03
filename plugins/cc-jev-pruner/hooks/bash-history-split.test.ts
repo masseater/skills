@@ -135,6 +135,7 @@ test("oversized text, inputs and results split without loss", () =>
       const results = yield* Effect.all([losslessAt(SMALL_SEGMENT), losslessAt(LARGE_SEGMENT)], {
         concurrency: 1,
       });
+
       expect(results).toEqual([
         [true, true, true, true],
         [true, true, true, true],

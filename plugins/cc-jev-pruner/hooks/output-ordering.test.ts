@@ -125,6 +125,7 @@ test("the request allowance is spent on output whatever the final message length
         { concurrency: 1 },
       );
       const expected = [true, true, ONE, true, CHUNKS, true, true];
+
       expect(results).toEqual([expected, expected]);
     }),
   ));

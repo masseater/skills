@@ -60,6 +60,7 @@ describe("readCompletion", () => {
 
   it("flags a root that reached the function limit, and unfinished phases", () => {
     const done = readCompletion(reportOf(LIMIT, "partial", "complete"));
+
     expect(done.capped).toBe(true);
     expect(done.reasons).toStrictEqual(["embedding partial"]);
   });
@@ -88,6 +89,7 @@ describe("uniquePairs", () => {
       pair("a/x.ts", "a/z.ts"),
       pair("a/z.ts", "a/x.ts"),
     ];
+
     expect(uniquePairs(pairs)).toHaveLength(DISTINCT);
   });
 });

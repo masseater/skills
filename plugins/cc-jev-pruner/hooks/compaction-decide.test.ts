@@ -55,6 +55,7 @@ test("all questions go in one request when they fit", () =>
   run(
     Effect.gen(function* oneRequest() {
       const batches = yield* batchCalls(CALL_LIST, ROOMY_STATE, REQUEST_TOKENS);
+
       expect(batches.length).toBe(ONE);
     }),
   ));
@@ -63,6 +64,7 @@ test("questions split across requests when the state leaves little room", () =>
   run(
     Effect.gen(function* split() {
       const batches = yield* batchCalls(CALL_LIST, CROWDED_STATE, REQUEST_TOKENS);
+
       expect([batches.length > ONE, ids(Arr.flatten(batches))]).toEqual([true, ids(CALL_LIST)]);
     }),
   ));
@@ -71,6 +73,7 @@ test("batching fails when one question cannot fit", () =>
   run(
     Effect.gen(function* noRoom() {
       const failure = yield* Effect.flip(batchCalls(CALL_LIST, FULL_STATE, REQUEST_TOKENS));
+
       expect(Str.includes("no room")(failure.reason)).toBe(true);
     }),
   ));
@@ -179,6 +182,7 @@ test("dropped calls are removed and dropped results truncated", () => {
   const { calls, decisions } = decisionsFor(messages);
   const kept = applyDecisions(messages, { decisions, calls, headChars: HEAD });
   const at = (index: number): Option.Option<Message> => itemAt(kept, index);
+
   expect(
     pipe(
       kept,
@@ -194,9 +198,11 @@ test("dropped calls are removed and dropped results truncated", () => {
     "The failure is in b.test.ts; fixing now.",
     "go ahead",
   ]);
+
   const truncatedCall = callText(at(TWO));
   const truncatedResult = resultText(at(THREE));
   const failure = resultText(at(FIVE));
+
   expect([
     messageAt(kept, NONE) === messageAt(messages, NONE),
     TRUNCATED.test(truncatedCall),
@@ -210,6 +216,7 @@ test("short dropped results stay as they are", () => {
   const messages = withSecondRead(Str.repeat(SHORT)("y"));
   const { calls, decisions } = decisionsFor(messages);
   const kept = applyDecisions(messages, { decisions, calls, headChars: HEAD });
+
   expect([
     messageAt(kept, TWO) === messageAt(messages, FOUR),
     messageAt(kept, THREE) === messageAt(messages, FIVE),
@@ -227,6 +234,7 @@ test("the truncation head follows truncateHeadChars, including zero", () => {
   const total = Str.length(original);
   const kept = applyDecisions(messages, { decisions, calls, headChars: SMALL_HEAD });
   const noHead = applyDecisions(messages, { decisions, calls, headChars: NONE });
+
   expect([
     resultText(itemAt(kept, TWO)),
     callText(itemAt(kept, ONE)) === resultText(itemAt(kept, TWO)),

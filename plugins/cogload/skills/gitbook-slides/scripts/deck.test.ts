@@ -55,6 +55,7 @@ layer(nodeServices)("readDeck", (test) => {
         "a.html": '<section class="cover"><h1>A</h1></section>',
         "b.html": '<section><p>B</p><aside class="notes"><p>say B</p></aside></section>',
       });
+
       expect(
         pipe(
           deck.slides,
@@ -79,6 +80,7 @@ layer(nodeServices)("readDeck assets", (test) => {
         "img/dot.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
       });
       const body = bodyAt(deck.slides, FIRST);
+
       expect(body).toMatch(/src="data:image\/svg\+xml;base64,/u);
       expect(body).toContain('href="https://example.com/"');
     }),
@@ -101,6 +103,7 @@ layer(nodeServices)("readDeck assets", (test) => {
           "one.html": "<h1>loose</h1>",
         });
         const missing = yield* refusal({ "SUMMARY.md": "* [One](missing.html)\n" });
+
         expect(outside).toContain("outside the document folder");
         expect(unsafe).toContain("only http, https, mailto, tel and image data links");
         expect(loose).toContain("one <section>");
@@ -117,6 +120,7 @@ layer(nodeServices)("render of a read deck", (test) => {
         "a.html": '<section><p>A</p><p class="message">Point</p></section>',
       });
       const html = render(pinned);
+
       expect(html).toContain('<p class="message">Point</p>');
       expect(html).toMatch(/\.slide > \.message \{ position: absolute;[^}]*bottom:/u);
       expect(html).toMatch(/\.slide\.statement \{ display: flex;[^}]*justify-content: center;/u);

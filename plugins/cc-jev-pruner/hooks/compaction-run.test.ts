@@ -57,6 +57,7 @@ test("every batch carries the full state and the answers merge", () =>
           Arr.map((found) => jsonText(found.state)),
         ),
       );
+
       expect([
         output.stats.requests,
         requests.length > ONE,
@@ -97,6 +98,7 @@ test("nothing is asked when no tool call is a candidate", () =>
         {},
       );
       const requests = yield* Ref.get(seen);
+
       expect([requests.length, output.messages]).toEqual([NONE, messages]);
       expect(output.stats).toMatchObject({ requests: NONE, stateStage: "", calls: NONE });
     }),
@@ -111,6 +113,7 @@ test("the reduction is zero when Jev keeps everything", () =>
         fakeJev(() => KEEP_ALL, seen),
         { preserveRecentMessages: ONE },
       );
+
       expect([
         pipe(
           output.decisions,
@@ -129,6 +132,7 @@ test("incomplete answers fail the compaction", () =>
       const failure = yield* Effect.flip(
         compact(transcript(), broken, { preserveRecentMessages: ONE }),
       );
+
       expect(Str.includes("Invalid Jev answer")(failure.reason)).toBe(true);
     }),
   ));
@@ -140,6 +144,7 @@ test("failed and malformed Jev responses are rejected", () =>
       const notJson = yield* Effect.flip(answersOf(OK, true, "not json"));
       const empty = yield* Effect.flip(answersOf(OK, true, "{}"));
       const answers = yield* answersOf(OK, true, '{"answers":{}}');
+
       expect([
         Str.includes("500")(failed.reason),
         Str.includes("missing answers")(notJson.reason),

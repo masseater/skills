@@ -23,6 +23,7 @@ describe("lastReportLine", () => {
     const transcript = [entry("古い報告"), EMPTY_ENTRY, entry(String.raw`\n結果の一行\n詳細`)].join(
       "\n",
     );
+
     expect(lastReportLine(transcript)).toStrictEqual(Option.some("結果の一行"));
   });
 

@@ -63,6 +63,7 @@ describe("queryOf", () => {
 describe("pick", () => {
   it("returns the matching skill and skips ones already shown", () => {
     const query = { trigger: "prompt" as const, text: "D1 のマイグレーションを書きたい" };
+
     expect(
       pipe(
         pick(skills, query, () => false),
@@ -87,6 +88,7 @@ describe("contextOf", () => {
       new Set(["github"]),
     );
     const [first, ...rest] = Str.split("\n")(text);
+
     expect(first).toMatch(/^cogload（.*）: db, github$/u);
     expect(rest).toStrictEqual([`- db: ${Str.repeat(DESCRIPTION)("x")}…`]);
   });
@@ -105,6 +107,7 @@ describe("contextOf", () => {
       ],
       new Set(["github", "/s/mstyle/usecases/fix-bug.md"]),
     );
+
     expect(Str.split("\n")(text)).toStrictEqual([
       "cogload（関係しそうなスキル。合えば Skill ツールで読む）: github",
       "cogload（関係しそうな手順と資料。合えば Read で開く）: /s/mstyle/usecases/fix-bug.md",

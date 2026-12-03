@@ -29,13 +29,16 @@ test("a turn that published an Artifact page is sent back to review its copy onc
     Effect.gen(function* publishedOnce() {
       yield* awaited(() => engine.tool.call(PAGE));
       const first = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(first.block).toContain(REVIEW_SKILL);
 
       yield* awaited(() => engine.tool.call(PAGE));
       const second = yield* awaited(() => engine.classic.Stop(STOP_AGAIN));
+
       expect(second.block).toBeUndefined();
 
       const later = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(later.block).toBeUndefined();
     }),
   );
@@ -59,6 +62,7 @@ test("reading, listing or uploading an asset does not ask for a review", (engine
         }),
       );
       const stop = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(stop.block).toBeUndefined();
     }),
   );
@@ -71,6 +75,7 @@ test("a turn passes where the skill is not installed", (engine: TestEngine, on: 
     Effect.gen(function* notInstalled() {
       yield* awaited(() => engine.tool.call(PAGE));
       const stop = yield* awaited(() => engine.classic.Stop(STOP));
+
       expect(stop.block).toBeUndefined();
     }),
   );

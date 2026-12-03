@@ -51,6 +51,7 @@ test("output stays whole when Jev keeps more than the budget holds", () =>
       const result = yield* trim({ ...TAIL, output: SHORT }, scoringAll(KEEP), {
         maxChars: BUDGET,
       });
+
       expect([result.output === SHORT, result.trimmed, result.decision]).toEqual([
         true,
         false,
@@ -75,6 +76,7 @@ test("an error line is never dropped to meet the budget", () =>
         Arr.map((lines) => errorKeptIn(lines)),
       );
       const kept = yield* Effect.all(checks, { concurrency: 1 });
+
       expect(kept).toEqual(
         pipe(
           LOG_SIZES,
@@ -90,6 +92,7 @@ test("an oversized chunk shrinks instead of being dropped and says how many line
       const jev = yield* counted(scoringAll(BARELY));
       const result = yield* trim({ ...TAIL, output: LONG }, jev.ask, { maxChars: LARGE_BUDGET });
       const calls = yield* jev.calls;
+
       expect([
         contains(result.output, "ORD-77341"),
         /trimmed \d+ more lines from this section/u.test(result.output),
@@ -103,6 +106,7 @@ test("output is left alone when no budget is set", () =>
   runTest(
     Effect.gen(function* noBudget() {
       const result = yield* trim({ command: "x", goal: "g", output: SHORT }, scoringAll(KEEP));
+
       expect([estimateTokens(SHORT) > MIN_TOKENS, result.trimmed]).toEqual([true, false]);
     }),
   ));
@@ -111,6 +115,7 @@ test("an error line stays even when Jev drops its group", () =>
   runTest(
     Effect.gen(function* groupDropped() {
       const result = yield* trim({ ...TAIL, output: LONG }, scoringAll(NONE), { maxChars: BUDGET });
+
       expect(contains(result.output, "ORD-77341")).toBe(true);
     }),
   ));
@@ -131,6 +136,7 @@ test("output stays whole when failed refinement prevents a safe fit", () =>
       const ask = refinementsFail(scoringAll(BARELY), refinements.ask);
       const result = yield* trim({ ...TAIL, output: LONG }, ask, { maxChars: LARGE_BUDGET });
       const calls = yield* refinements.calls;
+
       expect([calls > NONE, result.output === LONG, result.trimmed, result.decision]).toEqual([
         true,
         true,
@@ -168,6 +174,7 @@ test("the biggest chunks shrink first so a wanted chunk survives a tight budget"
         scoring((id) => choose(id === "c115", WANTED, UNWANTED)),
         { maxChars: LARGE_BUDGET },
       );
+
       expect([contains(result.output, "SN-88431-XQ"), result.charsAfter <= LARGE_BUDGET]).toEqual([
         true,
         true,

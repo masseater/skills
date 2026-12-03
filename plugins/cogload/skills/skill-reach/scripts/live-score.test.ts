@@ -64,6 +64,7 @@ describe("score", () => {
       "- /s/usecases/fix-bug.md: バグを直すときに読む",
     );
     const [expectation] = score(bugCase, trace, noObservation).expectations;
+
     expect(expectation).toStrictEqual({
       pattern: String.raw`usecases/fix-bug\.md`,
       suggested: true,
@@ -76,6 +77,7 @@ describe("score", () => {
   it("does not count a playbook read after the first change", () => {
     const trace = traceWith([edit("/a.ts"), step("Read", "/s/usecases/fix-bug.md")], "直した", "");
     const result = score(bugCase, trace, noObservation);
+
     expect(result.expectations).toMatchObject([{ beforeAction: false, suggested: false }]);
     expect(result.denied).toBe(ONE);
   });
@@ -85,6 +87,7 @@ describe("score of a control case", () => {
   it("lists the playbooks a control case read", () => {
     const trace = traceWith([step("Read", "/s/usecases/fix-bug.md")], "391", "");
     const result = score(control, trace, noObservation);
+
     expect(result.control).toBe(true);
     expect(result.docsRead).toStrictEqual(["/s/usecases/fix-bug.md"]);
     expect(tally([result]).controlsWithDocs).toBe(ONE);
@@ -99,6 +102,7 @@ describe("score of a control case", () => {
       ],
       batchKinds: ["skill", "skill"],
     });
+
     expect(result.otelEvents).toStrictEqual({ tool_result: ONE });
     expect(result.otelTools).toBe(ONE);
     expect(result.batchKinds).toStrictEqual({ skill: TWO });
@@ -140,6 +144,7 @@ describe("otelEventsOf", () => {
       },
       { path: "/v1/metrics", body: {} },
     ]);
+
     expect(events).toStrictEqual([{ session: "s1", event: "tool_result", tool: "Skill" }]);
   });
 });
@@ -153,6 +158,7 @@ describe("batchKindsOf", () => {
       ],
       "s1",
     );
+
     expect(kinds).toStrictEqual(["skill", "tool"]);
   });
 });
@@ -228,6 +234,7 @@ const STREAM: readonly unknown[] = [
 describe("traceOf", () => {
   it("collects tool uses, hook outputs, denials and usage from the stream", () => {
     const trace = traceOf("case", STREAM);
+
     expect(trace.session).toBe("s1");
     expect(trace.steps).toStrictEqual([
       { tool: "Skill", target: "mstyle", mutates: false, denied: false, reads: ["mstyle"] },

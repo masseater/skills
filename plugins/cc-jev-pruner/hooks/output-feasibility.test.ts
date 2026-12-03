@@ -75,6 +75,7 @@ test("scoring is skipped when required diagnostics alone exceed the preview", ()
       const jev = yield* counted(scoringAll(NONE));
       const result = yield* trim(input, jev.ask, { maxChars: PREVIEW, ...COMPACT });
       const calls = yield* jev.calls;
+
       expect([
         estimateTokens(input.output) > MIN_TOKENS,
         result.output === input.output,
@@ -97,6 +98,7 @@ test("context across chunk edges counts toward the required floor", () =>
       const jev = yield* counted(scoringAll(NONE));
       const result = yield* trim(input, jev.ask, { maxChars: PREVIEW, ...COMPACT });
       const calls = yield* jev.calls;
+
       expect([result.output === input.output, calls]).toEqual([true, NONE]);
     }),
   ));
@@ -111,6 +113,7 @@ test("fixed compact metadata counts toward the floor before scoring", () =>
       const jev = yield* counted(scoringAll(NONE));
       const result = yield* trim(input, jev.ask, { maxChars: NARROW_PREVIEW, ...COMPACT });
       const calls = yield* jev.calls;
+
       expect([result.output === input.output, calls]).toEqual([true, NONE]);
     }),
   ));
@@ -130,6 +133,7 @@ test("refining stops once a chunk must keep more than fits", () =>
       const input = inputOf(progress);
       const result = yield* trim(input, ask, { maxChars: TINY_PREVIEW, ...COMPACT });
       const calls = yield* refinements.calls;
+
       expect([result.output === input.output, calls]).toEqual([true, ONE]);
     }),
   ));
@@ -149,6 +153,7 @@ test("a small request allowance still prunes and keeps facts and context", () =>
       });
       const calls = yield* jev.calls;
       const kept = [NONE, FAILURE_AT - ONE, FAILURE_AT, FAILURE_AT + ONE, EXIT_AT - ONE, EXIT_AT];
+
       expect([
         result.trimmed,
         Str.length(result.output) <= SMALL_PREVIEW,

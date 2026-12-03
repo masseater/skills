@@ -67,6 +67,7 @@ layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => 
       const first = yield* keyOf(skillNamed("db", "a"));
       const again = yield* keyOf(skillNamed("db", "a"));
       const changed = yield* keyOf(skillNamed("db", "b"));
+
       expect([first.key === again.key, first.key === changed.key]).toStrictEqual([true, false]);
     }),
   );
@@ -84,6 +85,7 @@ layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => 
         missing([db, github], read),
         Arr.map((item) => item.item.name),
       );
+
       expect([before.size, read.get(db.key), left]).toStrictEqual([
         ZERO,
         [ROUNDED, ONE],
@@ -111,6 +113,7 @@ layer(Digest.layerWebCrypto)("pickSemantic", (test) => {
         vector: CLOSE,
         skip: (item) => item === db.item,
       });
+
       expect([namesOf(close), blurred, skipped]).toStrictEqual([["db"], [], []]);
     }),
   );

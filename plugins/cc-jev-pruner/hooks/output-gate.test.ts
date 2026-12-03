@@ -67,6 +67,7 @@ test("output at or below 10,000 tokens is left alone without scoring", () =>
     Effect.gen(function* belowFloor() {
       const below = yield* asksFor(BELOW_FLOOR);
       const at = yield* asksFor(FLOOR);
+
       expect([
         estimateTokens(at.output),
         below.calls,
@@ -81,6 +82,7 @@ test("output above 10,000 tokens is scored", () =>
   runTest(
     Effect.gen(function* aboveFloor() {
       const above = yield* asksFor(FLOOR + ONE);
+
       expect([above.calls > NONE, above.result.trimmed]).toEqual([true, true]);
     }),
   ));
@@ -90,6 +92,7 @@ test("the token floor can be raised but not lowered", () =>
     Effect.gen(function* raised() {
       const lowered = yield* asksFor(FLOOR, { minTokens: NONE });
       const higher = yield* asksFor(FLOOR + ONE, { minTokens: RAISED_FLOOR });
+
       expect([lowered.calls, higher.calls]).toEqual([NONE, NONE]);
     }),
   ));
@@ -100,6 +103,7 @@ test("small stdout skips history, archives and requests even with large stderr",
       const run = yield* hooked({
         result: { stdout: withTokens(FLOOR), stderr: withTokens(STDERR_TOKENS) },
       });
+
       expect([
         run.trimmed.answer === run.original,
         run.messageReads,
@@ -138,6 +142,7 @@ test("each skipped or kept trim reports its decision", () =>
         ],
         { concurrency: 1 },
       );
+
       expect(found).toEqual([
         "below_threshold",
         "binary",
@@ -204,6 +209,7 @@ test("values a state budget cannot show are kept", () =>
       const medium = yield* unseenKept(MEDIUM_STATE);
       const small = yield* unseenKept(SMALL_STATE);
       const expected = [true, true, false, true, NONE, true];
+
       expect([medium, small]).toEqual([expected, expected]);
     }),
   ));

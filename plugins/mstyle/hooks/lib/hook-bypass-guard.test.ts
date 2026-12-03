@@ -20,6 +20,7 @@ const expectDenied = (output: Output): void => {
       headed: Str.startsWith(REASON_HEAD)(value.hookSpecificOutput.permissionDecisionReason),
     })),
   );
+
   expect(found).toStrictEqual(Option.some({ decision: "deny", event: "PreToolUse", headed: true }));
 };
 

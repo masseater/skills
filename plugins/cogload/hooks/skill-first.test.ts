@@ -30,6 +30,7 @@ test("an edit to a UI file is refused until its skill has been loaded", (engine:
   return runTest(
     Effect.gen(function* uiEdit() {
       const refused = yield* awaited(() => engine.tool.call(UI_WRITE));
+
       expect(refused.deny).toContain(UI_SKILL);
 
       yield* awaited(() =>
@@ -41,6 +42,7 @@ test("an edit to a UI file is refused until its skill has been loaded", (engine:
         }),
       );
       const allowed = yield* awaited(() => engine.tool.call(UI_WRITE));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -59,6 +61,7 @@ test("an edit to another file passes", (engine: TestEngine, on: On) => {
           new_string: "b",
         }),
       );
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -70,6 +73,7 @@ test("an edit passes where the skill is not installed", (engine: TestEngine, on:
   return runTest(
     Effect.gen(function* notInstalled() {
       const allowed = yield* awaited(() => engine.tool.call(UI_WRITE));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -82,6 +86,7 @@ test("a skill loaded through the Skill tool counts when skill.prompt never reach
     Effect.gen(function* skillTool() {
       yield* loadSkill(engine, `some-plugin:${UI_SKILL}`);
       const allowed = yield* awaited(() => engine.tool.call(UI_WRITE));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -112,6 +117,7 @@ test("building a slide deck is refused until the slide skills have been loaded",
   return runTest(
     Effect.gen(function* slideBuild() {
       const refused = yield* awaited(() => engine.tool.call({ tool: "Bash", command: BUILD }));
+
       expect(missingFrom(refused.deny)).toEqual([]);
 
       yield* Effect.all(
@@ -122,6 +128,7 @@ test("building a slide deck is refused until the slide skills have been loaded",
         { concurrency: 1 },
       );
       const allowed = yield* awaited(() => engine.tool.call({ tool: "Bash", command: BUILD }));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -133,6 +140,7 @@ test("other commands pass", (engine: TestEngine, on: On) => {
   return runTest(
     Effect.gen(function* otherCommand() {
       const allowed = yield* awaited(() => engine.tool.call({ tool: "Bash", command: "ls" }));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -147,10 +155,12 @@ test("a page that draws an SVG with labels is refused until the infographic skil
   return runTest(
     Effect.gen(function* labeledWrite() {
       const refused = yield* awaited(() => engine.tool.call(LABELED_WRITE));
+
       expect(refused.deny).toContain(FIGURE_SKILL);
 
       yield* loadSkill(engine, `cogload:${FIGURE_SKILL}`);
       const allowed = yield* awaited(() => engine.tool.call(LABELED_WRITE));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
@@ -176,15 +186,20 @@ test("asking for a figure refuses the page write and the publish until the infog
           origin: { kind: "composer" },
         }),
       );
+
       expect(Arr.join(submitted.context ?? [], "")).toContain(FIGURE_SKILL);
 
       const write = yield* awaited(() => engine.tool.call(PAGE_WRITE));
+
       expect(write.deny).toContain(FIGURE_SKILL);
+
       const publish = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+
       expect(publish.deny).toContain(FIGURE_SKILL);
 
       yield* loadSkill(engine, `cogload:${FIGURE_SKILL}`);
       const after = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+
       expect(after.deny).toBeUndefined();
     }),
   );
@@ -204,6 +219,7 @@ test("a prompt without a figure request leaves page writes alone", (engine: Test
         }),
       );
       const allowed = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+
       expect(allowed.deny).toBeUndefined();
     }),
   );
