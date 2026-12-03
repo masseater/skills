@@ -1,3 +1,9 @@
+---
+description: 何をどのリポジトリに置くか決めるとき、新しいリポジトリ、アプリ、ライブラリを作るときに読む。
+metadata:
+  keywords: リポジトリ, 新規作成, 置き場所, CREATES, IaC, モノレポ, 切り出し
+---
+
 # リポジトリの役割と置き場所
 
 公開している masseater のリポジトリについて、何をどこに置くかはこの表だけで決める。各リポジトリの `AGENTS.md` はこの表を言い換えず、そのリポジトリの中の決まりだけを持つ。
@@ -20,5 +26,7 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 公開ライブラリは ecosystems に置く。新しいライブラリは `masseater-utils` のサブパスにし、新しい npm パッケージを作るのは `bin` を持つコマンドと、リンターのエンジンとプリセットだけにする。2 つ目のプラグインが要るコードは `masseater-utils/plugin-kit` に置く。
 
 msch の検査は msch に置く。リポジトリの中や Claude のフックに検査を書かない。検査の理由が形式やツールの振る舞いなら、その形式のエンジン（fu4、y8、wism など）に置き、msch はそれを有効にする。
+
+リポジトリの作成、公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行う。新しいリポジトリは `CREATES` に名前を足し、`PUBLIC_PROFILES` に説明を足す。手作業で作らず、持ち主にも頼まない。
 
 依存の向きは `masseater.dev → ecosystems` の片方向である。masseater.dev のものを ecosystems から使いたくなったら、ecosystems へ移す。

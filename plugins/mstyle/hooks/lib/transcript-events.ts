@@ -28,6 +28,12 @@ const UnknownList = Schema.Array(Schema.Unknown);
 const decodeList = Schema.decodeUnknownOption(Schema.fromJsonString(UnknownList));
 
 const contentLines = (value: unknown): readonly string[] => {
+  if (Arr.isArray(value)) {
+    return pipe(
+      value,
+      Arr.map((item) => textOf(item)),
+    );
+  }
   const raw = textOf(value);
   return pipe(
     decodeList(raw),

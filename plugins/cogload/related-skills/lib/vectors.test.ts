@@ -10,9 +10,11 @@ import type { Keyed, Vectors } from "./vectors.ts";
 const skillNamed = (name: string, description: string = name): Skill => ({
   name,
   description,
+  keywords: "",
   body: "",
   file: `/s/${name}/SKILL.md`,
   invocable: true,
+  owner: Option.none(),
 });
 
 const ONE = 1;

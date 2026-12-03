@@ -126,19 +126,43 @@ const shorten = (description: string): string => {
   return `${Str.takeLeft(flat, DESCRIPTION_CHARS)}…`;
 };
 
-export const contextOf = (hits: readonly Hit<Listed>[], described: ReadonlySet<string>): string => {
+const linesOf = (hits: readonly Hit<Listed>[], described: ReadonlySet<string>): readonly string[] =>
+  pipe(
+    hits,
+    Arr.filter((hit) => !described.has(hit.item.listed)),
+    Arr.map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`),
+  );
+
+const blockOf = (
+  header: string,
+  hits: readonly Hit<Listed>[],
+  described: ReadonlySet<string>,
+): readonly string[] => {
+  if (Arr.isReadonlyArrayEmpty(hits)) {
+    return [];
+  }
   const names = pipe(
     hits,
     Arr.map((hit) => hit.item.listed),
     Arr.join(", "),
   );
-  const lines = pipe(
+  return [`${header}: ${names}`, ...linesOf(hits, described)];
+};
+
+export const contextOf = (hits: readonly Hit<Listed>[], described: ReadonlySet<string>): string => {
+  const docs = pipe(
     hits,
-    Arr.filter((hit) => !described.has(hit.item.listed)),
-    Arr.map((hit) => `- ${hit.item.listed}: ${shorten(hit.item.description)}`),
+    Arr.filter((hit) => Option.isSome(hit.item.owner)),
+  );
+  const skills = pipe(
+    hits,
+    Arr.filter((hit) => Option.isNone(hit.item.owner)),
   );
   return Arr.join(
-    [`cogload（関係しそうなスキル。合えば Skill ツールで読む）: ${names}`, ...lines],
+    [
+      ...blockOf("cogload（関係しそうなスキル。合えば Skill ツールで読む）", skills, described),
+      ...blockOf("cogload（関係しそうな手順と資料。合えば Read で開く）", docs, new Set()),
+    ],
     "\n",
   );
 };

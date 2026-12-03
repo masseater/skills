@@ -33,12 +33,26 @@ const isScalar = (value: unknown): value is string | number | boolean =>
 const parsedYaml = Option.liftThrowable((block: string): unknown => parse(block));
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
+const flatText = (value: string | number | boolean): string =>
+  Str.trim(Str.replaceAll(SPACES, " ")(String(value)));
+
+const scalarsOf = (record: Readonly<Record<string, unknown>>): Groups =>
+  pipe(record, Rec.filter(isScalar), Rec.map(flatText));
+
+const metadataOf = (record: Readonly<Record<string, unknown>>): Groups =>
+  pipe(
+    Rec.get(record, "metadata"),
+    Option.flatMap(decodeFields),
+    Option.map(scalarsOf),
+    Option.map(Rec.mapKeys((key) => `metadata.${key}`)),
+    Option.getOrElse((): Groups => ({})),
+  );
+
 const fieldsIn = (block: string): Groups =>
   pipe(
     parsedYaml(block),
     Option.flatMap(decodeFields),
-    Option.map(Rec.filter(isScalar)),
-    Option.map(Rec.map((value) => Str.trim(Str.replaceAll(SPACES, " ")(String(value))))),
+    Option.map((record): Groups => ({ ...scalarsOf(record), ...metadataOf(record) })),
     Option.getOrElse((): Groups => ({})),
   );
 

@@ -1,3 +1,9 @@
+---
+description: npm にパッケージを公開する、名前を取る、公開の設定を変えるときに読む。
+metadata:
+  keywords: npm, publish, 公開, パッケージ, Trusted Publishing, リリース
+---
+
 # npm に公開する、書き込む
 
 ## 基づく原則
