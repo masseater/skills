@@ -1,29 +1,27 @@
-import { Option, Record as Rec, pipe } from "effect";
+import type { Options, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
+import { Option, Record as Rec, Schema, pipe } from "effect";
 
 const MODEL_IDS: Readonly<Record<string, string>> = { mythos: "claude-mythos-5-2" };
 
-const ISOLATE_ARGS: readonly string[] = [
-  "--tools",
-  "Bash,Write,Edit,Read",
-  "--strict-mcp-config",
-  "--disable-slash-commands",
-  "--setting-sources",
-  "project",
-];
+const TOOLS = ["Bash", "Write", "Edit", "Read"];
+
+export const Effort = Schema.Literals(["low", "medium", "high", "xhigh", "max"]);
+
+export const Permission = Schema.Literals([
+  "default",
+  "acceptEdits",
+  "bypassPermissions",
+  "plan",
+  "dontAsk",
+  "auto",
+]) satisfies Schema.Codec<PermissionMode>;
 
 export interface RunRequest {
   readonly model: string;
-  readonly effort: Option.Option<string>;
-  readonly permissionMode: Option.Option<string>;
+  readonly effort: Option.Option<typeof Effort.Type>;
+  readonly permissionMode: Option.Option<typeof Permission.Type>;
   readonly id: string;
 }
-
-const optional = (flag: string, value: Option.Option<string>): readonly string[] =>
-  pipe(
-    value,
-    Option.map((text) => [flag, text]),
-    Option.getOrElse((): readonly string[] => []),
-  );
 
 const modelId = (model: string): string =>
   pipe(
@@ -32,11 +30,20 @@ const modelId = (model: string): string =>
     Option.getOrElse(() => model),
   );
 
-export const claudeArgs = (request: RunRequest): readonly string[] => [
-  "-p",
-  "--model",
-  modelId(request.model),
-  ...optional("--effort", request.effort),
-  ...optional("--permission-mode", request.permissionMode),
-  ...ISOLATE_ARGS,
-];
+export const runOptions = (request: RunRequest): Options => ({
+  model: modelId(request.model),
+  ...Option.match(request.effort, { onNone: () => ({}), onSome: (effort) => ({ effort }) }),
+  ...Option.match(request.permissionMode, {
+    onNone: () => ({}),
+    onSome: (permissionMode) => ({
+      permissionMode,
+      allowDangerouslySkipPermissions: permissionMode === "bypassPermissions",
+    }),
+  }),
+  tools: TOOLS,
+  mcpServers: {},
+  strictMcpConfig: true,
+  skills: [],
+  settingSources: ["project"],
+  persistSession: false,
+});
