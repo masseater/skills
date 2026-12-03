@@ -4,11 +4,12 @@ import { Command, Flag } from "effect/cli";
 
 import { batchKindsOf, otelEventsOf } from "./live-otel.ts";
 import type { Received } from "./live-otel.ts";
-import { runCase, transcriptToolsOf } from "./live-run.ts";
+import { runCase } from "./live-run.ts";
 import type { Settings } from "./live-run.ts";
 import { score, tally } from "./live-score.ts";
 import type { LiveCase, Score, Tally, Trace } from "./live-score.ts";
 import { sink } from "./live-sink.ts";
+import { transcriptToolsOf } from "./live-trace.ts";
 
 const VERSION = "0.0.0";
 const INDENT = 2;
