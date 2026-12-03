@@ -97,7 +97,7 @@ Support only Claude Code and claude.ai. Do not add branches or fallbacks for oth
 
 Use the features of Claude Code and claude.ai to the full before building a mechanism of your own. Read the current documentation each time, because the features change every week.
 
-A plugin calls a generating model through the Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`) before reaching for `claude -p` (owner, 2026-12-03), and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
+A plugin calls a generating model through the Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`) first, before reaching for `claude -p`, and a decision model through Cloudflare AI Gateway. A decision model judges and a generating model writes, so do not substitute one for the other.
 
 A plugin works for anyone who installs it. Do not make it depend on the owner's own MCP servers, Workers or accounts. A plugin that calls a decision model reads the user's own Cloudflare account ID and API token from its `userConfig`, with the token marked `sensitive`.
 
