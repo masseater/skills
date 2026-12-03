@@ -4,7 +4,8 @@
   "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない",
   "type": "module",
   "dependencies": {
-    "@r_masseater/masseater-utils": "0.1.4",
-    "effect": "4.1.7"
+    "@effect/platform-node": "4.2.0",
+    "@r_masseater/masseater-utils": "0.8.0",
+    "effect": "4.2.0"
   }
 }
