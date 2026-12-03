@@ -90,6 +90,7 @@ A が手段で B が目的なら「B のため、A する」の語順で書く�
 - [`strip-conjunctions`](usecases/strip-conjunctions.md)。説明文の下書きから文頭の接続詞を一度外し、論理が止まる箇所にだけ戻す
 - [`build-explanation`](usecases/build-explanation.md)。説明・提案・報告の本文、スライドの構成と読み上げ原稿を、読み手の理解が組み上がる順に組み立てる。
 - [`build-outline`](usecases/build-outline.md)：芯の一文と読み手の出発点を決め、問いの連鎖で構成を組み立て、読み手の立場で確かめる。
+- [`handoff-prompt`](usecases/handoff-prompt.md)。別のセッションに渡すプロンプトを、目的、成果物、原則、調べたことだけで書く。
 
 masseater の名前で出す記事は次の 7 種類から 1 つを選ぶ。種類を取り違えると構成ごと書き直しになるため、依頼文から 1 つに定まらないときはたたき台を書く前に持ち主へ確かめる。
 
