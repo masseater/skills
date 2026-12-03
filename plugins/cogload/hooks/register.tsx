@@ -3,6 +3,7 @@ import type { EngineInterface, MatchedHook, Register } from "claude-code";
 
 import { Engine } from "./engine.ts";
 import type { EngineShape, EnvValues, States } from "./engine.ts";
+import { withBodyRequest } from "./issue-reply.ts";
 import { EMPTY_REPORT } from "./report-state.ts";
 import { makeSeen, shortTextOf, shortenAnswer } from "./short-report.ts";
 import type { Seen } from "./short-report.ts";
@@ -78,7 +79,7 @@ const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
       }
       const result = yield* Effect.promise(() => next(event));
       yield* afterToolCall(event, result);
-      return result;
+      return yield* withBodyRequest(event, result);
     }),
   );
 
