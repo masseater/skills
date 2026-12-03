@@ -1,5 +1,7 @@
 # モデルの呼び出し
 
+文章を書かせる生成モデルは、`claude -p` より先に `@anthropic-ai/claude-agent-sdk` の `query()` で呼ぶ。呼び方は [段階ごとに AI を動かす](../../mechanize/run-ai-step-by-step.md) に書いてある。
+
 API キーが要るモデル呼び出しはすべて Cloudflare AI Gateway を通す。Worker の外からは、`Workers AI Read` 権限を持つ Cloudflare API トークンで REST API を叩き、`cf-aig-gateway-id` ヘッダーでゲートウェイを指定する。Worker の中からは、`gateway` オプションを付けて AI バインディングを使う。
 
 リポジトリ内で OpenRouter や個別プロバイダーの API キーを直接使わないこと。ゲートウェイに一本化すればログ、キャッシュ、レート制限、課金を 1 か所で管理でき、CI にもクレデンシャルブローカーからすでに Cloudflare トークンが渡っている。
