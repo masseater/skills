@@ -1,20 +1,6 @@
 {
   "description": "mstyle-principles plugin hooks",
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/user-prompt-principle.ts"
-            ],
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$",
@@ -22,9 +8,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-guard.ts"],
             "timeout": 10
           }
         ]
