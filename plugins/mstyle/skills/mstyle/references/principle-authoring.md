@@ -1,5 +1,7 @@
 ---
 description: 持ち主と一緒に原則を書く、直すときに読む。
+metadata:
+  keywords: 原則, 書く, 持ち主の言葉, do-principle
 ---
 
 # 持ち主と原則を書く

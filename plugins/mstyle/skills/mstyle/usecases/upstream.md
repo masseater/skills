@@ -1,5 +1,7 @@
 ---
 description: 上流に不具合を報告するとき、パッチや overrides で上流から逸れるときに読む。
+metadata:
+  keywords: 上流, issue, 報告, パッチ, overrides, patchedDependencies, フォーク
 ---
 
 # 上流に報告する、上流から逸れる

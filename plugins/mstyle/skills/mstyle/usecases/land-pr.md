@@ -1,5 +1,7 @@
 ---
 description: 変更をコミットして PR を出し、main へマージするときに読む。
+metadata:
+  keywords: PR, マージ, コミット, push, squash, main へ入れる
 ---
 
 # 変更を main へ入れる

@@ -1,5 +1,7 @@
 ---
 description: main の CI や verify が落ちているときに読む。
+metadata:
+  keywords: CI, 赤い, 落ちた, verify, main が壊れた, ビルド失敗
 ---
 
 # 赤い main を直す

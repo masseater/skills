@@ -18,6 +18,7 @@ import type { Skill } from "./catalog.ts";
 import { firstOfEachName } from "./suggest.ts";
 
 const BODY_CHARS = 1500;
+const KEYWORDS_AT = 1;
 const DIGITS = 5;
 const KEY_LENGTH = 32;
 const NONE = 0;
@@ -33,7 +34,13 @@ export const SEMANTIC = {
 
 export const documentOf = (skill: Skill): { title: string; text: string } => ({
   title: skill.name,
-  text: `${skill.description}\n${Str.takeLeft(skill.body, BODY_CHARS)}`,
+  text: Arr.join(
+    Arr.filter(
+      [skill.description, skill.keywords, Str.takeLeft(skill.body, BODY_CHARS)],
+      (part, index) => index !== KEYWORDS_AT || Str.isNonEmpty(part),
+    ),
+    "\n",
+  ),
 });
 
 export interface Keyed<Item extends Skill> {

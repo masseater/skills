@@ -1,5 +1,7 @@
 ---
 description: やらかしを防ぐ手段として、msch の検査、フック、スキル、モデルの判断のどれを使うか選ぶときに読む。
+metadata:
+  keywords: 手段, msch, フック, lint, スキル, permissions, Agent SDK
 ---
 
 # やらかしを防ぐ手段の一覧

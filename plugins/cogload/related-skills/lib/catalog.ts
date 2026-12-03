@@ -15,7 +15,7 @@ import {
 
 import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
 
-import { SKIP, docsOf, ownerDirectory } from "./docs.ts";
+import { SKIP, docsOf, keywordsOf, ownerDirectory } from "./docs.ts";
 import type { Skill } from "./docs.ts";
 
 export type { Skill } from "./docs.ts";
@@ -30,6 +30,7 @@ const skillIn = (file: string, fallbackName: string, content: string): Skill => 
   return {
     name: Option.getOrElse(field("name"), () => fallbackName),
     description: Option.getOrElse(Rec.get(fields, "description"), () => ""),
+    keywords: keywordsOf(fields),
     body,
     file,
     invocable: !Option.contains(Rec.get(fields, "disable-model-invocation"), "true"),

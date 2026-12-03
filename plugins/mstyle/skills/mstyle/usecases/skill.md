@@ -1,5 +1,7 @@
 ---
 description: スキルを書く、直す、減らすときに読む。
+metadata:
+  keywords: スキル, SKILL.md, description, プラグイン, 書き直し
 ---
 
 # スキルを書く、直す、減らす

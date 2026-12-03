@@ -1,5 +1,7 @@
 ---
 description: 原則について話すとき、原則と食い違う事実に気づいたときに読む。
+metadata:
+  keywords: 原則, principle, do-principle, 方針
 ---
 
 # 原則に関わるとき

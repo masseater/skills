@@ -14,6 +14,7 @@ const listed = (name: string, description: string, body = ""): Listed => ({
   name,
   listed: name,
   description,
+  keywords: "",
   body,
   file: `/s/${name}/SKILL.md`,
   invocable: true,

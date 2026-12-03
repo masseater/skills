@@ -1,5 +1,7 @@
 ---
 description: 道具やスクリプトからモデルを呼ぶとき、AI の判断を段階ごとに検証する工程を組むときに読む。
+metadata:
+  keywords: モデル呼び出し, Agent SDK, claude -p, query, json_schema, AI 判定
 ---
 
 # ステップごとに AI を 1 回ずつ呼んで検証する
