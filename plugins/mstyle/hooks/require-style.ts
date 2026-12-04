@@ -1,76 +1,33 @@
-import { tmpdir } from "node:os";
-
 import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
 import type { HookInput } from "@r_masseater/cc-effect-hooks";
-import { Effect, FileSystem, Option, Path, String as Str } from "effect";
+import { Effect, Option, String as Str } from "effect";
 
-import { readsStyleNow, styleRequirement, isSkillTool, styleRead } from "./lib/require-style.ts";
-import { readsUsecaseNow, usecaseRead, usecaseRequirement } from "./lib/require-usecase.ts";
+import { loadReads, mergeReads, readsChanged, saveReads } from "./lib/reads.ts";
+import type { Reads } from "./lib/reads.ts";
+import { readsStyleNow, styleRequirement } from "./lib/require-style.ts";
+import { readsUsecaseNow, usecaseRequirement } from "./lib/require-usecase.ts";
 import { denial } from "./lib/tool-call.ts";
 import type { HookOutput } from "./lib/tool-call.ts";
 
 type Input = HookInput<"PreToolUse">;
 
-interface Gate {
-  readonly dir: string;
-  readonly readsNow: (toolName: string, toolInput: unknown) => boolean;
-  readonly readIn: (transcript: string) => boolean;
-}
-
-const STYLE: Gate = { dir: "mstyle-read", readsNow: readsStyleNow, readIn: styleRead };
-const USECASE: Gate = {
-  dir: "mstyle-usecase-read",
-  readsNow: readsUsecaseNow,
-  readIn: usecaseRead,
-};
-
-const transcriptReads = Effect.fn("transcriptReads")(function* transcriptReads(
-  gate: Gate,
-  transcript: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  if (Str.isEmpty(transcript) || !(yield* fs.exists(transcript))) {
-    return false;
-  }
-  const text = yield* fs.readFileString(transcript);
-  return gate.readIn(text);
+const readsAfter = Effect.fn("readsAfter")(function* readsAfter(input: Input) {
+  const before = yield* loadReads(input.session_id);
+  const after = mergeReads(before, {
+    style: readsStyleNow(input.tool_name, input.tool_input),
+    usecase: readsUsecaseNow(input.tool_name, input.tool_input),
+  });
+  yield* Effect.when(
+    saveReads(input.session_id, after),
+    Effect.succeed(readsChanged(before, after)),
+  );
+  return after;
 });
 
-const marked = Effect.fn("marked")(function* marked(dir: string, marker: string) {
-  const fs = yield* FileSystem.FileSystem;
-  yield* fs.makeDirectory(dir, { recursive: true });
-  yield* fs.writeFileString(marker, "");
-});
-
-const markerOf = Effect.fn("markerOf")(function* markerOf(gate: Gate, session: string) {
-  const path = yield* Path.Path;
-  const dir = path.join(tmpdir(), gate.dir);
-  return { dir, marker: path.join(dir, session) };
-});
-
-const knownSession = Effect.fn("knownSession")(function* knownSession(
-  session: string,
-  marker: string,
-) {
-  if (Str.isEmpty(session)) {
-    return false;
-  }
-  const fs = yield* FileSystem.FileSystem;
-  return yield* fs.exists(marker);
-});
-
-const remembered = Effect.fn("remembered")(function* remembered(gate: Gate, input: Input) {
-  const { dir, marker } = yield* markerOf(gate, input.session_id);
-  const hasSession = Str.isNonEmpty(input.session_id);
-  const readsNow = gate.readsNow(input.tool_name, input.tool_input) && hasSession;
-  yield* Effect.when(marked(dir, marker), Effect.succeed(readsNow));
-  if (yield* knownSession(input.session_id, marker)) {
-    return true;
-  }
-  const read = yield* transcriptReads(gate, input.transcript_path);
-  yield* Effect.when(marked(dir, marker), Effect.succeed(read && hasSession));
-  return read;
-});
+const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
+  Option.orElse(styleRequirement(toolName, reads.style), () =>
+    usecaseRequirement(toolName, reads.usecase),
+  );
 
 const denied = (reason: Option.Option<string>): HookOutput =>
   Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
@@ -82,13 +39,11 @@ export const requireStyle = defineHook({
   timeout: 10,
   run: (input) =>
     Effect.gen(function* requiring() {
-      const styled = isSkillTool(input.tool_name) || (yield* remembered(STYLE, input));
-      const unstyled = styleRequirement(input.tool_name, styled);
-      if (Option.isSome(unstyled)) {
-        return denied(unstyled);
+      if (Str.isEmpty(input.session_id)) {
+        return {};
       }
-      const playbook = yield* remembered(USECASE, input);
-      return denied(usecaseRequirement(input.tool_name, playbook));
+      const reads = yield* readsAfter(input);
+      return denied(requirement(input.tool_name, reads));
     }),
 });
 

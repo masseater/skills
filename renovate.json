@@ -1,39 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "security:minimumReleaseAgeNpm",
     "github>masseater/ecosystems//libs/msch/renovate",
     "github>masseater/ecosystems//libs/vite-plus-adopt/renovate"
   ],
-  "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "Renovate 自身では自動マージしない。PR はほかの PR と同じく merge queue（credentials.masseater.dev）が入れる。Renovate が GitHub の自動マージで入れると queue を素通りし、queue が入れた PR の記録にも残らない。",
       "matchPackageNames": ["*"],
       "automerge": false
-    },
-    {
-      "description": "公開日時の無い種類の更新は待機期間を判定できず、掛けると止まったままになるので外す。",
-      "matchUpdateTypes": [
-        "lockFileMaintenance",
-        "replacement",
-        "pin",
-        "bump",
-        "lockfileUpdate",
-        "rollback"
-      ],
-      "minimumReleaseAge": null
-    },
-    {
-      "description": "公開日時を返さないデータソースは待機期間を判定できず、掛けると止まったままになるので外す。",
-      "matchDatasources": ["git-refs"],
-      "minimumReleaseAge": null
-    },
-    {
-      "description": "持ち主自身のリポジトリは待たせない。",
-      "matchDepNames": ["masseater/**"],
-      "minimumReleaseAge": null
     }
   ]
 }
