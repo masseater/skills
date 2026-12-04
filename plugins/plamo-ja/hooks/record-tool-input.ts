@@ -1,4 +1,4 @@
-import { runHookWith } from "@r_masseater/masseater-utils/plugin-kit";
+import { defineHook, runHookWithServices } from "@r_masseater/cc-effect-hooks";
 import { Effect, Option } from "effect";
 import { Digest } from "effect/crypto";
 
@@ -19,22 +19,44 @@ const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
   return mode === "unknown";
 });
 
-runHookWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
-  Effect.gen(function* recordToolInput() {
-    const call = yield* toolCall();
-    if (Option.isNone(call)) {
-      return;
-    }
-    const { input, paths, store } = call.value;
-    const sessionId = input.session_id;
-    const unknown = yield* modeUnknown(store, sessionId);
-    const issued = yield* Effect.when(
-      wasIssued(store, sessionId, fieldTexts(input.tool_input, paths)),
-      Effect.succeed(unknown),
-    );
-    yield* Effect.when(
-      setRewriteMode(store, sessionId, "ok"),
-      Effect.succeed(Option.contains(issued, true)),
-    );
-  }),
-);
+/** @internal */
+export const recordToolInput = defineHook({
+  entry: import.meta.url,
+  on: {
+    PostToolUse: {
+      tools: [
+        "AskUserQuestion",
+        "mcp__hearthbot__post_message",
+        "mcp__hearthbot__edit_message",
+        "mcp__hearthbot__update_progress_checklist",
+      ],
+    },
+  },
+  timeout: 10,
+  run: (hookInput) =>
+    Effect.gen(function* recording() {
+      const call = yield* toolCall(hookInput);
+      if (Option.isNone(call)) {
+        return {};
+      }
+      const { input, paths, store } = call.value;
+      const sessionId = input.session_id;
+      const unknown = yield* modeUnknown(store, sessionId);
+      const issued = yield* Effect.when(
+        wasIssued(store, sessionId, fieldTexts(input.tool_input, paths)),
+        Effect.succeed(unknown),
+      );
+      yield* Effect.when(
+        setRewriteMode(store, sessionId, "ok"),
+        Effect.succeed(Option.contains(issued, true)),
+      );
+      return {};
+    }),
+});
+
+if (import.meta.main) {
+  runHookWithServices(recordToolInput, {
+    serviceName: "plamo-ja",
+    services: Digest.layerWebCrypto,
+  });
+}

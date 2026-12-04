@@ -1,22 +1,15 @@
-import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
-import { Effect, Option, Schema, String as Str } from "effect";
-import type { Stdio } from "effect";
+import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import type { HookInput } from "@r_masseater/cc-effect-hooks";
+import { Effect, Option, String as Str } from "effect";
 
 import { loadReads, mergeReads, readsChanged, saveReads } from "./lib/reads.ts";
 import type { Reads } from "./lib/reads.ts";
 import { readsStyleNow, styleRequirement } from "./lib/require-style.ts";
 import { readsUsecaseNow, usecaseRequirement } from "./lib/require-usecase.ts";
-import { PreToolUseOutput, denial } from "./lib/tool-call.ts";
+import { denial } from "./lib/tool-call.ts";
+import type { HookOutput } from "./lib/tool-call.ts";
 
-const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
-
-const RequireInput = Schema.Struct({
-  tool_name: emptyString,
-  session_id: emptyString,
-  tool_input: Schema.optionalKey(Schema.Unknown),
-});
-
-type Input = typeof RequireInput.Type;
+type Input = HookInput<"PreToolUse">;
 
 const readsAfter = Effect.fn("readsAfter")(function* readsAfter(input: Input) {
   const before = yield* loadReads(input.session_id);
@@ -36,19 +29,24 @@ const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
     usecaseRequirement(toolName, reads.usecase),
   );
 
-const denied = (reason: Option.Option<string>): Effect.Effect<void, never, Stdio.Stdio> =>
-  Option.match(reason, {
-    onNone: () => Effect.void,
-    onSome: (text) => writeHookOutput(PreToolUseOutput)(denial(text)),
-  });
+const denied = (reason: Option.Option<string>): HookOutput =>
+  Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
 
-runHook("mstyle")(
-  Effect.gen(function* requireStyle() {
-    const input = yield* readHookInput(RequireInput);
-    if (Str.isEmpty(input.session_id)) {
-      return;
-    }
-    const reads = yield* readsAfter(input);
-    yield* denied(requirement(input.tool_name, reads));
-  }),
-);
+/** @internal */
+export const requireStyle = defineHook({
+  entry: import.meta.url,
+  on: { PreToolUse: {} },
+  timeout: 10,
+  run: (input) =>
+    Effect.gen(function* requiring() {
+      if (Str.isEmpty(input.session_id)) {
+        return {};
+      }
+      const reads = yield* readsAfter(input);
+      return denied(requirement(input.tool_name, reads));
+    }),
+});
+
+if (import.meta.main) {
+  runHook(requireStyle, "mstyle");
+}

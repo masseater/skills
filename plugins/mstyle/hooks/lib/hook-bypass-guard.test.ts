@@ -14,10 +14,11 @@ const tool = (toolName: string, toolInput: Readonly<Record<string, unknown>>): O
 const expectDenied = (output: Output): void => {
   const found = pipe(
     output,
-    Option.map((value) => ({
-      decision: value.hookSpecificOutput.permissionDecision,
-      event: value.hookSpecificOutput.hookEventName,
-      headed: Str.startsWith(REASON_HEAD)(value.hookSpecificOutput.permissionDecisionReason),
+    Option.flatMapNullishOr((value) => value.hookSpecificOutput),
+    Option.map((answer) => ({
+      decision: answer.permissionDecision,
+      event: answer.hookEventName,
+      headed: Str.startsWith(REASON_HEAD)(answer.permissionDecisionReason ?? ""),
     })),
   );
 

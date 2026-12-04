@@ -1,39 +1,24 @@
-import { Effect, Schema } from "effect";
+import { deny } from "@r_masseater/cc-effect-hooks";
+import type { HookOutput as Answer } from "@r_masseater/cc-effect-hooks";
+import { Option, Schema } from "effect";
 
-import { emptyString } from "./hook-input.ts";
-
-const noFields = Effect.succeed({});
-const Fields = Schema.Record(Schema.String, Schema.Unknown);
-
-export const ToolCallInput = Schema.Struct({
-  tool_name: emptyString,
-  tool_input: Fields.pipe(Schema.withDecodingDefaultKey(noFields)),
-});
+const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
 export interface ToolCall {
   readonly toolName: string;
   readonly toolInput: Readonly<Record<string, unknown>>;
 }
 
-export const toolCallOf = (input: typeof ToolCallInput.Type): ToolCall => ({
+export type ToolUse = Readonly<{ tool_name: string; tool_input: unknown }>;
+
+export const fieldsOf = (value: unknown): Readonly<Record<string, unknown>> =>
+  Option.getOrElse(decodeFields(value), (): Readonly<Record<string, unknown>> => ({}));
+
+export const toolCallOf = (input: ToolUse): ToolCall => ({
   toolName: input.tool_name,
-  toolInput: input.tool_input,
+  toolInput: fieldsOf(input.tool_input),
 });
 
-export const PreToolUseOutput = Schema.Struct({
-  hookSpecificOutput: Schema.Struct({
-    hookEventName: Schema.Literal("PreToolUse"),
-    permissionDecision: Schema.Literal("deny"),
-    permissionDecisionReason: Schema.String,
-  }),
-});
+export type HookOutput = Answer<"PreToolUse">;
 
-export type HookOutput = typeof PreToolUseOutput.Type;
-
-export const denial = (reason: string): HookOutput => ({
-  hookSpecificOutput: {
-    hookEventName: "PreToolUse",
-    permissionDecision: "deny",
-    permissionDecisionReason: reason,
-  },
-});
+export const denial = (reason: string): HookOutput => deny(reason);

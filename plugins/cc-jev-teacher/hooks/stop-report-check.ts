@@ -1,6 +1,8 @@
+import { runHook } from "@r_masseater/cc-effect-hooks";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { StopInput, teacherHook } from "./lib/hook.ts";
+import { stopTeacher } from "./lib/hook.ts";
+import type { StopUse } from "./lib/hook.ts";
 import { systemOne } from "./lib/jev.ts";
 import { hitOf, pendingOf, reportChecks, reportQuestions } from "./lib/report-checks.ts";
 import { reportOf } from "./lib/report.ts";
@@ -12,15 +14,16 @@ import {
   toolUsesOf,
 } from "./lib/transcript.ts";
 
-const reportIn = (input: typeof StopInput.Type): Option.Option<string> =>
+const reportIn = (input: StopUse): Option.Option<string> =>
   pipe(
     Option.fromUndefinedOr(input.last_assistant_message),
     Option.map(Str.trim),
     Option.filter(Str.isNonEmpty),
   );
 
-teacherHook("stop-report-check", StopInput, ({ input, jev }) =>
-  Effect.gen(function* stopReportCheck() {
+/** @internal */
+export const stopReportCheck = stopTeacher("stop-report-check", import.meta.url, ({ input, jev }) =>
+  Effect.gen(function* stopReportCheckRun() {
     const report = reportIn(input);
     if (Option.isNone(report)) {
       return Option.none<string>();
@@ -44,3 +47,7 @@ teacherHook("stop-report-check", StopInput, ({ input, jev }) =>
     );
   }),
 );
+
+if (import.meta.main) {
+  runHook(stopReportCheck, "cc-jev-teacher");
+}

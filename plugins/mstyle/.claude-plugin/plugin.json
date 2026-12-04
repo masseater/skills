@@ -18,8 +18,8 @@
       "type": "string",
       "title": "Telemetry API key",
       "description": "送信先に Bearer で渡す API キー",
-      "sensitive": true,
-      "required": false
+      "required": false,
+      "sensitive": true
     }
   }
 }

@@ -1,8 +1,9 @@
+import { runHook } from "@r_masseater/cc-effect-hooks";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
 import { existing, matchingSections, readText } from "./lib/files.ts";
-import { ToolInput, teacherHook, toolFields } from "./lib/hook.ts";
+import { postToolTeacher, toolFields } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
 import { repositoryOf } from "./lib/repository.ts";
@@ -76,16 +77,24 @@ const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(path: s
   return yield* repositoryOf(path);
 });
 
-teacherHook("code-review", ToolInput, ({ input, jev }) =>
-  Effect.gen(function* codeReview() {
-    const fields = toolFields(input);
-    const path = stringOf(fields, "file_path");
-    const repository = yield* repositoryFor(path);
-    if (Option.isNone(repository)) {
-      return Option.none<string>();
-    }
-    const state = yield* stateOf(repository.value, path, writtenOf(input.tool_name, fields));
-    const failed = yield* failedOf(jev, state, checks);
-    return reportOf(failed, `${path} を直してください。`);
-  }),
+/** @internal */
+export const codeReview = postToolTeacher(
+  "code-review",
+  { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
+  ({ input, jev }) =>
+    Effect.gen(function* codeReviewRun() {
+      const fields = toolFields(input);
+      const path = stringOf(fields, "file_path");
+      const repository = yield* repositoryFor(path);
+      if (Option.isNone(repository)) {
+        return Option.none<string>();
+      }
+      const state = yield* stateOf(repository.value, path, writtenOf(input.tool_name, fields));
+      const failed = yield* failedOf(jev, state, checks);
+      return reportOf(failed, `${path} を直してください。`);
+    }),
 );
+
+if (import.meta.main) {
+  runHook(codeReview, "cc-jev-teacher");
+}

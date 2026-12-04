@@ -1,24 +1,19 @@
-import { blockHook, readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { blockHook, defineHook } from "@r_masseater/cc-effect-hooks";
+import type { CommonOutput, Hook, HookInput } from "@r_masseater/cc-effect-hooks";
 import { Effect, Option, Schema } from "effect";
-import type { FileSystem, Path } from "effect";
+import type { Config, FileSystem, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
 import { hasApiKey, jevOf } from "./jev.ts";
 import type { Jev } from "./jev.ts";
+import { stringOf } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
 
-export const ToolInput = Schema.Struct({
-  session_id: Schema.String,
-  transcript_path: Schema.String,
-  tool_name: Schema.String,
-  tool_input: Schema.Record(Schema.String, Schema.Unknown),
-});
+const TIMEOUT = 60;
 
-export const StopInput = Schema.Struct({
-  session_id: Schema.String,
-  transcript_path: Schema.String,
-  last_assistant_message: Schema.optionalKey(Schema.String),
-});
+export type ToolUse = HookInput<"PreToolUse"> | HookInput<"PostToolUse">;
+
+export type StopUse = HookInput<"Stop">;
 
 export interface Teaching<Input> {
   readonly input: Input;
@@ -28,24 +23,74 @@ export interface Teaching<Input> {
 /** @internal */
 export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
 
-export const toolFields = (input: typeof ToolInput.Type): Fields => input.tool_input;
+/** @internal */
+export type Teach<Input, Failure> = (
+  teaching: Teaching<Input>,
+) => Effect.Effect<Option.Option<string>, Failure, Services>;
 
 /** @internal */
-export const teacherHook = <Input extends { readonly session_id: string }, Failure>(
+export type Blocked = Effect.Error<ReturnType<typeof blockHook>>;
+
+const asFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
+
+export const toolFields = (input: ToolUse): Fields =>
+  Option.getOrElse(asFields(input.tool_input), (): Fields => ({}));
+
+export const toolField = (input: ToolUse, key: string): string => stringOf(toolFields(input), key);
+
+const taught = <Input extends Readonly<{ session_id: string }>, Failure>(
   hook: string,
-  schema: Schema.Codec<Input, unknown>,
-  run: (teaching: Teaching<Input>) => Effect.Effect<Option.Option<string>, Failure, Services>,
-): void => {
-  runHook("cc-jev-teacher")(
-    Effect.gen(function* teacher() {
-      const ready = yield* hasApiKey(hook);
-      if (!ready) {
-        return;
-      }
-      const input = yield* readHookInput(schema);
-      const jev = yield* jevOf(hook, input.session_id);
-      const blocked = yield* run({ input, jev });
-      yield* Option.match(blocked, { onNone: () => Effect.void, onSome: blockHook });
-    }),
-  );
-};
+  input: Input,
+  run: Teach<Input, Failure>,
+): Effect.Effect<CommonOutput, Failure | Blocked | Config.ConfigError, Services> =>
+  Effect.gen(function* teacher() {
+    const ready = yield* hasApiKey(hook);
+    if (!ready) {
+      return {};
+    }
+    const jev = yield* jevOf(hook, input.session_id);
+    const blocked = yield* run({ input, jev });
+    yield* Option.match(blocked, { onNone: () => Effect.void, onSome: blockHook });
+    return {};
+  });
+
+/** @internal */
+export type Where = Readonly<{ entry: string; matcher: string }>;
+
+/** @internal */
+export const preToolTeacher = <Failure>(
+  hook: string,
+  { entry, matcher }: Where,
+  run: Teach<HookInput<"PreToolUse">, Failure>,
+): Hook<{ PreToolUse: { matcher: string } }, Failure | Blocked | Config.ConfigError, Services> =>
+  defineHook({
+    entry,
+    on: { PreToolUse: { matcher } },
+    timeout: TIMEOUT,
+    run: (input) => taught(hook, input, run),
+  });
+
+/** @internal */
+export const postToolTeacher = <Failure>(
+  hook: string,
+  { entry, matcher }: Where,
+  run: Teach<HookInput<"PostToolUse">, Failure>,
+): Hook<{ PostToolUse: { matcher: string } }, Failure | Blocked | Config.ConfigError, Services> =>
+  defineHook({
+    entry,
+    on: { PostToolUse: { matcher } },
+    timeout: TIMEOUT,
+    run: (input) => taught(hook, input, run),
+  });
+
+/** @internal */
+export const stopTeacher = <Failure>(
+  hook: string,
+  entry: string,
+  run: Teach<StopUse, Failure>,
+): Hook<{ Stop: { timeout: number } }, Failure | Blocked | Config.ConfigError, Services> =>
+  defineHook({
+    entry,
+    on: { Stop: { timeout: TIMEOUT } },
+    run: (input) => taught(hook, input, run),
+  });

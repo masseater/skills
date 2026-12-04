@@ -1,5 +1,4 @@
 {
-  "description": "plamo-ja plugin hooks",
   "hooks": {
     "SessionStart": [
       {

@@ -1,4 +1,4 @@
-import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
 import {
   Array as Arr,
   Config,
@@ -10,13 +10,12 @@ import {
   Path,
   Predicate,
   Record as Rec,
-  Schema,
   String as Str,
   pipe,
 } from "effect";
 
 import { readGraph, updateGraph } from "./lib/graph-file.ts";
-import { emptyString, quietly } from "./lib/hook-input.ts";
+import { quietly } from "./lib/hook-input.ts";
 import {
   CHECKLIST_TOOL,
   GRAPH_PATH,
@@ -28,22 +27,18 @@ import {
 } from "./lib/task-graph.ts";
 import type { Graph } from "./lib/task-graph.ts";
 import { lastReportLine, threadIdFromTranscript } from "./lib/thread-transcript.ts";
+import { fieldsOf } from "./lib/tool-call.ts";
 
 const TRANSCRIPT_HEAD_BYTES = 262_144;
 const VERIFY_AFTER_SECONDS = 10;
 const FRACTION = /\.\d+Z$/u;
 
-const noFields = Effect.succeed({});
-const FieldsSchema = Schema.Record(Schema.String, Schema.Unknown);
-
-const TaskGraphInput = Schema.Struct({
-  transcript_path: emptyString,
-  hook_event_name: emptyString,
-  tool_name: emptyString,
-  tool_input: FieldsSchema.pipe(Schema.withDecodingDefaultKey(noFields)),
-});
-
-type Input = typeof TaskGraphInput.Type;
+type Input = Readonly<{
+  transcript_path: string;
+  hook_event_name: string;
+  tool_name: string;
+  tool_input: Readonly<Record<string, unknown>>;
+}>;
 
 interface Context {
   readonly input: Input;
@@ -181,8 +176,7 @@ const graphPath = Effect.gen(function* graphPathOf() {
   return Option.liftPredicate(path, () => present);
 });
 
-const taskGraph = Effect.gen(function* taskGraphHook() {
-  const input = yield* readHookInput(TaskGraphInput);
+const taskGraph = Effect.fn("taskGraph")(function* taskGraph(input: Input) {
   const found = yield* graphPath;
   if (Option.isNone(found)) {
     return;
@@ -196,4 +190,22 @@ const taskGraph = Effect.gen(function* taskGraphHook() {
   yield* recorded({ input, path, threadId: threadId.value });
 });
 
-taskGraph.pipe(quietly, runHook("mstyle"));
+/** @internal */
+export const taskGraphHook = defineHook({
+  entry: import.meta.url,
+  on: {
+    PreToolUse: { matcher: "^mcp__hearthbot__set_thread_resolved$", timeout: 45 },
+    PostToolUse: { matcher: "^mcp__hearthbot__update_progress_checklist$", timeout: 20 },
+  },
+  run: (input) =>
+    taskGraph({
+      transcript_path: input.transcript_path,
+      hook_event_name: input.hook_event_name,
+      tool_name: input.tool_name,
+      tool_input: fieldsOf(input.tool_input),
+    }).pipe(quietly, Effect.as({})),
+});
+
+if (import.meta.main) {
+  runHook(taskGraphHook, "mstyle");
+}
