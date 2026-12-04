@@ -1,6 +1,5 @@
-import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+import { Option, Schema } from "effect";
 
-import { lineHasBlock } from "./require-style.ts";
 import { STYLE_SKILL } from "./style-check.ts";
 
 export const USECASE_REASON = `作業に合う ${STYLE_SKILL} の usecases を読むこと。`;
@@ -28,14 +27,8 @@ const readsUsecase = (block: unknown): boolean =>
   Option.exists(decodeRead(block), (call) => USECASE_PATH.test(call.input.file_path)) ||
   Option.exists(decodeBash(block), (call) => USECASE_PATH.test(call.input.command));
 
-const lineReadsUsecase = (line: string): boolean =>
-  Str.includes("/usecases/")(line) && lineHasBlock(line, readsUsecase);
-
 export const readsUsecaseNow = (toolName: string, toolInput: unknown): boolean =>
   readsUsecase({ type: "tool_use", name: toolName, input: toolInput });
-
-export const usecaseRead = (transcript: string): boolean =>
-  pipe(transcript, Str.split("\n"), Arr.some(lineReadsUsecase));
 
 export const usecaseRequirement = (toolName: string, read: boolean): Option.Option<string> =>
   Option.liftPredicate(USECASE_REASON, () => CHANGES.has(toolName) && !read);
