@@ -12,7 +12,6 @@ declare module "claude-code" {
       shown: Record<string, string>;
       published: boolean;
       figureAsked: boolean;
-      edited: boolean;
     };
   }
 }

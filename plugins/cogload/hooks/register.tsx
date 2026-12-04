@@ -19,7 +19,6 @@ const skills = atom({ plugin: "cogload", key: "skills" } as const, []);
 const shown = atom({ plugin: "cogload", key: "shown" } as const, {});
 const published = atom({ plugin: "cogload", key: "published" } as const, false);
 const figureAsked = atom({ plugin: "cogload", key: "figureAsked" } as const, false);
-const edited = atom({ plugin: "cogload", key: "edited" } as const, false);
 
 const statesOf = (host: EngineInterface): States => ({
   report: { read: () => read(host, report), update: (change) => update(host, report, change) },
@@ -33,7 +32,6 @@ const statesOf = (host: EngineInterface): States => ({
     read: () => read(host, figureAsked),
     update: (change) => update(host, figureAsked, change),
   },
-  edited: { read: () => read(host, edited), update: (change) => update(host, edited, change) },
 });
 
 const envOf = (host: EngineInterface): Promise<EnvValues> =>
