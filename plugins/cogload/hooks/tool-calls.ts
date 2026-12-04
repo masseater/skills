@@ -1,7 +1,6 @@
 import type { ToolCallInput, ToolCallResult } from "claude-code";
 
 import { afterArtifactCall, succeeded } from "./artifact-review.ts";
-import { afterEditCall } from "./simplify-nudge.ts";
 import { recordSkill } from "./skill-first.ts";
 import { fieldsOf } from "./tool-input.ts";
 import { Effect, Option } from "./vendor/effect.js";
@@ -19,7 +18,6 @@ export const afterToolCall = Effect.fn("afterToolCall")(function* afterToolCall(
   if (event.tool === "Artifact") {
     yield* afterArtifactCall(event, result);
   }
-  yield* afterEditCall(event.tool, result);
   yield* Option.match(skillUsed(event, result), {
     onNone: () => Effect.void,
     onSome: recordSkill,

@@ -1,5 +1,4 @@
 import { artifactBlock } from "./artifact-review.ts";
-import { simplifyBlock } from "./simplify-nudge.ts";
 import { sourceBlock } from "./source-check.ts";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
@@ -21,11 +20,10 @@ export const stopBlock = Effect.fn("stopBlock")(function* stopBlock(
   event: StopEvent,
 ) {
   const artifact = yield* artifactBlock(event.stop_hook_active);
-  const simplify = yield* simplifyBlock(event.stop_hook_active);
   if (event.stop_hook_active) {
-    return joined([artifact, simplify]);
+    return joined([artifact]);
   }
   const lastAnswer = Option.fromNullishOr(event.last_assistant_message);
   const source = yield* sourceBlock(options, lastAnswer);
-  return joined([artifact, simplify, source]);
+  return joined([artifact, source]);
 });
