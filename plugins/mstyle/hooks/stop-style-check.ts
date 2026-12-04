@@ -14,6 +14,7 @@ const hasChangesIn = Effect.fn("hasChangesIn")(function* hasChangesIn(cwd: strin
   return Option.isSome(status) || Option.exists(unmerged, (count) => count !== NOTHING);
 });
 
+/** @internal */
 export const stopStyleCheck = defineHook({
   entry: import.meta.url,
   on: { Stop: {} },

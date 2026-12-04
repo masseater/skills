@@ -8,7 +8,7 @@ import { taskGraphHook } from "./hooks/task-graph.ts";
 import { telemetryTool } from "./hooks/telemetry-tool.ts";
 import { telemetryHook } from "./hooks/telemetry.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,
   hooks: [

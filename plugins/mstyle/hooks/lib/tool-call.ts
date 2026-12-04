@@ -9,7 +9,6 @@ export interface ToolCall {
   readonly toolInput: Readonly<Record<string, unknown>>;
 }
 
-/** The part of a tool event's input that names the tool and its input. */
 export type ToolUse = Readonly<{ tool_name: string; tool_input: unknown }>;
 
 export const fieldsOf = (value: unknown): Readonly<Record<string, unknown>> =>

@@ -2,10 +2,9 @@ import { runHook } from "@r_masseater/cc-effect-hooks";
 import { noul } from "@typesafe-ai/sdk";
 import { Effect } from "effect";
 
-import { preToolTeacher, toolFields } from "./lib/hook.ts";
+import { preToolTeacher, toolField } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
 
 const checks = {
   script: checkOf(
@@ -16,12 +15,13 @@ const checks = {
   ),
 };
 
+/** @internal */
 export const scriptEdit = preToolTeacher(
   "script-edit",
   { entry: import.meta.url, matcher: String.raw`^Bash$` },
   ({ input, jev }) =>
-    Effect.gen(function* scriptEdit() {
-      const command = stringOf(toolFields(input), "command");
+    Effect.gen(function* scriptEditRun() {
+      const command = toolField(input, "command");
       const failed = yield* failedOf(jev, { command }, checks);
       return reportOf(failed, "");
     }),

@@ -21,8 +21,9 @@ const reportIn = (input: StopUse): Option.Option<string> =>
     Option.filter(Str.isNonEmpty),
   );
 
+/** @internal */
 export const stopReportCheck = stopTeacher("stop-report-check", import.meta.url, ({ input, jev }) =>
-  Effect.gen(function* stopReportCheck() {
+  Effect.gen(function* stopReportCheckRun() {
     const report = reportIn(input);
     if (Option.isNone(report)) {
       return Option.none<string>();

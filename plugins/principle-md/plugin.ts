@@ -3,7 +3,7 @@ import { definePlugin } from "@r_masseater/cc-effect-hooks";
 import { guard } from "./hooks/guard.ts";
 import { loader } from "./hooks/loader.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,
   hooks: [guard, loader],

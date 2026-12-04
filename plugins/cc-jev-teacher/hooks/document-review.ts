@@ -5,11 +5,10 @@ import { SKILL, checksFor } from "./lib/document-checks.ts";
 import { reviewOf } from "./lib/document-lines.ts";
 import { PROSE_FILE, documentStateOf } from "./lib/document-state.ts";
 import { existing } from "./lib/files.ts";
-import { postToolTeacher, toolFields } from "./lib/hook.ts";
+import { postToolTeacher, toolField } from "./lib/hook.ts";
 import type { Checks } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
 import { isScratch } from "./lib/scratch.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
 
 const reviewed = Effect.fn("reviewed")(function* reviewed(file: string) {
   const present = yield* existing(file);
@@ -39,13 +38,14 @@ const itemOf = (
     Arr.join("\n"),
   );
 
+/** @internal */
 export const documentReview = postToolTeacher(
   "document-review",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
   ({ input, jev }) =>
-    Effect.gen(function* documentReview() {
+    Effect.gen(function* documentReviewRun() {
       const path = yield* Path.Path;
-      const file = stringOf(toolFields(input), "file_path");
+      const file = toolField(input, "file_path");
       const wanted = yield* reviewed(file);
       if (!wanted) {
         return Option.none<string>();

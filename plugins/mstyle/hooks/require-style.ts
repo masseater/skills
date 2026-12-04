@@ -75,6 +75,7 @@ const remembered = Effect.fn("remembered")(function* remembered(gate: Gate, inpu
 const denied = (reason: Option.Option<string>): HookOutput =>
   Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
 
+/** @internal */
 export const requireStyle = defineHook({
   entry: import.meta.url,
   on: { PreToolUse: {} },

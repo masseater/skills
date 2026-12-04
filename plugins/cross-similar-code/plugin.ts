@@ -2,7 +2,7 @@ import { definePlugin } from "@r_masseater/cc-effect-hooks";
 
 import { sessionStart } from "./hooks/session-start.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,
   hooks: [sessionStart],

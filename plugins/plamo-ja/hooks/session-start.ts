@@ -32,6 +32,7 @@ const contextOf = (up: boolean): string => {
   return SERVER_DOWN;
 };
 
+/** @internal */
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },

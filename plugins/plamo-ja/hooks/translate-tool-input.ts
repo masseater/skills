@@ -160,6 +160,7 @@ const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* transla
   return yield* translatedCall(call, settings);
 });
 
+/** @internal */
 export const translateToolInputHook = defineHook({
   entry: import.meta.url,
   on: {

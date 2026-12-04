@@ -5,7 +5,6 @@ import { isOn } from "./store.ts";
 import type { Store } from "./store.ts";
 import { TRANSLATED_FIELDS } from "./tool-input.ts";
 
-/** The part of a tool event's input that plamo-ja reads. */
 export type ToolUse = Readonly<{ session_id: string; tool_name: string; tool_input: unknown }>;
 
 /** @internal */

@@ -5,7 +5,7 @@ import { sessionStart } from "./hooks/session-start.ts";
 import { translateDisplay } from "./hooks/translate-display.ts";
 import { translateToolInputHook } from "./hooks/translate-tool-input.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,
   hooks: [sessionStart, translateDisplay, translateToolInputHook, recordToolInput],

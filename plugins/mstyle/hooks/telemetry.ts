@@ -171,6 +171,7 @@ const telemetry = Effect.fn("telemetry")(function* telemetry(input: Input) {
   yield* flushed(to.value, input);
 });
 
+/** @internal */
 export const telemetryHook = defineHook({
   entry: import.meta.url,
   on: { Stop: {}, SessionEnd: {} },

@@ -190,6 +190,7 @@ const taskGraph = Effect.fn("taskGraph")(function* taskGraph(input: Input) {
   yield* recorded({ input, path, threadId: threadId.value });
 });
 
+/** @internal */
 export const taskGraphHook = defineHook({
   entry: import.meta.url,
   on: {

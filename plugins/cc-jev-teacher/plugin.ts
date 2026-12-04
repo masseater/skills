@@ -9,7 +9,7 @@ import { searchBeforeBuild } from "./hooks/search-before-build.ts";
 import { stopReportCheck } from "./hooks/stop-report-check.ts";
 import { stopSessionCheck } from "./hooks/stop-session-check.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   hooks: [
     scriptEdit,

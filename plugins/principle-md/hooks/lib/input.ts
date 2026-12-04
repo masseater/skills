@@ -3,7 +3,6 @@ import { Effect, FileSystem, Option, pipe } from "effect";
 import { directoriesOf, principleIn, rootMarkerIn } from "./principle.ts";
 import type { Directory, ToolCall } from "./principle.ts";
 
-/** The part of a tool call that says which file or command it touches. */
 export type ToolUse = Readonly<{
   tool_name: string;
   tool_input: Readonly<{ file_path?: string; notebook_path?: string; command?: string }>;

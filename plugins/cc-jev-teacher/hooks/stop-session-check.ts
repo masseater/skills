@@ -68,11 +68,12 @@ const changedIn = (entries: readonly Fields[]): boolean =>
     Arr.some((use) => CHANGING_TOOLS.has(stringOf(use, "name"))),
   );
 
+/** @internal */
 export const stopSessionCheck = stopTeacher(
   "stop-session-check",
   import.meta.url,
   ({ input, jev }) =>
-    Effect.gen(function* stopSessionCheck() {
+    Effect.gen(function* stopSessionCheckRun() {
       const entries = yield* entriesOf(input.transcript_path);
       const given = stopFeedbackOf(entries);
       const pending = pipe(

@@ -29,6 +29,7 @@ const recordInjected = Effect.fn("recordInjected")(function* recordInjected(
   });
 });
 
+/** @internal */
 export const sessionStartStyle = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },

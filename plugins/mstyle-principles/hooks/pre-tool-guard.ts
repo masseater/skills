@@ -29,6 +29,7 @@ const decided = Effect.fn("decided")(function* decided(call: ToolCall, session: 
   return decide(call, opened);
 });
 
+/** @internal */
 export const preToolGuard = defineHook({
   entry: import.meta.url,
   on: {

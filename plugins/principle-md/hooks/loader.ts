@@ -21,6 +21,7 @@ const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciple
   );
 });
 
+/** @internal */
 export const loader = defineHook({
   entry: import.meta.url,
   on: { PostToolUse: { tools: ["Read", "Write", "Edit", "NotebookEdit"] } },

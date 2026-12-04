@@ -32,6 +32,7 @@ const translated = Effect.fn("translated")(function* translated(
   return rendered.text;
 });
 
+/** @internal */
 export const translateDisplay = defineHook({
   entry: import.meta.url,
   on: { MessageDisplay: {} },

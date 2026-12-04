@@ -1,19 +1,18 @@
 import { blockHook, defineHook } from "@r_masseater/cc-effect-hooks";
-import type { Hook, HookInput } from "@r_masseater/cc-effect-hooks";
+import type { CommonOutput, Hook, HookInput } from "@r_masseater/cc-effect-hooks";
 import { Effect, Option, Schema } from "effect";
 import type { Config, FileSystem, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
 import { hasApiKey, jevOf } from "./jev.ts";
 import type { Jev } from "./jev.ts";
+import { stringOf } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
 
 const TIMEOUT = 60;
 
-/** A tool call that a teacher reads. */
 export type ToolUse = HookInput<"PreToolUse"> | HookInput<"PostToolUse">;
 
-/** The end of a turn that a teacher reads. */
 export type StopUse = HookInput<"Stop">;
 
 export interface Teaching<Input> {
@@ -24,26 +23,26 @@ export interface Teaching<Input> {
 /** @internal */
 export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
 
-type Teach<Input, Failure> = (
+/** @internal */
+export type Teach<Input, Failure> = (
   teaching: Teaching<Input>,
 ) => Effect.Effect<Option.Option<string>, Failure, Services>;
 
-type Blocked = Effect.Error<ReturnType<typeof blockHook>>;
+/** @internal */
+export type Blocked = Effect.Error<ReturnType<typeof blockHook>>;
 
 const asFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
 export const toolFields = (input: ToolUse): Fields =>
   Option.getOrElse(asFields(input.tool_input), (): Fields => ({}));
 
+export const toolField = (input: ToolUse, key: string): string => stringOf(toolFields(input), key);
+
 const taught = <Input extends Readonly<{ session_id: string }>, Failure>(
   hook: string,
   input: Input,
   run: Teach<Input, Failure>,
-): Effect.Effect<
-  Readonly<Record<never, never>>,
-  Failure | Blocked | Config.ConfigError,
-  Services
-> =>
+): Effect.Effect<CommonOutput, Failure | Blocked | Config.ConfigError, Services> =>
   Effect.gen(function* teacher() {
     const ready = yield* hasApiKey(hook);
     if (!ready) {
@@ -55,7 +54,8 @@ const taught = <Input extends Readonly<{ session_id: string }>, Failure>(
     return {};
   });
 
-type Where = Readonly<{ entry: string; matcher: string }>;
+/** @internal */
+export type Where = Readonly<{ entry: string; matcher: string }>;
 
 /** @internal */
 export const preToolTeacher = <Failure>(
@@ -88,10 +88,9 @@ export const stopTeacher = <Failure>(
   hook: string,
   entry: string,
   run: Teach<StopUse, Failure>,
-): Hook<{ Stop: {} }, Failure | Blocked | Config.ConfigError, Services> =>
+): Hook<{ Stop: { timeout: number } }, Failure | Blocked | Config.ConfigError, Services> =>
   defineHook({
     entry,
-    on: { Stop: {} },
-    timeout: TIMEOUT,
+    on: { Stop: { timeout: TIMEOUT } },
     run: (input) => taught(hook, input, run),
   });

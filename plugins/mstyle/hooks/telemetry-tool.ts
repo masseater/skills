@@ -6,6 +6,7 @@ import { append } from "./lib/spool.ts";
 import { destination, toolEvent } from "./lib/telemetry.ts";
 import { fieldsOf } from "./lib/tool-call.ts";
 
+/** @internal */
 export const telemetryTool = defineHook({
   entry: import.meta.url,
   on: {

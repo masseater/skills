@@ -5,8 +5,8 @@
   "type": "module",
   "dependencies": {
     "@effect/platform-node": "4.2.0",
-    "@r_masseater/cc-effect-hooks": "0.2.0",
-    "@r_masseater/masseater-utils": "0.8.0",
+    "@r_masseater/cc-effect-hooks": "0.3.0",
+    "@r_masseater/masseater-utils": "0.10.1",
     "@typesafe-ai/sdk": "0.7.0",
     "effect": "4.2.0",
     "textlint-rule-ux-writing-dead-cliche": "0.22.0"

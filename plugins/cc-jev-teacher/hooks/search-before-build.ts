@@ -3,11 +3,10 @@ import { noul } from "@typesafe-ai/sdk";
 import { Effect, Option } from "effect";
 
 import { existing } from "./lib/files.ts";
-import { preToolTeacher, toolFields } from "./lib/hook.ts";
+import { preToolTeacher, toolField } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
 import { isScratch } from "./lib/scratch.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
 import { entriesOf, instructionOf, toolCallsOf, toolUsesOf } from "./lib/transcript.ts";
 
 const checks = {
@@ -19,12 +18,13 @@ const checks = {
   ),
 };
 
+/** @internal */
 export const searchBeforeBuild = preToolTeacher(
   "search-before-build",
   { entry: import.meta.url, matcher: String.raw`^Write$` },
   ({ input, jev }) =>
-    Effect.gen(function* searchBeforeBuild() {
-      const path = stringOf(toolFields(input), "file_path");
+    Effect.gen(function* searchBeforeBuildRun() {
+      const path = toolField(input, "file_path");
       const present = yield* existing(path);
       const scratch = yield* isScratch(path);
       if (present || scratch) {

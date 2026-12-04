@@ -3,12 +3,11 @@ import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { existing, sectionsOf } from "./lib/files.ts";
-import { postToolTeacher, toolFields } from "./lib/hook.ts";
+import { postToolTeacher, toolField } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
 import { repositoryOf } from "./lib/repository.ts";
 import { isScratch } from "./lib/scratch.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
 
 const SCRIPT_FILE =
   /(?:^|\/)(?:package\.json|vite\.config\.[cm]?[jt]s|Makefile|justfile|mise\.toml|turbo\.json|Taskfile\.ya?ml|\.github\/workflows\/[^/]+\.ya?ml)$/u;
@@ -48,12 +47,13 @@ const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {
   });
 });
 
+/** @internal */
 export const scriptReview = postToolTeacher(
   "script-review",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
   ({ input, jev }) =>
-    Effect.gen(function* scriptReview() {
-      const path = stringOf(toolFields(input), "file_path");
+    Effect.gen(function* scriptReviewRun() {
+      const path = toolField(input, "file_path");
       const files = yield* reviewed(path);
       if (Option.isNone(files)) {
         return Option.none<string>();

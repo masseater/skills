@@ -150,7 +150,6 @@ export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
   return pipe(Arr.dedupe(files), Arr.take(MAX_COMMAND_PATHS));
 });
 
-/** The tool call that a telemetry event records. */
 export type ToolEventInput = Readonly<{
   tool_name: string;
   tool_input: Readonly<Record<string, unknown>>;

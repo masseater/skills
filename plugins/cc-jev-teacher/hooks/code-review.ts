@@ -77,11 +77,12 @@ const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(path: s
   return yield* repositoryOf(path);
 });
 
+/** @internal */
 export const codeReview = postToolTeacher(
   "code-review",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
   ({ input, jev }) =>
-    Effect.gen(function* codeReview() {
+    Effect.gen(function* codeReviewRun() {
       const fields = toolFields(input);
       const path = stringOf(fields, "file_path");
       const repository = yield* repositoryFor(path);

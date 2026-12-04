@@ -19,6 +19,7 @@ const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
   return mode === "unknown";
 });
 
+/** @internal */
 export const recordToolInput = defineHook({
   entry: import.meta.url,
   on: {

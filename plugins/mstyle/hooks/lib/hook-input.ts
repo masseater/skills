@@ -1,8 +1,4 @@
-import { Console, DateTime, Effect, Schema } from "effect";
-
-const noText = Effect.succeed("");
-
-export const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(noText));
+import { Console, DateTime, Effect } from "effect";
 
 /** @internal */
 export const nowIso = DateTime.now.pipe(Effect.map((now) => DateTime.formatIso(now)));

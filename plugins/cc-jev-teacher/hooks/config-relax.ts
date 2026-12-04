@@ -71,11 +71,12 @@ const changed = Effect.fn("changed")(function* changed(toolName: string, fields:
   return Option.some([path, [before, after]] as const);
 });
 
+/** @internal */
 export const configRelax = preToolTeacher(
   "config-relax",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
   ({ input, jev }) =>
-    Effect.gen(function* configRelax() {
+    Effect.gen(function* configRelaxRun() {
       const change = yield* changed(input.tool_name, toolFields(input));
       if (Option.isNone(change)) {
         return Option.none<string>();

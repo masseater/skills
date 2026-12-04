@@ -2,7 +2,7 @@ import { definePlugin } from "@r_masseater/cc-effect-hooks";
 
 import { preToolGuard } from "./hooks/pre-tool-guard.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,
   hooks: [preToolGuard],

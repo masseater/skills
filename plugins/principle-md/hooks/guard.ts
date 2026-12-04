@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { toolCallOf, transcriptOf } from "./lib/input.ts";
 import { DENY_REASON, inPrincipleSession, touchesPrinciple } from "./lib/principle.ts";
 
+/** @internal */
 export const guard = defineHook({
   entry: import.meta.url,
   on: { PreToolUse: { tools: ["Bash", "Write", "Edit", "NotebookEdit"] } },

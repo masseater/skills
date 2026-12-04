@@ -5,6 +5,7 @@ import { ChildProcess } from "effect/process";
 
 import { CACHE_SEGMENTS } from "./lib/runtime.ts";
 
+/** @internal */
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
