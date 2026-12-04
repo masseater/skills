@@ -15,7 +15,6 @@
     "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:",
     "@effect/vitest": "catalog:",
-    "@r_masseater/mdlct": "catalog:",
     "@r_masseater/msch": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:",
