@@ -37,9 +37,9 @@ permissions:
   "@r_masseater/masseater-utils":
     skills: false
   "@r_masseater/msch":
-    skills: true
+    skills: false
   fallow:
-    skills: true
+    skills: false
 skills:
   dirs:
     - .claude/skills
