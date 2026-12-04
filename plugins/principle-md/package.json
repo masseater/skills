@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@effect/platform-node": "4.2.0",
+    "@r_masseater/cc-effect-hooks": "0.2.0",
     "@r_masseater/masseater-utils": "0.8.0",
     "effect": "4.2.0"
   }
