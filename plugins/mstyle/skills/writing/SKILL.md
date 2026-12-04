@@ -103,4 +103,4 @@ masseater の名前で出す記事は次の 7 種類から 1 つを選ぶ。種�
 - <https://github.com/cursor/plugins/blob/837067b75aa20ab58d7b2a2f6c0531e37118c596/pstack/skills/technical-writing/SKILL.md>
 - <https://github.com/azukiazusa1/skills/tree/a7f996f1cd700a4a56827f6cf2a130ff5a9ceedf/skills/writing/write-blog-article>
 - <https://github.com/artouc/stop-describe-ui/blob/251a859f6e40645030e1ae69fa4b501c851eac9c/skills/stop-describing-ui/SKILL.md>
-- <https://x.com/sibajun_obake/status/2125333135835427201>
+- <https://web.archive.org/web/20261124205801/https://twitter.com/sibajun_obake/status/2125333135835427201>
