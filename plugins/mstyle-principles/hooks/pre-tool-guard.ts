@@ -1,31 +1,18 @@
 import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
 import type { HookOutput as Answer } from "@r_masseater/cc-effect-hooks";
-import { Config, Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
+import { sessionSwitchedOn } from "@r_masseater/masseater-utils/plugin-kit";
+import { Effect, Option, Schema } from "effect";
 
 import { SESSIONS_DIR, decide, touchesPrinciple } from "./lib/principle-guard.ts";
 import type { HookOutput, ToolCall } from "./lib/principle-guard.ts";
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
-const pluginData = Config.String("CLAUDE_PLUGIN_DATA").pipe(Config.withDefault(""));
-
-const inPrincipleSession = Effect.fn("inPrincipleSession")(function* inPrincipleSession(
-  session: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const data = yield* pluginData;
-  if (Str.isEmpty(session) || Str.isEmpty(data)) {
-    return false;
-  }
-  return yield* fs.exists(path.join(data, SESSIONS_DIR, path.basename(session)));
-});
-
 const decided = Effect.fn("decided")(function* decided(call: ToolCall, session: string) {
   if (!touchesPrinciple(call)) {
     return Option.none<HookOutput>();
   }
-  const opened = yield* inPrincipleSession(session);
+  const opened = yield* sessionSwitchedOn(SESSIONS_DIR, session);
   return decide(call, opened);
 });
 
