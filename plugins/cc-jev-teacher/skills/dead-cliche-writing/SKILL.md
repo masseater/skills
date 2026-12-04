@@ -1,9 +1,6 @@
 ---
 name: dead-cliche-writing
 description: "AI特有の日本語クリシェを検出し、意味を保ったまま論文調の平易な文章に書き直す。日本語の文章・記事・ドキュメントを書くとき、書き直すとき、レビューするときに使う。Triggers: クリシェ, AIっぽい, 平易に, リライト, 推敲, 文章レビュー, 校正, 言い換え, plain writing."
-metadata:
-  derived-from:
-    - https://github.com/BoxPistols/ux-writing-dead-cliche/tree/9594c50a89405c44bc6fbe38b9c3bf068b1c17f6
 ---
 
 # dead-cliche-writing
@@ -40,3 +37,7 @@ node "${CLAUDE_PLUGIN_ROOT}/node_modules/.bin/dead-cliche" list --manual
 ## 出力
 
 書き換えるのは修正まで頼まれたときだけで、レビューだけなら指摘で止める。差分だけを返し、各変更にはルール ID を含む理由を 1 行添える。
+
+## 出典
+
+- <https://github.com/BoxPistols/ux-writing-dead-cliche/tree/9594c50a89405c44bc6fbe38b9c3bf068b1c17f6>

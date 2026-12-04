@@ -2,19 +2,13 @@
 name: writing
 description: 人間が読む文章を書く・直すときに読む。
 argument-hint: "[書きたい文書の種類と主題]"
-metadata:
-  derived-from: >-
-    https://github.com/cursor/plugins/blob/837067b75aa20ab58d7b2a2f6c0531e37118c596/pstack/skills/technical-writing/SKILL.md
-    https://github.com/azukiazusa1/skills/tree/a7f996f1cd700a4a56827f6cf2a130ff5a9ceedf/skills/writing/write-blog-article
-    https://github.com/artouc/stop-describe-ui/blob/251a859f6e40645030e1ae69fa4b501c851eac9c/skills/stop-describing-ui/SKILL.md
-    https://x.com/sibajun_obake/status/2125333135835427201
 ---
 
 # writing
 
 AI は「この文章で読者に何を判断・行動させるか」からではなく、学習した説明文の型から反射的に文を組み立てる。さらに AI は、書かれた全行をそのまま拾える自分自身が読者だと想定する。全体の枠組みと前後の流れから推測で補いながら読む人間は構造を見つけられず、内容が頭に残らない。
 
-読者が一度上から読むだけで書き手の判断・理由・手順を受け取り、迷わず最後まで読み進められる状態を保つ。日本語の基本的な言い回しは philtzjp/skills の [`japanese`](https://github.com/philtzjp/skills/blob/main/.agents/skills/japanese/SKILL.md) に従い、その上にこのスキルの規範を重ねる。規範は文型の禁止リストではなく「文章の何を守るか」の働きで判断する（小説だけは説明文向けの規範をそのまま当てはめず [`novel`](usecases/novel.md) に従う）。
+読者が一度上から読むだけで書き手の判断・理由・手順を受け取り、迷わず最後まで読み進められる状態を保つ。日本語の基本的な言い回しは philtzjp/skills の [`japanese`](https://github.com/philtzjp/skills/blob/c564444ab816e9f1eb69f6625831ceb3a4bcadad/.agents/skills/japanese/SKILL.md) に従い、その上にこのスキルの規範を重ねる。規範は文型の禁止リストではなく「文章の何を守るか」の働きで判断する（小説だけは説明文向けの規範をそのまま当てはめず [`novel`](usecases/novel.md) に従う）。
 
 人間の読み方・考え方・察し方の前提は、次のリファレンスに従う。[`humanity-and-humanness`](references/humanity-and-humanness.md)
 
@@ -103,3 +97,10 @@ masseater の名前で出す記事は次の 7 種類から 1 つを選ぶ。種�
 | [`article-scrap`](usecases/article-scrap.md)（scrap）                          | 外部記事・事実へのリンクと 1〜2 文の要約                 | 前置きや長文の解説                                       |
 | [`article-oshiete-claude`](usecases/article-oshiete-claude.md)（教えてClaude） | 持ち主と Claude の壁打ち会話を軽く整えた記録             | 解説文への書き直し、発言順序の変更、誤答の密かな書き換え |
 | [`article-slog`](usecases/article-slog.md)（Slog）                             | 持ち主が事前に読まずに公開する AI の記録                 | 記憶で埋めた数値、直接書いた日本語、非公開情報           |
+
+## 出典
+
+- <https://github.com/cursor/plugins/blob/837067b75aa20ab58d7b2a2f6c0531e37118c596/pstack/skills/technical-writing/SKILL.md>
+- <https://github.com/azukiazusa1/skills/tree/a7f996f1cd700a4a56827f6cf2a130ff5a9ceedf/skills/writing/write-blog-article>
+- <https://github.com/artouc/stop-describe-ui/blob/251a859f6e40645030e1ae69fa4b501c851eac9c/skills/stop-describing-ui/SKILL.md>
+- <https://x.com/sibajun_obake/status/2125333135835427201>
