@@ -11,9 +11,9 @@ AI に図を作らせると文書と同じく上から順に箱を積んで文�
 
 ## 主役と場面の設計
 
-主役を 1 つ決め、縮小しても最初から目立つ大きさで中央に据える。関わりの深い要素は主役の近くへ置く。主役のそばには要点を短い句で添え（要点把握率が約 2.5 倍になる。[Ajani ら 2021 の要約](https://insight.kellogg.northwestern.edu/article/do-people-understand-your-data-visualizations)）、数字が主役なら目標値や基準値をすぐ横に並べる。ただし複数案を並べて合意形成する資料では、結論の押し付けに見えないよう特定の 1 案を主役にせず全案の描き方・色・縮尺を揃える。長い経緯は主要な転機だけを構図にし、細部は文字で添える。
+主役を 1 つ決め、縮小しても最初から目立つ大きさで中央に据える。関わりの深い要素は主役の近くへ置く。主役のそばには要点を短い句で添え（要点把握率が約 2.5 倍になる。[Ajani ら 2021 の要約](https://web.archive.org/web/20261010221846/https://insight.kellogg.northwestern.edu/article/do-people-understand-your-data-visualizations)）、数字が主役なら目標値や基準値をすぐ横に並べる。ただし複数案を並べて合意形成する資料では、結論の押し付けに見えないよう特定の 1 案を主役にせず全案の描き方・色・縮尺を揃える。長い経緯は主要な転機だけを構図にし、細部は文字で添える。
 
-示す関係は [FT の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md) の 9 種（偏差・相関・順位・分布・時間変化・大きさ・全体と部分・流れ・空間）から 1 つ選ぶ。その関係がそのまま空間上の位置になる場面を、1 枚で 1 つだけ組む。切り取って縦に並べ替えても意味が変わらないカード格子や表は、場面ではない。ゲージなども別図として横に並べず、場面の中へ置く。流れは左から右に統一し、戻りは下側を回る曲線で描く。異なる単位の量を同じ横幅で上下に並べず、比較する対象は必ず共通の目盛りで描く。
+示す関係は [FT の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/befb9cba21849432a4029d0cfdda938819ae733f/visual-vocabulary/README.md) の 9 種（偏差・相関・順位・分布・時間変化・大きさ・全体と部分・流れ・空間）から 1 つ選ぶ。その関係がそのまま空間上の位置になる場面を、1 枚で 1 つだけ組む。切り取って縦に並べ替えても意味が変わらないカード格子や表は、場面ではない。ゲージなども別図として横に並べず、場面の中へ置く。流れは左から右に統一し、戻りは下側を回る曲線で描く。異なる単位の量を同じ横幅で上下に並べず、比較する対象は必ず共通の目盛りで描く。
 
 全 16 種の型の選び方は [catalog.md](references/catalog.md) も読むこと。場面の系統ごとに該当する解説も読むこと。
 
@@ -26,7 +26,7 @@ AI に図を作らせると文書と同じく上から順に箱を積んで文�
 
 ## 凡例ゼロ・文字と線・要素の分類
 
-凡例、記号の説明、読み方の案内、タイトル直下の注記は一切置かない（視線の往復が生じるため。[Datawrapper](https://www.datawrapper.de/blog/text-in-data-visualizations)）。凡例なしで見分けられないなら構図から描き直す。図と文字の切り分け例は [figure-or-text.md](references/figure-or-text.md) も読むこと。
+凡例、記号の説明、読み方の案内、タイトル直下の注記は一切置かない（視線の往復が生じるため。[Datawrapper](https://web.archive.org/web/20261203075037/https://www.datawrapper.de/blog/text-in-data-visualizations)）。凡例なしで見分けられないなら構図から描き直す。図と文字の切り分け例は [figure-or-text.md](references/figure-or-text.md) も読むこと。
 
 名前、数値、状態名は、部位や矢印のすぐ横へ直接書く。太さや面積で量を示す場合も、数値を併記する。路線図や川などの見立てを使う場合も、「駅」「支流」ではなく実際の中身の語を書く。孤立した札や箇条書きだけの区画は置かず、すべての要素を線と矢印で結ぶ。
 
