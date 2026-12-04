@@ -2,9 +2,14 @@ import { Array as Arr, Option, Schema, pipe } from "effect";
 
 export const SESSIONS_DIR = "principle-sessions";
 
+export const ENTRY_COMMANDS: readonly string[] = [
+  "/do-principle",
+  "/mstyle-principles:do-principle",
+];
+
 export const TRAILER = "Owner-Said";
 
-export const REASON = `原則の本文（\`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle\` で始めたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。原則プラグインのコードと README、mstyle の playbooks と methods は自由に直してよい。`;
+export const REASON = `原則の本文（\`principle-\` で始まるスキル）は持ち主だけが変える。持ち主が \`/do-principle enable\` で書けるようにしたセッションの外では、追加・編集・削除も、${TRAILER} トレーラー付きのコミットもできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。原則プラグインのコードと README、mstyle の playbooks と methods は自由に直してよい。`;
 
 export interface ToolCall {
   readonly toolName: string;

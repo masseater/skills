@@ -1,8 +1,9 @@
 import { defineHook, deny, runHook } from "@r_masseater/cc-effect-hooks";
+import { sessionSwitchedOn } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect } from "effect";
 
-import { toolCallOf, transcriptOf } from "./lib/input.ts";
-import { DENY_REASON, inPrincipleSession, touchesPrinciple } from "./lib/principle.ts";
+import { toolCallOf } from "./lib/input.ts";
+import { DENY_REASON, SESSIONS_DIR, touchesPrinciple } from "./lib/principle.ts";
 
 /** @internal */
 export const guard = defineHook({
@@ -14,8 +15,7 @@ export const guard = defineHook({
       if (!touchesPrinciple(toolCallOf(input))) {
         return {};
       }
-      const transcript = yield* transcriptOf(input.transcript_path);
-      if (inPrincipleSession(transcript)) {
+      if (yield* sessionSwitchedOn(SESSIONS_DIR, input.session_id)) {
         return {};
       }
       return deny(DENY_REASON);
