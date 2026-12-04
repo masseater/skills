@@ -44,12 +44,32 @@ const switchesIn = (layer: unknown): readonly boolean[] =>
     Option.getOrElse((): readonly boolean[] => []),
   );
 
-export const principlesEnabled = (layers: readonly unknown[]): boolean =>
+export const principlesSwitch = (layers: readonly unknown[]): Option.Option<boolean> =>
+  pipe(layers, Arr.flatMap(switchesIn), Arr.last);
+
+const SyncedManifest = Schema.Struct({
+  plugins: Schema.Array(Schema.Struct({ name: Schema.String })),
+});
+
+const decodeManifest = Schema.decodeUnknownOption(SyncedManifest);
+
+const syncedNames = (manifest: unknown): readonly string[] =>
   pipe(
-    layers,
-    Arr.flatMap(switchesIn),
-    Arr.last,
-    Option.getOrElse(() => false),
+    decodeManifest(manifest),
+    Option.map(({ plugins }) =>
+      pipe(
+        plugins,
+        Arr.map(({ name }) => name),
+      ),
+    ),
+    Option.getOrElse((): readonly string[] => []),
+  );
+
+export const principlesSynced = (manifests: readonly unknown[]): boolean =>
+  pipe(
+    manifests,
+    Arr.flatMap(syncedNames),
+    Arr.some((name) => name === PRINCIPLES_PLUGIN),
   );
 
 export interface SettingsDirs {
@@ -91,12 +111,27 @@ const readLayer = Effect.fn("readLayer")(function* readLayer(file: string) {
   );
 });
 
+const syncedManifests = Effect.fn("syncedManifests")(function* syncedManifests(configDir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.join(configDir, "plugins", "synced");
+  const accounts = yield* fs
+    .readDirectory(root)
+    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const manifests = pipe(
+    accounts,
+    Arr.map((account) => path.join(root, account, "manifest.json")),
+  );
+  return yield* Effect.forEach(manifests, readLayer, { concurrency: 1 });
+});
+
 /** @internal */
 export const principlesPresent = Effect.fn("principlesPresent")(function* principlesPresent() {
   const dirs = yield* settingsDirs();
   const files = yield* settingsFiles(dirs);
   const layers = yield* Effect.forEach(files, readLayer, { concurrency: 1 });
-  return principlesEnabled(layers);
+  const manifests = yield* syncedManifests(dirs.configDir);
+  return Option.getOrElse(principlesSwitch(layers), () => principlesSynced(manifests));
 });
 
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
