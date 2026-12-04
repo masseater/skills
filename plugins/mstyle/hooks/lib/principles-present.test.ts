@@ -1,26 +1,44 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 
-import { blocksWithoutPrinciples, principlesEnabled, settingsFiles } from "./principles-present.ts";
+import {
+  PRINCIPLES_PLUGIN,
+  blocksWithoutPrinciples,
+  principlesSwitch,
+  principlesSynced,
+  settingsFiles,
+} from "./principles-present.ts";
 
 const ENABLED = { enabledPlugins: { "mstyle-principles@masseater": true } };
 const DISABLED = { enabledPlugins: { "mstyle-principles@masseater": false } };
 const OTHER_MARKET = { enabledPlugins: { "mstyle-principles@other": true } };
 const OTHER_PLUGIN = { enabledPlugins: { "mstyle@masseater": true } };
 
-describe("principlesEnabled", () => {
+describe("principlesSwitch", () => {
   it("finds the plugin enabled in any settings layer", () => {
-    expect(principlesEnabled([ENABLED])).toBe(true);
-    expect(principlesEnabled([{}, OTHER_MARKET])).toBe(true);
+    expect(principlesSwitch([ENABLED])).toStrictEqual(Option.some(true));
+    expect(principlesSwitch([{}, OTHER_MARKET])).toStrictEqual(Option.some(true));
   });
 
   it("lets a later layer turn the plugin off", () => {
-    expect(principlesEnabled([ENABLED, DISABLED])).toBe(false);
+    expect(principlesSwitch([ENABLED, DISABLED])).toStrictEqual(Option.some(false));
   });
 
-  it("is off when no layer names the plugin", () => {
-    expect(principlesEnabled([OTHER_PLUGIN, "broken", "{}"])).toBe(false);
+  it("has no switch when no layer names the plugin", () => {
+    expect(principlesSwitch([OTHER_PLUGIN, "broken", "{}"])).toStrictEqual(Option.none());
+  });
+});
+
+describe("principlesSynced", () => {
+  it("finds the plugin synced from the account", () => {
+    const synced = { plugins: [{ name: "mstyle" }, { name: PRINCIPLES_PLUGIN }] };
+
+    expect(principlesSynced([{}, synced])).toBe(true);
+  });
+
+  it("is off when no account syncs the plugin", () => {
+    expect(principlesSynced([{ plugins: [{ name: "mstyle" }] }, "broken"])).toBe(false);
   });
 });
 
