@@ -60,7 +60,7 @@ AI に図を作らせると文書と同じく上から順に箱を積んで文�
 | 補足 | `#5b6672` | `#a3adb8` |
 | 細線 | `#c7d0d9` | `#3a444e` |
 
-描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンと絵文字を外し、意味なく 3 列に揃えたカードをやめる。高彩度のベタ塗りと、影やグラデーションの装飾も消す。要素を分類しない黒一色の図にもしない。
+描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://web.archive.org/web/20261204084313/https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://web.archive.org/web/20261204084641/https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンと絵文字を外し、意味なく 3 列に揃えたカードをやめる。高彩度のベタ塗りと、影やグラデーションの装飾も消す。要素を分類しない黒一色の図にもしない。
 
 そのうえで、書き出した PNG 画像そのものを目で見て確かめる。文字と線の重なりやはみ出しを直し、縮小表示で主役の目立ち方と密度の偏りを見る。不自然な余白は、無意味な装飾で埋めずに次の順で詰める。
 

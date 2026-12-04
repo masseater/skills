@@ -2,11 +2,6 @@
 name: mstyle
 description: masseater のリポジトリで作業を始めるときに最初に読む入口。
 argument-hint: "[作業の内容]"
-metadata:
-  role: index
-  derived-from: >-
-    https://github.com/cursor/plugins/blob/bebaffe14f8f442b98e9c409e960aedad59b5fc8/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md
-    https://github.com/nicobailon/skill-diet/tree/5f41df1220eb5759c413390206f1b9e6c63be754
 ---
 
 # mstyle
@@ -55,3 +50,8 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 | 持ち主に報告する、確かめる     | [報告](usecases/report.md)                              |
 
 文章、画面の部品、音楽、スレッドや定期タスクの運用は、description が合うドメインのスキルの手順に従う。
+
+## 出典
+
+- [cursor/plugins](https://github.com/cursor/plugins/blob/bebaffe14f8f442b98e9c409e960aedad59b5fc8/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md)
+- [nicobailon/skill-diet](https://github.com/nicobailon/skill-diet/tree/5f41df1220eb5759c413390206f1b9e6c63be754)
