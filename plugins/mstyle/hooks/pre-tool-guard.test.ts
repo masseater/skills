@@ -7,6 +7,13 @@ const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const NO_VERIFY = ["--no", "verify"].join("-");
 const PRINCIPLES_ON = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
 const DENY = '"permissionDecision":"deny"';
+const CALL = {
+  session_id: "s",
+  transcript_path: "/t.jsonl",
+  cwd: "/",
+  hook_event_name: "PreToolUse",
+  tool_use_id: "t",
+};
 
 const configDir = Effect.fn("configDir")(function* configDir(settings: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -16,11 +23,11 @@ const configDir = Effect.fn("configDir")(function* configDir(settings: string) {
   return dir;
 });
 
-const guarded = Effect.fn("guarded")(function* guarded(input: unknown, settings: string) {
+const guarded = Effect.fn("guarded")(function* guarded(input: object, settings: string) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const dir = yield* configDir(settings);
-  const text = yield* encodeJson(input);
+  const text = yield* encodeJson({ ...CALL, ...input });
   const entry = path.join(import.meta.dirname, "pre-tool-guard.ts");
   return yield* spawner.string(
     ChildProcess.make(process.execPath, [entry], {

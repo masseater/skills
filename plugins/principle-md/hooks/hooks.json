@@ -1,5 +1,4 @@
 {
-  "description": "principle-md plugin hooks",
   "hooks": {
     "SessionStart": [
       {
@@ -13,9 +12,21 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "principle-mode.ts"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
-        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit)$",
+        "matcher": "^(Bash|Write|Edit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",
@@ -28,7 +39,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^(Read|Write|Edit|MultiEdit|NotebookEdit)$",
+        "matcher": "^(Read|Write|Edit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",

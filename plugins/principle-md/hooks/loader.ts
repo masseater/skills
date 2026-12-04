@@ -1,18 +1,12 @@
-import { readHookInput, runHook, writeHookOutput } from "@r_masseater/masseater-utils/plugin-kit";
-import { Array as Arr, Effect, Schema, String as Str, pipe } from "effect";
+import { addContext, defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { HookInput, directoriesAbove, toolCallOf, transcriptOf } from "./lib/input.ts";
+import { directoriesAbove, toolCallOf, transcriptOf } from "./lib/input.ts";
+import type { ToolUse } from "./lib/input.ts";
 import { instruction, principlesOf } from "./lib/principle.ts";
 
-const Context = Schema.Struct({
-  hookSpecificOutput: Schema.Struct({
-    hookEventName: Schema.Literal("PostToolUse"),
-    additionalContext: Schema.String,
-  }),
-});
-
 const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciples(
-  input: typeof HookInput.Type,
+  input: ToolUse & Readonly<{ transcript_path: string }>,
 ) {
   const { filePath } = toolCallOf(input);
   const directories = yield* directoriesAbove(filePath);
@@ -20,22 +14,28 @@ const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciple
   if (!Arr.isReadonlyArrayNonEmpty(principles)) {
     return [];
   }
-  const transcript = yield* transcriptOf(input);
+  const transcript = yield* transcriptOf(input.transcript_path);
   return pipe(
     principles,
     Arr.filter((principle) => !Str.includes(principle)(transcript)),
   );
 });
 
-runHook("principle-md")(
-  Effect.gen(function* loader() {
-    const input = yield* readHookInput(HookInput);
-    const unread = yield* unreadPrinciples(input);
-    if (!Arr.isReadonlyArrayNonEmpty(unread)) {
-      return;
-    }
-    yield* writeHookOutput(Context)({
-      hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: instruction(unread) },
-    });
-  }),
-);
+/** @internal */
+export const loader = defineHook({
+  entry: import.meta.url,
+  on: { PostToolUse: { tools: ["Read", "Write", "Edit", "NotebookEdit"] } },
+  timeout: 10,
+  run: (input) =>
+    Effect.gen(function* loading() {
+      const unread = yield* unreadPrinciples(input);
+      if (!Arr.isReadonlyArrayNonEmpty(unread)) {
+        return {};
+      }
+      return addContext("PostToolUse", instruction(unread));
+    }),
+});
+
+if (import.meta.main) {
+  runHook(loader, "principle-md");
+}

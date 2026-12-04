@@ -36,6 +36,7 @@
           "@effect/platform-node-shared",
           "@effect/sql-sqlite-node",
           "@effect/vitest",
+          "@r_masseater/cc-effect-hooks",
           "effect/Crypto",
           "effect/FileSystem",
           "effect/Path",

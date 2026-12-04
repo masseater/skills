@@ -1,24 +1,36 @@
-import { readHookInput, runHook } from "@r_masseater/masseater-utils/plugin-kit";
-import { Effect, Option, Schema, String as Str } from "effect";
+import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import { Effect, Option } from "effect";
 
-import { emptyString, nowIso, quietly } from "./lib/hook-input.ts";
+import { nowIso, quietly } from "./lib/hook-input.ts";
 import { append } from "./lib/spool.ts";
-import { ToolEventInputSchema, destination, toolEvent } from "./lib/telemetry.ts";
+import { destination, toolEvent } from "./lib/telemetry.ts";
+import { fieldsOf } from "./lib/tool-call.ts";
 
-const ToolHookInput = Schema.Struct({ ...ToolEventInputSchema.fields, session_id: emptyString });
-
-const telemetryTool = Effect.gen(function* telemetryToolHook() {
-  const to = yield* destination();
-  const input = yield* readHookInput(ToolHookInput);
-  if (Option.isNone(to) || Str.isEmpty(input.session_id)) {
-    return;
-  }
-  const at = yield* nowIso;
-  const event = yield* toolEvent(input, at);
-  yield* Option.match(event, {
-    onNone: () => Effect.void,
-    onSome: (found) => append(input.session_id, found),
-  });
+/** @internal */
+export const telemetryTool = defineHook({
+  entry: import.meta.url,
+  on: {
+    PostToolUse: { matcher: "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|Skill)$" },
+  },
+  timeout: 5,
+  run: (input) =>
+    Effect.gen(function* recording() {
+      const to = yield* destination();
+      if (Option.isNone(to)) {
+        return;
+      }
+      const at = yield* nowIso;
+      const event = yield* toolEvent(
+        { tool_name: input.tool_name, tool_input: fieldsOf(input.tool_input), cwd: input.cwd },
+        at,
+      );
+      yield* Option.match(event, {
+        onNone: () => Effect.void,
+        onSome: (found) => append(input.session_id, found),
+      });
+    }).pipe(quietly, Effect.as({})),
 });
 
-telemetryTool.pipe(quietly, runHook("mstyle"));
+if (import.meta.main) {
+  runHook(telemetryTool, "mstyle");
+}

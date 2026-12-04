@@ -1,9 +1,8 @@
-import { Array as Arr, String as Str, pipe } from "effect";
+import { Array as Arr, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
   directoriesOf,
-  inPrincipleSession,
   instruction,
   principleIn,
   principlesOf,
@@ -15,15 +14,6 @@ import type { Directory } from "./principle.ts";
 const PRINCIPLE = "/r/libs/msch/PRINCIPLE.md";
 const ROOT_PRINCIPLE = "/r/PRINCIPLE.md";
 const FEATURE_PRINCIPLE = "/r/libs/msch/src/features/PRINCIPLE.md";
-
-const entry = (type: string, content: string): string =>
-  `{"type":"${type}","message":{"content":${content}}}`;
-
-const quoted = (text: string): string => `"${pipe(text, Str.replaceAll('"', String.raw`\"`))}"`;
-
-const user = (text: string): string => entry("user", quoted(text));
-
-const userBlocks = (blocks: string): string => entry("user", blocks);
 
 const call = (
   toolName: string,
@@ -62,39 +52,6 @@ describe("touchesPrinciple", () => {
     expect(touchesPrinciple(call("Bash", "", `echo x > ${PRINCIPLE}`))).toBe(true);
     expect(touchesPrinciple(call("Bash", "", `git rm ${PRINCIPLE}`))).toBe(true);
     expect(touchesPrinciple(call("Bash", "", `cat ${PRINCIPLE}`))).toBe(false);
-  });
-});
-
-describe("inPrincipleSession", () => {
-  it("opens on the slash command the owner typed", () => {
-    expect(inPrincipleSession(user("<command-name>/do-principle</command-name>"))).toBe(true);
-    expect(
-      inPrincipleSession(
-        userBlocks(`[{"type":"text","text":"/mstyle-principles:do-principle msch"}]`),
-      ),
-    ).toBe(true);
-  });
-
-  it("opens on the owner's message in a project thread", () => {
-    expect(
-      inPrincipleSession(
-        user('<message from="human" trust="principal" author="x">/do-principle msch</message>'),
-      ),
-    ).toBe(true);
-    expect(
-      inPrincipleSession(user('<cited id="c" author="user" name="x">/do-principle</cited>')),
-    ).toBe(true);
-  });
-
-  it("stays closed for tool results and messages that are not the owner's", () => {
-    expect(
-      inPrincipleSession(userBlocks(`[{"type":"tool_result","content":"/do-principle"}]`)),
-    ).toBe(false);
-    expect(
-      inPrincipleSession(user('<message from="agent" trust="relay">/do-principle</message>')),
-    ).toBe(false);
-    expect(inPrincipleSession(entry("assistant", "/do-principle"))).toBe(false);
-    expect(inPrincipleSession("not json\n")).toBe(false);
   });
 });
 

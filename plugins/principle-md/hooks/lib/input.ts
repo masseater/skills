@@ -1,23 +1,14 @@
-import { Effect, FileSystem, Option, Schema, pipe } from "effect";
+import { Effect, FileSystem, Option, pipe } from "effect";
 
 import { directoriesOf, principleIn, rootMarkerIn } from "./principle.ts";
 import type { Directory, ToolCall } from "./principle.ts";
 
-const ToolInput = Schema.Struct({
-  file_path: Schema.optional(Schema.String),
-  notebook_path: Schema.optional(Schema.String),
-  command: Schema.optional(Schema.String),
-});
+export type ToolUse = Readonly<{
+  tool_name: string;
+  tool_input: Readonly<{ file_path?: string; notebook_path?: string; command?: string }>;
+}>;
 
-export const HookInput = Schema.Struct({
-  tool_name: Schema.String,
-  tool_input: ToolInput,
-  transcript_path: Schema.optional(Schema.String),
-});
-
-export type HookInputType = typeof HookInput.Type;
-
-export const toolCallOf = ({ tool_name, tool_input }: HookInputType): ToolCall => ({
+export const toolCallOf = ({ tool_name, tool_input }: ToolUse): ToolCall => ({
   toolName: tool_name,
   filePath: pipe(
     Option.fromUndefinedOr(tool_input.file_path),
@@ -28,15 +19,9 @@ export const toolCallOf = ({ tool_name, tool_input }: HookInputType): ToolCall =
 });
 
 /** @internal */
-export const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(input: HookInputType) {
+export const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  return yield* pipe(
-    Option.fromUndefinedOr(input.transcript_path),
-    Option.match({
-      onNone: () => Effect.succeed(""),
-      onSome: (file) => fs.readFileString(file).pipe(Effect.orElseSucceed(() => "")),
-    }),
-  );
+  return yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
 });
 
 const directoryAt = Effect.fn("directoryAt")(function* directoryAt(path: string) {

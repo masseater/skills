@@ -2,7 +2,7 @@
 
 masseater の原則だけを入れたプラグインである。`/plugin install mstyle-principles@masseater` で導入する。mstyle はこのプラグインが有効でないと作業を止めるので、2 つを一緒に入れる。
 
-原則は持ち主の判断なので、持ち主だけが変える。`principle-` で始まるスキルの本文は、持ち主が `/do-principle` で始めたセッションの中でしか変えられない。このプラグインのコードと README、mstyle にある手順（playbook）と手段の一覧は、AI が自由に直して main へ入れる。
+原則は持ち主の判断なので、持ち主だけが変える。`principle-` で始まるスキルの本文は、持ち主が `/do-principle enable` で書けるようにしたセッションの中でしか変えられない。このプラグインのコードと README、mstyle にある手順（playbook）と手段の一覧は、AI が自由に直して main へ入れる。
 
 ## スキル
 
@@ -10,7 +10,7 @@ masseater の原則だけを入れたプラグインである。`/plugin install
 
 | 呼び出し                                                                                          | 使う場面                                                                                         | 本体のスキル    |
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------- |
-| `/mstyle-principles:do-principle [足したい・直したい原則の考え]`                                  | 原則を持ち主と壁打ちしながら足す・直す・消す。                                                   | `mstyle:mstyle` |
+| `/mstyle-principles:do-principle enable \| disable \| [足したい・直したい原則の考え]`             | 原則を持ち主と壁打ちしながら足す・直す・消す。                                                   | `mstyle:mstyle` |
 | `/mstyle-principles:principle-build-only-for-owner`                                               | 後方互換や第三者向けの汎用化を入れたくなったときに読む。                                         |                 |
 | `/mstyle-principles:principle-debug-like-a-human`                                                 | ログインや Access の背後を確かめられないと止まりそうになったときに読む。                         |                 |
 | `/mstyle-principles:principle-define-principle`                                                   | 何かを原則として足したり、原則をまとめ直したりしたくなったときに読む。                           |                 |

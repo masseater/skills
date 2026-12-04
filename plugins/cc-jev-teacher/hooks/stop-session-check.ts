@@ -1,3 +1,4 @@
+import { runHook } from "@r_masseater/cc-effect-hooks";
 import { collectToolCalls, fitState } from "@r_masseater/masseater-utils/plugin-kit";
 import type {
   HistoryEntry,
@@ -7,7 +8,7 @@ import type {
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { StopInput, teacherHook } from "./lib/hook.ts";
+import { stopTeacher } from "./lib/hook.ts";
 import { checkOf, failedOf } from "./lib/jev.ts";
 import type { Checks } from "./lib/jev.ts";
 import { reportOf } from "./lib/report.ts";
@@ -67,20 +68,28 @@ const changedIn = (entries: readonly Fields[]): boolean =>
     Arr.some((use) => CHANGING_TOOLS.has(stringOf(use, "name"))),
   );
 
-teacherHook("stop-session-check", StopInput, ({ input, jev }) =>
-  Effect.gen(function* stopSessionCheck() {
-    const entries = yield* entriesOf(input.transcript_path);
-    const given = stopFeedbackOf(entries);
-    const pending = pipe(
-      checks,
-      Rec.filter((check) => !Str.includes(check.reason)(given)),
-    );
-    if (!changedIn(entries) || Rec.isEmptyRecord(pending)) {
-      return Option.none<string>();
-    }
-    const messages = yield* messagesOf(input.transcript_path);
-    const history = yield* historyOf(messages);
-    const failed = yield* failedOf(jev, { context: CONTEXT, history }, pending);
-    return reportOf(failed, "セッション全体を見直してください。");
-  }),
+/** @internal */
+export const stopSessionCheck = stopTeacher(
+  "stop-session-check",
+  import.meta.url,
+  ({ input, jev }) =>
+    Effect.gen(function* stopSessionCheckRun() {
+      const entries = yield* entriesOf(input.transcript_path);
+      const given = stopFeedbackOf(entries);
+      const pending = pipe(
+        checks,
+        Rec.filter((check) => !Str.includes(check.reason)(given)),
+      );
+      if (!changedIn(entries) || Rec.isEmptyRecord(pending)) {
+        return Option.none<string>();
+      }
+      const messages = yield* messagesOf(input.transcript_path);
+      const history = yield* historyOf(messages);
+      const failed = yield* failedOf(jev, { context: CONTEXT, history }, pending);
+      return reportOf(failed, "セッション全体を見直してください。");
+    }),
 );
+
+if (import.meta.main) {
+  runHook(stopSessionCheck, "cc-jev-teacher");
+}
