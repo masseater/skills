@@ -11,7 +11,7 @@ import { findSkills, listedName, matchListing, skillRoots } from "./lib/catalog.
 import type { Listed } from "./lib/catalog.ts";
 import { startIndexing } from "./lib/indexer.ts";
 import { readShown, recordShown, stateDirectory } from "./lib/state.ts";
-import { RelatedInputSchema, contextOf, pick, queryOf } from "./lib/suggest.ts";
+import { RelatedInputSchema, contextOf, isQueriedFile, pick, queryOf } from "./lib/suggest.ts";
 import type { Query, RelatedInput } from "./lib/suggest.ts";
 import { readSessionFile } from "./lib/transcript.ts";
 import type { SessionView } from "./lib/transcript.ts";
@@ -154,6 +154,7 @@ const suggested = Effect.fn("suggested")(function* suggested(input: RelatedInput
   const state = yield* sessionOf(input);
   yield* indexMissing(state, query);
   const skip = (skill: Listed): boolean =>
+    isQueriedFile(query, skill) ||
     state.shown.has(skill.listed) ||
     state.view.used.has(skill.listed) ||
     state.view.used.has(skill.name);

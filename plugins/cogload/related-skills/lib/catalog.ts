@@ -13,7 +13,7 @@ import {
   pipe,
 } from "effect";
 
-import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
+import { frontmatterOf } from "#frontmatter";
 
 import { SKIP, docsOf, keywordsOf, ownerDirectory } from "./docs.ts";
 import type { Skill } from "./docs.ts";

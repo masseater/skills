@@ -1,0 +1,230 @@
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+
+const LAUNCHER = /^\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/install-deps\.sh$/u;
+const LAUNCHER_FILE = "hooks/install-deps.sh";
+const DEFAULT_HOOKS = "hooks/hooks.json";
+const MANIFEST = ".claude-plugin/plugin.json";
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](?<specifier>[^"']+)["']/gu;
+const SLASH_SUBPATH = "#/";
+const RELATIVE = ".";
+const SHELL = "sh";
+const ENTRY_ARGUMENT = 1;
+const PLUGINS = `${import.meta.dirname}/../..`;
+
+const CommandSchema = Schema.Struct({
+  type: Schema.String,
+  command: Schema.optional(Schema.String),
+  args: Schema.String.pipe(Schema.Array, Schema.optional),
+});
+type CommandEntry = typeof CommandSchema.Type;
+
+const Matchers = Schema.Array(Schema.Struct({ hooks: Schema.Array(CommandSchema) }));
+
+const HooksFile = Schema.fromJsonString(
+  Schema.Struct({ hooks: Schema.Record(Schema.String, Matchers).pipe(Schema.optional) }),
+);
+
+const HooksPaths = Schema.Union([Schema.String, Schema.String.pipe(Schema.Array)]);
+
+const Manifest = Schema.fromJsonString(Schema.Struct({ hooks: HooksPaths.pipe(Schema.optional) }));
+
+interface Hook {
+  readonly plugin: string;
+  readonly file: string;
+  readonly command: CommandEntry;
+}
+
+const declaredHooks = Effect.fn("declaredHooks")(function* declaredHooks(plugin: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs.readFileString(path.join(PLUGINS, plugin, MANIFEST));
+  const manifest = yield* Schema.decodeEffect(Manifest)(text);
+  return Arr.ensure(manifest.hooks ?? []);
+});
+
+const existing = Effect.fn("existing")(function* existing(file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const present = yield* fs.exists(file).pipe(Effect.orElseSucceed(() => false));
+  return Option.liftPredicate(file, () => present);
+});
+
+const hooksFilesOf = Effect.fn("hooksFilesOf")(function* hooksFilesOf(plugin: string) {
+  const path = yield* Path.Path;
+  const declared = yield* declaredHooks(plugin).pipe(
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
+  const candidates = Arr.dedupe(
+    Arr.map([DEFAULT_HOOKS, ...declared], (file) => path.join(PLUGINS, plugin, file)),
+  );
+  const found = yield* Effect.forEach(candidates, existing, { concurrency: "unbounded" });
+  return Arr.getSomes(found);
+});
+
+const commandsOf = (parsed: typeof HooksFile.Type): readonly CommandEntry[] =>
+  pipe(
+    Rec.values(parsed.hooks ?? {}),
+    Arr.flatten,
+    Arr.flatMap((matcher) => matcher.hooks),
+    Arr.filter((command) => command.type === "command"),
+  );
+
+const hooksIn = Effect.fn("hooksIn")(function* hooksIn(plugin: string, file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const text = yield* fs.readFileString(file);
+  const parsed = yield* Schema.decodeEffect(HooksFile)(text);
+  return Arr.map(commandsOf(parsed), (command): Hook => ({ plugin, file, command }));
+});
+
+const hooksOfPlugin = Effect.fn("hooksOfPlugin")(function* hooksOfPlugin(plugin: string) {
+  const files = yield* hooksFilesOf(plugin);
+  const hooks = yield* Effect.forEach(files, (file) => hooksIn(plugin, file), { concurrency: 1 });
+  return Arr.flatten(hooks);
+});
+
+const commandHooks = Effect.gen(function* commandHooks() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const names = yield* fs.readDirectory(PLUGINS);
+  const plugins = yield* Effect.forEach(
+    names,
+    (name) => existing(path.join(PLUGINS, name, MANIFEST)).pipe(Effect.map(Option.as(name))),
+    { concurrency: "unbounded" },
+  );
+  const hooks = yield* Effect.forEach(Arr.getSomes(plugins), hooksOfPlugin, {
+    concurrency: "unbounded",
+  });
+  return Arr.flatten(hooks);
+});
+
+const isLaunched = (hook: Hook): boolean =>
+  hook.command.command === SHELL &&
+  pipe(
+    Arr.head(hook.command.args ?? []),
+    Option.exists((first) => LAUNCHER.test(first)),
+  );
+
+const entryOf = (hook: Hook): Option.Option<string> =>
+  pipe(
+    Arr.get(hook.command.args ?? [], ENTRY_ARGUMENT),
+    Option.filter((argument) => !Str.startsWith("-")(argument)),
+  );
+
+const specifiersOf = (text: string): readonly string[] =>
+  pipe(
+    Arr.fromIterable(Str.matchAll(SPECIFIER)(text)),
+    Arr.map((match) =>
+      pipe(Option.fromNullishOr(match.groups), Option.flatMap(Rec.get("specifier"))),
+    ),
+    Arr.getSomes,
+  );
+
+interface Walked {
+  readonly seen: ReadonlySet<string>;
+  readonly found: readonly string[];
+}
+
+const START: Walked = { seen: new Set<string>(), found: [] };
+
+const visit = (
+  walked: Walked,
+  file: string,
+): Effect.Effect<Walked, never, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* visitFile() {
+    if (walked.seen.has(file)) {
+      return walked;
+    }
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
+    const specifiers = specifiersOf(text);
+    const found = pipe(
+      specifiers,
+      Arr.filter((specifier) => Str.startsWith(SLASH_SUBPATH)(specifier)),
+      Arr.map((specifier) => `${file}: ${specifier}`),
+    );
+    const imported = pipe(
+      specifiers,
+      Arr.filter((specifier) => Str.startsWith(RELATIVE)(specifier)),
+      Arr.map((specifier) => path.resolve(path.dirname(file), specifier)),
+    );
+    const next = { seen: new Set([...walked.seen, file]), found: [...walked.found, ...found] };
+    return yield* Effect.reduce(imported, () => next, visit);
+  });
+
+const entriesOf = Effect.fn("entriesOf")(function* entriesOf(hooks: readonly Hook[]) {
+  const path = yield* Path.Path;
+  return pipe(
+    hooks,
+    Arr.map((hook) =>
+      Option.map(entryOf(hook), (entry) => path.join(PLUGINS, hook.plugin, "hooks", entry)),
+    ),
+    Arr.getSomes,
+    Arr.dedupe,
+  );
+});
+
+const differsFromShared = Effect.fn("differsFromShared")(function* differsFromShared(
+  shared: string,
+  plugin: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs
+    .readFileString(path.join(PLUGINS, plugin, LAUNCHER_FILE))
+    .pipe(Effect.orElseSucceed(() => ""));
+  return Option.liftPredicate(plugin, () => text !== shared);
+});
+
+const differingLaunchers = Effect.gen(function* differingLaunchers() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const hooks = yield* commandHooks;
+  const shared = yield* fs.readFileString(path.join(PLUGINS, "mstyle", LAUNCHER_FILE));
+  const owners = pipe(
+    hooks,
+    Arr.map((hook) => hook.plugin),
+    Arr.dedupe,
+  );
+  const differing = yield* Effect.forEach(owners, (plugin) => differsFromShared(shared, plugin), {
+    concurrency: "unbounded",
+  });
+  return Arr.getSomes(differing);
+});
+
+export interface Findings {
+  readonly hooks: number;
+  readonly direct: readonly string[];
+  readonly differing: readonly string[];
+  readonly entries: number;
+  readonly subpaths: readonly string[];
+}
+
+/** @internal */
+export const findings = Effect.gen(function* findingsOf() {
+  const hooks = yield* commandHooks;
+  const direct = pipe(
+    hooks,
+    Arr.filter((hook) => !isLaunched(hook)),
+    Arr.map((hook) => `${hook.file}: ${hook.command.command ?? ""}`),
+  );
+  const differing = yield* differingLaunchers;
+  const entries = yield* entriesOf(hooks);
+  const walked = yield* Effect.reduce(entries, () => START, visit);
+  return {
+    hooks: hooks.length,
+    direct,
+    differing,
+    entries: entries.length,
+    subpaths: walked.found,
+  } satisfies Findings;
+});

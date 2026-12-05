@@ -13,8 +13,8 @@ export interface Policy {
 }
 
 export const POLICIES: Readonly<Record<Trigger, Policy>> = {
-  prompt: { limit: 3, minimum: 12, ratio: 0.6 },
-  tool: { limit: 1, minimum: 25, ratio: 1 },
+  prompt: { limit: 8, minimum: 12, ratio: 0.3 },
+  tool: { limit: 5, minimum: 23, ratio: 0.4 },
 };
 
 const DESCRIPTION_CHARS = 120;
@@ -86,6 +86,21 @@ export const queryOf = (
   }
   return Option.none();
 };
+
+const SKILLS_DIRECTORY = "/skills/";
+
+const skillsTail = (file: string): Option.Option<string> =>
+  pipe(
+    Str.lastIndexOf(SKILLS_DIRECTORY)(file),
+    Option.map((start) => Str.slice(start)(file)),
+  );
+
+export const isQueriedFile = (query: Query, skill: Pick<Skill, "file">): boolean =>
+  query.trigger === "tool" &&
+  pipe(
+    skillsTail(skill.file),
+    Option.exists((tail) => Str.endsWith(tail)(query.text)),
+  );
 
 export const firstOfEachName = <Item extends Skill>(
   hits: readonly Hit<Item>[],

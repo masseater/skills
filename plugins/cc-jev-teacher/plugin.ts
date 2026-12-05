@@ -11,6 +11,7 @@ import { stopSessionCheck } from "./hooks/stop-session-check.ts";
 
 export const plugin = definePlugin({
   entry: import.meta.url,
+  installDependencies: true,
   hooks: [
     scriptEdit,
     searchBeforeBuild,
