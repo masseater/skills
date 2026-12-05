@@ -51,14 +51,7 @@ AI に図を作らせると文書と同じく上から順に箱を積んで文�
 
 画像生成 AI は文字と数値が不正確なので使わず、Mermaid などの自動配置も使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
 
-フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は次の値を既定とする。
-
-| 用途 | 明        | 暗        |
-| ---- | --------- | --------- |
-| 背景 | `#ffffff` | `#14181c` |
-| 文字 | `#1f2933` | `#e8ecef` |
-| 補足 | `#5b6672` | `#a3adb8` |
-| 細線 | `#c7d0d9` | `#3a444e` |
+フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/main/libs/tako/typ/theme.typ) の値を使う。
 
 描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://web.archive.org/web/20261204084313/https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://web.archive.org/web/20261204084641/https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンと絵文字を外し、意味なく 3 列に揃えたカードをやめる。高彩度のベタ塗りと、影やグラデーションの装飾も消す。要素を分類しない黒一色の図にもしない。
 
