@@ -1,13 +1,8 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { decisionRules, tracedRules } from "@r_masseater/msch/lint";
 import { workspaceSettings } from "@r_masseater/msch/workspace-settings";
 import { defineConfig } from "vite-plus";
 
-const workspace = await workspaceSettings({
-  root: import.meta.dirname,
-  ruleSets: { decision: decisionRules, traced: tracedRules },
-  dependencySets: {},
-});
+const workspace = await workspaceSettings({ root: import.meta.dirname });
 
 export default defineConfig({
   ...repositoryConfig({
