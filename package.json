@@ -19,7 +19,6 @@
     "@types/node": "catalog:",
     "effect": "catalog:",
     "fallow": "catalog:",
-    "fallow-similar-code": "catalog:",
     "fallow-type-aware": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "skills-ref": "catalog:",
