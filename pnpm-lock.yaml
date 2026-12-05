@@ -199,8 +199,8 @@ catalogs:
       specifier: 4.2.0
       version: 4.2.0
     '@r_masseater/msch':
-      specifier: 0.131.0
-      version: 0.131.0
+      specifier: 0.132.0
+      version: 0.132.0
     '@types/node':
       specifier: 26.6.11
       version: 26.6.11
@@ -255,7 +255,7 @@ importers:
         version: 4.2.0(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.131.0(596943556f37433a288ed9b291958d05)
+        version: 0.132.0(596943556f37433a288ed9b291958d05)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1859,8 +1859,8 @@ packages:
       '@anthropic-ai/claude-agent-sdk':
         optional: true
 
-  '@r_masseater/msch@0.131.0':
-    resolution: {integrity: sha512-iGOIVduG2I4NXkdwbJ/Iof366fla0wewTA41PiCbDVFCXcXKx2UMnS28wGjOMhR65E661sOoqa7VH/+QK0nKfg==}
+  '@r_masseater/msch@0.132.0':
+    resolution: {integrity: sha512-7UyUtjCngNT70EbmmygN0G4IEfiAbRgZ+8lVw/1b6y3OupeXBPExvJDGbKjF17LtvYc6y7JGfrI535Ozl9JwyA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -6525,7 +6525,7 @@ snapshots:
       - tw-animate-css
       - vite-plus
 
-  '@r_masseater/msch@0.131.0(596943556f37433a288ed9b291958d05)':
+  '@r_masseater/msch@0.132.0(596943556f37433a288ed9b291958d05)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@commitlint/types': 21.3.0
