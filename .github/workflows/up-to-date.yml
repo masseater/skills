@@ -15,6 +15,6 @@ jobs:
       pull-requests: read
     uses: masseater/ecosystems/.github/workflows/up-to-date.yml@1f825b932e1a85233322991acd805c65b75dc358
     with:
-      full-check: false
+      full-check: true
     secrets:
       TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}

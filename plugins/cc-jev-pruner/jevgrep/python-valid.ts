@@ -51,8 +51,9 @@ const badDelete = (node: Node): boolean =>
     node.namedChildren,
     Arr.some(
       (child) =>
-        !Option.exists(unparenthesized(Option.some(child)), (target) =>
-          Arr.contains(DELETABLE, target.type),
+        !Option.some(child).pipe(
+          unparenthesized,
+          Option.exists((target) => Arr.contains(DELETABLE, target.type)),
         ),
     ),
   );

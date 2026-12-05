@@ -83,7 +83,10 @@ const trimAttempt = (
   return pipe(
     scoreAndAssemble(attempt, prepared.success),
     Effect.catchTag("JevFailed", (failure) =>
-      Effect.flatMap(Ref.get(attempt.budget), (remaining) => retry(failure, remaining)),
+      attempt.budget.pipe(
+        Ref.get,
+        Effect.flatMap((remaining) => retry(failure, remaining)),
+      ),
     ),
   );
 };

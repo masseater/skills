@@ -118,9 +118,9 @@ const withRetained = (lines: readonly string[]): readonly string[] =>
       const offset = index - FIRST_KEPT;
       const slot = Math.floor(offset / KEPT_GAP);
       const placed = offset >= NONE && offset % KEPT_GAP === NONE;
-      return Option.getOrElse(
-        Option.filter(Arr.get(RETAINED, slot), () => placed),
-        () => line,
+      return Arr.get(RETAINED, slot).pipe(
+        Option.filter(() => placed),
+        Option.getOrElse(() => line),
       );
     }),
   );

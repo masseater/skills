@@ -1,11 +1,10 @@
-import { Array as Arr, Option, Order, Record as Rec, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Order, Record as Rec, pipe } from "effect";
 
 import { choose, onlyIf } from "#/hooks/choose.ts";
 import type { Inventory } from "#/jevgrep/inventory.ts";
 import { quote } from "#/jevgrep/render.ts";
 
 const KIB = 1024;
-const DECIMAL = 10;
 const ONE = 1;
 const NONE = 0;
 const MAX_DIRECTORIES = 20;
@@ -17,7 +16,7 @@ const size = (bytes: number): string => {
   }
   let value = bytes / KIB;
   let unit = NONE;
-  while (unit < UNITS.length - ONE && Math.round(value * DECIMAL) / DECIMAL >= KIB) {
+  while (unit < UNITS.length - ONE && Num.round(value, ONE) >= KIB) {
     value /= KIB;
     unit += ONE;
   }

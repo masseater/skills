@@ -57,7 +57,7 @@ export const validCached = (answers: Answers, ids: readonly string[]): boolean =
   Rec.size(answers) === ids.length &&
   pipe(
     ids,
-    Arr.every((id) => Option.isSome(Option.flatMap(Rec.get(answers, id), probability))),
+    Arr.every((id) => Rec.get(answers, id).pipe(Option.flatMap(probability), Option.isSome)),
   );
 
 export const retryAfterMs = (raw: Option.Option<string>, now: number): number =>

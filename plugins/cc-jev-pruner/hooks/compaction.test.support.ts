@@ -52,9 +52,9 @@ export interface Seen {
 export const fakeJev =
   (answer: (name: string) => number, seen: Ref.Ref<readonly Seen[]>): Ask =>
   (state, questions) =>
-    Effect.andThen(
-      Ref.update(seen, (before) => [...before, { state, questions: Rec.keys(questions) }]),
-      Effect.succeed(answersFor(questions, answer)),
+    seen.pipe(
+      Ref.update((before) => [...before, { state, questions: Rec.keys(questions) }]),
+      Effect.as(answersFor(questions, answer)),
     );
 
 export const FIT = {

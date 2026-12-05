@@ -1,4 +1,4 @@
-import { Array as Arr, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, String as Str, pipe } from "effect";
 
 const DEPENDENCY_DIRECTORIES: readonly string[] = [
   "node_modules",
@@ -63,7 +63,7 @@ const DELETE = 127;
 const isControl = (byte: number): boolean =>
   byte <= BACKSPACE ||
   byte === VERTICAL_TAB ||
-  (byte >= SHIFT_OUT && byte <= UNIT_SEPARATOR) ||
+  Num.between(byte, { minimum: SHIFT_OUT, maximum: UNIT_SEPARATOR }) ||
   byte === DELETE;
 export const PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/u;
 

@@ -46,7 +46,7 @@ const QUIET_ENGINE: EngineShape = {
 
 export const runTest = <Value, Failure>(
   effect: Effect.Effect<Value, Failure, Engine>,
-): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, QUIET_ENGINE));
+): Promise<Value> => effect.pipe(Effect.provideService(Engine, QUIET_ENGINE), Effect.runPromise);
 
 export const withEngine =
   (overrides: Partial<EngineShape>) =>
@@ -69,9 +69,9 @@ export interface Counted {
 export const counted = (ask: Ask): Effect.Effect<Counted> =>
   Effect.map(Ref.make(NONE), (calls) => ({
     ask: (state, questions) =>
-      Effect.andThen(
-        Ref.update(calls, (count) => count + ONE),
-        ask(state, questions),
+      calls.pipe(
+        Ref.update((count) => count + ONE),
+        Effect.andThen(ask(state, questions)),
       ),
     calls: Ref.get(calls),
   }));

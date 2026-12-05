@@ -124,7 +124,12 @@ const retainedLines = (
   );
   return pipe(
     Arr.fromIterable(keep),
-    Arr.map((at) => Str.length(Option.getOrElse(Arr.get(lines, at), () => ""))),
+    Arr.map((at) =>
+      Arr.get(lines, at).pipe(
+        Option.getOrElse(() => ""),
+        Str.length,
+      ),
+    ),
   );
 };
 

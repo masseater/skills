@@ -79,4 +79,4 @@ const command = Command.make(
   }),
 );
 
-runMain("gitbook-pages")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("gitbook-pages"));

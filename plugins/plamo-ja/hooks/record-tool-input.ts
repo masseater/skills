@@ -48,7 +48,7 @@ export const recordToolInput = defineHook({
       );
       yield* Effect.when(
         setRewriteMode(store, sessionId, "ok"),
-        Effect.succeed(Option.contains(issued, true)),
+        issued.pipe(Option.contains(true), Effect.succeed),
       );
       return {};
     }),

@@ -58,4 +58,4 @@ const command = Command.make(
   runPrompt,
 );
 
-runMain("oneshot-prompts")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("oneshot-prompts"));

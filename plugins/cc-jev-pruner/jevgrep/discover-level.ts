@@ -1,4 +1,13 @@
-import { Array as Arr, Effect, Option, Order, Record as Rec, Ref, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Order,
+  Record as Rec,
+  Ref,
+  pipe,
+} from "effect";
 
 import { choose } from "#/hooks/choose.ts";
 import { previewDirectory, withDirectoryContent } from "#/jevgrep/directory-preview.ts";
@@ -74,7 +83,10 @@ const directoryItem = Effect.fn("directoryItem")(function* directoryItem(
 
 const counted = Effect.fn("counted")(function* counted(retrieval: Retrieval, entries: number) {
   const progress = yield* progressOf(retrieval);
-  const allowed = Math.max(NONE, Math.min(entries, MAX_ENTRIES - progress.entriesSeen));
+  const allowed = Num.clamp(entries, {
+    minimum: NONE,
+    maximum: Num.max(NONE, MAX_ENTRIES - progress.entriesSeen),
+  });
   yield* updated(retrieval, (current) => ({
     ...current,
     entriesSeen: current.entriesSeen + allowed,

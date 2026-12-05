@@ -274,4 +274,4 @@ const command = Command.make(
   sweep,
 );
 
-runMain("cross-similar-code")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("cross-similar-code"));

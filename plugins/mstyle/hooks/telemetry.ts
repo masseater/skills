@@ -9,6 +9,7 @@ import {
   Duration,
   Effect,
   FileSystem,
+  Number as Num,
   Option,
   Ref,
   Record as Rec,
@@ -63,7 +64,7 @@ const readFrom = Effect.fn("readFrom")(
     const fs = yield* FileSystem.FileSystem;
     const handle = yield* fs.open(file, { flag: "r" });
     const info = yield* handle.stat;
-    const length = Math.min(Math.max(Number(info.size) - offset, NOTHING), MAX_BYTES);
+    const length = Num.clamp(Number(info.size) - offset, { minimum: NOTHING, maximum: MAX_BYTES });
     const bytes = yield* handle.readAlloc(length, { position: BigInt(offset) });
     return Option.getOrElse(bytes, () => new Uint8Array());
   },

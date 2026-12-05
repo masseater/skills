@@ -68,9 +68,9 @@ const fieldOf = (entry: OutputHistoryEntry): string =>
   );
 
 const offsetOf = (entry: OutputHistoryEntry): number =>
-  Option.getOrElse(
-    Option.map(Option.fromUndefinedOr(entry.part), (part) => part.offset),
-    () => NONE,
+  Option.fromUndefinedOr(entry.part).pipe(
+    Option.map((part) => part.offset),
+    Option.getOrElse(() => NONE),
   );
 
 const joinedField = (
