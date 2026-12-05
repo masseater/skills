@@ -26,29 +26,30 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 
 持ち主への返事では、判断を変えたユースケースと原則を名指しし、それぞれがどの判断を変えたかを 1 行で書く。挙げるのは、このセッションで実際に読んだものだけにする。
 
-| 作業                           | ユースケース                                            |
-| ------------------------------ | ------------------------------------------------------- |
-| 調べて答える                   | [調べて答える](usecases/investigate.md)                 |
-| バグを直す                     | [バグを直す](usecases/fix-bug.md)                       |
-| 計測する、性能や費用を改善する | [計測する](usecases/measure.md)                         |
-| プロンプトの改善を確かめる     | [プロンプトの改善を確かめる](usecases/verify-prompt.md) |
-| 機能、画面、アプリを作る       | [作る](usecases/build-feature.md)                       |
-| 新しいライブラリや手段を入れる | [入れる](usecases/integrate.md)                         |
-| やらかしや手作業を仕組みにする | [仕組みにする](usecases/mechanize.md)                   |
-| Claude のフックや拡張を作る    | [拡張を作る](usecases/build-claude-extension.md)        |
-| リポジトリを作る、切り出す     | [リポジトリを作る](usecases/create-repo.md)             |
-| 減らす、まとめる               | [減らす](usecases/simplify.md)                          |
-| 依存を更新する                 | [依存の更新](usecases/update-dependencies.md)           |
-| 赤い main を直す               | [赤い main](usecases/red-main.md)                       |
-| 変更を main へ入れる           | [main へ入れる](usecases/land-pr.md)                    |
-| npm に公開する、書き込む       | [npm](usecases/npm.md)                                  |
-| 点検する、監査する             | [点検](usecases/audit.md)                               |
-| 上流に報告する、上流から逸れる | [上流](usecases/upstream.md)                            |
-| issue を立てる                 | [issue](usecases/issue.md)                              |
-| スキルを書く、直す、減らす     | [スキル](usecases/skill.md)                             |
-| 原則に関わる                   | [原則](usecases/principle.md)                           |
-| 学んだことや決定を残す         | [残す](usecases/record-knowledge.md)                    |
-| 持ち主に報告する、確かめる     | [報告](usecases/report.md)                              |
+| 作業                                 | ユースケース                                            |
+| ------------------------------------ | ------------------------------------------------------- |
+| 調べて答える                         | [調べて答える](usecases/investigate.md)                 |
+| バグを直す                           | [バグを直す](usecases/fix-bug.md)                       |
+| 計測する、性能や費用を改善する       | [計測する](usecases/measure.md)                         |
+| 計測が取れているか、適切かを確かめる | [計測を確かめる](usecases/verify-measurement.md)        |
+| プロンプトの改善を確かめる           | [プロンプトの改善を確かめる](usecases/verify-prompt.md) |
+| 機能、画面、アプリを作る             | [作る](usecases/build-feature.md)                       |
+| 新しいライブラリや手段を入れる       | [入れる](usecases/integrate.md)                         |
+| やらかしや手作業を仕組みにする       | [仕組みにする](usecases/mechanize.md)                   |
+| Claude のフックや拡張を作る          | [拡張を作る](usecases/build-claude-extension.md)        |
+| リポジトリを作る、切り出す           | [リポジトリを作る](usecases/create-repo.md)             |
+| 減らす、まとめる                     | [減らす](usecases/simplify.md)                          |
+| 依存を更新する                       | [依存の更新](usecases/update-dependencies.md)           |
+| 赤い main を直す                     | [赤い main](usecases/red-main.md)                       |
+| 変更を main へ入れる                 | [main へ入れる](usecases/land-pr.md)                    |
+| npm に公開する、書き込む             | [npm](usecases/npm.md)                                  |
+| 点検する、監査する                   | [点検](usecases/audit.md)                               |
+| 上流に報告する、上流から逸れる       | [上流](usecases/upstream.md)                            |
+| issue を立てる                       | [issue](usecases/issue.md)                              |
+| スキルを書く、直す、減らす           | [スキル](usecases/skill.md)                             |
+| 原則に関わる                         | [原則](usecases/principle.md)                           |
+| 学んだことや決定を残す               | [残す](usecases/record-knowledge.md)                    |
+| 持ち主に報告する、確かめる           | [報告](usecases/report.md)                              |
 
 文章、画面の部品、音楽、スレッドや定期タスクの運用は、description が合うドメインのスキルの手順に従う。
 
