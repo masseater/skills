@@ -89,7 +89,7 @@
       "name": "vite-plus",
       "enablers": ["vite-plus"],
       "entryPoints": ["vite.config.ts"],
-      "toolingDependencies": ["fallow-similar-code", "oxlint-tsgolint", "skills-ref"],
+      "toolingDependencies": ["oxlint-tsgolint", "skills-ref"],
     },
     {
       "name": "vite-plus-adopt",

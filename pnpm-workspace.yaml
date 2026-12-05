@@ -6,7 +6,6 @@ catalog:
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/msch": 0.129.1
   fallow: 3.51.0
-  fallow-similar-code: 3.51.0
   skills-ref: 0.1.5
   vite-plus: 1.9.0
   "@effect/tsgo": 0.74.3
