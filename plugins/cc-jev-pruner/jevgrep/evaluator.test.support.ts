@@ -63,7 +63,10 @@ export const memoryCache = Effect.fn("memoryCache")(function* memoryCache() {
   const entries = yield* Ref.make<Readonly<Record<string, Answers>>>({});
   return {
     get: (key: string): Effect.Effect<Option.Option<Answers>> =>
-      Effect.map(Ref.get(entries), (all) => Option.fromUndefinedOr(all[key])),
+      entries.pipe(
+        Ref.get,
+        Effect.map((all) => Option.fromUndefinedOr(all[key])),
+      ),
     put: (key: string, answers: Answers): Effect.Effect<void> =>
       Ref.update(entries, (all) => ({ ...all, [key]: answers })),
     issues: Effect.succeed([]),

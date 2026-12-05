@@ -76,7 +76,8 @@ export const trust = Effect.fn("trust")(function* trust(
         Effect.flatMap((response) => npmCall(() => response.json())),
       ),
   });
-  yield* Effect.forEach(idsOf(listed), (id) => untrusted(session, [name, path], id), sequential);
+  const ids = idsOf(listed);
+  yield* Effect.forEach(ids, (id) => untrusted(session, [name, path], id), sequential);
   yield* pace;
   const body = [
     {

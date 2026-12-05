@@ -74,14 +74,14 @@ const watching =
     const history = historyOf(state);
     const score = (id: string): number =>
       choose(id === "c3" && contains(history, "KEEP_COBALT"), KEEP, NONE);
-    return Effect.andThen(
-      Ref.update(seen, (before) => ({
+    return seen.pipe(
+      Ref.update((before) => ({
         calls: before.calls + ONE,
         histories: new Set([...before.histories, history]),
         scored: new Set([...before.scored, ...Rec.keys(questions)]),
         largest: Math.max(before.largest, stateTokensOf(state)),
       })),
-      Effect.succeed(answersFor(questions, score)),
+      Effect.as(answersFor(questions, score)),
     );
   };
 

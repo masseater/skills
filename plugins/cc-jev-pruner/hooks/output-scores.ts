@@ -19,14 +19,14 @@ const takeRequest = (remaining: number): readonly [boolean, number] => {
 export const limitedAsk =
   (ask: Ask, budget: Ref.Ref<number>): Ask =>
   (state, questions) =>
-    Effect.flatMap(
-      Ref.modify(budget, (remaining) => takeRequest(remaining)),
-      (allowed) => {
+    budget.pipe(
+      Ref.modify((remaining) => takeRequest(remaining)),
+      Effect.flatMap((allowed) => {
         if (allowed) {
           return ask(state, questions);
         }
         return Effect.fail(BUDGET_EXHAUSTED);
-      },
+      }),
     );
 
 export interface Scored {

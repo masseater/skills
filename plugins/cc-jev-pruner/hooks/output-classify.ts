@@ -44,7 +44,12 @@ export const looksBinary = (output: string): boolean => {
   const sample = Str.slice(FIRST, BINARY_SAMPLE_CHARS)(output);
   const control = pipe(
     Arr.fromIterable(sample),
-    Arr.filter((char) => isControl(Option.getOrElse(Str.codePointAt(FIRST)(char), () => FIRST))),
+    Arr.filter((char) =>
+      Str.codePointAt(FIRST)(char).pipe(
+        Option.getOrElse(() => FIRST),
+        isControl,
+      ),
+    ),
   ).length;
   return control > Str.length(sample) * BINARY_CONTROL_RATIO;
 };

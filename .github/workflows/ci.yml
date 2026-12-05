@@ -22,5 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
+        with:
+          cache: "true"
       - run: vp run ci
         timeout-minutes: 30

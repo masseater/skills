@@ -33,6 +33,8 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+const NO_TOKENS = 0;
+const OVERFLOWED = JevFailed.make({ reason: OVERFLOW });
 const LINES = 200;
 const WORDS = 55;
 const CHUNK_LINES = 20;
@@ -136,7 +138,13 @@ test("selected chunks stay and dropped runs collapse into markers", () =>
         DROPPED,
         ONE,
       ]);
-      expect(Option.getOrElse(Arr.last(result.scores), () => NONE)).toBe(DROP);
+
+      Arr.last(result.scores)
+        .pipe(
+          Option.getOrElse(() => NONE),
+          expect,
+        )
+        .toBe(DROP);
 
       expectMarkersAndOrder(result.output, lines);
     }),
@@ -172,14 +180,14 @@ test("a failing Jev call fails the trim", () =>
 const overflowOnce =
   (calls: Ref.Ref<number>): Ask =>
   (_state, questions) =>
-    Effect.flatMap(
-      Ref.updateAndGet(calls, (count) => count + ONE),
-      (count) => {
+    calls.pipe(
+      Ref.updateAndGet((count) => count + ONE),
+      Effect.flatMap((count) => {
         if (count === ONE) {
-          return Effect.fail(JevFailed.make({ reason: OVERFLOW }));
+          return Effect.fail(OVERFLOWED);
         }
         return Effect.succeed(answersFor(questions, keptIn(["c1", "c10"])));
-      },
+      }),
     );
 
 test("a context overflow is retried with a smaller state", () =>
@@ -210,9 +218,9 @@ const counts = (
 const alwaysOverflow =
   (attempts: Ref.Ref<ReadonlyMap<string, number>>): Ask =>
   (_state, questions) =>
-    Effect.andThen(
-      Ref.update(attempts, (seen) => counts(seen, Rec.keys(questions))),
-      Effect.fail(JevFailed.make({ reason: OVERFLOW })),
+    attempts.pipe(
+      Ref.update((seen) => counts(seen, Rec.keys(questions))),
+      Effect.andThen(Effect.fail(OVERFLOWED)),
     );
 
 test("retries stop when the context keeps overflowing", () =>
@@ -234,9 +242,9 @@ test("retries stop when the context keeps overflowing", () =>
 const recordingStates =
   (sizes: Ref.Ref<readonly number[]>): Ask =>
   (state, questions) =>
-    Effect.andThen(
-      Ref.update(sizes, (seen) => [...seen, stateTokensOf(state)]),
-      Effect.succeed(answersFor(questions, () => DROP)),
+    sizes.pipe(
+      Ref.update((seen) => [...seen, stateTokensOf(state)]),
+      Effect.as(answersFor(questions, () => DROP)),
     );
 
 const SEQUENCE_RUN = {
@@ -252,8 +260,10 @@ test("digit-heavy output fits the state budget", () =>
       const result = yield* trim(SEQUENCE_RUN, recordingStates(defaults));
       const small = yield* Ref.make<readonly number[]>([]);
       yield* trim(SEQUENCE_RUN, recordingStates(small), { maxStateTokens: SMALL_STATE_TOKENS });
-      const largest = Math.max(...(yield* Ref.get(defaults)));
-      const smallest = Math.max(...(yield* Ref.get(small)));
+      const defaultSizes = yield* Ref.get(defaults);
+      const smallSizes = yield* Ref.get(small);
+      const largest = Arr.reduce(defaultSizes, NO_TOKENS, Num.max);
+      const smallest = Arr.reduce(smallSizes, NO_TOKENS, Num.max);
 
       expect([
         result.trimmed,

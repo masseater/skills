@@ -34,14 +34,15 @@ const NO_ROOM = 100;
 const incompleteOnSecond =
   (calls: Ref.Ref<number>): Ask =>
   (_state, questions) =>
-    Effect.map(
-      Ref.updateAndGet(calls, (count) => count + ONE),
-      (count) =>
+    calls.pipe(
+      Ref.updateAndGet((count) => count + ONE),
+      Effect.map((count) =>
         choose(
           count === SECOND_CALL,
           {},
           answersFor(questions, () => NONE),
         ),
+      ),
     );
 
 const SESSIONS_OF = Arr.makeBy(SESSIONS, (index) =>
@@ -66,17 +67,16 @@ test("an incomplete answer for one history segment fails the trim", () =>
 const overflowFirst =
   (calls: Ref.Ref<number>, states: Ref.Ref<readonly object[]>): Ask =>
   (state, questions) =>
-    Effect.flatMap(
-      Ref.updateAndGet(calls, (count) => count + ONE),
-      (count) => {
+    calls.pipe(
+      Ref.updateAndGet((count) => count + ONE),
+      Effect.flatMap((count) => {
         if (count === ONE) {
           return Effect.fail(JevFailed.make({ reason: OVERFLOW }));
         }
-        return Effect.andThen(
-          Ref.update(states, (seen) => [...seen, state]),
-          Effect.succeed(answersFor(questions, () => NONE)),
+        return Ref.update(states, (seen) => [...seen, state]).pipe(
+          Effect.as(answersFor(questions, () => NONE)),
         );
-      },
+      }),
     );
 
 const RETRYING: readonly ConversationMessage[] = [

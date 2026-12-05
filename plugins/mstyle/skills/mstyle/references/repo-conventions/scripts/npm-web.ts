@@ -65,4 +65,4 @@ const command = Command.make("npm-web").pipe(
   Command.withSubcommands([loginCommand, claimCommand, trustCommand, deprecateCommand]),
 );
 
-runMain("npm-web")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("npm-web"));

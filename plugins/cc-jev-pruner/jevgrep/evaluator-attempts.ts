@@ -2,6 +2,7 @@ import {
   Clock,
   Duration,
   Effect,
+  Number as Num,
   Option,
   Record as Rec,
   Ref,
@@ -71,7 +72,7 @@ export interface State {
 const isTransientStatus = (status: number): boolean =>
   status === TIMEOUT_STATUS ||
   status === TOO_MANY ||
-  (status >= SERVER_FIRST && status <= SERVER_LAST);
+  Num.between(status, { minimum: SERVER_FIRST, maximum: SERVER_LAST });
 
 const replyFailure = (reply: HttpReply, apiKey: string): Attempted => ({
   status: Option.some(reply.status),

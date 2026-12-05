@@ -73,4 +73,4 @@ const command = Command.make(
   }, Effect.scoped),
 );
 
-runMain("gitbook-slides-preview")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("gitbook-slides-preview"));

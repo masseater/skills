@@ -39,9 +39,9 @@ const TRANSCRIPT: readonly ConversationMessage[] = [
 const recording =
   (states: Ref.Ref<readonly object[]>): Ask =>
   (state, questions) =>
-    Effect.andThen(
-      Ref.update(states, (seen) => [...seen, state]),
-      Effect.succeed(answersFor(questions, () => NONE)),
+    states.pipe(
+      Ref.update((seen) => [...seen, state]),
+      Effect.as(answersFor(questions, () => NONE)),
     );
 
 test("the state carries the task, command, history and chunks", () =>
@@ -55,11 +55,17 @@ test("the state carries the task, command, history and chunks", () =>
       const sent = yield* Ref.get(states);
 
       expect(sent.length).toBe(ONE);
-      expect(Option.getOrElse(Arr.head(sent), () => ({}))).toMatchObject({
-        task: "Build now.",
-        command: "build",
-        history: historyEntries(TRANSCRIPT),
-      });
+
+      Arr.head(sent)
+        .pipe(
+          Option.getOrElse(() => ({})),
+          expect,
+        )
+        .toMatchObject({
+          task: "Build now.",
+          command: "build",
+          history: historyEntries(TRANSCRIPT),
+        });
     }),
   ));
 

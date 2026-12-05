@@ -57,9 +57,9 @@ const isolatingAsk =
       Arr.map((id) => texts.get(id) ?? ""),
     );
     const score = (id: string): number => choose(IMPORTANT.test(texts.get(id) ?? ""), KEEP, DROP);
-    return Effect.andThen(
-      Ref.update(refined, (seen) => [...seen, ...groups]),
-      Effect.succeed(answersFor(questions, score)),
+    return refined.pipe(
+      Ref.update((seen) => [...seen, ...groups]),
+      Effect.as(answersFor(questions, score)),
     );
   };
 

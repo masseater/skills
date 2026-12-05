@@ -76,4 +76,4 @@ const command = Command.make(
   }),
 );
 
-runMain("gitbook-slides")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("gitbook-slides"));
