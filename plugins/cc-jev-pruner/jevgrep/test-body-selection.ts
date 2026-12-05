@@ -1,4 +1,12 @@
-import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { foldLeft } from "#/hooks/fold.ts";
 import { shownExcerpts } from "#/jevgrep/call-context.ts";
@@ -30,7 +38,7 @@ interface Decision {
 const covers = (ranges: readonly Range[], line: number): boolean =>
   pipe(
     ranges,
-    Arr.some((range) => range.startLine <= line && line <= range.endLine),
+    Arr.some((range) => Num.between(line, { minimum: range.startLine, maximum: range.endLine })),
   );
 
 const runs = (lines: readonly number[]): readonly Range[] =>

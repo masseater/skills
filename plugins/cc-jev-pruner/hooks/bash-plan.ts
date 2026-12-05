@@ -9,7 +9,14 @@ import { skipWhen, traced } from "./bash-trace.ts";
 import type { Skipped } from "./bash-trace.ts";
 import { sessionMessages } from "./engine.ts";
 import { recoveryFooter } from "./output-render.ts";
-import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
 export const HOOK = "bash-output";
 export const ARCHIVE_DIR = ".claude/fast-jev-output";
@@ -39,7 +46,7 @@ const budgetOf = (step: Step, record: BashRecord): Option.Option<number> => {
   );
   return Arr.match(Arr.getSomes([configured, visibleChars(step)]), {
     onEmpty: () => Option.none(),
-    onNonEmpty: (limits) => Option.some(Math.min(...limits)),
+    onNonEmpty: (limits) => Option.some(Arr.min(limits, Num.Order)),
   });
 };
 

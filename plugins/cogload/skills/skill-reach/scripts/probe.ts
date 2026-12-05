@@ -93,6 +93,6 @@ export const probeOf = Effect.fn("probeOf")(function* probeOf(workspace: string,
       onSome: (event) => event.skills,
     }),
     ...budgetOf(debug),
-    takenAt: Str.takeLeft(DateTime.formatIso(now), DATE_LENGTH),
+    takenAt: now.pipe(DateTime.formatIso, Str.takeLeft(DATE_LENGTH)),
   } satisfies Probe;
 });

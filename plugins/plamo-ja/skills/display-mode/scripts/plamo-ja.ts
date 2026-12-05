@@ -114,6 +114,7 @@ const command = Command.make("plamo-ja").pipe(
   ]),
 );
 
-runMainWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto })(
-  Command.run(command, { version: VERSION }),
+command.pipe(
+  Command.run({ version: VERSION }),
+  runMainWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto }),
 );

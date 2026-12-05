@@ -172,4 +172,4 @@ const command = Command.make(
   run,
 );
 
-runMain("skill-reach")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("skill-reach"));

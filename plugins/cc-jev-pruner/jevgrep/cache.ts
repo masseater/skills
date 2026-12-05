@@ -147,6 +147,6 @@ export const makeCache = Effect.fn("makeCache")(function* makeCache(directory: s
       writeEntry(store, key, answers).pipe(
         Effect.catchTag("PlatformError", () => warned(issues, "cache_unavailable")),
       ),
-    issues: Effect.map(Ref.get(issues), tallies),
+    issues: issues.pipe(Ref.get, Effect.map(tallies)),
   } satisfies Cache;
 });

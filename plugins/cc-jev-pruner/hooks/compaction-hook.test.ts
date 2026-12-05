@@ -106,7 +106,7 @@ test("a session compacts over the engine fetch and keeps the untouched handles",
         modelOf(first),
         outcome.kind,
         keptHandles(outcome),
-        Arr.contains(MutableRef.get(session.logs), DECIDED),
+        session.logs.pipe(MutableRef.get, Arr.contains(DECIDED)),
       ]).toEqual([
         ONE,
         "respan/span-01-lite",

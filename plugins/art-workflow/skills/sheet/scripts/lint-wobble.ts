@@ -76,12 +76,12 @@ const configOf = Effect.fn("configOf")(function* configOf(given: Option.Option<s
   const fs = yield* FileSystem.FileSystem;
   const found = yield* fs.exists(DEFAULT_CONFIG);
   const fallback = Option.some(DEFAULT_CONFIG).pipe(Option.filter(() => found));
-  return yield* Option.match(
-    Option.orElse(given, () => fallback),
-    {
+  return yield* given.pipe(
+    Option.orElse(() => fallback),
+    Option.match({
       onNone: () => Effect.orDie(decodeConfig("{}")),
       onSome: (file) => configAt(file),
-    },
+    }),
   );
 });
 
@@ -229,4 +229,4 @@ const command = Command.make(
   lint,
 );
 
-runMain("art-workflow")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("art-workflow"));

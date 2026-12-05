@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Order, String as Str, pipe } from "effect";
 
 import { jsonText } from "#/hooks/backend.ts";
 import { choose, onlyIf } from "#/hooks/choose.ts";
@@ -28,7 +28,7 @@ const UNSAFE_RANGES: readonly (readonly [number, number])[] = [
 const isUnsafe = (code: number): boolean =>
   pipe(
     UNSAFE_RANGES,
-    Arr.some(([low, high]) => code >= low && code <= high),
+    Arr.some(([low, high]) => Num.between(code, { minimum: low, maximum: high })),
   );
 
 const escaped = (character: string): string => {

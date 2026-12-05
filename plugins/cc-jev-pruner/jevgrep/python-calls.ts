@@ -1,4 +1,4 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
 import { linearized } from "#/jevgrep/python-mro.ts";
 import { bodyOf, definition, nameOf, rangeOf, unparenthesized } from "#/jevgrep/python-nodes.ts";
@@ -114,7 +114,9 @@ const selfCall = (node: Node, ranges: readonly Range[]): Option.Option<string> =
     Option.filter(() =>
       pipe(
         ranges,
-        Arr.some((range) => range.startLine <= line && range.endLine >= line),
+        Arr.some((range) =>
+          Num.between(line, { minimum: range.startLine, maximum: range.endLine }),
+        ),
       ),
     ),
     Option.flatMap((callee) => field(callee, "attribute")),
