@@ -44,6 +44,7 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 | npm に公開する、書き込む       | [npm](usecases/npm.md)                                  |
 | 点検する、監査する             | [点検](usecases/audit.md)                               |
 | 上流に報告する、上流から逸れる | [上流](usecases/upstream.md)                            |
+| issue を立てる                 | [issue](usecases/issue.md)                              |
 | スキルを書く、直す、減らす     | [スキル](usecases/skill.md)                             |
 | 原則に関わる                   | [原則](usecases/principle.md)                           |
 | 学んだことや決定を残す         | [残す](usecases/record-knowledge.md)                    |
