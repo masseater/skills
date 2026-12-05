@@ -2,7 +2,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Listed } from "./catalog.ts";
-import { contextOf, pick, queryOf } from "./suggest.ts";
+import { contextOf, isQueriedFile, pick, queryOf } from "./suggest.ts";
 
 const prompted = (prompt: string): ReturnType<typeof queryOf> =>
   queryOf({ hook_event_name: "UserPromptSubmit", prompt, tool_input: {} });
@@ -75,6 +75,19 @@ describe("pick", () => {
 
   it("returns nothing below the minimum score", () => {
     expect(pick(skills, { trigger: "tool", text: "ls" }, () => false)).toStrictEqual([]);
+  });
+});
+
+describe("isQueriedFile", () => {
+  it("matches the copy of the file the tool touched under another plugin root", () => {
+    const doc = { file: "/synced/x/mstyle/skills/mstyle/usecases/land-pr.md" };
+    const touched = "/cache/masseater/mstyle/abc/skills/mstyle/usecases/land-pr.md";
+
+    expect(isQueriedFile({ trigger: "tool", text: touched }, doc)).toBe(true);
+    expect(
+      isQueriedFile({ trigger: "tool", text: "/a/skills/mstyle/usecases/fix-bug.md" }, doc),
+    ).toBe(false);
+    expect(isQueriedFile({ trigger: "prompt", text: touched }, doc)).toBe(false);
   });
 });
 

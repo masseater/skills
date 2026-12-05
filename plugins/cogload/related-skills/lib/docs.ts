@@ -9,7 +9,7 @@ import {
   pipe,
 } from "effect";
 
-import { frontmatterOf } from "#/skills/skill-reach/scripts/frontmatter.ts";
+import { frontmatterOf } from "#frontmatter";
 
 export interface Skill {
   readonly name: string;
