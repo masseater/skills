@@ -12,7 +12,7 @@
 
 ### med-db のデータ
 
-`apps/med-db/data/videos/*.json` を読んで既存の動画を照合し、同じ場所に書く。書き方は `apps/med-db/data/AGENTS.md` に従う。パート表は書かない。
+`apps/med-db/data/videos/*.json` を読んで既存の動画を照合し、同じ場所に書く。書き方は `apps/med-db/AGENTS.md` に従う。パート表は書かない。
 
 ## 既存行との照合と書き込み
 
