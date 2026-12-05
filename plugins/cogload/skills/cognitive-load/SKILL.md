@@ -1,6 +1,6 @@
 ---
 name: cognitive-load
-description: 持ち主に向けて報告、確認、説明を書く前に読む。チャットに作業報告を書くとき、確認事項を出すとき、説明資料を HTML で作るとき、スライドや図を作るとき、UI を作り始めるときに使う。
+description: 持ち主に向けて報告、確認、説明を書く前に読む。チャットに作業報告を書くとき、確認事項を出すとき、項目を並べて選択や判定を仰ぐとき、説明資料を HTML で作るとき、スライドや図を作るとき、UI を作り始めるときに使う。
 ---
 
 # cognitive-load
@@ -30,6 +30,10 @@ AI は文章を上から順に読まれ、図の要素を 1 つずつ順番に�
 | 図単体は要素間の関係しか示せない                                                                                                                                                                                                                                                                                                                                                                                        | 主張がないと「変化なし」と受け取られるか、結論の推測を強いられる               | 図が何を示すかの主張を短い言葉で添える                                         |
 | 聞きながら同時に文章を読めない（[Mayer の redundancy と signaling](https://web.archive.org/web/20261121201957/https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf)、[東京理科大学 2026](https://web.archive.org/web/20260808094353/https://www.tus.ac.jp/en/mediarelations/archive/20260709_1132.html)） | 話す文が画面にそのままあると、読むか聞くかで注意が割れて取りこぼす             | 画面の文字は最小限にし、説明に合わせて要素を順に出して視線を誘導する           |
 | 言葉遣いから資料と書き手の水準を測る                                                                                                                                                                                                                                                                                                                                                                                    | 業界の標準語を噛み砕きすぎると、中身より先に幼さが目につく                     | 聞き手の業界で通じる専門語をそのまま使う                                       |
+
+## 選択と判定を仰ぐ画面
+
+項目を列挙して持ち主に選択や判定を仰ぐときは、一覧やフォームにせず、マッチングアプリのように 1 項目ずつカードを出し、左右のスワイプで判定して次のカードへ進む画面にする。
 
 ## UI 合意と複数ページ資料
 
