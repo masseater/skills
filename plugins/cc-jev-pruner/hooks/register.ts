@@ -46,7 +46,7 @@ const engineOf = (host: EngineInterface): EngineShape => {
 const run = <Value>(
   host: EngineInterface,
   effect: Effect.Effect<Value, never, Engine>,
-): Promise<Value> => Effect.runPromise(Effect.provideService(effect, Engine, engineOf(host)));
+): Promise<Value> => effect.pipe(Effect.provideService(Engine, engineOf(host)), Effect.runPromise);
 
 const registerCompaction = (on: On, options: Readonly<Record<string, unknown>>): void => {
   const config = resolveHookConfig(options);

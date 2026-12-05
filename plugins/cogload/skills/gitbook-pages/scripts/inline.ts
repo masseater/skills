@@ -96,7 +96,10 @@ const foundBy = (rule: Rule, text: string, nested: Nested): Option.Option<Found>
     Option.fromNullishOr(rule.pattern.exec(text)),
     Option.map((match) => ({
       index: match.index,
-      length: Str.length(Option.getOrElse(Arr.head(match), () => "")),
+      length: Arr.head(match).pipe(
+        Option.getOrElse(() => ""),
+        Str.length,
+      ),
       inline: rule.make(
         Option.getOrElse(Option.fromUndefinedOr(match.groups), () => ({})),
         nested,

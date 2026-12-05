@@ -48,4 +48,4 @@ const command = Command.make(
   }),
 );
 
-runMain("wrap-artifact")(Command.run(command, { version: VERSION }));
+command.pipe(Command.run({ version: VERSION }), runMain("wrap-artifact"));

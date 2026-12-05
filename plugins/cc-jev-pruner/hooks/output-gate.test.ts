@@ -19,7 +19,15 @@ import {
   trim,
 } from "./output.test.support.ts";
 import { estimateTokens } from "./tokens.ts";
-import { Array as Arr, Effect, Option, Ref, String as Str, pipe } from "./vendor/effect.js";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Ref,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
 const FLOOR = 10_000;
 const BELOW_FLOOR = 9999;
@@ -160,7 +168,7 @@ const releaseLine = (index: number): string => {
   if (index === RELEASE_AT) {
     return `${Str.repeat(CONTEXT_WORDS)("context ")}${REQUIRED}`;
   }
-  if (index >= CONTEXT_FROM && index <= CONTEXT_TO) {
+  if (Num.between(index, { minimum: CONTEXT_FROM, maximum: CONTEXT_TO })) {
     return Str.repeat(CONTEXT_WORDS)("context ");
   }
   return Str.repeat(PROGRESS_WORDS)("progress: unchanged ");
@@ -171,9 +179,9 @@ const RELEASE = Arr.makeBy(RELEASE_LINES, (index) => releaseLine(index));
 const recording =
   (states: Ref.Ref<readonly string[]>): Ask =>
   (state, questions) =>
-    Effect.andThen(
-      Ref.update(states, (seen) => [...seen, jsonText(state)]),
-      Effect.succeed(answersFor(questions, () => NONE)),
+    states.pipe(
+      Ref.update((seen) => [...seen, jsonText(state)]),
+      Effect.as(answersFor(questions, () => NONE)),
     );
 
 const unseenKept = (

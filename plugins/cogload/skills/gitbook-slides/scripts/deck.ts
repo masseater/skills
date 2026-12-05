@@ -141,11 +141,12 @@ const slideOf = Effect.fn("slideOf")(function* slideOf(deckDir: string, placed: 
     source,
     className: field(section.value, "className"),
     body: Str.trim(Str.replace(NOTES, "")(raw)),
-    notes: Str.trim(
-      Option.match(groupsOf(NOTES, raw), {
+    notes: groupsOf(NOTES, raw).pipe(
+      Option.match({
         onNone: () => "",
         onSome: (groups) => field(groups, "notes"),
       }),
+      Str.trim,
     ),
   } satisfies Slide;
 });

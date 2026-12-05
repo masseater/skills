@@ -48,11 +48,8 @@ export const targetIn = Effect.fn("targetIn")(function* targetIn(
   file: string,
 ) {
   const root = yield* rootOf(file);
-  const found = yield* Effect.forEach(
-    Option.toArray(root),
-    (dir) => repositoryAt(repositories, dir),
-    sequential,
-  );
+  const dirs = Option.toArray(root);
+  const found = yield* Effect.forEach(dirs, (dir) => repositoryAt(repositories, dir), sequential);
   return targetOf(file, Arr.head(found), homedir()) satisfies Target;
 });
 

@@ -52,4 +52,4 @@ const search = Command.make(
   searchPrompts,
 ).pipe(Command.withSubcommands([show]));
 
-runMain("oneshot-prompts")(Command.run(search, { version: VERSION }));
+search.pipe(Command.run({ version: VERSION }), runMain("oneshot-prompts"));

@@ -104,6 +104,7 @@ const projectArgument = Argument.String("cwd").pipe(
 
 const command = Command.make("index-skills", { cwd: projectArgument }, indexSkills);
 
-runMainWith({ serviceName: "cogload", services: Digest.layerWebCrypto })(
-  Command.run(command, { version: VERSION }),
+command.pipe(
+  Command.run({ version: VERSION }),
+  runMainWith({ serviceName: "cogload", services: Digest.layerWebCrypto }),
 );

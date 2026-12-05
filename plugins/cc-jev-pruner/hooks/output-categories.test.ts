@@ -58,9 +58,9 @@ interface Call {
 const recording =
   (calls: Ref.Ref<readonly Call[]>, score: (id: string) => number): Ask =>
   (state, questions) =>
-    Effect.andThen(
-      Ref.update(calls, (seen) => [...seen, { state, questions }]),
-      Effect.succeed(answersFor(questions, score)),
+    calls.pipe(
+      Ref.update((seen) => [...seen, { state, questions }]),
+      Effect.as(answersFor(questions, score)),
     );
 
 const Categorized = Schema.Struct({

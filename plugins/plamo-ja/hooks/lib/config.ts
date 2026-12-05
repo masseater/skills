@@ -45,12 +45,12 @@ export const dataDirOf = Effect.fn("dataDirOf")(function* dataDirOf(
   explicit: Option.Option<string>,
 ) {
   const given = yield* Config.option(Config.NonEmptyString("CLAUDE_PLUGIN_DATA"));
-  return yield* Option.match(
-    Option.orElse(explicit, () => given),
-    {
+  return yield* explicit.pipe(
+    Option.orElse(() => given),
+    Option.match({
       onNone: () => cacheRootEffect(CACHE_SEGMENTS),
       onSome: Effect.succeed,
-    },
+    }),
   );
 });
 
