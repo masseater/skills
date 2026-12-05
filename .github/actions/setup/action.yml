@@ -1,12 +1,10 @@
 name: setup
 description: Install the toolchain and the dependencies that verify needs in this repository
-inputs:
-  cache:
-    description: Whether setup-vp restores its cache
-    default: "true"
 runs:
   using: composite
   steps:
-    - uses: masseater/ecosystems/.github/shared-actions/setup@7f9e005c7bae3d0859c6f370cafb1ae411293845
+    - uses: masseater/ecosystems/.github/shared-actions/setup@1f825b932e1a85233322991acd805c65b75dc358
       with:
-        cache: ${{ inputs.cache }}
+        cache: "true"
+        save: "false"
+        session-path: "false"
