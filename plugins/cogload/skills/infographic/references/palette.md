@@ -23,7 +23,7 @@
 
 塗りは、種類の色を背景色と混ぜた薄い色にする。明るい背景なら 17%、暗い背景なら 27% を混ぜる。枠線は種類の色で 2px とし、文字は種類の色で塗らず常に本文色を使う。主役は色を濃くせず、大きさと文字の太さで際立たせる。外部は枠線を `6 5` の破線にし、「あとで作る」「元の文章のまま」のような未確定のものにも同じ破線を使う。
 
-色の値は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/main/libs/tako/typ/theme.typ) の `tokens`（背景、文字、補足の文字、薄い線）と `kinds`（種類ごとの `stroke` と `fill`）だけに書いてある。明るい背景と暗い背景の値を `pick` の 2 引数で持つ。
+色の値は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/9a065038e8f4e6f63f45883d71456fb61c411de9/libs/tako/typ/theme.typ) の `tokens`（背景、文字、補足の文字、薄い線）と `kinds`（種類ごとの `stroke` と `fill`）だけに書いてある。明るい背景と暗い背景の値を `pick` の 2 引数で持つ。
 
 ## 形の描き方
 
