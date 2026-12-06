@@ -8,7 +8,7 @@ import { principlesPresent } from "./lib/principles-present.ts";
 import { entrySkillFile, readEntry, startOutput } from "./lib/session-start.ts";
 import type { Entry } from "./lib/session-start.ts";
 import { append } from "./lib/spool.ts";
-import { STYLE_SKILL } from "./lib/style-check.ts";
+import { STYLE_SKILL } from "./lib/style-skill.ts";
 import { destination } from "./lib/telemetry.ts";
 
 const recordInjected = Effect.fn("recordInjected")(function* recordInjected(

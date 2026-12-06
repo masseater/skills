@@ -7,10 +7,10 @@ import {
   startLineOf,
   unparenthesized,
   wrapperOf,
-} from "#/jevgrep/python-nodes.ts";
-import { normalized, walkNodes } from "#/jevgrep/tree.ts";
-import type { Node } from "#/jevgrep/tree.ts";
-import type { Range } from "#/jevgrep/types.ts";
+} from "#jevgrep/python-nodes.ts";
+import { normalized, walkNodes } from "#jevgrep/tree.ts";
+import type { Node } from "#jevgrep/tree.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const DECLARATIONS: readonly string[] = ["class_definition", "function_definition"];

@@ -1,17 +1,17 @@
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import { MAX_ENTRIES, levelItems } from "#/jevgrep/discover-level.ts";
-import { WEAK_SCORE_CEILING } from "#/jevgrep/probe.ts";
-import type { FilePreview, NavigationItem, RelationAnchor } from "#/jevgrep/requests.ts";
-import { issue, progressOf, snapshotAt, updated } from "#/jevgrep/retrieval-state.ts";
-import type { Progress, Retrieval } from "#/jevgrep/retrieval-state.ts";
-import { MIN_POSITIVE_SCORES, RELEVANCE_BOUNDARY, fitsAlone, score } from "#/jevgrep/scoring.ts";
-import type { ScoredItem } from "#/jevgrep/scoring.ts";
-import { MAX_PARSE_BYTES } from "#/jevgrep/source.ts";
-import { byteLength, sourceText } from "#/jevgrep/text.ts";
-import type { Snapshot } from "#/jevgrep/types.ts";
-import { sourceOfUnit, splitSource } from "#/jevgrep/units.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { MAX_ENTRIES, levelItems } from "#jevgrep/discover-level.ts";
+import { WEAK_SCORE_CEILING } from "#jevgrep/probe.ts";
+import type { FilePreview, NavigationItem, RelationAnchor } from "#jevgrep/requests.ts";
+import { issue, progressOf, snapshotAt, updated } from "#jevgrep/retrieval-state.ts";
+import type { Progress, Retrieval } from "#jevgrep/retrieval-state.ts";
+import { MIN_POSITIVE_SCORES, RELEVANCE_BOUNDARY, fitsAlone, score } from "#jevgrep/scoring.ts";
+import type { ScoredItem } from "#jevgrep/scoring.ts";
+import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
+import { byteLength, sourceText } from "#jevgrep/text.ts";
+import type { Snapshot } from "#jevgrep/types.ts";
+import { sourceOfUnit, splitSource } from "#jevgrep/units.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const CHUNK_BYTES = 12_000;
 

@@ -12,17 +12,7 @@
         ]
       }
     ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "stop-style-check.ts"],
-            "timeout": 20
-          }
-        ]
-      },
+    "SessionEnd": [
       {
         "hooks": [
           {
@@ -38,7 +28,7 @@
         ]
       }
     ],
-    "SessionEnd": [
+    "Stop": [
       {
         "hooks": [
           {

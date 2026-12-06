@@ -1,12 +1,12 @@
 import { Array as Arr, Effect, Option, Record as Rec, Ref } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import type { EvaluationFailed } from "#/jevgrep/evaluation-failed.ts";
-import type { Evaluator } from "#/jevgrep/evaluator.ts";
-import type { Reader } from "#/jevgrep/filesystem.ts";
-import type { FilePreview, NavigationItem } from "#/jevgrep/requests.ts";
-import type { SelectionResult } from "#/jevgrep/selection.ts";
-import type { Candidate, Snapshot } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import type { EvaluationFailed } from "#jevgrep/evaluation-failed.ts";
+import type { Evaluator } from "#jevgrep/evaluator.ts";
+import type { Reader } from "#jevgrep/filesystem.ts";
+import type { FilePreview, NavigationItem } from "#jevgrep/requests.ts";
+import type { SelectionResult } from "#jevgrep/selection.ts";
+import type { Candidate, Snapshot } from "#jevgrep/types.ts";
 
 const NONE = 0;
 const ONE = 1;

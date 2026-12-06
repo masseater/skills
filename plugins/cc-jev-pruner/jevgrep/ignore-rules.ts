@@ -2,7 +2,7 @@ import { Array as Arr, Effect, FileSystem, Option, Path, Predicate, Ref, pipe } 
 import ignore from "ignore";
 import type { Ignore } from "ignore";
 
-import { MAX_IGNORE_BYTES } from "#/jevgrep/eligibility.ts";
+import { MAX_IGNORE_BYTES } from "#jevgrep/eligibility.ts";
 
 export interface Scope {
   readonly directory: string;

@@ -1,11 +1,11 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { isPartial, rangeForSpan } from "#/jevgrep/evidence-text.ts";
-import { intersection, mergeSpans, overlapsAny } from "#/jevgrep/spans.ts";
-import { offsetAt, lineStart, linesIn, sliceBytes } from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { ByteSpan, EvidenceRange, Excerpt, Range } from "#/jevgrep/types.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { isPartial, rangeForSpan } from "#jevgrep/evidence-text.ts";
+import { intersection, mergeSpans, overlapsAny } from "#jevgrep/spans.ts";
+import { offsetAt, lineStart, linesIn, sliceBytes } from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { ByteSpan, EvidenceRange, Excerpt, Range } from "#jevgrep/types.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const NONE = 0;
 const ONE = 1;

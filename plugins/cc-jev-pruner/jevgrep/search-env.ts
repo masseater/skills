@@ -1,11 +1,11 @@
 import { Array as Arr, Config, Effect, Option, Path, String as Str, pipe } from "effect";
 
-import { backendFrom, envFrom } from "#/hooks/backend.ts";
-import { makeReader } from "#/jevgrep/filesystem.ts";
-import { inventory } from "#/jevgrep/inventory.ts";
-import { renderInventory } from "#/jevgrep/render-inventory.ts";
-import type { PolicyArgs } from "#/jevgrep/tools.ts";
-import type { FilesystemPolicy } from "#/jevgrep/types.ts";
+import { backendFrom, envFrom } from "#hooks/backend.ts";
+import { makeReader } from "#jevgrep/filesystem.ts";
+import { inventory } from "#jevgrep/inventory.ts";
+import { renderInventory } from "#jevgrep/render-inventory.ts";
+import type { PolicyArgs } from "#jevgrep/tools.ts";
+import type { FilesystemPolicy } from "#jevgrep/types.ts";
 
 export const HOOK = "jevgrep";
 const NO_KEY =

@@ -1,9 +1,9 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 import { Query } from "web-tree-sitter";
 
-import { bodyOf, unparenthesized } from "#/jevgrep/python-nodes.ts";
-import { field } from "#/jevgrep/tree.ts";
-import type { Language, Node } from "#/jevgrep/tree.ts";
+import { bodyOf, unparenthesized } from "#jevgrep/python-nodes.ts";
+import { field } from "#jevgrep/tree.ts";
+import type { Language, Node } from "#jevgrep/tree.ts";
 
 const ONE = 1;
 

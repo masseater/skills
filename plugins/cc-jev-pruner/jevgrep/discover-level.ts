@@ -9,14 +9,14 @@ import {
   pipe,
 } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { previewDirectory, withDirectoryContent } from "#/jevgrep/directory-preview.ts";
-import { previewFile } from "#/jevgrep/file-preview.ts";
-import type { DirectoryEntry } from "#/jevgrep/filesystem.ts";
-import type { NavigationItem, RelationAnchor } from "#/jevgrep/requests.ts";
-import { issue, progressOf, snapshotAt, updated } from "#/jevgrep/retrieval-state.ts";
-import type { Retrieval } from "#/jevgrep/retrieval-state.ts";
-import { MAX_PARSE_BYTES } from "#/jevgrep/source.ts";
+import { choose } from "#hooks/choose.ts";
+import { previewDirectory, withDirectoryContent } from "#jevgrep/directory-preview.ts";
+import { previewFile } from "#jevgrep/file-preview.ts";
+import type { DirectoryEntry } from "#jevgrep/filesystem.ts";
+import type { NavigationItem, RelationAnchor } from "#jevgrep/requests.ts";
+import { issue, progressOf, snapshotAt, updated } from "#jevgrep/retrieval-state.ts";
+import type { Retrieval } from "#jevgrep/retrieval-state.ts";
+import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
 
 const NONE = 0;
 const ONE = 1;

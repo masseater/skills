@@ -10,17 +10,17 @@ import {
 } from "effect";
 import type { Ignore } from "ignore";
 
-import { choose } from "#/hooks/choose.ts";
-import { isDependencyDirectory, isHidden, isSensitiveName } from "#/jevgrep/eligibility.ts";
+import { choose } from "#hooks/choose.ts";
+import { isDependencyDirectory, isHidden, isSensitiveName } from "#jevgrep/eligibility.ts";
 import {
   ignoredBy,
   isNotFound,
   scopeAt,
   startsRepository,
   withoutGit,
-} from "#/jevgrep/ignore-rules.ts";
-import type { RuleCache, Scope } from "#/jevgrep/ignore-rules.ts";
-import type { FilesystemPolicy } from "#/jevgrep/types.ts";
+} from "#jevgrep/ignore-rules.ts";
+import type { RuleCache, Scope } from "#jevgrep/ignore-rules.ts";
+import type { FilesystemPolicy } from "#jevgrep/types.ts";
 
 const NONE = 0;
 const ONE = 1;

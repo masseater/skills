@@ -1,14 +1,14 @@
 import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, Option, Path } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { makeCache } from "#/jevgrep/cache.ts";
-import { makeEvaluator } from "#/jevgrep/evaluator.ts";
-import { makeHttpSend } from "#/jevgrep/http-send.ts";
-import { countSent, makeSent, writeRequestLog } from "#/jevgrep/request-log.ts";
-import { retrieve } from "#/jevgrep/retrieve.ts";
-import { HOOK, backendFor, policyOf, projectDir, readerFor } from "#/jevgrep/search-env.ts";
-import type { PolicyArgs } from "#/jevgrep/tools.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { makeCache } from "#jevgrep/cache.ts";
+import { makeEvaluator } from "#jevgrep/evaluator.ts";
+import { makeHttpSend } from "#jevgrep/http-send.ts";
+import { countSent, makeSent, writeRequestLog } from "#jevgrep/request-log.ts";
+import { retrieve } from "#jevgrep/retrieve.ts";
+import { HOOK, backendFor, policyOf, projectDir, readerFor } from "#jevgrep/search-env.ts";
+import type { PolicyArgs } from "#jevgrep/tools.ts";
 
 const REQUEST_LIMIT = 1000;
 

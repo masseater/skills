@@ -1,6 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { ByteSpan, Range } from "#/jevgrep/types.ts";
+import type { ByteSpan, Range } from "#jevgrep/types.ts";
 
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder("utf-8");

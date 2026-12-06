@@ -1,10 +1,10 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import type { NamedRange } from "#/jevgrep/python-units.ts";
-import { field, fieldText, isComment, rowRange, walkNodes } from "#/jevgrep/tree.ts";
-import type { Node } from "#/jevgrep/tree.ts";
-import type { Range } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import type { NamedRange } from "#jevgrep/python-units.ts";
+import { field, fieldText, isComment, rowRange, walkNodes } from "#jevgrep/tree.ts";
+import type { Node } from "#jevgrep/tree.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const GO_LISTS: readonly string[] = ["type_declaration", "var_declaration", "const_declaration"];

@@ -3,10 +3,10 @@ import { Layer } from "effect";
 import { McpProtocol, McpServer } from "effect/ai";
 import { Digest } from "effect/crypto";
 
-import { Handlers } from "#/jevgrep/handlers.ts";
-import { JevgrepTools } from "#/jevgrep/tools.ts";
-import { ParsersLive } from "#/jevgrep/tree.ts";
-import { TypeScriptParserLive } from "#/jevgrep/typescript-parser.ts";
+import { Handlers } from "#jevgrep/handlers.ts";
+import { JevgrepTools } from "#jevgrep/tools.ts";
+import { ParsersLive } from "#jevgrep/tree.ts";
+import { TypeScriptParserLive } from "#jevgrep/typescript-parser.ts";
 
 const Server = McpServer.layerStdio({
   name: "jevgrep",

@@ -1,7 +1,6 @@
-import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { decide, denial, touchesPrinciple } from "./principle-guard.ts";
+import { touchesPrinciple } from "./principle-guard.ts";
 
 const PRINCIPLE = "/home/user/skills/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
 
@@ -44,13 +43,56 @@ describe("touchesPrinciple", () => {
   });
 });
 
-describe("touchesPrinciple outside the principles", () => {
-  it("leaves the principles of a library to its repository", () => {
+describe("touchesPrinciple on a PRINCIPLE.md", () => {
+  const LIBRARY = "/r/libs/msch/PRINCIPLE.md";
+
+  it("catches file tools on the principle of a directory", () => {
+    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: LIBRARY } })).toBe(true);
     expect(
-      touchesPrinciple({ toolName: "Edit", toolInput: { file_path: "libs/msch/PRINCIPLE.md" } }),
-    ).toBe(false);
+      touchesPrinciple({
+        toolName: "MultiEdit",
+        toolInput: { file_path: "libs/h56m/PRINCIPLE.md" },
+      }),
+    ).toBe(true);
+    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: `${LIBRARY}.bak` } })).toBe(
+      false,
+    );
   });
 
+  it("catches shell writes but not reads", () => {
+    expect(
+      touchesPrinciple({ toolName: "Bash", toolInput: { command: `git rm ${LIBRARY}` } }),
+    ).toBe(true);
+    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${LIBRARY}` } })).toBe(
+      false,
+    );
+  });
+});
+
+describe("touchesPrinciple on GitHub writes", () => {
+  it("catches a file written or deleted through the GitHub MCP server", () => {
+    expect(
+      touchesPrinciple({
+        toolName: "mcp__github__create_or_update_file",
+        toolInput: { path: "plugins/mstyle-principles/skills/principle-measure/SKILL.md" },
+      }),
+    ).toBe(true);
+    expect(
+      touchesPrinciple({
+        toolName: "mcp__github__push_files",
+        toolInput: { files: [{ path: "README.md" }, { path: "libs/msch/PRINCIPLE.md" }] },
+      }),
+    ).toBe(true);
+    expect(
+      touchesPrinciple({
+        toolName: "mcp__github__delete_file",
+        toolInput: { path: "plugins/mstyle/skills/writing/SKILL.md" },
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("touchesPrinciple outside the principles", () => {
   it("leaves other skills alone", () => {
     expect(
       touchesPrinciple({
@@ -99,17 +141,5 @@ describe("touchesPrinciple on shell commands", () => {
     expect(
       touchesPrinciple({ toolName: "Bash", toolInput: { command: 'git commit -m "docs: x"' } }),
     ).toBe(false);
-  });
-});
-
-describe("decide", () => {
-  const edit = { toolName: "Edit", toolInput: { file_path: PRINCIPLE } };
-
-  it("denies outside a principle session", () => {
-    expect(decide(edit, false)).toStrictEqual(Option.some(denial));
-  });
-
-  it("allows inside a principle session", () => {
-    expect(decide(edit, true)).toStrictEqual(Option.none());
   });
 });

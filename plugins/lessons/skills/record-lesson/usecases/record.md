@@ -32,4 +32,4 @@ description: <領域>で<作業の場面>するとき、<別の場面>すると�
 
 `skills-ref validate` で frontmatter と構成を確かめ、`vp exec msch` を通す。msch が README の `## スキル` 表を書き換えたら、その差分も一緒にコミットする。
 
-`docs(lessons): <落とし穴の要旨>` でコミットする。commitlint の subject-case により、要旨を大文字の英字で始めると pre-push で止まる。push して PR を開く。main には必須チェックがあるので、直接は push できない。自動マージを有効にするか、チェックが通りしだい自分で squash merge する。持ち主にレビューは頼まない。
+`docs(lessons): <落とし穴の要旨>` でコミットし、push して PR を ready で開く。マージキューが main へ入れる。持ち主にレビューは頼まない。

@@ -43,7 +43,7 @@
     {
       "name": "mstyle-principles",
       "source": "./plugins/mstyle-principles",
-      "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない"
+      "description": "masseater の原則と、ディレクトリごとの PRINCIPLE.md。持ち主が /do-principle で始めたセッションの外では、どちらも変えられない"
     },
     {
       "name": "oneshot-prompts",
@@ -54,11 +54,6 @@
       "name": "plamo-ja",
       "source": "./plugins/plamo-ja",
       "description": "日本語表示モード。Claude に英語で書かせ、ローカルの PLaMo 3 Translate で訳した日本語を画面に出す"
-    },
-    {
-      "name": "principle-md",
-      "source": "./plugins/principle-md",
-      "description": "ディレクトリごとの PRINCIPLE.md を読ませ、持ち主が /do-principle で始めたセッションの外では変えさせない"
     }
   ]
 }

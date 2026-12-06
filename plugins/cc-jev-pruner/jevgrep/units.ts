@@ -9,9 +9,9 @@ import {
   lineStart,
   sliceBytes,
   sourceText,
-} from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { ByteSpan, Range, Snapshot } from "#/jevgrep/types.ts";
+} from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { ByteSpan, Range, Snapshot } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const NEWLINE = 10;

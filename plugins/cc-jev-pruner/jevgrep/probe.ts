@@ -1,16 +1,16 @@
 import { Array as Arr, Effect, Option, Order, Record as Rec, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import type { Evidence } from "#/jevgrep/requests.ts";
-import { noteAll, issue, progressOf, snapshotAt, updated } from "#/jevgrep/retrieval-state.ts";
-import type { Progress, Retrieval } from "#/jevgrep/retrieval-state.ts";
-import { SOURCE_CONFIDENCE_BOUNDARY } from "#/jevgrep/selection-file.ts";
-import { probeLimit, unfitForProbe } from "#/jevgrep/selection-units.ts";
-import { selectFile } from "#/jevgrep/selection.ts";
-import type { SelectionResult } from "#/jevgrep/selection.ts";
-import { MAX_PARSE_BYTES } from "#/jevgrep/source.ts";
-import { byteLength } from "#/jevgrep/text.ts";
-import type { Candidate, FileEvidence, Snapshot } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import type { Evidence } from "#jevgrep/requests.ts";
+import { noteAll, issue, progressOf, snapshotAt, updated } from "#jevgrep/retrieval-state.ts";
+import type { Progress, Retrieval } from "#jevgrep/retrieval-state.ts";
+import { SOURCE_CONFIDENCE_BOUNDARY } from "#jevgrep/selection-file.ts";
+import { probeLimit, unfitForProbe } from "#jevgrep/selection-units.ts";
+import { selectFile } from "#jevgrep/selection.ts";
+import type { SelectionResult } from "#jevgrep/selection.ts";
+import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
+import { byteLength } from "#jevgrep/text.ts";
+import type { Candidate, FileEvidence, Snapshot } from "#jevgrep/types.ts";
 
 const MAX_PROBES = 4;
 export const WEAK_SCORE_CEILING = 0.6;

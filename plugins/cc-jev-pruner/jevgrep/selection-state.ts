@@ -1,10 +1,10 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { isPartialLine, rangeForSpan, spanForRange } from "#/jevgrep/evidence-text.ts";
-import type { Answers } from "#/jevgrep/provider-reply.ts";
-import { withoutSpan } from "#/jevgrep/spans.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
+import { choose } from "#hooks/choose.ts";
+import { isPartialLine, rangeForSpan, spanForRange } from "#jevgrep/evidence-text.ts";
+import type { Answers } from "#jevgrep/provider-reply.ts";
+import { withoutSpan } from "#jevgrep/spans.ts";
+import type { SourceText } from "#jevgrep/text.ts";
 import type {
   ByteSpan,
   EvidenceRange,
@@ -12,8 +12,8 @@ import type {
   Range,
   ReadingLead,
   SourceDecision,
-} from "#/jevgrep/types.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+} from "#jevgrep/types.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const NONE = 0;
 const SELECTED_ABOVE = 0.5;

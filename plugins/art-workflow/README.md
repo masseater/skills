@@ -19,12 +19,3 @@
 ## 使い方
 
 `/plugin install art-workflow@masseater` でインストールし、`/art-workflow:core 作品名` から始める。作品ごとの成果物は作業ディレクトリの `art/<作品名>/` に揃う。
-
-```text
-art/<作品名>/
-  core.md        核の概念と捨てた見た目
-  explore.md     探った案、選んだ案、却下した理由
-  definition.md  確定した姿の定義
-  sheets.md      参照用の図のプロンプトと生成画像
-  images/        参考画像と生成画像
-```

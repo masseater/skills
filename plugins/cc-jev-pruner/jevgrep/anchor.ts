@@ -1,16 +1,16 @@
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { withDirectoryContent } from "#/jevgrep/directory-preview.ts";
-import { discover, navigationAdmissions } from "#/jevgrep/discover.ts";
-import { sortedCandidates } from "#/jevgrep/probe.ts";
-import type { Scored } from "#/jevgrep/probe.ts";
-import type { RelationAnchor } from "#/jevgrep/requests.ts";
-import { progressOf, snapshotAt } from "#/jevgrep/retrieval-state.ts";
-import type { Retrieval } from "#/jevgrep/retrieval-state.ts";
-import { RELEVANCE_BOUNDARY, score } from "#/jevgrep/scoring.ts";
-import { inspect } from "#/jevgrep/source.ts";
-import { byteLength } from "#/jevgrep/text.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { withDirectoryContent } from "#jevgrep/directory-preview.ts";
+import { discover, navigationAdmissions } from "#jevgrep/discover.ts";
+import { sortedCandidates } from "#jevgrep/probe.ts";
+import type { Scored } from "#jevgrep/probe.ts";
+import type { RelationAnchor } from "#jevgrep/requests.ts";
+import { progressOf, snapshotAt } from "#jevgrep/retrieval-state.ts";
+import type { Retrieval } from "#jevgrep/retrieval-state.ts";
+import { RELEVANCE_BOUNDARY, score } from "#jevgrep/scoring.ts";
+import { inspect } from "#jevgrep/source.ts";
+import { byteLength } from "#jevgrep/text.ts";
 
 const ONE = 1;
 const MIN_UNIT_BYTES = 4;

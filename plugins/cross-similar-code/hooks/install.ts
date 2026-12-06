@@ -17,7 +17,7 @@ const logFailure = Effect.fn("logFailure")(function* logFailure(
 runHook("cross-similar-code")(
   Effect.gen(function* install() {
     const root = yield* cacheRootEffect(CACHE_SEGMENTS);
-    yield* withInstallLock(root, ensureRuntime(root)).pipe(
+    yield* withInstallLock(root, ensureRuntime()).pipe(
       Effect.tapCause((cause) => logFailure(root, cause)),
     );
   }),

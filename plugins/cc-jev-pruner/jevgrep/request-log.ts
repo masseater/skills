@@ -6,9 +6,9 @@ import {
   REQUEST_LOG_IGNORE,
   appendedLog,
   requestLine,
-} from "#/hooks/request-log.ts";
-import type { RequestTally } from "#/hooks/request-log.ts";
-import { estimateTokens } from "#/hooks/tokens.ts";
+} from "#hooks/request-log.ts";
+import type { RequestTally } from "#hooks/request-log.ts";
+import { estimateTokens } from "#hooks/tokens.ts";
 
 const NONE = 0;
 const ONE = 1;

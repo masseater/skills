@@ -3,7 +3,6 @@ import { definePlugin } from "@r_masseater/cc-effect-hooks";
 import { preToolGuard } from "./hooks/pre-tool-guard.ts";
 import { requireStyle } from "./hooks/require-style.ts";
 import { sessionStartStyle } from "./hooks/session-start-style.ts";
-import { stopStyleCheck } from "./hooks/stop-style-check.ts";
 import { taskGraphHook } from "./hooks/task-graph.ts";
 import { telemetryTool } from "./hooks/telemetry-tool.ts";
 import { telemetryHook } from "./hooks/telemetry.ts";
@@ -13,7 +12,6 @@ export const plugin = definePlugin({
   installDependencies: true,
   hooks: [
     sessionStartStyle,
-    stopStyleCheck,
     telemetryHook,
     requireStyle,
     taskGraphHook,

@@ -13,17 +13,12 @@ export default defineConfig({
         "plugins/*/related-skills/*.ts",
         "plugins/*/skills/**/scripts/*.ts",
       ],
-      ignoreDependencies: ["claude-code", "textlint-rule-ux-writing-dead-cliche"],
-      ignorePatterns: [
-        ".claude/**",
-        "**/fixtures/**",
-        "**/upstream/**",
-        "plugins/*/skills/*/assets/**",
-        "plugins/*/hooks/vendor/**",
+      ignoreDependencies: [
+        "claude-code",
+        "fallow-similar-code",
+        "textlint-rule-ux-writing-dead-cliche",
       ],
-      duplicates: {
-        ignore: ["**/routeTree.gen.ts"],
-      },
+      ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/vendor/**"],
       framework: [
         {
           name: "vite-plus",

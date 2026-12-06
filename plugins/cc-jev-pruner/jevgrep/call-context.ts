@@ -1,14 +1,14 @@
 import { Array as Arr, Effect, Option, Order, pipe } from "effect";
 
-import { foldLeft } from "#/hooks/fold.ts";
-import { isPartial, whole } from "#/jevgrep/evidence-text.ts";
-import { SOURCE_UNIT_BYTES } from "#/jevgrep/excerpts.ts";
-import type { Call } from "#/jevgrep/python-calls.ts";
-import { callsOf } from "#/jevgrep/python-source.ts";
-import { MAX_PARSE_BYTES, isPython } from "#/jevgrep/source.ts";
-import { byteLength, linesIn, sourceText } from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { CallLead, Excerpt, FileEvidence, Range, Snapshot } from "#/jevgrep/types.ts";
+import { foldLeft } from "#hooks/fold.ts";
+import { isPartial, whole } from "#jevgrep/evidence-text.ts";
+import { SOURCE_UNIT_BYTES } from "#jevgrep/excerpts.ts";
+import type { Call } from "#jevgrep/python-calls.ts";
+import { callsOf } from "#jevgrep/python-source.ts";
+import { MAX_PARSE_BYTES, isPython } from "#jevgrep/source.ts";
+import { byteLength, linesIn, sourceText } from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { CallLead, Excerpt, FileEvidence, Range, Snapshot } from "#jevgrep/types.ts";
 
 const ONE = 1;
 

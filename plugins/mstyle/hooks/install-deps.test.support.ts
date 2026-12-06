@@ -36,7 +36,17 @@ const HooksFile = Schema.fromJsonString(
 
 const HooksPaths = Schema.Union([Schema.String, Schema.String.pipe(Schema.Array)]);
 
-const Manifest = Schema.fromJsonString(Schema.Struct({ hooks: HooksPaths.pipe(Schema.optional) }));
+const ServerSchema = Schema.Struct({
+  command: Schema.optional(Schema.String),
+  args: Schema.String.pipe(Schema.Array, Schema.optional),
+});
+
+const Manifest = Schema.fromJsonString(
+  Schema.Struct({
+    hooks: HooksPaths.pipe(Schema.optional),
+    mcpServers: Schema.Record(Schema.String, ServerSchema).pipe(Schema.optional),
+  }),
+);
 
 interface Hook {
   readonly plugin: string;
@@ -44,12 +54,29 @@ interface Hook {
   readonly command: CommandEntry;
 }
 
-const declaredHooks = Effect.fn("declaredHooks")(function* declaredHooks(plugin: string) {
+const manifestOf = Effect.fn("manifestOf")(function* manifestOf(plugin: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(PLUGINS, plugin, MANIFEST));
-  const manifest = yield* Schema.decodeEffect(Manifest)(text);
+  return yield* Schema.decodeEffect(Manifest)(text);
+});
+
+const declaredHooks = Effect.fn("declaredHooks")(function* declaredHooks(plugin: string) {
+  const manifest = yield* manifestOf(plugin);
   return Arr.ensure(manifest.hooks ?? []);
+});
+
+const serversOf = Effect.fn("serversOf")(function* serversOf(plugin: string) {
+  const path = yield* Path.Path;
+  const manifest = yield* manifestOf(plugin).pipe(Effect.option);
+  const file = path.join(PLUGINS, plugin, MANIFEST);
+  return pipe(
+    manifest,
+    Option.flatMap((found) => Option.fromUndefinedOr(found.mcpServers)),
+    Option.map(Rec.values),
+    Option.getOrElse((): readonly (typeof ServerSchema.Type)[] => []),
+    Arr.map((server): Hook => ({ plugin, file, command: { type: "command", ...server } })),
+  );
 });
 
 const existing = Effect.fn("existing")(function* existing(file: string) {
@@ -88,7 +115,8 @@ const hooksIn = Effect.fn("hooksIn")(function* hooksIn(plugin: string, file: str
 const hooksOfPlugin = Effect.fn("hooksOfPlugin")(function* hooksOfPlugin(plugin: string) {
   const files = yield* hooksFilesOf(plugin);
   const hooks = yield* Effect.forEach(files, (file) => hooksIn(plugin, file), { concurrency: 1 });
-  return Arr.flatten(hooks);
+  const servers = yield* serversOf(plugin);
+  return [...Arr.flatten(hooks), ...servers];
 });
 
 const commandHooks = Effect.gen(function* commandHooks() {

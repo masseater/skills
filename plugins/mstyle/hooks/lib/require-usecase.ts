@@ -1,6 +1,6 @@
 import { Option, Schema } from "effect";
 
-import { STYLE_SKILL } from "./style-check.ts";
+import { STYLE_SKILL } from "./style-skill.ts";
 
 export const USECASE_REASON = `作業に合う ${STYLE_SKILL} の usecases を読むこと。`;
 

@@ -1,6 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
+import { choose } from "#hooks/choose.ts";
 import {
   backToCharacter,
   byteLength,
@@ -9,7 +9,7 @@ import {
   isContinuation,
   byteAt,
   linesOf,
-} from "#/jevgrep/text.ts";
+} from "#jevgrep/text.ts";
 
 const ONE = 1;
 const NONE = 0;

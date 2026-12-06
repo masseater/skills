@@ -1,15 +1,15 @@
 import { Array as Arr, Effect, Option, Record as Rec, Ref, pipe } from "effect";
 
-import { batchesWhile } from "#/jevgrep/batches.ts";
-import type { Batch } from "#/jevgrep/batches.ts";
-import { WEAK_SCORE_CEILING, confirmSource } from "#/jevgrep/probe.ts";
-import { NAVIGATION_BYTE_BUDGET } from "#/jevgrep/render.ts";
-import { navigationRequest, requestBytes } from "#/jevgrep/requests.ts";
-import type { NavigationItem, RelationAnchor } from "#/jevgrep/requests.ts";
-import { failedWith, issue, progressOf, updated } from "#/jevgrep/retrieval-state.ts";
-import type { Progress, Retrieval } from "#/jevgrep/retrieval-state.ts";
-import type { Parsers } from "#/jevgrep/tree.ts";
-import type { TypeScriptParser } from "#/jevgrep/typescript-parser.ts";
+import { batchesWhile } from "#jevgrep/batches.ts";
+import type { Batch } from "#jevgrep/batches.ts";
+import { WEAK_SCORE_CEILING, confirmSource } from "#jevgrep/probe.ts";
+import { NAVIGATION_BYTE_BUDGET } from "#jevgrep/render.ts";
+import { navigationRequest, requestBytes } from "#jevgrep/requests.ts";
+import type { NavigationItem, RelationAnchor } from "#jevgrep/requests.ts";
+import { failedWith, issue, progressOf, updated } from "#jevgrep/retrieval-state.ts";
+import type { Progress, Retrieval } from "#jevgrep/retrieval-state.ts";
+import type { Parsers } from "#jevgrep/tree.ts";
+import type { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
 
 const NONE = 0;
 const ONE = 1;

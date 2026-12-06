@@ -1,15 +1,15 @@
 import { Array as Arr, pipe } from "effect";
 import type { Option } from "effect";
 
-import { isPartialLine } from "#/jevgrep/evidence-text.ts";
-import { SOURCE_UNIT_BYTES } from "#/jevgrep/excerpts.ts";
-import { evidenceRequest } from "#/jevgrep/requests.ts";
-import type { EvaluationRequest, Evidence } from "#/jevgrep/requests.ts";
-import { byteLength, linesIn } from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { Range, Snapshot } from "#/jevgrep/types.ts";
-import { sourceOfUnit } from "#/jevgrep/units.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { isPartialLine } from "#jevgrep/evidence-text.ts";
+import { SOURCE_UNIT_BYTES } from "#jevgrep/excerpts.ts";
+import { evidenceRequest } from "#jevgrep/requests.ts";
+import type { EvaluationRequest, Evidence } from "#jevgrep/requests.ts";
+import { byteLength, linesIn } from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { Range, Snapshot } from "#jevgrep/types.ts";
+import { sourceOfUnit } from "#jevgrep/units.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const ONE = 1;
 const OPENING_LINES = 20;

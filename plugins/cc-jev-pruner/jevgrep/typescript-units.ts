@@ -6,8 +6,8 @@ import { getLeadingCommentRanges, getTrailingCommentRanges } from "typescript/as
 import type { CommentRange } from "typescript/ast/scanner";
 import { getNameOfDeclaration } from "typescript/ast/utils";
 
-import type { NamedRange } from "#/jevgrep/python-units.ts";
-import type { Range } from "#/jevgrep/types.ts";
+import type { NamedRange } from "#jevgrep/python-units.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const TWO = 2;

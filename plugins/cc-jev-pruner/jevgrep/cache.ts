@@ -11,9 +11,9 @@ import {
   pipe,
 } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import type { Answers } from "#/jevgrep/provider-reply.ts";
-import type { Tally } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import type { Answers } from "#jevgrep/provider-reply.ts";
+import type { Tally } from "#jevgrep/types.ts";
 
 const SCHEMA_VERSION = 1;
 const DAY_MS = 86_400_000;

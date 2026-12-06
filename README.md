@@ -9,28 +9,3 @@ masseater のリポジトリで使うエージェント向けプラグインを�
 /plugin marketplace add masseater/skills
 /plugin install <プラグイン名>@masseater
 ```
-
-### チームで使う
-
-`.claude/settings.json`
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "masseater": {
-      "source": { "source": "github", "repo": "masseater/skills" }
-    }
-  },
-  "enabledPlugins": {
-    "<プラグイン名>@masseater": true
-  }
-}
-```
-
-## skills CLI でインストール
-
-プラグインに対応していないエージェントには、skills CLI でスキルを入れられる。
-
-```sh
-npx skills add masseater/skills
-```

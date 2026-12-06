@@ -1,17 +1,17 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { batchesWhile } from "#/jevgrep/batches.ts";
-import type { Batch } from "#/jevgrep/batches.ts";
-import { SOURCE_UNIT_BYTES } from "#/jevgrep/excerpts.ts";
-import { WHOLE_FILE_CONTEXT_BYTES } from "#/jevgrep/selection-context.ts";
-import { DEFAULT_BOUNDS, MAX_PARSE_BYTES, inspect } from "#/jevgrep/source.ts";
-import type { Inspection } from "#/jevgrep/source.ts";
-import { byteLength, lineAt, offsetAt, lineStart, linesIn, sourceText } from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { Snapshot } from "#/jevgrep/types.ts";
-import { splitSource } from "#/jevgrep/units.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { choose } from "#hooks/choose.ts";
+import { batchesWhile } from "#jevgrep/batches.ts";
+import type { Batch } from "#jevgrep/batches.ts";
+import { SOURCE_UNIT_BYTES } from "#jevgrep/excerpts.ts";
+import { WHOLE_FILE_CONTEXT_BYTES } from "#jevgrep/selection-context.ts";
+import { DEFAULT_BOUNDS, MAX_PARSE_BYTES, inspect } from "#jevgrep/source.ts";
+import type { Inspection } from "#jevgrep/source.ts";
+import { byteLength, lineAt, offsetAt, lineStart, linesIn, sourceText } from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { Snapshot } from "#jevgrep/types.ts";
+import { splitSource } from "#jevgrep/units.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const ONE = 1;
 const TEXT_UNIT_BYTES = 3000;

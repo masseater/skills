@@ -1,11 +1,11 @@
 import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { DEFAULT_BOUNDS, inspect } from "#/jevgrep/source.ts";
-import type { Inspection } from "#/jevgrep/source.ts";
-import { ParsersLive } from "#/jevgrep/tree.ts";
-import type { Range } from "#/jevgrep/types.ts";
-import { TypeScriptParserLive } from "#/jevgrep/typescript-parser.ts";
+import { choose } from "#hooks/choose.ts";
+import { DEFAULT_BOUNDS, inspect } from "#jevgrep/source.ts";
+import type { Inspection } from "#jevgrep/source.ts";
+import { ParsersLive } from "#jevgrep/tree.ts";
+import type { Range } from "#jevgrep/types.ts";
+import { TypeScriptParserLive } from "#jevgrep/typescript-parser.ts";
 
 export const Parsing = Layer.mergeAll(ParsersLive, TypeScriptParserLive);
 

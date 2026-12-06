@@ -1,6 +1,6 @@
 {
   "name": "mstyle-principles",
-  "description": "masseater の原則。持ち主が /do-principle で始めたセッションの外では、中身を変えられない",
+  "description": "masseater の原則と、ディレクトリごとの PRINCIPLE.md。持ち主が /do-principle で始めたセッションの外では、どちらも変えられない",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"
