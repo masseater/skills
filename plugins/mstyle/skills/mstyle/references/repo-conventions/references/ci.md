@@ -4,7 +4,7 @@
 
 ### 共有アクションと固有セットアップ
 
-共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションと再利用ワークフローを `masseater/ecosystems/.github/shared-actions/<名前>@<sha>` と `masseater/ecosystems/.github/workflows/<名前>.yml@<sha>` で参照する。参照と SHA は `msch ci` が書く。リポジトリ固有の apt パッケージは `.github/linux-packages.txt` に書き、共有の setup アクションが入れる。ツールは vite.config.ts の `tools` に書く。
+共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションと再利用ワークフローを参照する。参照先は `.github/shared-actions/<名前>@<sha>` と `.github/workflows/<名前>.yml@<sha>` になる。参照と SHA は `msch ci` が書く。リポジトリ固有の apt パッケージは `.github/linux-packages.txt` に書き、共有の setup アクションが入れる。ツールは vite.config.ts の `tools` に書く。
 
 ### クレデンシャルブローカー
 
