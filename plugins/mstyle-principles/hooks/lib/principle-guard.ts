@@ -1,7 +1,5 @@
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-export const SESSIONS_DIR = "principle-sessions";
-
 export const ENTRY_COMMANDS: readonly string[] = [
   "/do-principle",
   "/mstyle-principles:do-principle",

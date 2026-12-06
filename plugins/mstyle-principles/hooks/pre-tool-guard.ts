@@ -1,8 +1,8 @@
 import { defineHook, deny, runHook } from "@r_masseater/cc-effect-hooks";
-import { sessionSwitchedOn } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, Option, Schema } from "effect";
 
-import { REASON, SESSIONS_DIR, touchesPrinciple } from "./lib/principle-guard.ts";
+import { transcriptSwitchedOn } from "./lib/owner-switch.ts";
+import { ENTRY_COMMANDS, REASON, touchesPrinciple } from "./lib/principle-guard.ts";
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
@@ -24,7 +24,7 @@ export const preToolGuard = defineHook({
       if (!touchesPrinciple(call)) {
         return {};
       }
-      if (yield* sessionSwitchedOn(SESSIONS_DIR, input.session_id)) {
+      if (yield* transcriptSwitchedOn(input.transcript_path, ENTRY_COMMANDS)) {
         return {};
       }
       return deny(REASON);
