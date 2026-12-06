@@ -4,7 +4,7 @@
 
 ### 共有アクションと固有セットアップ
 
-共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションを `masseater/ecosystems/actions/<名前>@<sha>` で参照する（SHA は Renovate が更新する）。リポジトリ固有のツール（Go・weaver・apt パッケージなど）は `.github/actions/setup` に置き、ジョブから `$/.github/actions/setup` で呼ぶ。`fu4` が `$/` を解釈するので、追加の設定は要らない。
+共通ステップは各リポジトリに書き写さず、`masseater/ecosystems` の複合アクションと再利用ワークフローを `masseater/ecosystems/.github/shared-actions/<名前>@<sha>` と `masseater/ecosystems/.github/workflows/<名前>.yml@<sha>` で参照する。参照と SHA は `msch ci` が書く。リポジトリ固有の apt パッケージは `.github/linux-packages.txt` に書き、共有の setup アクションが入れる。ツールは vite.config.ts の `tools` に書く。
 
 ### クレデンシャルブローカー
 
