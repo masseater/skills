@@ -6,4 +6,4 @@ Follow `mstyle`, which routes each kind of task to its playbook and the principl
 
 Run `./node_modules/.bin/vp check` for format, lint and types, and `vp test run <file>` in the plugin directory for a test.
 
-Principle changes collect in one open pull request, and the owner merges it after reading them together; agents do not merge it. (owner)
+Principle changes collect in one open pull request, and the owner merges it after reading them together; agents do not merge it.

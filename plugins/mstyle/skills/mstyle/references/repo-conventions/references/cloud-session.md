@@ -4,9 +4,9 @@
 
 ## 環境のセットアップスクリプトが持つもの
 
-クラウド環境のセットアップスクリプトは、各リポジトリの SessionStart フックを回し、PATH にツールを繋ぎ、プラグインを入れるだけの汎用の糊にする。ツールは使う側（リポジトリのフック・`mise.toml`・devDependencies・プラグイン自身）が宣言して入れる。`/mnt/project-files` にツールを置かない（プロジェクトを作り直すと消える）。セットアップスクリプトにもコメントを書かない。(owner)
+クラウド環境のセットアップスクリプトは、各リポジトリの SessionStart フックを回し、PATH にツールを繋ぎ、プラグインを入れるだけの汎用の糊にする。ツールは使う側（リポジトリのフック・`mise.toml`・devDependencies・プラグイン自身）が宣言して入れる。`/mnt/project-files` にツールを置かない（プロジェクトを作り直すと消える）。セットアップスクリプトにもコメントを書かない。
 
-クラウド環境のセットアップスクリプトは変えない。スレッドが古いプラグインのスナップショットで動いているときは、スレッドを立て直す。(owner)
+クラウド環境のセットアップスクリプトは変えない。スレッドが古いプラグインのスナップショットで動いているときは、スレッドを立て直す。
 
 クラウド環境の秘密情報は、ドキュメントが禁じているので Claude が設定しない。
 
@@ -18,9 +18,9 @@ Claude の Bash の PATH はランチャーの環境変数のままで、`~/.bas
 
 ## verify を回す
 
-verify は Mac に頼らずクラウドで回す。(owner)
+verify は Mac に頼らずクラウドで回す。
 
-`vp` は公式のネイティブインストーラー（`curl -fsSL https://vite.plus | VP_NODE_MANAGER=no bash`）で入れ、npm では入れない。(owner) この方式では node と pnpm の shim が無いので、`vp env setup && vp env on` を一度動かす。そのうえで `~/.local/share/vite-plus/bin` を PATH の先頭に置き、Node 26 と pnpm 12 を使う。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
+`vp` は公式のネイティブインストーラー（`curl -fsSL https://vite.plus | VP_NODE_MANAGER=no bash`）で入れ、npm では入れない。この方式では node と pnpm の shim が無いので、`vp env setup && vp env on` を一度動かす。そのうえで `~/.local/share/vite-plus/bin` を PATH の先頭に置き、Node 26 と pnpm 12 を使う。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
 
 `/opt/node22/bin/vp` のグローバルな `vp` は同梱の oxlint binding を読むのでパッチが効かず、lint が `Unknown plugin: 'effecttsgo'` で落ちる。リポジトリのルートで `node_modules/.bin/vp` を使う。
 
