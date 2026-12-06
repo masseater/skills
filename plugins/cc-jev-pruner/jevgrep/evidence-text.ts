@@ -1,9 +1,9 @@
 import { Option } from "effect";
 
-import { lineAt, offsetAt, lineStart } from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { ByteSpan, EvidenceRange, Range } from "#/jevgrep/types.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { lineAt, offsetAt, lineStart } from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { ByteSpan, EvidenceRange, Range } from "#jevgrep/types.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const ONE = 1;
 

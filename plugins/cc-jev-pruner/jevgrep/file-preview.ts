@@ -1,12 +1,12 @@
 import { Array as Arr, Effect, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { extensionOf } from "#/jevgrep/paths.ts";
-import { sampledPreview } from "#/jevgrep/python-source.ts";
-import type { Declaration, FilePreview } from "#/jevgrep/requests.ts";
-import { MAX_PARSE_BYTES, inspect, isPython } from "#/jevgrep/source.ts";
-import { backToCharacter, byteLength, bytesOf, decoded } from "#/jevgrep/text.ts";
-import type { Snapshot } from "#/jevgrep/types.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { extensionOf } from "#jevgrep/paths.ts";
+import { sampledPreview } from "#jevgrep/python-source.ts";
+import type { Declaration, FilePreview } from "#jevgrep/requests.ts";
+import { MAX_PARSE_BYTES, inspect, isPython } from "#jevgrep/source.ts";
+import { backToCharacter, byteLength, bytesOf, decoded } from "#jevgrep/text.ts";
+import type { Snapshot } from "#jevgrep/types.ts";
 
 const NONE = 0;
 const ONE = 1;

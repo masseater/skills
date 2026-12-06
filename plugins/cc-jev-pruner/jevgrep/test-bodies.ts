@@ -1,15 +1,15 @@
 import { Array as Arr, Effect, Number as Num, Option, Order, String as Str, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { batchesWhile } from "#/jevgrep/batches.ts";
-import type { Batch } from "#/jevgrep/batches.ts";
-import { shownExcerpts, wholeLinesShown } from "#/jevgrep/call-context.ts";
-import { isPartial } from "#/jevgrep/evidence-text.ts";
-import type { TestCandidate } from "#/jevgrep/requests.ts";
-import { DEFAULT_BOUNDS, inspect } from "#/jevgrep/source.ts";
-import { byteLength, linesIn, sourceText } from "#/jevgrep/text.ts";
-import type { FileEvidence, Range, Snapshot } from "#/jevgrep/types.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { batchesWhile } from "#jevgrep/batches.ts";
+import type { Batch } from "#jevgrep/batches.ts";
+import { shownExcerpts, wholeLinesShown } from "#jevgrep/call-context.ts";
+import { isPartial } from "#jevgrep/evidence-text.ts";
+import type { TestCandidate } from "#jevgrep/requests.ts";
+import { DEFAULT_BOUNDS, inspect } from "#jevgrep/source.ts";
+import { byteLength, linesIn, sourceText } from "#jevgrep/text.ts";
+import type { FileEvidence, Range, Snapshot } from "#jevgrep/types.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const BATCH_ITEMS = 32;
 const BATCH_BYTES = 64_000;

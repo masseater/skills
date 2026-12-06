@@ -2,13 +2,13 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Layer, Path, Record as Rec, Ref, String as Str, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { choose } from "#/hooks/choose.ts";
-import type { Evaluator } from "#/jevgrep/evaluator.ts";
-import { makeReader } from "#/jevgrep/filesystem.ts";
-import type { Answers } from "#/jevgrep/provider-reply.ts";
-import type { EvaluationRequest } from "#/jevgrep/requests.ts";
-import { Parsing } from "#/jevgrep/source.test.support.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { choose } from "#hooks/choose.ts";
+import type { Evaluator } from "#jevgrep/evaluator.ts";
+import { makeReader } from "#jevgrep/filesystem.ts";
+import type { Answers } from "#jevgrep/provider-reply.ts";
+import type { EvaluationRequest } from "#jevgrep/requests.ts";
+import { Parsing } from "#jevgrep/source.test.support.ts";
 
 const STRONG = 0.9;
 const WEAK = 0.1;

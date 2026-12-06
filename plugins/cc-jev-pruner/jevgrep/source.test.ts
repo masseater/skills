@@ -1,8 +1,8 @@
 import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, pipe } from "effect";
 
-import { JS, JSX, Parsing, TS, TSX, inspected, summarize } from "#/jevgrep/source.test.support.ts";
-import { bytesOf, decoded } from "#/jevgrep/text.ts";
+import { JS, JSX, Parsing, TS, TSX, inspected, summarize } from "#jevgrep/source.test.support.ts";
+import { bytesOf, decoded } from "#jevgrep/text.ts";
 
 const TS_UNITS = [
   "source 2-2",

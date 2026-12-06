@@ -1,15 +1,15 @@
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { isPartial, rangeForSpan, spanForRange } from "#/jevgrep/evidence-text.ts";
-import { excerptsFor, presentationFor } from "#/jevgrep/excerpts.ts";
-import type { ExcerptSource } from "#/jevgrep/excerpts.ts";
-import { neighborhoodOf } from "#/jevgrep/python-source.ts";
-import type { FileAsk, Run } from "#/jevgrep/selection-run.ts";
-import type { Inspection } from "#/jevgrep/source.ts";
-import { intersection, mergeSpans } from "#/jevgrep/spans.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import type { ByteSpan, EvidenceRange, FileEvidence, Range } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import { isPartial, rangeForSpan, spanForRange } from "#jevgrep/evidence-text.ts";
+import { excerptsFor, presentationFor } from "#jevgrep/excerpts.ts";
+import type { ExcerptSource } from "#jevgrep/excerpts.ts";
+import { neighborhoodOf } from "#jevgrep/python-source.ts";
+import type { FileAsk, Run } from "#jevgrep/selection-run.ts";
+import type { Inspection } from "#jevgrep/source.ts";
+import { intersection, mergeSpans } from "#jevgrep/spans.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import type { ByteSpan, EvidenceRange, FileEvidence, Range } from "#jevgrep/types.ts";
 
 export const SOURCE_CONFIDENCE_BOUNDARY = 0.7;
 

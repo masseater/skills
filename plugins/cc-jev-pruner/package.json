@@ -4,7 +4,8 @@
   "description": "判定モデルで要らないツール呼び出しと長い Bash 出力を削り、Claude のコンテキストを小さく保つフックと jevgrep MCP サーバー",
   "type": "module",
   "imports": {
-    "#/*": "./*"
+    "#hooks/*": "./hooks/*",
+    "#jevgrep/*": "./jevgrep/*"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.0",

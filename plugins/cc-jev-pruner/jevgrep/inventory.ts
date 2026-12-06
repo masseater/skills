@@ -9,10 +9,10 @@ import {
   pipe,
 } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { foldLeft } from "#/hooks/fold.ts";
-import type { DirectoryEntry, DirectoryPage, Reader } from "#/jevgrep/filesystem.ts";
-import type { Status, Tally } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import { foldLeft } from "#hooks/fold.ts";
+import type { DirectoryEntry, DirectoryPage, Reader } from "#jevgrep/filesystem.ts";
+import type { Status, Tally } from "#jevgrep/types.ts";
 
 const MAX_ENTRIES = 100_000;
 const NONE = 0;

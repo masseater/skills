@@ -6,7 +6,7 @@ import { findings } from "./install-deps.test.support.ts";
 
 const NONE = 0;
 
-layer(nodeServices)("command hooks of the plugins", (it) => {
+layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
   describe("in a session where the plugin has no node_modules and Node.js is 22", () => {
     it.effect("start through hooks/install-deps.sh", () =>
       Effect.gen(function* launched() {

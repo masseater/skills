@@ -1,15 +1,15 @@
 import { Array as Arr, Effect, Option, Record as Rec, Ref, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { choose } from "#/hooks/choose.ts";
-import { selectSource } from "#/jevgrep/probe.ts";
-import type { Evidence } from "#/jevgrep/requests.ts";
-import { progressOf, snapshotAt } from "#/jevgrep/retrieval-state.ts";
-import type { Progress, Retrieval } from "#/jevgrep/retrieval-state.ts";
-import type { SelectionResult } from "#/jevgrep/selection.ts";
-import { byteLength } from "#/jevgrep/text.ts";
-import { emptyEvidence } from "#/jevgrep/types.ts";
-import type { Candidate, FileEvidence } from "#/jevgrep/types.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { choose } from "#hooks/choose.ts";
+import { selectSource } from "#jevgrep/probe.ts";
+import type { Evidence } from "#jevgrep/requests.ts";
+import { progressOf, snapshotAt } from "#jevgrep/retrieval-state.ts";
+import type { Progress, Retrieval } from "#jevgrep/retrieval-state.ts";
+import type { SelectionResult } from "#jevgrep/selection.ts";
+import { byteLength } from "#jevgrep/text.ts";
+import { emptyEvidence } from "#jevgrep/types.ts";
+import type { Candidate, FileEvidence } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const WORKERS = 32;

@@ -13,12 +13,12 @@ import type { Context } from "effect";
 import { Digest } from "effect/crypto";
 import ignore from "ignore";
 
-import { choose } from "#/hooks/choose.ts";
-import { admitWith, excluded, failureAdmission, issue } from "#/jevgrep/admission.ts";
-import type { Admission, Eligible, Env, Refusal } from "#/jevgrep/admission.ts";
-import { MAX_FILE_BYTES, PRIVATE_KEY, looksBinary } from "#/jevgrep/eligibility.ts";
-import { makeRuleCache } from "#/jevgrep/ignore-rules.ts";
-import type { FilesystemPolicy, Snapshot } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import { admitWith, excluded, failureAdmission, issue } from "#jevgrep/admission.ts";
+import type { Admission, Eligible, Env, Refusal } from "#jevgrep/admission.ts";
+import { MAX_FILE_BYTES, PRIVATE_KEY, looksBinary } from "#jevgrep/eligibility.ts";
+import { makeRuleCache } from "#jevgrep/ignore-rules.ts";
+import type { FilesystemPolicy, Snapshot } from "#jevgrep/types.ts";
 
 const NONE = 0;
 const ONE = 1;

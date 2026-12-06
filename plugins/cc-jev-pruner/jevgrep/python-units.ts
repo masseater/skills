@@ -1,6 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 
-import { choose, onlyIf } from "#/hooks/choose.ts";
+import { choose, onlyIf } from "#hooks/choose.ts";
 import {
   bodyOf,
   definition,
@@ -10,10 +10,10 @@ import {
   rangeOf,
   startLineOf,
   wrapperOf,
-} from "#/jevgrep/python-nodes.ts";
-import { walkNodes } from "#/jevgrep/tree.ts";
-import type { Node } from "#/jevgrep/tree.ts";
-import type { Range } from "#/jevgrep/types.ts";
+} from "#jevgrep/python-nodes.ts";
+import { walkNodes } from "#jevgrep/tree.ts";
+import type { Node } from "#jevgrep/tree.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 const NONE = 0;
 const ONE = 1;

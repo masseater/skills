@@ -1,7 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { field, normalized, walkNodes } from "#/jevgrep/tree.ts";
-import type { Node } from "#/jevgrep/tree.ts";
+import { field, normalized, walkNodes } from "#jevgrep/tree.ts";
+import type { Node } from "#jevgrep/tree.ts";
 
 const NESTED: readonly string[] = [
   "function_definition",

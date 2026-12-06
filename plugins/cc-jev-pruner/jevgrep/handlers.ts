@@ -3,14 +3,14 @@ import type { FileSystem, Path } from "effect";
 import type { Digest } from "effect/crypto";
 import type { HttpClient } from "effect/http";
 
-import { renderResult } from "#/jevgrep/render.ts";
-import { files } from "#/jevgrep/search-env.ts";
-import type { FilesArgs } from "#/jevgrep/search-env.ts";
-import { search } from "#/jevgrep/search.ts";
-import type { SearchArgs } from "#/jevgrep/search.ts";
-import { JevgrepTools } from "#/jevgrep/tools.ts";
-import type { Parsers } from "#/jevgrep/tree.ts";
-import type { TypeScriptParser } from "#/jevgrep/typescript-parser.ts";
+import { renderResult } from "#jevgrep/render.ts";
+import { files } from "#jevgrep/search-env.ts";
+import type { FilesArgs } from "#jevgrep/search-env.ts";
+import { search } from "#jevgrep/search.ts";
+import type { SearchArgs } from "#jevgrep/search.ts";
+import { JevgrepTools } from "#jevgrep/tools.ts";
+import type { Parsers } from "#jevgrep/tree.ts";
+import type { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
 
 type Needs =
   | FileSystem.FileSystem

@@ -1,14 +1,14 @@
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import type { Evaluator } from "#/jevgrep/evaluator.ts";
-import type { Declaration } from "#/jevgrep/requests.ts";
-import { fileOf } from "#/jevgrep/selection-file.ts";
-import { counted, runGroups } from "#/jevgrep/selection-run.ts";
-import type { FileAsk, Run } from "#/jevgrep/selection-run.ts";
-import { initialSelection } from "#/jevgrep/selection-state.ts";
-import { groupsOf, inspectedUnits } from "#/jevgrep/selection-units.ts";
-import type { FileEvidence, Tally } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import type { Evaluator } from "#jevgrep/evaluator.ts";
+import type { Declaration } from "#jevgrep/requests.ts";
+import { fileOf } from "#jevgrep/selection-file.ts";
+import { counted, runGroups } from "#jevgrep/selection-run.ts";
+import type { FileAsk, Run } from "#jevgrep/selection-run.ts";
+import { initialSelection } from "#jevgrep/selection-state.ts";
+import { groupsOf, inspectedUnits } from "#jevgrep/selection-units.ts";
+import type { FileEvidence, Tally } from "#jevgrep/types.ts";
 
 export interface SelectionResult {
   readonly file: FileEvidence;

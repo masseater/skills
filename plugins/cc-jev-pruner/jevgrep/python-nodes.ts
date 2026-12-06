@@ -1,8 +1,8 @@
 import { Array as Arr, Option, pipe } from "effect";
 
-import { field, isComment, normalized } from "#/jevgrep/tree.ts";
-import type { Node } from "#/jevgrep/tree.ts";
-import type { Range } from "#/jevgrep/types.ts";
+import { field, isComment, normalized } from "#jevgrep/tree.ts";
+import type { Node } from "#jevgrep/tree.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const DEFINITIONS: readonly string[] = ["function_definition", "class_definition"];

@@ -1,8 +1,8 @@
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { byteLength } from "#/jevgrep/text.ts";
-import type { Range } from "#/jevgrep/types.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { byteLength } from "#jevgrep/text.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 export type Questions = Readonly<Record<string, string>>;
 

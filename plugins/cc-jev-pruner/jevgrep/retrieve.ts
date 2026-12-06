@@ -1,13 +1,13 @@
 import { Array as Arr, Effect, Record as Rec, Ref, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import { explore } from "#/jevgrep/anchor.ts";
-import type { Evaluator } from "#/jevgrep/evaluator.ts";
-import type { Reader } from "#/jevgrep/filesystem.ts";
-import { finishedFiles } from "#/jevgrep/final-stages.ts";
-import { repositoryContext } from "#/jevgrep/repository-context.ts";
-import { EMPTY_PROGRESS, progressOf } from "#/jevgrep/retrieval-state.ts";
-import type { RetrievalResult, Status } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import { explore } from "#jevgrep/anchor.ts";
+import type { Evaluator } from "#jevgrep/evaluator.ts";
+import type { Reader } from "#jevgrep/filesystem.ts";
+import { finishedFiles } from "#jevgrep/final-stages.ts";
+import { repositoryContext } from "#jevgrep/repository-context.ts";
+import { EMPTY_PROGRESS, progressOf } from "#jevgrep/retrieval-state.ts";
+import type { RetrievalResult, Status } from "#jevgrep/types.ts";
 
 export const retrieve = Effect.fn("retrieve")(function* retrieve(
   reader: Reader,

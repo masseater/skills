@@ -1,18 +1,18 @@
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
-import { goDeclarations, rustDeclarations } from "#/jevgrep/declarations.ts";
-import type { Declarations } from "#/jevgrep/declarations.ts";
-import { inspectPython } from "#/jevgrep/python-units.ts";
-import type { NamedRange } from "#/jevgrep/python-units.ts";
-import { validPython } from "#/jevgrep/python-valid.ts";
-import { byteLength, linesOf, offsetAt, lineStart, sourceText } from "#/jevgrep/text.ts";
-import type { SourceText } from "#/jevgrep/text.ts";
-import { Parsers } from "#/jevgrep/tree.ts";
-import type { Language, Node } from "#/jevgrep/tree.ts";
-import type { Range, Snapshot } from "#/jevgrep/types.ts";
-import { TypeScriptParser } from "#/jevgrep/typescript-parser.ts";
-import { textUnits, wholeRange } from "#/jevgrep/units.ts";
-import type { SourceUnit } from "#/jevgrep/units.ts";
+import { goDeclarations, rustDeclarations } from "#jevgrep/declarations.ts";
+import type { Declarations } from "#jevgrep/declarations.ts";
+import { inspectPython } from "#jevgrep/python-units.ts";
+import type { NamedRange } from "#jevgrep/python-units.ts";
+import { validPython } from "#jevgrep/python-valid.ts";
+import { byteLength, linesOf, offsetAt, lineStart, sourceText } from "#jevgrep/text.ts";
+import type { SourceText } from "#jevgrep/text.ts";
+import { Parsers } from "#jevgrep/tree.ts";
+import type { Language, Node } from "#jevgrep/tree.ts";
+import type { Range, Snapshot } from "#jevgrep/types.ts";
+import { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
+import { textUnits, wholeRange } from "#jevgrep/units.ts";
+import type { SourceUnit } from "#jevgrep/units.ts";
 
 const ONE = 1;
 export const MAX_PARSE_BYTES = 1_000_000;

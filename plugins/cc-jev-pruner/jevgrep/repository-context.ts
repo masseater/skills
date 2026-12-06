@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { choose } from "#/hooks/choose.ts";
-import type { Reader } from "#/jevgrep/filesystem.ts";
-import type { FileEvidence, RepositoryContext } from "#/jevgrep/types.ts";
+import { choose } from "#hooks/choose.ts";
+import type { Reader } from "#jevgrep/filesystem.ts";
+import type { FileEvidence, RepositoryContext } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const INSTRUCTIONS = "AGENTS.md";

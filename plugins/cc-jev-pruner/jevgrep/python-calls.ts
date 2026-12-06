@@ -1,12 +1,12 @@
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
-import { linearized } from "#/jevgrep/python-mro.ts";
-import { bodyOf, definition, nameOf, rangeOf, unparenthesized } from "#/jevgrep/python-nodes.ts";
-import { bodyNodes, isSelf, rebindsSelf, takesSelf } from "#/jevgrep/python-self.ts";
-import { linesOf } from "#/jevgrep/text.ts";
-import { field, normalized } from "#/jevgrep/tree.ts";
-import type { Node } from "#/jevgrep/tree.ts";
-import type { Range } from "#/jevgrep/types.ts";
+import { linearized } from "#jevgrep/python-mro.ts";
+import { bodyOf, definition, nameOf, rangeOf, unparenthesized } from "#jevgrep/python-nodes.ts";
+import { bodyNodes, isSelf, rebindsSelf, takesSelf } from "#jevgrep/python-self.ts";
+import { linesOf } from "#jevgrep/text.ts";
+import { field, normalized } from "#jevgrep/tree.ts";
+import type { Node } from "#jevgrep/tree.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 const ONE = 1;
 const TWO = 2;

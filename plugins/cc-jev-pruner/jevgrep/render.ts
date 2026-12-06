@@ -1,10 +1,10 @@
 import { Array as Arr, Number as Num, Option, Order, String as Str, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { choose, onlyIf } from "#/hooks/choose.ts";
-import { foldLeft } from "#/hooks/fold.ts";
-import { byteLength, linesOf } from "#/jevgrep/text.ts";
-import type { Excerpt, FileEvidence, RetrievalResult, Tally } from "#/jevgrep/types.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { choose, onlyIf } from "#hooks/choose.ts";
+import { foldLeft } from "#hooks/fold.ts";
+import { byteLength, linesOf } from "#jevgrep/text.ts";
+import type { Excerpt, FileEvidence, RetrievalResult, Tally } from "#jevgrep/types.ts";
 
 export const NAVIGATION_BYTE_BUDGET = 8_000_000;
 const MAX_OUTPUT_BYTES = 256_000;

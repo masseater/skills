@@ -4,8 +4,8 @@ import { Array as Arr, Context, Effect, Layer, Option, String as Str, pipe } fro
 import { Language, Parser } from "web-tree-sitter";
 import type { Node } from "web-tree-sitter";
 
-import type { Mode } from "#/jevgrep/source.ts";
-import type { Range } from "#/jevgrep/types.ts";
+import type { Mode } from "#jevgrep/source.ts";
+import type { Range } from "#jevgrep/types.ts";
 
 export type { Language, Node } from "web-tree-sitter";
 

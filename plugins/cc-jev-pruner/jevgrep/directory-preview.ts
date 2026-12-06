@@ -1,14 +1,14 @@
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
-import { jsonText } from "#/hooks/backend.ts";
-import { choose } from "#/hooks/choose.ts";
-import type { DirectoryEntry } from "#/jevgrep/filesystem.ts";
-import { baseName, extensionOf, joined } from "#/jevgrep/paths.ts";
-import type { ContentSample, DirectoryPreview, NavigationItem } from "#/jevgrep/requests.ts";
-import { issue, snapshotAt } from "#/jevgrep/retrieval-state.ts";
-import type { Retrieval } from "#/jevgrep/retrieval-state.ts";
-import { MAX_PARSE_BYTES } from "#/jevgrep/source.ts";
-import { byteLength } from "#/jevgrep/text.ts";
+import { jsonText } from "#hooks/backend.ts";
+import { choose } from "#hooks/choose.ts";
+import type { DirectoryEntry } from "#jevgrep/filesystem.ts";
+import { baseName, extensionOf, joined } from "#jevgrep/paths.ts";
+import type { ContentSample, DirectoryPreview, NavigationItem } from "#jevgrep/requests.ts";
+import { issue, snapshotAt } from "#jevgrep/retrieval-state.ts";
+import type { Retrieval } from "#jevgrep/retrieval-state.ts";
+import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
+import { byteLength } from "#jevgrep/text.ts";
 
 const NONE = 0;
 const ONE = 1;

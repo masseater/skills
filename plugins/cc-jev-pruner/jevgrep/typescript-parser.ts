@@ -3,9 +3,9 @@ import { API } from "typescript/async";
 import type { APIOptions, Diagnostic as ApiDiagnostic } from "typescript/async";
 import { serverFS } from "typescript/fs";
 
-import { ParseFailed } from "#/jevgrep/parse-failed.ts";
-import { analyze } from "#/jevgrep/typescript-units.ts";
-import type { TypeScriptUnits } from "#/jevgrep/typescript-units.ts";
+import { ParseFailed } from "#jevgrep/parse-failed.ts";
+import { analyze } from "#jevgrep/typescript-units.ts";
+import type { TypeScriptUnits } from "#jevgrep/typescript-units.ts";
 
 const NONE = 0;
 const ONE = 1;
