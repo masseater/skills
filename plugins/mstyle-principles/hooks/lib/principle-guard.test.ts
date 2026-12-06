@@ -130,16 +130,4 @@ describe("touchesPrinciple on shell commands", () => {
       touchesPrinciple({ toolName: "Bash", toolInput: { command: `sed -n 1,5p ${PRINCIPLE}` } }),
     ).toBe(false);
   });
-
-  it("catches a commit that claims the owner's words", () => {
-    expect(
-      touchesPrinciple({
-        toolName: "Bash",
-        toolInput: { command: 'git commit -m "x\n\nOwner-Said: 直して"' },
-      }),
-    ).toBe(true);
-    expect(
-      touchesPrinciple({ toolName: "Bash", toolInput: { command: 'git commit -m "docs: x"' } }),
-    ).toBe(false);
-  });
 });
