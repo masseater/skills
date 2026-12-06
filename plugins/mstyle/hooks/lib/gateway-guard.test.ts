@@ -16,9 +16,6 @@ const bash = (command: string): Option.Option<HookOutput> =>
 const write = (file: string, content: string): Option.Option<HookOutput> =>
   gatewayGuard({ toolName: "Write", toolInput: { file_path: file, content } });
 
-const edit = (file: string, text: string): Option.Option<HookOutput> =>
-  gatewayGuard({ toolName: "Edit", toolInput: { file_path: file, new_string: text } });
-
 describe("gatewayGuard: real REST calls without cf-aig-gateway-id are denied", () => {
   it("denies a curl of the endpoint", () => {
     expect(bash(`curl -X POST ${url}`)).toStrictEqual(denied);
@@ -37,24 +34,11 @@ describe("gatewayGuard: real REST calls without cf-aig-gateway-id are denied", (
     expect(bash(`wget --post-data=x ${url}`)).toStrictEqual(denied);
     expect(bash(`node -e 'fetch("${url}")'`)).toStrictEqual(denied);
   });
-
-  it("denies a script written or edited with a fetch of the endpoint", () => {
-    expect(write("/work/run.ts", `await fetch("${url}")`)).toStrictEqual(denied);
-    expect(edit("/work/run.ts", `fetch(\`\${base}/accounts/\${id}/ai/run/m\`)`)).toStrictEqual(
-      denied,
-    );
-  });
 });
 
 describe("gatewayGuard: everything else is let through", () => {
   it("lets a call with the gateway header through", () => {
     expect(bash(`curl -H '${GATEWAY_HEADER}: default' ${url}`)).toStrictEqual(Option.none());
-    expect(
-      write(
-        "/work/run.ts",
-        `await fetch("${url}", { headers: { "${GATEWAY_HEADER}": "default" } })`,
-      ),
-    ).toStrictEqual(Option.none());
   });
 
   it("lets a search for the endpoint through", () => {
@@ -74,10 +58,9 @@ describe("gatewayGuard: everything else is let through", () => {
     expect(bash(`gh api repos/o/r/pulls -f body="${url} を直した"`)).toStrictEqual(Option.none());
   });
 
-  it("lets documentation and tests that mention the endpoint through", () => {
+  it("leaves code written to files to the lint of msch", () => {
+    expect(write("/work/run.ts", `await fetch("${url}")`)).toStrictEqual(Option.none());
     expect(write("/work/README.md", `curl -X POST ${url}`)).toStrictEqual(Option.none());
-    expect(write("/work/docs/ai.mdx", `fetch("${url}")`)).toStrictEqual(Option.none());
-    expect(write("/work/lib/guard.test.ts", `fetch("${url}")`)).toStrictEqual(Option.none());
   });
 
   it("lets a path that only looks like the endpoint through", () => {
