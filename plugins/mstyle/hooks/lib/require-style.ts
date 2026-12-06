@@ -1,6 +1,6 @@
 import { Option, Schema, String as Str } from "effect";
 
-import { STYLE_SKILL } from "./style-check.ts";
+import { STYLE_SKILL } from "./style-skill.ts";
 
 export const STYLE_REASON = `${STYLE_SKILL} スキルを読むこと。`;
 

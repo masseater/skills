@@ -2,7 +2,7 @@ import { Effect, FileSystem, Path, String as Str } from "effect";
 import { Digest } from "effect/crypto";
 
 import { MISSING } from "./principles-present.ts";
-import { STYLE_SKILL } from "./style-check.ts";
+import { STYLE_SKILL } from "./style-skill.ts";
 
 const SHA_LENGTH = 12;
 
