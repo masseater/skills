@@ -26,7 +26,7 @@ verify は Mac に頼らずクラウドで回す。(owner)
 
 コンテナは 4 コア、メモリ約 14 GB（cgroup）、書き込めるディスク約 40 GB である。`vp check --deny-warnings` は tsgolint、型つきルール、oxlint が重なって 13 GB を超え、SIGKILL される。そのとき出力は「lint failed, Error running tsgolint … SIGKILL」と読め、コードの失敗ではない。`GOMEMLIMIT=4GiB` を付けて `vp run --concurrency-limit 1 verify` で回す。oxlint の JS プラグインが 134 で落ちるときは `NODE_OPTIONS=--max-old-space-size=6144` を足す。
 
-複数のリポジトリにまたがるセッションでは、verify の前に `.github/actions/setup/linux-packages.txt` の apt パッケージを 1 回入れる。入れないと `spawn ssh-keygen ENOENT` で落ちる。
+複数のリポジトリにまたがるセッションでは、verify の前に `.github/linux-packages.txt` の apt パッケージを 1 回入れる。入れないと `spawn ssh-keygen ENOENT` で落ちる。
 
 Rust の成果物は 12〜19 GB に膨らみ、`No space left on device` で終わる。`vp` はタスクに `CARGO_*` の環境変数を渡さない。コンテナの `~/.cargo/config.toml` に次の 3 行を書くと、`target/debug` が約 3 GB に収まる。書く先はリポジトリではない。
 
