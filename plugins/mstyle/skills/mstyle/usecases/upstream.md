@@ -8,8 +8,8 @@ metadata:
 
 ## 基づく原則
 
-- `principle-find-before-build`
-- `principle-remove-unused-mechanism`
+- <skill:mstyle-principles#principle-find-before-build>
+- <skill:mstyle-principles#principle-remove-unused-mechanism>
 
 ## 手順
 

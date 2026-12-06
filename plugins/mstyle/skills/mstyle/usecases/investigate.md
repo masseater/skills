@@ -8,9 +8,9 @@ metadata:
 
 ## 基づく原則
 
-- `principle-measure`
-- `principle-write-only-unknowns`
-- `principle-find-before-build`
+- <skill:mstyle-principles#principle-measure>
+- <skill:mstyle-principles#principle-write-only-unknowns>
+- <skill:mstyle-principles#principle-find-before-build>
 
 ## 手順
 

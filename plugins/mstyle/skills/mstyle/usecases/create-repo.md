@@ -8,9 +8,9 @@ metadata:
 
 ## 基づく原則
 
-- `principle-split-on-facts`
-- `principle-proceed-without-asking`
-- `principle-one-place`
+- <skill:mstyle-principles#principle-split-on-facts>
+- <skill:mstyle-principles#principle-proceed-without-asking>
+- <skill:mstyle-principles#principle-one-place>
 
 ## 手順
 
