@@ -13,7 +13,11 @@ export default defineConfig({
         "plugins/*/related-skills/*.ts",
         "plugins/*/skills/**/scripts/*.ts",
       ],
-      ignoreDependencies: ["claude-code", "textlint-rule-ux-writing-dead-cliche"],
+      ignoreDependencies: [
+        "claude-code",
+        "fallow-similar-code",
+        "textlint-rule-ux-writing-dead-cliche",
+      ],
       ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/vendor/**"],
       framework: [
         {

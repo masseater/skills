@@ -2,8 +2,6 @@ import { Clock, Duration, Effect, FileSystem, Option, Path, Schema, Stream, pipe
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
-export const FALLOW_VERSION = "3.49.0";
-
 export const CACHE_SEGMENTS = ["cross-similar-code"];
 
 const LOCK_STALE_MINUTES = 30;
@@ -18,9 +16,7 @@ export class CommandFailed extends taggedError<CommandFailed, { readonly brand: 
   { command: Schema.String, code: Schema.Finite, output: Schema.String },
 ) {}
 
-export const fallowDir = (root: string): string => `${root}/fallow-${FALLOW_VERSION}`;
-
-export const fallowBin = (root: string): string => `${fallowDir(root)}/node_modules/.bin/fallow`;
+const FALLOW_BIN = `${import.meta.dirname}/../../node_modules/.bin/fallow`;
 
 const outputOf = Effect.fn("outputOf")(function* outputOf(
   command: string,
@@ -51,37 +47,17 @@ const modelReady = (
     Effect.orElseSucceed(() => false),
   );
 
-const installFallow = Effect.fn("installFallow")(function* installFallow(root: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const dir = fallowDir(root);
-  yield* fs.makeDirectory(dir, { recursive: true });
-  yield* fs.writeFileString(path.join(dir, "package.json"), '{"private":true}\n');
-  yield* succeeded("npm", [
-    "install",
-    "--prefix",
-    dir,
-    "--no-audit",
-    "--no-fund",
-    `fallow@${FALLOW_VERSION}`,
-    `fallow-similar-code@${FALLOW_VERSION}`,
-  ]);
-});
-
 const missing = <Failure, Needs>(
   present: Effect.Effect<boolean, Failure, Needs>,
 ): Effect.Effect<boolean, Failure, Needs> => present.pipe(Effect.map((found) => !found));
 
 /** @internal */
-export const ensureRuntime = Effect.fn("ensureRuntime")(function* ensureRuntime(root: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const bin = fallowBin(root);
-  yield* Effect.when(installFallow(root), missing(fs.exists(bin)));
+export const ensureRuntime = Effect.fn("ensureRuntime")(function* ensureRuntime() {
   yield* Effect.when(
-    succeeded(bin, ["similar-code", "setup", "--local", "--yes"]),
-    missing(modelReady(bin)),
+    succeeded(FALLOW_BIN, ["similar-code", "setup", "--local", "--yes"]),
+    missing(modelReady(FALLOW_BIN)),
   );
-  return bin;
+  return FALLOW_BIN;
 });
 
 const isStale = Effect.fn("isStale")(function* isStale(lock: string) {

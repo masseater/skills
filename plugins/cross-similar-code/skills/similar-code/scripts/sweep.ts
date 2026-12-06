@@ -220,7 +220,7 @@ const startRun = Effect.fn("startRun")(function* startRun({ out, budgetMinutes }
 const workFor = Effect.fn("workFor")(function* workFor(clones: Clones) {
   const path = yield* Path.Path;
   const root = yield* cacheRootEffect(CACHE_SEGMENTS);
-  const bin = yield* ensureRuntime(root);
+  const bin = yield* ensureRuntime();
   const counter = yield* Ref.make(NONE);
   return { dir: path.join(root, "work"), bin, counter, clones } satisfies Work;
 });
