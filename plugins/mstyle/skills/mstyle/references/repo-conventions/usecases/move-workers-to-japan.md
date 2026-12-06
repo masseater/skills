@@ -51,7 +51,7 @@ const stub = objects.getByName("my-object#0", { locationHint: "apac-ne" });
 
 - ヒントが効くのは、その名前の Durable Object が初めて作られるときだけである。既存の名前にあとから足しても場所は変わらないため、新しい名前で作る。
 - 名前の末尾には `#0` のような世代番号を付けておく。Durable Object は一度作られた場所から移動しないため、日本以外に作られた場合は新しい名前で作り直すしかない。
-- ヒントはあくまで努力目標であり保証ではない。2026-11 の計測では、`apac-ne` を指定しても東京・大阪以外にソウル（`ICN`）へ作られる例があった。
+- ヒントはあくまで努力目標であり保証ではない。計測では、`apac-ne` を指定しても東京・大阪以外にソウル（`ICN`）へ作られる例があった。
 - 日本に限定する jurisdiction は存在しない。選べる [jurisdiction](https://developers.cloudflare.com/durable-objects/reference/data-location/) は `eu`、`us`、`fedramp` のみである。
 
 配置先は Durable Object の中から `/cdn-cgi/trace` を取得し、`colo=` を見て確かめる。`NRT`、`KIX`、`ITM`、`FUK`、`OKA` なら日本である。一度作られた Durable Object の場所は変わらないため、初回だけ取得して storage に保存しておけばよい。
@@ -138,7 +138,7 @@ cron やキューのハンドラの代わりに、日本に作られた Durable 
 
 ## D. 送信元 IP を日本にする
 
-Workers や Durable Object から外部へ出る通信には Cloudflare の共有 IP アドレスが使われる（[仕組みの解説](https://blog.cloudflare.com/cloudflare-servers-dont-own-ips-anymore/)）。その IP に紐づく国は、処理が走ったデータセンターの国とは一致しない。2026-11 の計測でも、東京や大阪のデータセンターから出た通信が `loc=US` と判定された。接続先が日本以外の IP を弾いている場合、A〜C だけでは通らない。
+Workers や Durable Object から外部へ出る通信には Cloudflare の共有 IP アドレスが使われる（[仕組みの解説](https://blog.cloudflare.com/cloudflare-servers-dont-own-ips-anymore/)）。その IP に紐づく国は、処理が走ったデータセンターの国とは一致しない。計測でも、東京や大阪のデータセンターから出た通信が `loc=US` と判定された。接続先が日本以外の IP を弾いている場合、A〜C だけでは通らない。
 
 C の Durable Object 内から `/cdn-cgi/trace` を叩き、`ip=` と `loc=` を見て確かめる。相手先が使っている IP 位置情報データベースは Cloudflare 側と異なる場合があるため、`ip=` の値を外部の一般的な IP 位置情報サービスでも照会する。
 
