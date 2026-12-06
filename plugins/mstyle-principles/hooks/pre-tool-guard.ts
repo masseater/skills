@@ -1,20 +1,10 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
-import type { HookOutput as Answer } from "@r_masseater/cc-effect-hooks";
+import { defineHook, deny, runHook } from "@r_masseater/cc-effect-hooks";
 import { sessionSwitchedOn } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, Option, Schema } from "effect";
 
-import { SESSIONS_DIR, decide, touchesPrinciple } from "./lib/principle-guard.ts";
-import type { HookOutput, ToolCall } from "./lib/principle-guard.ts";
+import { REASON, SESSIONS_DIR, touchesPrinciple } from "./lib/principle-guard.ts";
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
-
-const decided = Effect.fn("decided")(function* decided(call: ToolCall, session: string) {
-  if (!touchesPrinciple(call)) {
-    return Option.none<HookOutput>();
-  }
-  const opened = yield* sessionSwitchedOn(SESSIONS_DIR, session);
-  return decide(call, opened);
-});
 
 /** @internal */
 export const preToolGuard = defineHook({
@@ -25,15 +15,20 @@ export const preToolGuard = defineHook({
     },
   },
   timeout: 10,
-  run: (input) => {
-    const call = {
-      toolName: input.tool_name,
-      toolInput: Option.getOrElse(decodeFields(input.tool_input), () => ({})),
-    };
-    return decided(call, input.session_id).pipe(
-      Effect.map(Option.getOrElse((): Answer<"PreToolUse"> => ({}))),
-    );
-  },
+  run: (input) =>
+    Effect.gen(function* guarding() {
+      const call = {
+        toolName: input.tool_name,
+        toolInput: Option.getOrElse(decodeFields(input.tool_input), () => ({})),
+      };
+      if (!touchesPrinciple(call)) {
+        return {};
+      }
+      if (yield* sessionSwitchedOn(SESSIONS_DIR, input.session_id)) {
+        return {};
+      }
+      return deny(REASON);
+    }),
 });
 
 if (import.meta.main) {

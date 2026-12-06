@@ -1,22 +1,18 @@
 import { Effect, FileSystem, Option, pipe } from "effect";
 
-import { directoriesOf, principleIn, rootMarkerIn } from "./principle.ts";
-import type { Directory, ToolCall } from "./principle.ts";
+import { directoriesOf, principleIn, rootMarkerIn } from "./principle-files.ts";
+import type { Directory } from "./principle-files.ts";
 
 export type ToolUse = Readonly<{
-  tool_name: string;
-  tool_input: Readonly<{ file_path?: string; notebook_path?: string; command?: string }>;
+  tool_input: Readonly<{ file_path?: string; notebook_path?: string }>;
 }>;
 
-export const toolCallOf = ({ tool_name, tool_input }: ToolUse): ToolCall => ({
-  toolName: tool_name,
-  filePath: pipe(
+export const filePathOf = ({ tool_input }: ToolUse): string =>
+  pipe(
     Option.fromUndefinedOr(tool_input.file_path),
     Option.orElse(() => Option.fromUndefinedOr(tool_input.notebook_path)),
     Option.getOrElse(() => ""),
-  ),
-  command: tool_input.command ?? "",
-});
+  );
 
 /** @internal */
 export const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(file: string) {

@@ -1,14 +1,14 @@
 import { addContext, defineHook, runHook } from "@r_masseater/cc-effect-hooks";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { directoriesAbove, toolCallOf, transcriptOf } from "./lib/input.ts";
-import type { ToolUse } from "./lib/input.ts";
-import { instruction, principlesOf } from "./lib/principle.ts";
+import { instruction, principlesOf } from "./lib/principle-files.ts";
+import { directoriesAbove, filePathOf, transcriptOf } from "./lib/principle-input.ts";
+import type { ToolUse } from "./lib/principle-input.ts";
 
 const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciples(
   input: ToolUse & Readonly<{ transcript_path: string }>,
 ) {
-  const { filePath } = toolCallOf(input);
+  const filePath = filePathOf(input);
   const directories = yield* directoriesAbove(filePath);
   const principles = principlesOf(filePath, directories);
   if (!Arr.isReadonlyArrayNonEmpty(principles)) {
@@ -22,7 +22,7 @@ const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciple
 });
 
 /** @internal */
-export const loader = defineHook({
+export const principleLoader = defineHook({
   entry: import.meta.url,
   on: { PostToolUse: { tools: ["Read", "Write", "Edit", "NotebookEdit"] } },
   timeout: 10,
@@ -37,5 +37,5 @@ export const loader = defineHook({
 });
 
 if (import.meta.main) {
-  runHook(loader, "principle-md");
+  runHook(principleLoader, "mstyle-principles");
 }
