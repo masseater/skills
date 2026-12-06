@@ -9,7 +9,7 @@ claude plugin marketplace add masseater/skills
 claude plugin install cc-jev-pruner@masseater --config openrouter_api_key=YOUR_OPENROUTER_API_KEY
 ```
 
-フックは Bun で動くので、`PATH` に Bun が要る。圧縮と Bash 出力の縮小には、環境変数か `settings.json` の `env` に `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1` が要る。
+圧縮と Bash 出力の縮小には、環境変数か `settings.json` の `env` に `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1` が要る。
 
 ## スキル
 

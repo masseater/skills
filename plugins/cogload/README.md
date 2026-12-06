@@ -2,23 +2,11 @@
 
 このプラグインは、Claude Code の持ち主が読む量、覚えておく量、手で打つ量を減らす。報告や資料の組み立て方を定める [cognitive-load](skills/cognitive-load/SKILL.md) や、Markdown から複数ページ資料を生成する [gitbook-pages](skills/gitbook-pages/SKILL.md) などのスキルとフックが入っている。
 
-ターン中は全文をそのまま流し、ターンが終わると作業報告を「開始状態・完了状態・確認事項」だけの表示へ描き直す。確認事項は入力欄の直上にも出し、省いた行は「全文」ボタンから開ける。Claude 側の記録には元の全文が残る。依頼の文面や触っているファイルから、今の作業に関係しそうなスキルを見つけてモデルに知らせる。
-
-UI や HTML 資料を編集する前には、対応するスキルを読み込むまで編集を止める。Artifact を公開したターンの終わりには、`stop-describing-ui` で説明的な文言を直して公開し直すよう求める。Web ページを参照したターンの終わりには、公式の一次情報に基づいているかを判定モデルで確かめる。GitHub の Issue や PR に返信したときは、自分が書いたものなら、返信の内容を本文に書き直して本文だけで分かるようにするよう求める。
-
 ![cogload が Claude Code の 1 ターンのどこで何をするか](skills/infographic/assets/examples/schematic.svg)
 
 ## 使い方
 
-`/plugin install cogload@masseater` でインストールする。判定モデルは AI Gateway 経由で Cloudflare Workers AI の Clef Flash を使うので、`/config` で次の 3 項目を設定する。
-
-| 項目                    | 値                                                                                |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| `cloudflare_account_id` | Cloudflare のアカウント ID                                                        |
-| `cloudflare_api_token`  | Workers AI Read と AI Gateway Run の権限を持つ API トークン（安全な保存先に入る） |
-| `cloudflare_ai_gateway` | 使う AI Gateway の名前。既定は `default`                                          |
-
-環境変数 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_AI_GATEWAY` でも渡せる。前の 2 つが未設定なら `CF_PERSONAL_ACCOUNT_ID` と `CF_PERSONAL_API_TOKEN` を読み、`/config` と環境変数の両方があれば `/config` を使う。未設定時、呼び出し失敗時、報告と断定できない場合は元の文章がそのまま表示される。
+`/plugin install cogload@masseater` でインストールし、`/config` で Cloudflare のアカウント ID と API トークンを設定する。
 
 ## 見本
 
