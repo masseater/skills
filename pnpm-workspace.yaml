@@ -32,6 +32,8 @@ allowBuilds:
   tree-sitter-python: false
   tree-sitter-rust: false
 permissions:
+  "@r_masseater/cc-effect-hooks":
+    skills: true
   "@r_masseater/masseater-utils":
     skills: false
   "@r_masseater/msch":
