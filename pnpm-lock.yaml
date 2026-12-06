@@ -199,8 +199,8 @@ catalogs:
       specifier: 4.2.0
       version: 4.2.0
     '@r_masseater/msch':
-      specifier: 0.141.1
-      version: 0.141.1
+      specifier: 0.143.0
+      version: 0.143.0
     '@types/node':
       specifier: 26.6.11
       version: 26.6.11
@@ -255,7 +255,7 @@ importers:
         version: 4.2.0(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.141.1(616d2a239533df2f44c9c74e6200dca5)
+        version: 0.143.0(616d2a239533df2f44c9c74e6200dca5)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1125,9 +1125,6 @@ packages:
   '@oxc-project/types@0.148.0':
     resolution: {integrity: sha512-Nm4s/jB+4FpFsPhWGEC4h7rzksesmtnMXomo6rCMcg/b8zLQuOziRgkCS1fxDCXOlJB/6Q8oABOZ/OP6RIPj9A==}
 
-  '@oxc-project/types@0.160.0':
-    resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
-
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
 
@@ -1892,8 +1889,8 @@ packages:
       '@effect/platform-node': ^4.1.0
       effect: ^4.1.0
 
-  '@r_masseater/msch@0.141.1':
-    resolution: {integrity: sha512-ov8JZ4bgoGhWJWokfLqogLIRsI4ST4xgAM0Hymd9h4eCpgUKKfV016i2b4DBwabhE9r9Ap0WDUfuQ54e1QwCjQ==}
+  '@r_masseater/msch@0.143.0':
+    resolution: {integrity: sha512-atK8lH9nzUO4wNxMGEYC2Y6GudmecsghV4pGJCjRDn17Tjv//JqaxCEoNTDRE1IvX8ahP6ZAGfuHCNxQHqjMTg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -1931,8 +1928,8 @@ packages:
       effect: ^4.1.0
       tsrs: '>=7.1.0-beta.tsrs5'
 
-  '@r_masseater/textlint-rule-preset-ja@0.5.0':
-    resolution: {integrity: sha512-f438zNfm+eKxH0/jPtexY4VmENyEmn/zHS2Tv7uIts3L9pcyfMO1hYbaKx7igpxgPgQcQmRUJMDXsJvPIvYLeg==}
+  '@r_masseater/textlint-rule-preset-ja@0.5.1':
+    resolution: {integrity: sha512-tcCW3K4KyXTjDXuxeBN1GaOw73eTNGfF+zyeiRVbx5G5WBagYslcnhI2pUDY3IxHYX1Z32Z2ZBv8WOv/0ZDkwQ==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@effect/platform-node': ^4.1.0
@@ -2002,27 +1999,27 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/y8-darwin-arm64@0.11.0':
-    resolution: {integrity: sha512-R8H3glHkqWhn0kLwtsFY6Fss7I1oJH+mLs/2AKdzAoMXcYH1q6JsqoRmWRstJ14E4w0knK3RSgGZZ20z0BGhHQ==}
+  '@r_masseater/y8-darwin-arm64@0.12.0':
+    resolution: {integrity: sha512-zGJkuXaclCkPQc7RAbGt7rqysI2B5Q1QtuCf5YjuJflpjveyYSgFeLMmYUWP1dxz1wGgMB7Os7u2YV5s+/Eu0A==}
     engines: {node: '>=26.13.1'}
     cpu: [arm64]
     os: [darwin]
 
-  '@r_masseater/y8-linux-x64-gnu@0.11.0':
-    resolution: {integrity: sha512-r3NoD+T1NR/cLb1HcSolVqjx+lBUbCJdNr9DSCj7oJFHwzQhizR7HQckYbMGb3f6qebVEIzPnjj1ju77If3qew==}
+  '@r_masseater/y8-linux-x64-gnu@0.12.0':
+    resolution: {integrity: sha512-RBIXG/SfLrjIPvCqLzH65xHbCIiHBKF6NAMtAaj26pDhwhyDW+YryNrvp5ROPvtSeN4S6zw70P/3W8xjjltZOg==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/y8-win32-x64-msvc@0.11.0':
-    resolution: {integrity: sha512-jXq4JKwZOKqg52jhh9o94VsGBFuciPulzbBfmw290WOZve+2tB5kT0qGtwiOBOTWhA6SN5L/mC/mtrAmnQxWmw==}
+  '@r_masseater/y8-win32-x64-msvc@0.12.0':
+    resolution: {integrity: sha512-ANxo1vS8namFGX4Krmy4anbhx8FlpbEmXWJ1vSdvjWFFPcXQ8GaAoiyWOXsZLiR6aN2ugSkQA6ydFT0/qdT4Tw==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/y8@0.11.0':
-    resolution: {integrity: sha512-Rzj0s5yhrRu3pjnvZJFMMALPj6tqE0KXqU7HgWaeTtRkjIaXZ5D1YQutXCqfQRlTOwAhSXNLNgo3wsuHJv0vTA==}
+  '@r_masseater/y8@0.12.0':
+    resolution: {integrity: sha512-XkY3RGn/tLefmy/8pKH5Zfwr5FE/IcnGtBoOOCsvo1SPK5XuYD4SqojMvaYgGG11SF8rLCxCSJHnGQye7nn3nw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -2070,103 +2067,103 @@ packages:
     peerDependencies:
       '@redis/client': ^6.3.1
 
-  '@rolldown/binding-android-arm-eabi@1.3.4':
-    resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
+  '@rolldown/binding-android-arm-eabi@1.4.0':
+    resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [android]
 
-  '@rolldown/binding-android-arm64@1.3.4':
-    resolution: {integrity: sha512-5lifIO+b/prcM9sx/bkPN4w6UEToEfQ3gjhx0+0neuL+dkYskI792CfAq03T51jc8JFcaYXs2hi3l8RjiH/VWQ==}
+  '@rolldown/binding-android-arm64@1.4.0':
+    resolution: {integrity: sha512-Yp+iVZ3jPyljcLjH+0uJvcWZ4Gn92+hSoWyEJ76YL7LlPT1D5jxIdhi7tFdAJcszVVHn0bE3XnjWtoeMrQnGjA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
 
-  '@rolldown/binding-darwin-arm64@1.3.4':
-    resolution: {integrity: sha512-RCgxTI4AJQxhVF//BI3ImQOsXTHrF4Eg+f99jBy8WoETA2kSEGFxpnrVmW0leQq/2aBR4R5AC6csmy3rc66e3Q==}
+  '@rolldown/binding-darwin-arm64@1.4.0':
+    resolution: {integrity: sha512-vROGxLbehwpEJznzoVmAt6unArrRCBVTXAaBnldxHCASDhenMULoPjqZzkWwnQ3/20C/pERj/adTTr9PQynl6w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@rolldown/binding-darwin-x64@1.3.4':
-    resolution: {integrity: sha512-zNPJVVPUaDEj+L0lImoK3rFv2b+Z5gNijI6DWu/fcD3/1TfmRXKb9ZyxbSN+2AhlctqjbNzUvCsMa+EBhnEM4Q==}
+  '@rolldown/binding-darwin-x64@1.4.0':
+    resolution: {integrity: sha512-A12NhHpNYUBQn6zyQ3Di58VvGdcJID2Knd0+fjOiEA9AnOYl/A4D61skc/J/2DNU4XUB6v59ALhuJQwPUFxXXw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@rolldown/binding-freebsd-x64@1.3.4':
-    resolution: {integrity: sha512-upP6g7ZIRy5by1RDQ/EphHIdJ5xK0eUD7sUgfZFWJ49s4XdbYsIvIlAPtrFpayR70Hhf9J22lb4Pm8/9FhrZmg==}
+  '@rolldown/binding-freebsd-x64@1.4.0':
+    resolution: {integrity: sha512-JQEGbCIyh3JiOZwWd4R4AJUSo0g6f4jdsJIkgFizVqw/57rc8j4a3VAw8gJUehSXTH0ZDPSUJWTvuexqZj63lQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@rolldown/binding-linux-arm-gnueabihf@1.3.4':
-    resolution: {integrity: sha512-SAX5C5+poMLCxu8dkPF6h5yst40rkzs+9Y3cbPn2OFSydmHjAEprrGi64zGgnYyPIVZfdGUFqJ2fJbfbnHI+mA==}
+  '@rolldown/binding-linux-arm-gnueabihf@1.4.0':
+    resolution: {integrity: sha512-uIqIOaVL+fXepn9456vCfc6kd1Vej9juCiQHP55tifjtKOvl6k4zVTeEUNcJUHXCSSmDgcTuvMtQU8o9SaDQrQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@rolldown/binding-linux-arm64-gnu@1.3.4':
-    resolution: {integrity: sha512-nwHqdlRZS6GWBef3dG5/pMY6RNTBBUjj7s0Da+m6xsFpe7jx6IC46SLZcCu8f46JOfCovZmwnrz51EzGE+7Fyw==}
+  '@rolldown/binding-linux-arm64-gnu@1.4.0':
+    resolution: {integrity: sha512-OLLIjbthXdV25tvt0t/Jg1lOQb3BIIBRd3FwBpIR8w5pLJW5RkWwEEU6izcmh8kTBFOz79MKukqNrt5BNuYLCw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-arm64-musl@1.3.4':
-    resolution: {integrity: sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==}
+  '@rolldown/binding-linux-arm64-musl@1.4.0':
+    resolution: {integrity: sha512-m82cq/8eVjEwNHiqY50PWlMUH7H41PJVuj4B5i6oHjRLvst5uelqfE4ssd+pOcRW0bFn4cyzZ50gXimZghlwSg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-linux-ppc64-gnu@1.3.4':
-    resolution: {integrity: sha512-o9Wcn8nWrsQasaBRYM4d//FwhlBsTJYWkPVlhlt6FwzpwEoovY4IopRZjk5Fq3+ntRuSDORJjF/nA8sFeF2q6w==}
+  '@rolldown/binding-linux-ppc64-gnu@1.4.0':
+    resolution: {integrity: sha512-PE0c4F0YSFEu8Ce0QnCoI63gtFQqT2WrJM2PGN3lcR0iXL6CNLMx9h2NrGf4nOWurIvjKBUx8SJ0ol11jNvj+Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-s390x-gnu@1.3.4':
-    resolution: {integrity: sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==}
+  '@rolldown/binding-linux-s390x-gnu@1.4.0':
+    resolution: {integrity: sha512-dZdyz6Jopus+HPoGUnFu+y2zJoBdueWw+WV1B3nOaKi//sUnxp6gjLNYlb/srfPnFR/aSX4n3JbdhclzZgDRDA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-x64-gnu@1.3.4':
-    resolution: {integrity: sha512-W9mGtTa0w4fWh8RLMNPyaEhhcuqUfO07Q4I1bBc4PDMNg7gQSw0yPQNQ3D0qwbkXwxbyL4YrIzc8n6k1vuFExQ==}
+  '@rolldown/binding-linux-x64-gnu@1.4.0':
+    resolution: {integrity: sha512-ORhO42q6+vHmpu9jns2WB3WoBYGLJLJYqtFJLRow0J+WqdGls0W6WTfYIPS6U0/j4JRzkcdH/KEAi1Pa83mcjQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-x64-musl@1.3.4':
-    resolution: {integrity: sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==}
+  '@rolldown/binding-linux-x64-musl@1.4.0':
+    resolution: {integrity: sha512-7vfFdVAExGFf2Kh9RDJKtID/M/p/BDohXjWXHonANmFu+cPgYqpTFjsm7KgBkKnBo1LYcz4yTn1QISl+W9GGzw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-openharmony-arm64@1.3.4':
-    resolution: {integrity: sha512-TlD0FSZaC7o2B4NCe9V5N11ugTnhzTM9ksj4sgRLvrKosDzjEkvlsTX3ehkw4ZlPv8AADimZZTvJGEa16pfXug==}
+  '@rolldown/binding-openharmony-arm64@1.4.0':
+    resolution: {integrity: sha512-xR9cPk5OrPYlvVfbnI9VdomeeGweeuVAlcZ+KepplkhRkmG3+ySWW7tAvdPCfH0qXprZUSYUrK5zeGH8/YsyEw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
 
-  '@rolldown/binding-wasm32-wasi@1.3.4':
-    resolution: {integrity: sha512-jwO8P3o53ygo7b5061B7BeaJ1BGv3BKZ6jroFdw/01qWry7Z+qNBlDvulzbTle5s/A0Fc1FRgsTxrke9DvsSbA==}
+  '@rolldown/binding-wasm32-wasi@1.4.0':
+    resolution: {integrity: sha512-Bi7qc/VJz4duyeXTJ1nI0HO/D+maonNcInrCFx3llXWWVJvZWRWpWUPNnGcdmf9X+cZtX0vJaFWC7dVUKFGpvw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
     cpu: [wasm32]
 
-  '@rolldown/binding-win32-arm64-msvc@1.3.4':
-    resolution: {integrity: sha512-8adGMrNtrdzi2WD1ozhYapER59gD8Q/DV6SCKJlyG2HqULPdeQUBvMa33lTsiEYwIqTZUaIU2MmvPp5f1wbtXA==}
+  '@rolldown/binding-win32-arm64-msvc@1.4.0':
+    resolution: {integrity: sha512-/MMbq8Mi+juPmbS28EBuGF9ehP3iN2ExyxuZFae8msWHV0bOsxGD4/9GS/awOTy351CakTPUMBWRHFXdKYjFgw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@rolldown/binding-win32-x64-msvc@1.3.4':
-    resolution: {integrity: sha512-rIMjtESdXJCIoOiUTroQ1Y1rjVDZkuUVRUxs3APX2vNv175D7TDWvzdELiIhzGq9cUNUFat+co+PTmPHPqSREg==}
+  '@rolldown/binding-win32-x64-msvc@1.4.0':
+    resolution: {integrity: sha512-5o9rlhYacTJjg6lmW/FxDNzVUhXja0OIsEZ0eexT5aauCaFlWu4bv5zCt2ZcXq3Wq2C6RWSEHjBemldmwIOj4A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -4252,8 +4249,8 @@ packages:
     resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
     engines: {node: '>=16 || 14 >=14.17'}
 
-  modern-web-guidance@1.0.2:
-    resolution: {integrity: sha512-ksFBCdzMl5xxf7wuF7XQbudQ6El1e2VrO0WzcH/U29NYGNzu0EZjtojkfwzFBSnmenDyl7QIwPCgYvfEmZHr+w==}
+  modern-web-guidance@1.0.3:
+    resolution: {integrity: sha512-X9X/4ML15R05w8kYqc29x8h2ctlKqczLQOeTULnPIM5gTpvuYi0shE4jq1NAsMgJmQaZNX/2HAgXpjcjafIOrg==}
     engines: {node: '>=22.0.0', vscode: ^1.90.0}
     hasBin: true
 
@@ -4638,8 +4635,8 @@ packages:
     resolution: {integrity: sha512-TTlYpa+OL+vMMNG24xSlQGEJ3B/RzEfUlLct7b5G/ytav+wPrplCpVMFuwzXbkecJrb6IYo1iFb0S9v37754mg==}
     engines: {node: '>=0.12'}
 
-  rolldown@1.3.4:
-    resolution: {integrity: sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==}
+  rolldown@1.4.0:
+    resolution: {integrity: sha512-Ta8smLdthVphb6Zmlyv4YisqDiIYDEbBq1YredOKKeZ2BiA20iQNdXH2Ox6k8y0g+sqH3JOu46rvnaU2MmO8nQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -5924,8 +5921,6 @@ snapshots:
   '@oxc-project/types@0.148.0':
     optional: true
 
-  '@oxc-project/types@0.160.0': {}
-
   '@oxc-project/types@0.161.0': {}
 
   '@oxfmt/binding-android-arm-eabi@0.81.0':
@@ -6578,7 +6573,7 @@ snapshots:
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils': 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/y8': 0.11.0(e9bde35d0cdc34ae87e053d19d774706)
+      '@r_masseater/y8': 0.12.0(e9bde35d0cdc34ae87e053d19d774706)
       effect: 4.2.0
       mdast-util-to-string: 4.0.0
       remark-parse: 11.0.0
@@ -6631,7 +6626,7 @@ snapshots:
       - vite
       - vite-plus
 
-  '@r_masseater/msch@0.141.1(616d2a239533df2f44c9c74e6200dca5)':
+  '@r_masseater/msch@0.143.0(616d2a239533df2f44c9c74e6200dca5)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@commitlint/types': 21.3.0
@@ -6653,15 +6648,13 @@ snapshots:
       '@r_masseater/mdlct': 0.6.0(e9bde35d0cdc34ae87e053d19d774706)
       '@r_masseater/oxlint-plugin-decision': 0.12.1(@effect/platform-node-shared@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.7.8(effect@4.2.0)(tsrs@7.1.0-beta.tsrs7)
-      '@r_masseater/textlint-rule-preset-ja': 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(sentence-splitter@5.1.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/textlint-rule-preset-ja': 0.5.1(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(sentence-splitter@5.1.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/vite-plus-adopt': 0.37.2(ad09bb03b28ebe22f86a640b4af02e49)
       '@r_masseater/wism': 0.6.4(e9bde35d0cdc34ae87e053d19d774706)
-      '@r_masseater/y8': 0.11.0(e9bde35d0cdc34ae87e053d19d774706)
+      '@r_masseater/y8': 0.12.0(e9bde35d0cdc34ae87e053d19d774706)
       '@shadcn/lint': 0.2.5(eslint@10.14.0(jiti@2.7.0))
       '@tanstack/intent': 0.5.6
       '@textlint-ja/textlint-rule-preset-ai-writing': 1.7.2
-      '@textlint/textlint-plugin-markdown': 16.1.4
-      '@textlint/types': 16.1.4
       '@vscode/tree-sitter-wasm': 0.3.1
       dockerfile-ast: 0.7.1
       domhandler: 6.0.1
@@ -6669,9 +6662,9 @@ snapshots:
       eslint-plugin-baseline-js: 0.7.7(eslint@10.14.0(jiti@2.7.0))
       eslint-plugin-react-hooks: 7.1.1(eslint@10.14.0(jiti@2.7.0))
       htmlparser2: 12.0.0
-      modern-web-guidance: 1.0.2
+      modern-web-guidance: 1.0.3
       oxlint-plugin-eslint: 1.96.0
-      rolldown: 1.3.4
+      rolldown: 1.4.0
       semver: 7.8.6
       sentence-splitter: 5.1.0
       sql-parser-cst: 0.46.1
@@ -6741,7 +6734,7 @@ snapshots:
       effect: 4.2.0
       tsrs: 7.1.0-beta.tsrs7
 
-  '@r_masseater/textlint-rule-preset-ja@0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(sentence-splitter@5.1.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/textlint-rule-preset-ja@0.5.1(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(sentence-splitter@5.1.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils': 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -6886,16 +6879,16 @@ snapshots:
       - ts-content-mapper
       - tw-animate-css
 
-  '@r_masseater/y8-darwin-arm64@0.11.0':
+  '@r_masseater/y8-darwin-arm64@0.12.0':
     optional: true
 
-  '@r_masseater/y8-linux-x64-gnu@0.11.0':
+  '@r_masseater/y8-linux-x64-gnu@0.12.0':
     optional: true
 
-  '@r_masseater/y8-win32-x64-msvc@0.11.0':
+  '@r_masseater/y8-win32-x64-msvc@0.12.0':
     optional: true
 
-  '@r_masseater/y8@0.11.0(e9bde35d0cdc34ae87e053d19d774706)':
+  '@r_masseater/y8@0.12.0(e9bde35d0cdc34ae87e053d19d774706)':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils': 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -6904,9 +6897,9 @@ snapshots:
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
       yaml: 2.9.1
     optionalDependencies:
-      '@r_masseater/y8-darwin-arm64': 0.11.0
-      '@r_masseater/y8-linux-x64-gnu': 0.11.0
-      '@r_masseater/y8-win32-x64-msvc': 0.11.0
+      '@r_masseater/y8-darwin-arm64': 0.12.0
+      '@r_masseater/y8-linux-x64-gnu': 0.12.0
+      '@r_masseater/y8-win32-x64-msvc': 0.12.0
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@alchemy.run/cloudflare'
@@ -6971,54 +6964,54 @@ snapshots:
     dependencies:
       '@redis/client': 6.3.1(@opentelemetry/api@1.10.0)
 
-  '@rolldown/binding-android-arm-eabi@1.3.4':
+  '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true
 
-  '@rolldown/binding-android-arm64@1.3.4':
+  '@rolldown/binding-android-arm64@1.4.0':
     optional: true
 
-  '@rolldown/binding-darwin-arm64@1.3.4':
+  '@rolldown/binding-darwin-arm64@1.4.0':
     optional: true
 
-  '@rolldown/binding-darwin-x64@1.3.4':
+  '@rolldown/binding-darwin-x64@1.4.0':
     optional: true
 
-  '@rolldown/binding-freebsd-x64@1.3.4':
+  '@rolldown/binding-freebsd-x64@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-arm-gnueabihf@1.3.4':
+  '@rolldown/binding-linux-arm-gnueabihf@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-arm64-gnu@1.3.4':
+  '@rolldown/binding-linux-arm64-gnu@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-arm64-musl@1.3.4':
+  '@rolldown/binding-linux-arm64-musl@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-ppc64-gnu@1.3.4':
+  '@rolldown/binding-linux-ppc64-gnu@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-s390x-gnu@1.3.4':
+  '@rolldown/binding-linux-s390x-gnu@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-x64-gnu@1.3.4':
+  '@rolldown/binding-linux-x64-gnu@1.4.0':
     optional: true
 
-  '@rolldown/binding-linux-x64-musl@1.3.4':
+  '@rolldown/binding-linux-x64-musl@1.4.0':
     optional: true
 
-  '@rolldown/binding-openharmony-arm64@1.3.4':
+  '@rolldown/binding-openharmony-arm64@1.4.0':
     optional: true
 
-  '@rolldown/binding-wasm32-wasi@1.3.4':
+  '@rolldown/binding-wasm32-wasi@1.4.0':
     dependencies:
-      '@oxc-project/types': 0.160.0
+      '@oxc-project/types': 0.161.0
     optional: true
 
-  '@rolldown/binding-win32-arm64-msvc@1.3.4':
+  '@rolldown/binding-win32-arm64-msvc@1.4.0':
     optional: true
 
-  '@rolldown/binding-win32-x64-msvc@1.3.4':
+  '@rolldown/binding-win32-x64-msvc@1.4.0':
     optional: true
 
   '@rolldown/pluginutils@1.1.1': {}
@@ -9235,7 +9228,7 @@ snapshots:
 
   minipass@7.1.3: {}
 
-  modern-web-guidance@1.0.2: {}
+  modern-web-guidance@1.0.3: {}
 
   moji@0.5.1:
     dependencies:
@@ -9727,27 +9720,27 @@ snapshots:
 
   ret@0.1.15: {}
 
-  rolldown@1.3.4:
+  rolldown@1.4.0:
     dependencies:
-      '@oxc-project/types': 0.160.0
+      '@oxc-project/types': 0.161.0
       '@rolldown/pluginutils': 1.1.1
     optionalDependencies:
-      '@rolldown/binding-android-arm-eabi': 1.3.4
-      '@rolldown/binding-android-arm64': 1.3.4
-      '@rolldown/binding-darwin-arm64': 1.3.4
-      '@rolldown/binding-darwin-x64': 1.3.4
-      '@rolldown/binding-freebsd-x64': 1.3.4
-      '@rolldown/binding-linux-arm-gnueabihf': 1.3.4
-      '@rolldown/binding-linux-arm64-gnu': 1.3.4
-      '@rolldown/binding-linux-arm64-musl': 1.3.4
-      '@rolldown/binding-linux-ppc64-gnu': 1.3.4
-      '@rolldown/binding-linux-s390x-gnu': 1.3.4
-      '@rolldown/binding-linux-x64-gnu': 1.3.4
-      '@rolldown/binding-linux-x64-musl': 1.3.4
-      '@rolldown/binding-openharmony-arm64': 1.3.4
-      '@rolldown/binding-wasm32-wasi': 1.3.4
-      '@rolldown/binding-win32-arm64-msvc': 1.3.4
-      '@rolldown/binding-win32-x64-msvc': 1.3.4
+      '@rolldown/binding-android-arm-eabi': 1.4.0
+      '@rolldown/binding-android-arm64': 1.4.0
+      '@rolldown/binding-darwin-arm64': 1.4.0
+      '@rolldown/binding-darwin-x64': 1.4.0
+      '@rolldown/binding-freebsd-x64': 1.4.0
+      '@rolldown/binding-linux-arm-gnueabihf': 1.4.0
+      '@rolldown/binding-linux-arm64-gnu': 1.4.0
+      '@rolldown/binding-linux-arm64-musl': 1.4.0
+      '@rolldown/binding-linux-ppc64-gnu': 1.4.0
+      '@rolldown/binding-linux-s390x-gnu': 1.4.0
+      '@rolldown/binding-linux-x64-gnu': 1.4.0
+      '@rolldown/binding-linux-x64-musl': 1.4.0
+      '@rolldown/binding-openharmony-arm64': 1.4.0
+      '@rolldown/binding-wasm32-wasi': 1.4.0
+      '@rolldown/binding-win32-arm64-msvc': 1.4.0
+      '@rolldown/binding-win32-x64-msvc': 1.4.0
 
   router@2.3.0:
     dependencies:
