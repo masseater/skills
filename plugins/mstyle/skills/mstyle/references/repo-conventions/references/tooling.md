@@ -49,11 +49,11 @@ skill、hook、AGENTS.md のようなエージェント向けの仕組みは、�
 
 ## 作業の始めと終わり
 
-コマンドは `vp` から実行する。作業の前に `vp exec msch` と `vp lint` を走らせて出力に従い、`vp run verify` が通った時点で作業を完了とする。対話セッションの開始時は、引数なしで `/loop`（`.claude/loop.md`）を起動する。
+コマンドは `vp` から実行する。作業の前に `vp exec msch` と `vp lint` を走らせて出力に従い、`vp run verify` が通った時点で作業を完了とする。
 
 ## スキルの置き場所
 
-複数のリポジトリに共通するスキルは masseater/skills に置く。1 つのリポジトリ専用のスキルはそのリポジトリ内のフォルダに置き、ルートの `vite.config.ts` の `skills` で宣言する。pnpm の `Packages awaiting approval` には、ルートの `pnpm-workspace.yaml` の `permissions` で `skills: true/false` を明示して答える。旧 `.intent/hooks` が残る環境でだけ `vp exec intent` を使う。
+スキルは、1 つのリポジトリのためのものでも [`repositories`](../../repositories.md) のとおり skills のプラグインに置く。pnpm の `Packages awaiting approval` には、ルートの `pnpm-workspace.yaml` の `permissions` で `skills: true/false` を明示して答える。
 
 ## ルートに置くもの
 
