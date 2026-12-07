@@ -14,7 +14,7 @@ npm への書き込みは 5 分で失効する 2FA 承認リンクを要し、�
 | `deprecate`         | 1 対象につき 1 回（2 件目以降は承認不要で通る場合あり） | `node references/repo-conventions/scripts/npm-web.ts deprecate "<message>" <pkg[@v1,v2]>...`（誰の作業も進めず承認負担だけが増えるため、持ち主から明示的に頼まれたときのみ実行）                                                                                                                                            |
 | `publish`（対象外） | 0 回（このスキルは使わない）                            | `publish.yml` の Trusted Publishing（OIDC）が承認なしで担うため、手動承認の手順に混ぜない                                                                                                                                                                                                                                   |
 
-## 操作の順序と前提
+## 操作の順序
 
 未公開名はレジストリ上にパッケージが存在するまで Trusted Publisher を登録できず、OIDC の初回公開も通らない。そのため新しい名前は、先に `login` を済ませて `claim` で名前を確保する。全件が `VISIBLE` になったら `trust` を登録し、最後に `publish.yml` で OIDC 公開が通ることを確かめる。どの操作も、全対象を 1 コマンドに渡して承認を 1 回にまとめる。
 
