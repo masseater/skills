@@ -1,14 +1,20 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Effect, Option, String as Str, pipe } from "effect";
 
-import { existing, readText } from "./lib/files.ts";
-import { preToolTeacher, toolFields } from "./lib/hook.ts";
-import { THRESHOLD, systemOne } from "./lib/jev.ts";
-import { isScratch } from "./lib/scratch.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
-import type { Fields } from "./lib/transcript-entry.ts";
-import { entriesOf, instructionOf } from "./lib/transcript.ts";
+import {
+  existing,
+  readText,
+  preToolTeacher,
+  toolFields,
+  THRESHOLD,
+  systemOne,
+  isScratch,
+  stringOf,
+  entriesOf,
+  instructionOf,
+} from "./lib/index.ts";
+import type { Fields } from "./lib/index.ts";
 
 const LIMIT = 6000;
 

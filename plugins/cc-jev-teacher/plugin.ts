@@ -1,13 +1,15 @@
-import { definePlugin } from "@r_masseater/cc-effect-hooks";
+import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
-import { codeReview } from "./hooks/code-review.ts";
-import { configRelax } from "./hooks/config-relax.ts";
-import { documentReview } from "./hooks/document-review.ts";
-import { scriptEdit } from "./hooks/script-edit.ts";
-import { scriptReview } from "./hooks/script-review.ts";
-import { searchBeforeBuild } from "./hooks/search-before-build.ts";
-import { stopReportCheck } from "./hooks/stop-report-check.ts";
-import { stopSessionCheck } from "./hooks/stop-session-check.ts";
+import {
+  codeReview,
+  configRelax,
+  documentReview,
+  scriptEdit,
+  scriptReview,
+  searchBeforeBuild,
+  stopReportCheck,
+  stopSessionCheck,
+} from "./hooks/index.ts";
 
 export const plugin = definePlugin({
   entry: import.meta.url,

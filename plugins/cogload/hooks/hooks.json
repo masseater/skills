@@ -1,8 +1,9 @@
 {
   "modules": ["./register.tsx"],
   "hooks": {
-    "SessionStart": [
+    "PostToolUse": [
       {
+        "matcher": "^(Read|Edit|Write|MultiEdit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",
@@ -11,7 +12,7 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
               "../related-skills/related-skills.ts"
             ],
-            "timeout": 120
+            "timeout": 10
           }
         ]
       }
@@ -31,9 +32,8 @@
         ]
       }
     ],
-    "PostToolUse": [
+    "SessionStart": [
       {
-        "matcher": "^(Read|Edit|Write|MultiEdit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",
@@ -42,7 +42,7 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
               "../related-skills/related-skills.ts"
             ],
-            "timeout": 10
+            "timeout": 120
           }
         ]
       }

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "plamo-ja",
+  "description": "日本語表示モード。Claude に英語で書かせ、ローカルの PLaMo 3 Translate で訳した日本語を画面に出す",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#plamo-ja",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

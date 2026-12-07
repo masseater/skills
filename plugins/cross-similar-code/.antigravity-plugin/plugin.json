@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cross-similar-code",
+  "description": "リポジトリ横断の類似コード検出。セッション開始時に fallow とローカルモデルを用意し、複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#cross-similar-code",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

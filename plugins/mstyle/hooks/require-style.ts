@@ -1,13 +1,19 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
-import type { HookInput } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
+import type { HookInput } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, String as Str } from "effect";
 
-import { loadReads, mergeReads, readsChanged, saveReads } from "./lib/reads.ts";
-import type { Reads } from "./lib/reads.ts";
-import { readsStyleNow, styleRequirement } from "./lib/require-style.ts";
-import { readsUsecaseNow, usecaseRequirement } from "./lib/require-usecase.ts";
-import { denial } from "./lib/tool-call.ts";
-import type { HookOutput } from "./lib/tool-call.ts";
+import {
+  loadReads,
+  mergeReads,
+  readsChanged,
+  saveReads,
+  readsStyleNow,
+  styleRequirement,
+  readsUsecaseNow,
+  usecaseRequirement,
+  denial,
+} from "./lib/index.ts";
+import type { Reads, HookOutput } from "./lib/index.ts";
 
 type Input = HookInput<"PreToolUse">;
 

@@ -1,4 +1,4 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { collectToolCalls, fitState } from "@r_masseater/masseater-utils/plugin-kit";
 import type {
   HistoryEntry,
@@ -8,13 +8,18 @@ import type {
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { stopTeacher } from "./lib/hook.ts";
-import { checkOf, failedOf } from "./lib/jev.ts";
-import type { Checks } from "./lib/jev.ts";
-import { reportOf } from "./lib/report.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
-import type { Fields } from "./lib/transcript-entry.ts";
-import { entriesOf, messagesOf, stopFeedbackOf, toolUsesOf } from "./lib/transcript.ts";
+import {
+  stopTeacher,
+  checkOf,
+  failedOf,
+  reportOf,
+  stringOf,
+  entriesOf,
+  messagesOf,
+  stopFeedbackOf,
+  toolUsesOf,
+} from "./lib/index.ts";
+import type { Checks, Fields } from "./lib/index.ts";
 
 const CHANGING_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"]);
 const RECENT = 6;

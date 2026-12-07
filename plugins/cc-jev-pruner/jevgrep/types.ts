@@ -1,5 +1,7 @@
 import { Option } from "effect";
 
+export type Mode = "python" | "typescript" | "go" | "rust" | "text";
+
 export interface Range {
   readonly startLine: number;
   readonly endLine: number;

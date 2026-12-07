@@ -9,7 +9,7 @@ import { byteLength, linesOf, offsetAt, lineStart, sourceText } from "#jevgrep/t
 import type { SourceText } from "#jevgrep/text.ts";
 import { Parsers } from "#jevgrep/tree.ts";
 import type { Language, Node } from "#jevgrep/tree.ts";
-import type { Range, Snapshot } from "#jevgrep/types.ts";
+import type { Mode, Range, Snapshot } from "#jevgrep/types.ts";
 import { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
 import { textUnits, wholeRange } from "#jevgrep/units.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
@@ -18,7 +18,6 @@ const ONE = 1;
 export const MAX_PARSE_BYTES = 1_000_000;
 export const DEFAULT_UNIT_BYTES = 24_000;
 
-export type Mode = "python" | "typescript" | "go" | "rust" | "text";
 export type Fallback = "unsupported" | "syntax" | "size";
 
 export interface Inspection {

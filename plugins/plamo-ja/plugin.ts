@@ -1,9 +1,11 @@
-import { definePlugin } from "@r_masseater/cc-effect-hooks";
+import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
-import { recordToolInput } from "./hooks/record-tool-input.ts";
-import { sessionStart } from "./hooks/session-start.ts";
-import { translateDisplay } from "./hooks/translate-display.ts";
-import { translateToolInputHook } from "./hooks/translate-tool-input.ts";
+import {
+  recordToolInput,
+  sessionStart,
+  translateDisplay,
+  translateToolInputHook,
+} from "./hooks/index.ts";
 
 export const plugin = definePlugin({
   entry: import.meta.url,

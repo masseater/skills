@@ -36,7 +36,7 @@
           "@effect/platform-node-shared",
           "@effect/sql-sqlite-node",
           "@effect/vitest",
-          "@r_masseater/cc-effect-hooks",
+          "@r_masseater/agent-effect-plugins",
           "effect/Crypto",
           "effect/FileSystem",
           "effect/Path",

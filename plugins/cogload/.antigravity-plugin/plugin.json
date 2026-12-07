@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cogload",
+  "description": "人間の認知負荷を下げる",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#cogload",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

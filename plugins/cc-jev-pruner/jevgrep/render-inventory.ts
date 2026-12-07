@@ -1,6 +1,6 @@
 import { Array as Arr, Number as Num, Option, Order, Record as Rec, pipe } from "effect";
 
-import { choose, onlyIf } from "#hooks/choose.ts";
+import { choose, onlyIf } from "#hooks/index.ts";
 import type { Inventory } from "#jevgrep/inventory.ts";
 import { quote } from "#jevgrep/render.ts";
 

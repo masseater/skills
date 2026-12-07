@@ -1,13 +1,18 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { existing, sectionsOf } from "./lib/files.ts";
-import { postToolTeacher, toolField } from "./lib/hook.ts";
-import { checkOf, failedOf } from "./lib/jev.ts";
-import { reportOf } from "./lib/report.ts";
-import { repositoryOf } from "./lib/repository.ts";
-import { isScratch } from "./lib/scratch.ts";
+import {
+  existing,
+  sectionsOf,
+  postToolTeacher,
+  toolField,
+  checkOf,
+  failedOf,
+  reportOf,
+  repositoryOf,
+  isScratch,
+} from "./lib/index.ts";
 
 const SCRIPT_FILE =
   /(?:^|\/)(?:package\.json|vite\.config\.[cm]?[jt]s|Makefile|justfile|mise\.toml|turbo\.json|Taskfile\.ya?ml|\.github\/workflows\/[^/]+\.ya?ml)$/u;

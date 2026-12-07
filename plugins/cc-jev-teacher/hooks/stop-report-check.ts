@@ -1,18 +1,21 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { stopTeacher } from "./lib/hook.ts";
-import type { StopUse } from "./lib/hook.ts";
-import { systemOne } from "./lib/jev.ts";
-import { hitOf, pendingOf, reportChecks, reportQuestions } from "./lib/report-checks.ts";
-import { reportOf } from "./lib/report.ts";
 import {
+  stopTeacher,
+  systemOne,
+  hitOf,
+  pendingOf,
+  reportChecks,
+  reportQuestions,
+  reportOf,
   entriesOf,
   instructionOf,
   stopFeedbackOf,
   toolCallsOf,
   toolUsesOf,
-} from "./lib/transcript.ts";
+} from "./lib/index.ts";
+import type { StopUse } from "./lib/index.ts";
 
 const reportIn = (input: StopUse): Option.Option<string> =>
   pipe(

@@ -1,13 +1,20 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Effect, Option } from "effect";
 
-import { existing } from "./lib/files.ts";
-import { preToolTeacher, toolField } from "./lib/hook.ts";
-import { checkOf, failedOf } from "./lib/jev.ts";
-import { reportOf } from "./lib/report.ts";
-import { isScratch } from "./lib/scratch.ts";
-import { entriesOf, instructionOf, toolCallsOf, toolUsesOf } from "./lib/transcript.ts";
+import {
+  existing,
+  preToolTeacher,
+  toolField,
+  checkOf,
+  failedOf,
+  reportOf,
+  isScratch,
+  entriesOf,
+  instructionOf,
+  toolCallsOf,
+  toolUsesOf,
+} from "./lib/index.ts";
 
 const checks = {
   build: checkOf(

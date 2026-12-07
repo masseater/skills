@@ -1,11 +1,16 @@
-import { defineHook, runHookWithServices } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option } from "effect";
 import { Digest } from "effect/crypto";
 
-import { isActive, toolCall } from "./lib/hook.ts";
-import { rewriteMode, setRewriteMode, wasIssued } from "./lib/store.ts";
-import type { Store } from "./lib/store.ts";
-import { fieldTexts } from "./lib/tool-input.ts";
+import {
+  isActive,
+  toolCall,
+  rewriteMode,
+  setRewriteMode,
+  wasIssued,
+  fieldTexts,
+} from "./lib/index.ts";
+import type { Store } from "./lib/index.ts";
 
 const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
   store: Store,

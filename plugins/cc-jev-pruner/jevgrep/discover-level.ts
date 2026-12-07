@@ -9,7 +9,7 @@ import {
   pipe,
 } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import { previewDirectory, withDirectoryContent } from "#jevgrep/directory-preview.ts";
 import { previewFile } from "#jevgrep/file-preview.ts";
 import type { DirectoryEntry } from "#jevgrep/filesystem.ts";

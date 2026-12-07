@@ -1,10 +1,7 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option } from "effect";
 
-import { nowIso, quietly } from "./lib/hook-input.ts";
-import { append } from "./lib/spool.ts";
-import { destination, toolEvent } from "./lib/telemetry.ts";
-import { fieldsOf } from "./lib/tool-call.ts";
+import { nowIso, quietly, append, destination, toolEvent, fieldsOf } from "./lib/index.ts";
 
 /** @internal */
 export const telemetryTool = defineHook({

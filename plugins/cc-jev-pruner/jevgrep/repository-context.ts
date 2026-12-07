@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import type { Reader } from "#jevgrep/filesystem.ts";
 import type { FileEvidence, RepositoryContext } from "#jevgrep/types.ts";
 

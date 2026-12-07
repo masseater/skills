@@ -1,0 +1,11 @@
+{
+  "hooks/session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh session-start.ts",
+        "timeout": 120
+      }
+    ]
+  }
+}

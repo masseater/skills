@@ -1,5 +1,5 @@
-import { deny } from "@r_masseater/cc-effect-hooks";
-import type { HookOutput as Answer } from "@r_masseater/cc-effect-hooks";
+import { deny } from "@r_masseater/agent-effect-plugins";
+import type { HookOutput as Answer } from "@r_masseater/agent-effect-plugins";
 import { Option, Schema } from "effect";
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
