@@ -37,6 +37,8 @@ const FILE_MUTATORS: ReadonlySet<string> = new Set([
 const GITHUB_WRITE_PATH =
   /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/(?:git\/(?:refs|commits|trees|blobs|tags)|contents)(?:\/|$|\?)/u;
 
+const BRANCH_REF = /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/git\/refs\/heads\//u;
+
 const GH_WRITE_FLAGS: ReadonlySet<string> = new Set([
   "-f",
   "-F",
@@ -51,6 +53,7 @@ const JOINED_METHOD = /^(?:-X|--method=)./u;
 const METHOD_PREFIX = /^(?:-X|--method=)/u;
 const GITHUB_API_HOST = "api.github.com";
 const GET = "GET";
+const DELETE = "DELETE";
 const POST = "POST";
 const NEXT = 1;
 
@@ -99,13 +102,18 @@ const methodOf = (args: readonly string[], sendsData: boolean): string =>
     }),
   );
 
+const writesUnverifiedContent =
+  (method: string) =>
+  (arg: string): boolean =>
+    GITHUB_WRITE_PATH.test(arg) && !(method === DELETE && BRANCH_REF.test(arg));
+
 const ghWrites = (args: readonly string[]): boolean => {
   const rest = Arr.drop(args, NEXT);
   const method = methodOf(
     rest,
     anyMatches(rest, (arg) => GH_WRITE_FLAGS.has(arg)),
   );
-  return method !== GET && anyMatches(rest, (arg) => GITHUB_WRITE_PATH.test(arg));
+  return method !== GET && anyMatches(rest, writesUnverifiedContent(method));
 };
 
 const curlWrites = (args: readonly string[]): boolean => {
@@ -115,7 +123,10 @@ const curlWrites = (args: readonly string[]): boolean => {
   );
   return (
     method !== GET &&
-    anyMatches(args, (arg) => Str.includes(GITHUB_API_HOST)(arg) && GITHUB_WRITE_PATH.test(arg))
+    anyMatches(
+      args,
+      (arg) => Str.includes(GITHUB_API_HOST)(arg) && writesUnverifiedContent(method)(arg),
+    )
   );
 };
 
