@@ -52,7 +52,7 @@ const stub = objects.getByName("my-object#0", { locationHint: "apac-ne" });
 - ヒントが効くのは、その名前の Durable Object が初めて作られるときだけである。既存の名前にあとから足しても場所は変わらないため、新しい名前で作る。
 - 名前の末尾には `#0` のような世代番号を付けておく。Durable Object は一度作られた場所から移動しないため、日本以外に作られた場合は新しい名前で作り直すしかない。
 - ヒントはあくまで努力目標であり保証ではない。計測では、`apac-ne` を指定しても東京・大阪以外にソウル（`ICN`）へ作られる例があった。
-- 日本に限定する jurisdiction は存在しない。選べる [jurisdiction](https://developers.cloudflare.com/durable-objects/reference/data-location/) は `eu`、`us`、`fedramp` のみである。
+- 日本に限定する jurisdiction は存在しない。選べる [jurisdiction](https://web.archive.org/web/20261108193455/https://developers.cloudflare.com/durable-objects/reference/data-location/) は `eu`、`us`、`fedramp` のみである。
 
 配置先は Durable Object の中から `/cdn-cgi/trace` を取得し、`colo=` を見て確かめる。`NRT`、`KIX`、`ITM`、`FUK`、`OKA` なら日本である。一度作られた Durable Object の場所は変わらないため、初回だけ取得して storage に保存しておけばよい。
 
@@ -134,18 +134,18 @@ cron やキューのハンドラの代わりに、日本に作られた Durable 
 - 日本かどうかの判定には必ず `colo=` を使い、`loc=` は使わない。日本のデータセンターで動いていても `loc=US` になることがある。
 - 通信が 1 つの Durable Object に集中しないよう、名前に接続先ホスト名を含めて相手先ごとに分ける。
 - 日本に当たった世代番号をモジュールスコープの `Map` に覚えさせ、次回はそこから試す。毎回 0 世代目から順に叩くと無駄な往復が増える。
-- 外部通信 1 回につき Durable Object のリクエスト 1 回と、fetch 完了までの 128 MB 換算の実行時間が課金される。[料金](https://developers.cloudflare.com/durable-objects/platform/pricing/)では月 100 万リクエスト・40 万 GB-s までが基本枠に含まれ、超過分は 100 万リクエストあたり 0.15 ドル、100 万 GB-s あたり 12.50 ドルかかる。導入前に月間の呼び出し回数を見積もっておく。
+- 外部通信 1 回につき Durable Object のリクエスト 1 回と、fetch 完了までの 128 MB 換算の実行時間が課金される。[料金](https://web.archive.org/web/20261115140643/https://developers.cloudflare.com/durable-objects/platform/pricing/)では月 100 万リクエスト・40 万 GB-s までが基本枠に含まれ、超過分は 100 万リクエストあたり 0.15 ドル、100 万 GB-s あたり 12.50 ドルかかる。導入前に月間の呼び出し回数を見積もっておく。
 
 ## D. 送信元 IP を日本にする
 
-Workers や Durable Object から外部へ出る通信には Cloudflare の共有 IP アドレスが使われる（[仕組みの解説](https://blog.cloudflare.com/cloudflare-servers-dont-own-ips-anymore/)）。その IP に紐づく国は、処理が走ったデータセンターの国とは一致しない。計測でも、東京や大阪のデータセンターから出た通信が `loc=US` と判定された。接続先が日本以外の IP を弾いている場合、A〜C だけでは通らない。
+Workers や Durable Object から外部へ出る通信には Cloudflare の共有 IP アドレスが使われる（[仕組みの解説](https://web.archive.org/web/20261112210233/https://blog.cloudflare.com/cloudflare-servers-dont-own-ips-anymore/)）。その IP に紐づく国は、処理が走ったデータセンターの国とは一致しない。計測でも、東京や大阪のデータセンターから出た通信が `loc=US` と判定された。接続先が日本以外の IP を弾いている場合、A〜C だけでは通らない。
 
 C の Durable Object 内から `/cdn-cgi/trace` を叩き、`ip=` と `loc=` を見て確かめる。相手先が使っている IP 位置情報データベースは Cloudflare 側と異なる場合があるため、`ip=` の値を外部の一般的な IP 位置情報サービスでも照会する。
 
 送信元 IP を日本に揃えることは、コードの変更だけではできない。
 
-- [Dedicated CDN Egress IPs](https://developers.cloudflare.com/smart-shield/configuration/dedicated-egress-ips/) を使うと、Worker の `fetch()` を専用 IP から出せる。`connect()` は対象外である。日本の IP を割り当てられるかは Cloudflare への問い合わせと Enterprise の追加契約が要る。
-- [Regional Services](https://developers.cloudflare.com/data-localization/regional-services/) を使うと、自分のドメインへの着信リクエストを Japan や ISMAP などの指定地域内だけで処理できるが、外部へ出ていく通信の IP まで日本にするには上の専用 IP も併せて要る。Enterprise の [Data Localization Suite](https://developers.cloudflare.com/data-localization/) が必要になる。
+- [Dedicated CDN Egress IPs](https://web.archive.org/web/20261111220754/https://developers.cloudflare.com/smart-shield/configuration/dedicated-egress-ips/) を使うと、Worker の `fetch()` を専用 IP から出せる。`connect()` は対象外である。日本の IP を割り当てられるかは Cloudflare への問い合わせと Enterprise の追加契約が要る。
+- [Regional Services](https://web.archive.org/web/20261111220741/https://developers.cloudflare.com/data-localization/regional-services/) を使うと、自分のドメインへの着信リクエストを Japan や ISMAP などの指定地域内だけで処理できるが、外部へ出ていく通信の IP まで日本にするには上の専用 IP も併せて要る。Enterprise の [Data Localization Suite](https://web.archive.org/web/20261111220705/https://developers.cloudflare.com/data-localization/) が必要になる。
 - AWS 東京リージョンなど日本のクラウド上に置いた固定 IP の中継サーバーなら、Cloudflare のプランを問わず使える。Worker から外部への通信はその中継を通し、第三者の踏み台にされないよう必ず認証を掛ける。
 
 Enterprise 契約がなければ中継サーバーを使う。

@@ -2,7 +2,7 @@
 
 スキルを書く AI は持ち主の判断を持っていないため、書かれていない部分を自分の知識や一般的な文書の型で埋めがちである。一度書き込まれた埋め草は持ち主の判断と見分けがつかなくなり、あとから読む AI がそのまま持ち主の指示として実行し続ける。
 
-持ち主が依頼や指摘で示した判断と、そこから導ける事柄だけでスキルが構成され、すべての行がモデルの動きを変えている状態を保つ。仕様は [Agent Skills の仕様](https://agentskills.io/specification)、モデル向けの指示の書き方は [Claude のプロンプトのベストプラクティス](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) に従う。
+持ち主が依頼や指摘で示した判断と、そこから導ける事柄だけでスキルが構成され、すべての行がモデルの動きを変えている状態を保つ。仕様は [Agent Skills の仕様](https://web.archive.org/web/20261206210318/https://agentskills.io/specification)、モデル向けの指示の書き方は [Claude のプロンプトのベストプラクティス](https://web.archive.org/web/20261204222709/https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) に従う。
 
 ## 冒頭で示す 2 つの軸
 

@@ -8,9 +8,9 @@ metadata:
 
 ## 基づく原則
 
-- `principle-do-everything-at-once`
-- `principle-find-before-build`
-- `principle-one-place`
+- <skill:mstyle-principles#principle-do-everything-at-once>
+- <skill:mstyle-principles#principle-find-before-build>
+- <skill:mstyle-principles#principle-one-place>
 
 ## 手順
 

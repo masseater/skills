@@ -8,10 +8,10 @@ metadata:
 
 ## 基づく原則
 
-- `principle-one-place`
-- `principle-split-on-facts`
-- `principle-remove-unused-mechanism`
-- `principle-do-everything-at-once`
+- <skill:mstyle-principles#principle-one-place>
+- <skill:mstyle-principles#principle-split-on-facts>
+- <skill:mstyle-principles#principle-remove-unused-mechanism>
+- <skill:mstyle-principles#principle-do-everything-at-once>
 
 ## 手順
 

@@ -8,7 +8,7 @@ metadata:
 
 ## 基づく原則
 
-- `principle-proceed-without-asking`
+- <skill:mstyle-principles#principle-proceed-without-asking>
 
 ## 手順
 

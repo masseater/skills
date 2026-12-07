@@ -16,7 +16,7 @@
 
 ## 解説と測った値の違い
 
-制作解説ではスウィングを 55〜65% とするものが多いが（[Attack Magazine](https://www.attackmagazine.com/technique/beat-dissected/found-sound-2-step/)と[The Producer School](https://theproducerschool.com/blogs/featured-blogs/uk-garage-resurgence-how-the-new-wave-kettama-sammy-virji-interplanetary-criminal-differs-from-the-originals)）、実測の中央値は 66% だった。減衰の短い裏拍のハットと 1 発ごとの強弱は、解説と実測値が一致している。シンコペーションするゴーストと 16 分 3 連のフィル、2 小節か 4 小節の末尾の変化も一致している。
+制作解説ではスウィングを 55〜65% とするものが多いが（[Attack Magazine](https://web.archive.org/web/20260514044106/https://www.attackmagazine.com/technique/beat-dissected/found-sound-2-step/)と[The Producer School](https://web.archive.org/web/20261008185832/https://theproducerschool.com/blogs/featured-blogs/uk-garage-resurgence-how-the-new-wave-kettama-sammy-virji-interplanetary-criminal-differs-from-the-originals)）、実測の中央値は 66% だった。減衰の短い裏拍のハットと 1 発ごとの強弱は、解説と実測値が一致している。シンコペーションするゴーストと 16 分 3 連のフィル、2 小節か 4 小節の末尾の変化も一致している。
 
 ## 持ち主の判断
 
