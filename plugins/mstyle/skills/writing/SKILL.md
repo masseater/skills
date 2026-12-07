@@ -82,7 +82,6 @@ A が手段で B が目的なら「B のため、A する」の語順で書く�
 - [`readme-md`](usecases/readme-md.md)。人間が採用を判断し使い始めるための README.md を書く
 - [`novel`](usecases/novel.md)。人物の知覚と固有の偏りから小説を書く
 - [`strip-conjunctions`](usecases/strip-conjunctions.md)。説明文の下書きから文頭の接続詞を一度外し、論理が止まる箇所にだけ戻す
-- [`build-explanation`](usecases/build-explanation.md)。説明・提案・報告の本文、スライドの構成と読み上げ原稿を、読み手の理解が組み上がる順に組み立てる。
 - [`build-outline`](usecases/build-outline.md)：芯の一文と読み手の出発点を決め、問いの連鎖で構成を組み立て、読み手の立場で確かめる。
 - [`handoff-prompt`](usecases/handoff-prompt.md)。別のセッションに渡すプロンプトを、目的、成果物、原則、調べたことだけで書く。
 

@@ -18,7 +18,6 @@ argument-hint: "[作る画面・調整したい要素]"
 | [`choose-ui-component`](usecases/choose-ui-component.md) | フィルターチップ、ラベル、見出し、テーブル、入力、ページの枠などの要素を作る前に、場面の一覧から共有部品を選ぶ |
 | [`tweak-visually`](usecases/tweak-visually.md)           | React アプリの余白・角丸・影・色・文字を、持ち主がブラウザ上で要素を直接動かして決められるようにする           |
 | [`desktop-app-quality`](usecases/desktop-app-quality.md) | デスクトップアプリを設計・開発・レビューし、各 OS への適合と日本語入力を確かめる                               |
-| [`tweak-an-element`](usecases/tweak-an-element.md)       | 編集画面つきアーティファクトを公開し、確定値をソースへ反映する                                                 |
 
 ## 出典
 

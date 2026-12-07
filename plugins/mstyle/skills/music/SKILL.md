@@ -56,7 +56,6 @@ DAW が計画どおり鳴らしたかではなく、原曲の読み取り（耳�
 | [`make-song`](usecases/make-song.md)                         | パターンに楽器を重ねて曲に仕上げる                                                                              |
 | [`verify-audio`](usecases/verify-audio.md)                   | 書き出したステムを聴かずに数値で検証する                                                                        |
 | [`use-luna`](usecases/use-luna.md)                           | クラウドから SSH で持ち主の PC の LUNA へつなぎ、セッションにトラック・クリップ・ノートを置いてステムを書き出す |
-| [`import-new-medleys`](usecases/import-new-medleys.md)       | ニコニコ動画に新しく投稿されたメドレーを、登録済みの行に触れず med-db に追加する                                |
 | [`connect-to-luna`](usecases/connect-to-luna.md)             | クラウドから SSH で LUNA につなぐ                                                                               |
 | [`build-session`](usecases/build-session.md)                 | セッションにトラック・クリップ・ノートを配置する                                                                |
 | [`export-stems`](usecases/export-stems.md)                   | ステムとメインを書き出す                                                                                        |

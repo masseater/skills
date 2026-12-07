@@ -28,7 +28,11 @@ const built = await repositoryConfig({
       },
     ],
   },
-  markdown: { docs: { skills: { usecases: ["ユースケース"] } } },
+  markdown: {
+    docs: {
+      skills: { usecases: ["ユースケース"], lists: ["ユースケース", "リファレンス"] },
+    },
+  },
   textlint: { properNouns: ["個人情報保護法", "電気通信事業法"] },
   run: {
     tasks: { "mod-types": "node bin/mod-types.ts", "mod-vendor": "node bin/mod-vendor.ts" },

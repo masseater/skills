@@ -1,6 +1,6 @@
 # skills
 
-This repository holds masseater's Claude Code plugins in `plugins/<plugin>/`. Follow `mstyle`, which routes each kind of task to its playbook and the principles it rests on.
+This repository holds masseater's Claude Code plugins in `plugins/<plugin>/`. Follow `mstyle`, which routes each kind of task to its use case and the principles it rests on.
 
 ## Tech stack
 

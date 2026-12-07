@@ -17,7 +17,7 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. 対象を決める。コードと設定なら [リポジトリの簡素化](../references/repo-conventions/usecases/simplify-repo.md)、スキル、検査、定期タスク、フックなら [仕組みの簡素化](../references/repo-audit/usecases/simplify-mechanisms.md) を読む。
+1. 対象を決める。コードと設定なら [リポジトリの簡素化](../references/simplify-repo.md)、スキル、検査、定期タスク、フックなら [仕組みの簡素化](simplify-mechanisms.md) を読む。
 2. 各要素が防いでいる問題を書き出す。問題が今もあるかを実物で確かめる。
 3. 同じ問題を覆う 2 つの仕組みは 1 つにまとめ、問題が消えたものは消す。
 4. テレメトリで痕跡のないものは、試しに消す。消したコミットに `Probe-Removed:` を付け、戻すときは `Probe-Restored:` を付ける。

@@ -23,6 +23,6 @@ description: fallow similar-code を使って masseater の全リポジトリか
 
 ## ユースケース
 
-選んだ手順も読むこと。
-
 - [`sweep`](usecases/sweep.md)。チェックアウト済みの全リポジトリに `fallow similar-code` を走らせて類似ペアを取得する
+
+選んだ手順も読むこと。

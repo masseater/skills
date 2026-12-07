@@ -16,12 +16,12 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. [依存更新の手順](../references/repo-conventions/usecases/update-dependencies.md) に従い、更新 PR と放置された PR を引き継ぐ。
+1. [依存更新の手順](../references/take-over-dependency-prs.md) に従い、更新 PR と放置された PR を引き継ぐ。
 2. バージョンは下げない。壊れたら上げたまま直す。
 3. 上げた版のリリースノートを読み、新しい機能で書き直せる箇所をすべて書き直す。
-4. msch を上げて検査が増えたら、[catalog への移し替え](../references/repo-conventions/usecases/move-versions-to-catalog.md) を同じ PR で行う。
+4. msch を上げて検査が増えたら、[catalog への移し替え](../references/move-versions-to-catalog.md) を同じ PR で行う。
 5. 上流からの逸脱（overrides・パッチ）は、`# exit:` の条件を満たしたものを外す。
-6. `vp run verify` を通し、main へ入れる。
+6. `vp run verify` を通し、main へ入れる。audit が落ちたら [`vulnerabilities`](../references/vulnerabilities.md) に従う。
 
 ## 返事
 
