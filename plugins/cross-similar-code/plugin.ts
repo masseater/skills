@@ -1,6 +1,6 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
-import { sessionStart } from "./hooks/session-start.ts";
+import { sessionStart } from "./hooks/index.ts";
 
 export const plugin = definePlugin({
   entry: import.meta.url,

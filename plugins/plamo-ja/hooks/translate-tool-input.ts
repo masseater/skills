@@ -3,17 +3,24 @@ import type { HookOutput } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Console, Duration, Effect, Option, Ref, Schema, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
-import { serverCommand, settingsIn } from "./lib/config.ts";
-import type { Settings } from "./lib/config.ts";
-import { isActive, toolCall } from "./lib/hook.ts";
-import type { ToolCall as Call } from "./lib/hook.ts";
-import { renderLines, splitLines, translatableUnits } from "./lib/render.ts";
-import { ensureServer } from "./lib/server.ts";
-import { markIssued, rewriteMode, setRewriteMode, wasIssued } from "./lib/store.ts";
-import type { RewriteMode } from "./lib/store.ts";
-import { fieldTexts, translateToolInput } from "./lib/tool-input.ts";
-import { batchTranslator } from "./lib/translator.ts";
-import type { OnFailure } from "./lib/translator.ts";
+import {
+  serverCommand,
+  settingsIn,
+  isActive,
+  toolCall,
+  renderLines,
+  splitLines,
+  translatableUnits,
+  ensureServer,
+  markIssued,
+  rewriteMode,
+  setRewriteMode,
+  wasIssued,
+  fieldTexts,
+  translateToolInput,
+  batchTranslator,
+} from "./lib/index.ts";
+import type { Settings, ToolCall as Call, RewriteMode, OnFailure } from "./lib/index.ts";
 
 const SERVER_WAIT_SECONDS = 30;
 const SERVER_WAIT = Duration.seconds(SERVER_WAIT_SECONDS);

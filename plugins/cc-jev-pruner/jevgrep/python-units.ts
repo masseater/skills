@@ -1,6 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 
-import { choose, onlyIf } from "#hooks/choose.ts";
+import { choose, onlyIf } from "#hooks/index.ts";
 import {
   bodyOf,
   definition,

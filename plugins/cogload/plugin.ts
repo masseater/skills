@@ -1,6 +1,6 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
-import { relatedSkillsHook } from "./related-skills/related-skills.ts";
+import { relatedSkillsHook } from "./related-skills/index.ts";
 
 export const plugin = definePlugin({
   entry: import.meta.url,

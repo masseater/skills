@@ -4,12 +4,19 @@ import { Array as Arr, Clock, Console, Duration, Effect, Ref, Schema, pipe } fro
 import { Command, Argument } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { findSkills, skillRoots } from "./lib/catalog.ts";
-import type { Skill } from "./lib/catalog.ts";
-import { releaseLock, takeLock } from "./lib/indexer.ts";
-import { stateDirectory } from "./lib/state.ts";
-import { documentOf, keyed, missing, readVectors, writeVectors } from "./lib/vectors.ts";
-import type { Keyed, Vectors } from "./lib/vectors.ts";
+import {
+  findSkills,
+  skillRoots,
+  releaseLock,
+  takeLock,
+  stateDirectory,
+  documentOf,
+  keyed,
+  missing,
+  readVectors,
+  writeVectors,
+} from "./lib/index.ts";
+import type { Skill, Keyed, Vectors } from "./lib/index.ts";
 
 const CHUNK = 32;
 const TIMEOUT_MINUTES = 10;

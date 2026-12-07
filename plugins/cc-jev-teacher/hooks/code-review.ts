@@ -2,15 +2,20 @@ import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
-import { existing, matchingSections, readText } from "./lib/files.ts";
-import { postToolTeacher, toolFields } from "./lib/hook.ts";
-import { checkOf, failedOf } from "./lib/jev.ts";
-import { reportOf } from "./lib/report.ts";
-import { repositoryOf } from "./lib/repository.ts";
-import type { Repository } from "./lib/repository.ts";
-import { isScratch } from "./lib/scratch.ts";
-import { stringOf } from "./lib/transcript-entry.ts";
-import type { Fields } from "./lib/transcript-entry.ts";
+import {
+  existing,
+  matchingSections,
+  readText,
+  postToolTeacher,
+  toolFields,
+  checkOf,
+  failedOf,
+  reportOf,
+  repositoryOf,
+  isScratch,
+  stringOf,
+} from "./lib/index.ts";
+import type { Repository, Fields } from "./lib/index.ts";
 
 const CODE_FILE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|py|go|rs|rb|java|kt|swift|cs|php|scala)$/u;
 const GLOSSARY_FILE =

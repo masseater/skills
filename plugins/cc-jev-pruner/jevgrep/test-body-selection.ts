@@ -8,7 +8,7 @@ import {
   pipe,
 } from "effect";
 
-import { foldLeft } from "#hooks/fold.ts";
+import { foldLeft } from "#hooks/index.ts";
 import { shownExcerpts } from "#jevgrep/call-context.ts";
 import type { EvaluationFailed } from "#jevgrep/evaluation-failed.ts";
 import type { Evaluator } from "#jevgrep/evaluator.ts";

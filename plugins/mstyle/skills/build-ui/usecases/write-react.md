@@ -2,7 +2,7 @@
 
 React では同じ画面を `useState`・`useEffect`・タイマーデバウンス・直列 `await` など何通りにも書け、データが少なく通信の速いうちはどれも一見動く。データ量と通信の遅れと連続した操作が重なると、ウォーターフォール待ちや入力の詰まり、状態の巻き戻りが表に出て、後から全面的な書き換えになる。
 
-masseater の標準スタック（React 19.3・Effect Atom・TanStack Query / Start・FSD）の上で、どの状態も迷わず一意な置き場所に収まる状態を保つ。非同期処理と重い描画は、利用者の操作と外枠の表示を止めない。原典の Next.js・SWR・Redux・`better-all`・`useActionState` キュー・自作デバウンスは採らず、食い違う箇所はこのスキルの規則を優先する。API の仕様は `react.dev` で確かめる。
+masseater の標準スタック（React 19.3・Effect Atom・TanStack Query / Start・vertical-slice-architecture）の上で、どの状態も置き場所が一意に決まる状態を保つ。非同期処理と重い描画は、利用者の操作と外枠の表示を止めない。原典の Next.js・SWR・Redux・`better-all`・`useActionState` キュー・自作デバウンスは採らず、食い違う箇所はこのスキルの規則を優先する。API の仕様は `react.dev` で確かめる。
 
 ## 状態の置き場所と派生計算
 

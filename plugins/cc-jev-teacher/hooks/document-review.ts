@@ -1,14 +1,19 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 
-import { SKILL, checksFor } from "./lib/document-checks.ts";
-import { reviewOf } from "./lib/document-lines.ts";
-import { PROSE_FILE, documentStateOf } from "./lib/document-state.ts";
-import { existing } from "./lib/files.ts";
-import { postToolTeacher, toolField } from "./lib/hook.ts";
-import type { Checks } from "./lib/jev.ts";
-import { reportOf } from "./lib/report.ts";
-import { isScratch } from "./lib/scratch.ts";
+import {
+  SKILL,
+  checksFor,
+  reviewOf,
+  PROSE_FILE,
+  documentStateOf,
+  existing,
+  postToolTeacher,
+  toolField,
+  reportOf,
+  isScratch,
+} from "./lib/index.ts";
+import type { Checks } from "./lib/index.ts";
 
 const reviewed = Effect.fn("reviewed")(function* reviewed(file: string) {
   const present = yield* existing(file);

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import type { Evaluator } from "#jevgrep/evaluator.ts";
 import type { Declaration } from "#jevgrep/requests.ts";
 import { fileOf } from "#jevgrep/selection-file.ts";

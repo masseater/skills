@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Record as Rec, Ref, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import { explore } from "#jevgrep/anchor.ts";
 import type { Evaluator } from "#jevgrep/evaluator.ts";
 import type { Reader } from "#jevgrep/filesystem.ts";

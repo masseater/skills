@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Number as Num, Option, Order, String as Str, pipe } from "effect";
 
-import { jsonText } from "#hooks/backend.ts";
+import { jsonText } from "#hooks/index.ts";
 import { batchesWhile } from "#jevgrep/batches.ts";
 import type { Batch } from "#jevgrep/batches.ts";
 import { shownExcerpts, wholeLinesShown } from "#jevgrep/call-context.ts";

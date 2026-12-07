@@ -1,8 +1,7 @@
 import { defineHook, deny, runHook } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, Schema } from "effect";
 
-import { transcriptSwitchedOn } from "./lib/owner-switch.ts";
-import { ENTRY_COMMANDS, REASON, touchesPrinciple } from "./lib/principle-guard.ts";
+import { transcriptSwitchedOn, ENTRY_COMMANDS, REASON, touchesPrinciple } from "./lib/index.ts";
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 

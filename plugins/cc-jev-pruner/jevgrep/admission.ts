@@ -10,7 +10,7 @@ import {
 } from "effect";
 import type { Ignore } from "ignore";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import { isDependencyDirectory, isHidden, isSensitiveName } from "#jevgrep/eligibility.ts";
 import {
   ignoredBy,

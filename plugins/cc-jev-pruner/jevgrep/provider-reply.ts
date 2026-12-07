@@ -8,8 +8,7 @@ import {
   pipe,
 } from "effect";
 
-import { jsonParsed } from "#hooks/backend.ts";
-import { choose } from "#hooks/choose.ts";
+import { jsonParsed, choose } from "#hooks/index.ts";
 
 const NONE = 0;
 const ONE = 1;

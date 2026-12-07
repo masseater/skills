@@ -1,11 +1,16 @@
 import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { gatewayGuard } from "./lib/gateway-guard.ts";
-import { hookBypassGuard } from "./lib/hook-bypass-guard.ts";
-import { MISSING, blocksWithoutPrinciples, principlesPresent } from "./lib/principles-present.ts";
-import { denial, toolCallOf } from "./lib/tool-call.ts";
-import type { HookOutput, ToolCall } from "./lib/tool-call.ts";
+import {
+  gatewayGuard,
+  hookBypassGuard,
+  MISSING,
+  blocksWithoutPrinciples,
+  principlesPresent,
+  denial,
+  toolCallOf,
+} from "./lib/index.ts";
+import type { HookOutput, ToolCall } from "./lib/index.ts";
 
 const principlesGuard = Effect.fn("principlesGuard")(function* principlesGuard(call: ToolCall) {
   if (!blocksWithoutPrinciples(call)) {

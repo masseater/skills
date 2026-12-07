@@ -1,7 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import { jsonText } from "#hooks/backend.ts";
-import { foldLeft } from "#hooks/fold.ts";
+import { jsonText, foldLeft } from "#hooks/index.ts";
 import type { EvaluationFailed } from "#jevgrep/evaluation-failed.ts";
 import type { Evaluator } from "#jevgrep/evaluator.ts";
 import { groupRequest } from "#jevgrep/selection-context.ts";

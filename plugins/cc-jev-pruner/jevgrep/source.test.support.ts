@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import { DEFAULT_BOUNDS, inspect } from "#jevgrep/source.ts";
 import type { Inspection } from "#jevgrep/source.ts";
 import { ParsersLive } from "#jevgrep/tree.ts";

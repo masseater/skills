@@ -14,9 +14,10 @@ import {
   pipe,
 } from "effect";
 
-import { readGraph, updateGraph } from "./lib/graph-file.ts";
-import { quietly } from "./lib/hook-input.ts";
 import {
+  readGraph,
+  updateGraph,
+  quietly,
   CHECKLIST_TOOL,
   GRAPH_PATH,
   RESOLVE_TOOL,
@@ -24,10 +25,11 @@ import {
   applyResolved,
   isResolved,
   parseChecklist,
-} from "./lib/task-graph.ts";
-import type { Graph } from "./lib/task-graph.ts";
-import { lastReportLine, threadIdFromTranscript } from "./lib/thread-transcript.ts";
-import { fieldsOf } from "./lib/tool-call.ts";
+  lastReportLine,
+  threadIdFromTranscript,
+  fieldsOf,
+} from "./lib/index.ts";
+import type { Graph } from "./lib/index.ts";
 
 const TRANSCRIPT_HEAD_BYTES = 262_144;
 const VERIFY_AFTER_SECONDS = 10;
