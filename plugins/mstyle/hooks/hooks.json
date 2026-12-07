@@ -12,39 +12,17 @@
         ]
       }
     ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "telemetry.ts",
-              "--use-env-proxy"
-            ],
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "telemetry.ts",
-              "--use-env-proxy"
-            ],
-            "timeout": 15
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "skill-refresh.ts"],
+            "timeout": 10
+          }
+        ]
+      },
       {
         "hooks": [
           {
@@ -74,6 +52,50 @@
             "command": "sh",
             "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "pre-tool-guard.ts"],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "skill-refresh.ts"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "telemetry.ts",
+              "--use-env-proxy"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "telemetry.ts",
+              "--use-env-proxy"
+            ],
+            "timeout": 15
           }
         ]
       }

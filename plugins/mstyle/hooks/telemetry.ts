@@ -9,7 +9,6 @@ import {
   Duration,
   Effect,
   FileSystem,
-  Number as Num,
   Option,
   Ref,
   Record as Rec,
@@ -31,13 +30,11 @@ import {
   batchUrl,
   completeLines,
   destination,
+  readFrom,
 } from "./lib/index.ts";
 import type { Repositories, Cursor, Destination, TelemetryEvent } from "./lib/index.ts";
 
 const TIMEOUT_SECONDS = 8;
-const KIB = 1024;
-const MAX_MIB = 32;
-const MAX_BYTES = MAX_MIB * KIB * KIB;
 const NOTHING = 0;
 const NEXT = 1;
 const BATCH_VERSION = 2;
@@ -65,19 +62,6 @@ const readCursor = Effect.fn("readCursor")(function* readCursor(session: string)
     Effect.orElseSucceed((): Cursor => ({ offset: NOTHING, sequence: NOTHING })),
   );
 });
-
-const readFrom = Effect.fn("readFrom")(
-  function* readFrom(file: string, offset: number) {
-    const fs = yield* FileSystem.FileSystem;
-    const handle = yield* fs.open(file, { flag: "r" });
-    const info = yield* handle.stat;
-    const length = Num.clamp(Number(info.size) - offset, { minimum: NOTHING, maximum: MAX_BYTES });
-    const bytes = yield* handle.readAlloc(length, { position: BigInt(offset) });
-    return Option.getOrElse(bytes, () => new Uint8Array());
-  },
-  Effect.scoped,
-  Effect.orElseSucceed(() => new Uint8Array()),
-);
 
 const gzipStream = (text: string): ReadableStream<Uint8Array> =>
   new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
