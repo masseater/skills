@@ -109,7 +109,7 @@ export const reportChecks: readonly ReportCheck[] = [
   ),
   single(
     "unmeasured",
-    "推測や曖昧な量（おそらく・〜のはず・多い・速い など）で書いています。`mstyle:mstyle` スキルの `references/measure/usecases/measure.md` に従ってください。原因・頻度・レイテンシ・費用・影響は、読み手が確かめられるよう、実際に計測した数値とその出どころを添えて書き直してください。計測できなかったものは、計測できなかったことと理由を書いてください。",
+    "推測や曖昧な量（おそらく・〜のはず・多い・速い など）で書いています。`mstyle:mstyle` スキルの `usecases/measure.md` に従ってください。原因・頻度・レイテンシ・費用・影響は、読み手が確かめられるよう、実際に計測した数値とその出どころを添えて書き直してください。計測できなかったものは、計測できなかったことと理由を書いてください。",
   ),
   single(
     "memoryDurable",

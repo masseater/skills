@@ -6,7 +6,7 @@ description: 持ち主の Windows PC をクラウドから操作するときに�
 
 持ち主は PC の作業を Claude に任せる前提で環境を整えている。手作業の依頼、前面ウィンドウの奪取、無断の経路切り替えは、持ち主の作業を直接止めるため、繰り返し不快とされた。
 
-1. 接続は `ssh win` だけで行い、Remote Control は使わない。つなぎ方は [`connect-to-luna`](../../music/usecases/connect-to-luna.md) の手順 1 に従う。
+1. 接続は `ssh win` だけで行い、Remote Control は使わない。つなぎ方は <skill:mstyle#music> の `connect-to-luna` の手順 1 に従う。
 2. 設定の編集、アプリの操作、トークンの発行は Claude が自分で行う。「〜を足してください」と持ち主の作業にしない。
 3. 前面ウィンドウとフォーカスは、ゲーム中でも変えない。UI Automation、PostMessage、CDP、API で操作する。Chromium はボタンを押すとそのウィンドウを前面に出すため、URL は背面の既存タブのアドレスバーに入れ、新しいタブを開くボタンは押さない。PC 側のフックは、msedge の起動、URL 付きの `Start-Process`、デスクトップエージェントのフォーカスと起動の呼び出しを拒否する。
 4. 決めた経路が失敗したら、別の経路に切り替えず、失敗の原因を直す。持ち主が許していない経路（フォルダアクセスの要求・`device_bash`・computer use・PC 上のファイルの読み取り）は、使う前に持ち主へ聞く。
