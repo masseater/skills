@@ -22,6 +22,10 @@ Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credenti
 
 GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）で自前のマージキューを動かしている。`update-branches.yml` は OIDC で `/queue/wake` に合図を送るだけであり、Worker 側でも 2 分ごとの cron で全リポジトリを走査する（使い方は下の「PR とマージキューの使い方」に従う）。
 
+### Renovate の PR の verify
+
+人と AI は pre-push で verify を通してから push するので、PR の必須チェックは `up-to-date` だけで速さを保つ。Renovate の更新は誰も手元で verify しないので、共有の `verify-renovate.yml` が作者が `renovate[bot]` の PR に限って `vp run verify` を回す。ほかの PR ではジョブが skipped になり、GitHub は skipped の必須チェックを通過と扱うので、必須にしても人の PR は止まらない。呼び出しは `msch ci` が書き、`masseater.dev` の IaC はそのファイルが登録されたリポジトリだけ必須チェックに足す。`pull_request` にはブローカーが資格情報を出さないので、この verify は資格情報なしで動く。
+
 ### 対象と準備完了条件
 
 ドラフト以外の全 PR が対象となる（人間が付けた自動マージはキューが解除し、ボット設定分は維持する）。準備完了になるのは、競合がなく必須チェックを通り（`CLEAN` / `UNSTABLE` / `HAS_HOOKS`）、自分より下に未マージの PR がない時点である。下の PR とは、自分のベースのブランチや、自分の head が含む別の PR を指す。デフォルトブランチの `verify` が赤い間は、ボットの PR だけが待つ。
