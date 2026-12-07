@@ -1,7 +1,3 @@
----
-description: README.md、ARCHITECTURE.md、AGENTS.md に何を書くかを決めるときに読む。
----
-
 # リポジトリの文書
 
 - `README.md` には、何をしてくれるか、どう使い始めるか、公開先の URL だけを書く。

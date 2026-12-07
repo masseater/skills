@@ -1,7 +1,3 @@
----
-description: Cloudflare にデプロイするリポジトリを作る、変えるときに読む。
----
-
 # Cloudflare にデプロイするリポジトリ
 
 Workers Paid プランを前提に設計してよい。クラウド認証は Alchemy プロファイルで管理し、Bot Fight Mode は使わない。`masseater.dev` ゾーンの WAF カスタムルールと Logpush ジョブは、`masseater/masseater.dev` だけが所有する。他のリポジトリでは上書きの競合を防ぐため、`OWNED_ZONE` を `Option.none()` のままにする。`APP_NAME` やスタック名を変えると、リソースが作り直される。

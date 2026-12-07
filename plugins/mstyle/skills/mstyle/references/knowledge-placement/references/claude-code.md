@@ -1,7 +1,3 @@
----
-description: Claude Code の CLAUDE.md とメモリの読み込み方を確かめるときに読む。
----
-
 # Claude Code
 
 https://code.claude.com/docs/en/memory より。

@@ -1,9 +1,3 @@
----
-description: AI が Cloudflare Access やパスキーの認証を通って画面や API を触る経路を組むときに読む。
-metadata:
-  keywords: 認証, ログイン, Cloudflare Access, パスキー, OAuth, ブローカー
----
-
 # AI が認証経路を通る組み方
 
 | 対象                       | AI が通る正規経路の組み方                                                                                                                                                                                                                                                                                                                                                                       |

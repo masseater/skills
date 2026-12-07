@@ -1,7 +1,3 @@
----
-description: ページの Web Vitals を測るときに読む。
----
-
 # Web Vitals の測定
 
 `web-vitals-flow` は [Lighthouse ユーザーフロー](https://github.com/GoogleChrome/lighthouse/blob/86849fcf957ccc2765c5dc16aff306920b545f7f/docs/user-flows.md)で Chrome を動かす。対象 URL ごとにナビゲーションを記録したあと、元のページへ戻って同一オリジンリンクのクリック遷移を timespan モードで記録する。Lighthouse では timespan モードでしか INP を測れないため、このリンク遷移から INP を得る。

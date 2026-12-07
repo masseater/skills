@@ -1,7 +1,3 @@
----
-description: Cloudflare 上のアプリを計測するときに読む。
----
-
 # Cloudflare での測定
 
 `observability.traces.enabled` で [Workers tracing](https://web.archive.org/web/20261122023741/https://developers.cloudflare.com/workers/observability/traces/) を有効にする。SDK を入れなくても、外向き `fetch` や KV・R2・D1・Durable Objects・他 Worker への呼び出しが自動でスパンになる。

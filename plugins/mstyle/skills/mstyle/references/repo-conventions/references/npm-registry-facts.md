@@ -1,7 +1,3 @@
----
-description: npm の trust、公開、deprecate の挙動を確かめるときに読む。
----
-
 # npm レジストリの挙動
 
 公式仕様は [npm trust](https://web.archive.org/web/20261114162607/https://docs.npmjs.com/cli/v11/commands/npm-trust/)、[Trusted publishers](https://web.archive.org/web/20261202110615/https://docs.npmjs.com/trusted-publishers/)、[deprecate](https://web.archive.org/web/20261019040207/https://docs.npmjs.com/deprecating-and-undeprecating-packages-or-package-versions/)、[2FA](https://web.archive.org/web/20261121050242/https://docs.npmjs.com/about-two-factor-authentication/)、[Staged publishing](https://web.archive.org/web/20261205001327/https://docs.npmjs.com/staged-publishing/) を参照する。以下は公式文書に記載のない npm 11.20 での実測挙動である。

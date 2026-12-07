@@ -1,7 +1,3 @@
----
-description: npm の Trusted Publisher をまとめて登録するときに読む。
----
-
 # Trusted Publisher を一括登録する
 
 1. 対象パッケージがレジストリ上に存在することを確かめ、未作成なら先に [`claim-new-name`](npm-claim-new-name.md)、未ログインなら [`log-in`](npm-log-in.md) を済ませる。
