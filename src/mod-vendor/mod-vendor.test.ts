@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
-import { repositoryWithMod } from "#/shared/lib/mod-fixture.test.support.ts";
+import { repositoryWithMod } from "#/mod-fixture.test.support.ts";
 
 import { checkModVendor } from "./mod-vendor.ts";
 
@@ -15,9 +15,7 @@ const withEffect = Effect.fn("withEffect")(function* withEffect(register: string
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* repositoryWithMod(register);
-  const effect = yield* fs.realPath(
-    path.join(import.meta.dirname, "../../../../node_modules/effect"),
-  );
+  const effect = yield* fs.realPath(path.join(import.meta.dirname, "../../node_modules/effect"));
   yield* fs.makeDirectory(path.join(root, "node_modules"), { recursive: true });
   yield* fs.symlink(effect, path.join(root, "node_modules/effect"));
   return root;

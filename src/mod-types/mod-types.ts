@@ -10,7 +10,7 @@ import {
 } from "effect";
 import type { PlatformError } from "effect";
 
-import { modsIn } from "#/shared/lib/mods.ts";
+import { modsIn } from "#/mods.ts";
 
 import { embeddedTypes } from "./embedded-types.ts";
 

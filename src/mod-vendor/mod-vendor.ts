@@ -10,8 +10,8 @@ import {
   pipe,
 } from "effect";
 
-import { modsIn } from "#/shared/lib/mods.ts";
-import type { Mod } from "#/shared/lib/mods.ts";
+import { modsIn } from "#/mods.ts";
+import type { Mod } from "#/mods.ts";
 
 import { vendorFiles } from "./vendor-build.ts";
 import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
