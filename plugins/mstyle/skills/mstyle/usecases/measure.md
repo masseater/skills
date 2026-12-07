@@ -8,10 +8,10 @@ metadata:
 
 ## 基づく原則
 
-- `principle-measure`
-- `principle-estimate-worst-case`
-- `principle-make-reproducible`
-- `principle-debug-like-a-human`
+- <skill:mstyle-principles#principle-measure>
+- <skill:mstyle-principles#principle-estimate-worst-case>
+- <skill:mstyle-principles#principle-make-reproducible>
+- <skill:mstyle-principles#principle-debug-like-a-human>
 
 ## 手順
 
@@ -44,7 +44,7 @@ metadata:
 | CI とクラウドセッションのスパンとログ                                               | 共有の setup アクションが ecosystems の `.github/shared-actions/setup/otelcol.yaml` で OpenTelemetry Collector（`127.0.0.1:4318`）を立てる。クラウドセッションでは SessionStart フックが同じ設定に `.claude/otelcol.yaml` を重ねて立てる                                | `$OTEL_FILES/traces.jsonl` と `logs.jsonl`。クラウドセッションの `OTEL_FILES` は `~/.claude/otel/<セッション ID>`。テストからは `@r_masseater/masseater-utils/vitest-otlp` の `/collector-files` で読む |
 | Claude Code のセッション、トークン、ツール呼び出し                                  | `CLAUDE_CODE_ENABLE_TELEMETRY=1` と `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`、標準の `OTEL_*` 変数                                                                                                                                                                       | 上の Collector                                                                                                                                                                                          |
 | エージェントが触れたファイル、読んだスキル、発火したフック                          | mstyle のテレメトリフック（PostToolUse で貯め、Stop と SessionEnd で送る）                                                                                                                                                                                              | プラグインの `telemetry_url` か `AGENT_TELEMETRY_URL` の送り先。痕跡の無い仕組みを消す候補にする                                                                                                        |
-| スキル、フック、description の施策がセッションの振る舞いを変えたか                  | [プロンプトの改善を確かめる](verify-prompt.md) の手順。cogload の `skill-reach` の `live` で、前後のプラグインを promptfoo の `anthropic:claude-agent-sdk` に流す                                                                                                       | promptfoo の出力 JSON の `namedScores` と、各結果の判定理由                                                                                                                                             |
+| スキル、フック、description の施策がセッションの振る舞いを変えたか                  | [プロンプトの改善を確かめる](verify-prompt.md) の手順。<skill:cogload#skill-reach> の `live` で、前後のプラグインを promptfoo の `anthropic:claude-agent-sdk` に流す                                                                                                    | promptfoo の出力 JSON の `namedScores` と、各結果の判定理由                                                                                                                                             |
 | Tauri のデスクトップアプリの画面操作、IPC、Rust のコマンド                          | masseater.dev の `desktop-shell` の `telemetry_plugin()` と `traced_commands`、画面は `desktop-telemetry`                                                                                                                                                               | アプリのログフォルダの `telemetry/traces.jsonl` と `telemetry/logs.jsonl`。64 MiB を超えると次の起動で `traces.1.jsonl` に移る                                                                          |
 | モデル呼び出しのトークン数、推定費用、遅延                                          | AI Gateway の `otel` 設定                                                                                                                                                                                                                                               | OTLP の送り先                                                                                                                                                                                           |
 | 送ったスパンが規約どおりか                                                          | `@r_masseater/masseater-utils/vitest-otlp`（`semconv: true`、Workers は `tailWorker()`）                                                                                                                                                                                | テストが失敗する                                                                                                                                                                                        |

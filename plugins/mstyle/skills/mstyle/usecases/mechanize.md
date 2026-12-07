@@ -8,9 +8,9 @@ metadata:
 
 ## 基づく原則
 
-- `principle-make-reproducible`
-- `principle-knowledge-placement`
-- `principle-do-everything-at-once`
+- <skill:mstyle-principles#principle-make-reproducible>
+- <skill:mstyle-principles#principle-knowledge-placement>
+- <skill:mstyle-principles#principle-do-everything-at-once>
 
 ## 手順
 

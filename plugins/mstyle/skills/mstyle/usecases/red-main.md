@@ -8,8 +8,8 @@ metadata:
 
 ## 基づく原則
 
-- `principle-fix-root-cause`
-- `principle-measure`
+- <skill:mstyle-principles#principle-fix-root-cause>
+- <skill:mstyle-principles#principle-measure>
 
 ## 手順
 

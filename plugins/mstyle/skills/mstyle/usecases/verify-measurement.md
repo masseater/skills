@@ -8,8 +8,8 @@ metadata:
 
 ## 基づく原則
 
-- `principle-measure`
-- `principle-make-reproducible`
+- <skill:mstyle-principles#principle-measure>
+- <skill:mstyle-principles#principle-make-reproducible>
 
 ## 手順
 

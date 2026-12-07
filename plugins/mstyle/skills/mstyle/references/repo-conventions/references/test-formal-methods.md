@@ -14,7 +14,7 @@
 
 ### 人間と機械の役割分担
 
-誤った証明は証明チェッカーが弾くため AI の書いた証明はそのまま受け入れ、人間は「モデルと不変条件（命題）が仕様と合っているか」の精査に集中する（[Kleppmann の議論](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html)）。検査前に不変条件を 1 文で書き出して持ち主に確認を取る。
+誤った証明は証明チェッカーが弾くため AI の書いた証明はそのまま受け入れ、人間は「モデルと不変条件（命題）が仕様と合っているか」の精査に集中する（[Kleppmann の議論](https://web.archive.org/web/20261202183518/https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html)）。検査前に不変条件を 1 文で書き出して持ち主に確認を取る。
 
 ### モデルの粒度と反例の回収
 
@@ -22,4 +22,4 @@
 
 ### エージェントからの実行
 
-Quint 公式スキル、TLA+ 拡張の MCP サーバー＋スキル、leanprover 公式スキル＋`lean-lsp-mcp` で直接動かせる（一覧は [Quint の検証ツールリファレンス](https://quint.sh/guides/formal-verification-tools)）。クラウドセッション前提で進める前にツール一式がセッション上で動くか確かめ、シード固定・終了コード判定のコマンドとして回す。
+Quint 公式スキル、TLA+ 拡張の MCP サーバー＋スキル、leanprover 公式スキル＋`lean-lsp-mcp` で直接動かせる（一覧は [Quint の検証ツールリファレンス](https://web.archive.org/web/20261123173634/https://quint.sh/guides/formal-verification-tools)）。クラウドセッション前提で進める前にツール一式がセッション上で動くか確かめ、シード固定・終了コード判定のコマンドとして回す。

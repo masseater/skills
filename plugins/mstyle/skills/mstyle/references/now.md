@@ -22,10 +22,10 @@ Effect、Cloudflare、VoidZero と運命を共にする。スタックの全レ�
 
 ### 人間の認知負荷を減らす
 
-人が読み、頭に留め、手で入力する量を減らす。`cognitive-load` を軸に、報告・資料・図・判断の出し方を決めるスキル群を整える。[cogload フック](https://github.com/masseater/skills/tree/main/plugins/cogload/hooks)でそれらを強制する。cogload フックが受け持つのは、スキル優先と簡潔な報告と非公式ソースの裏取りである。[lap](https://github.com/masseater/masseater.dev/tree/main/tools/lap)、[lapse](https://github.com/masseater/masseater.dev/tree/main/libs/lapse)、[work-metrics](https://github.com/masseater/masseater.dev/tree/main/tools/work-metrics) で計測する。
+人が読み、頭に留め、手で入力する量を減らす。<skill:cogload#cognitive-load> を軸に、報告・資料・図・判断の出し方を決めるスキル群を整える。[cogload フック](https://github.com/masseater/skills/tree/a5e24f6833df5d09c99802cf59bda7f8b8672f78/plugins/cogload/hooks)でそれらを強制する。cogload フックが受け持つのは、スキル優先と簡潔な報告と非公式ソースの裏取りである。[lap](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/tools/lap)、[lapse](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/libs/lapse)、[work-metrics](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/tools/work-metrics) で計測する。
 
-[タスクグラフ](https://claude.ai/artifact/6TcZa8WS9sPpaxqHyyM9Ug)のアーティファクトで作業の状況を視覚的に示す。スケジュール済みタスクの一覧も図のアーティファクトで示す。長いチャットの文章の代わりに、GitBook 形式の提案ページと解説アーティファクトを使う。コーディネーターは、masseater の判断が要ることだけを短い投稿で伝える。masseater に判断を仰ぐ前にインフォグラフィックを描く。インフォグラフィック用のツール kata を開発中である。
+[タスクグラフ](https://web.archive.org/web/20261207002422/https://claude.ai/artifact/6TcZa8WS9sPpaxqHyyM9Ug)のアーティファクトで作業の状況を視覚的に示す。スケジュール済みタスクの一覧も図のアーティファクトで示す。長いチャットの文章の代わりに、GitBook 形式の提案ページと解説アーティファクトを使う。コーディネーターは、masseater の判断が要ることだけを短い投稿で伝える。masseater に判断を仰ぐ前にインフォグラフィックを描く。インフォグラフィック用のツール kata を開発中である。
 
 ### 人が欲しいものを言葉にしやすくする
 
-[Sashi](https://sashi.masseater.dev) に、欲しいものを言葉で説明する代わりに指し示せる参考例を集める。[oxlint-plugin-decision](https://github.com/masseater/ecosystems/tree/main/libs/oxlint-plugin-decision) と cogload の判断フックで、判断モデルに選択式の問いへ答えさせる。[intent-book](https://github.com/masseater/ecosystems/tree/main/libs/intent-book) でエージェント向けのスキルを人間向けのドキュメントに組み、どちらも同じ原典を読むようにする。選択肢は判断カードで示し、masseater が文章で答えなくて済むようにする。
+[Sashi](https://web.archive.org/web/20261207002623/https://masseater.dev/sashi/) に、欲しいものを言葉で説明する代わりに指し示せる参考例を集める。[oxlint-plugin-decision](https://github.com/masseater/ecosystems/tree/bc8ae1b7417549f0142fe34ba7c6a316aec01fc4/libs/oxlint-plugin-decision) と cogload の判断フックで、判断モデルに選択式の問いへ答えさせる。[intent-book](https://github.com/masseater/ecosystems/tree/bc8ae1b7417549f0142fe34ba7c6a316aec01fc4/libs/intent-book) でエージェント向けのスキルを人間向けのドキュメントに組み、どちらも同じ原典を読むようにする。選択肢は判断カードで示し、masseater が文章で答えなくて済むようにする。

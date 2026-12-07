@@ -192,6 +192,7 @@ const answer = Effect.fn("answer")(function* answer(hook: InputOf<typeof ON>) {
   });
 });
 
+/** @internal */
 export const relatedSkillsHook = defineHook({
   entry: import.meta.url,
   on: ON,

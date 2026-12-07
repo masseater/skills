@@ -8,8 +8,8 @@ metadata:
 
 ## 基づく原則
 
-- `principle-proceed-without-asking`
-- `principle-fix-root-cause`
+- <skill:mstyle-principles#principle-proceed-without-asking>
+- <skill:mstyle-principles#principle-fix-root-cause>
 
 ## 手順
 

@@ -8,10 +8,10 @@ metadata:
 
 ## 基づく原則
 
-- `principle-measure`
-- `principle-debug-like-a-human`
-- `principle-make-reproducible`
-- `principle-do-everything-at-once`
+- <skill:mstyle-principles#principle-measure>
+- <skill:mstyle-principles#principle-debug-like-a-human>
+- <skill:mstyle-principles#principle-make-reproducible>
+- <skill:mstyle-principles#principle-do-everything-at-once>
 
 ## 手順
 

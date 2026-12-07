@@ -8,9 +8,9 @@ metadata:
 
 ## 基づく原則
 
-- `principle-fix-root-cause`
-- `principle-do-everything-at-once`
-- `principle-find-before-build`
+- <skill:mstyle-principles#principle-fix-root-cause>
+- <skill:mstyle-principles#principle-do-everything-at-once>
+- <skill:mstyle-principles#principle-find-before-build>
 
 ## 手順
 

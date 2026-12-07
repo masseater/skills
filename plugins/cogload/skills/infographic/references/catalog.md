@@ -10,7 +10,7 @@
 | つながりと構造 | 受け渡し相手、親子、内外の範囲、2 軸上の位置、各部の名前 |
 | 数値           | 時間変化、大小、基準との差、内訳、量の行き先、個数       |
 
-型の分類は [Financial Times の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md) にある 9 つの関係（偏差・相関・順位・分布・時間による変化・大きさ・全体と部分・流れ・空間）に基づく。数値以外の関係（手順・親子・入れ子・各部の名前）は、模式図と注記付きの図解で補っている。
+型の分類は [Financial Times の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/befb9cba21849432a4029d0cfdda938819ae733f/visual-vocabulary/README.md) にある 9 つの関係（偏差・相関・順位・分布・時間による変化・大きさ・全体と部分・流れ・空間）に基づく。数値以外の関係（手順・親子・入れ子・各部の名前）は、模式図と注記付きの図解で補っている。
 
 ## 流れと順序
 

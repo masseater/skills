@@ -8,8 +8,8 @@ metadata:
 
 ## 基づく原則
 
-- `principle-write-only-unknowns`
-- `principle-one-place`
+- <skill:mstyle-principles#principle-write-only-unknowns>
+- <skill:mstyle-principles#principle-one-place>
 
 ## 手順
 
