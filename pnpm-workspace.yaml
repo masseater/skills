@@ -17,7 +17,7 @@ catalog:
   effect: 4.2.0
   fallow-type-aware: 3.51.0
   oxlint-tsgolint: 7.0.2009
-  tsrs: 7.1.0-beta.tsrs7
+  tsrs: 7.1.0-beta.tsrs9
   typescript: 7.1.0-dev.20261129.1
 
 registry: https://npm.flatt.tech/
