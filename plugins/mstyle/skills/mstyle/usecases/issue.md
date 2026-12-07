@@ -8,7 +8,7 @@ metadata:
 
 上流のリポジトリに出す issue は [上流](upstream.md) に従う。
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-write-only-unknowns>
 - <skill:mstyle-principles#principle-one-place>

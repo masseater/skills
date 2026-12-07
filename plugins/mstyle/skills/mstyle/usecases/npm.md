@@ -6,7 +6,7 @@ metadata:
 
 # npm に公開する、書き込む
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-proceed-without-asking>
 

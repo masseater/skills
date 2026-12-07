@@ -6,7 +6,7 @@ metadata:
 
 # 点検する、監査する
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-remove-unused-mechanism>
 - <skill:mstyle-principles#principle-measure>

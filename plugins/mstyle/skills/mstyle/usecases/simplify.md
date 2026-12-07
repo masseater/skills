@@ -6,7 +6,7 @@ metadata:
 
 # 減らす、まとめる
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-one-place>
 - <skill:mstyle-principles#principle-split-on-facts>

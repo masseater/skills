@@ -6,7 +6,7 @@ metadata:
 
 # 計測する、性能や費用を改善する
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-measure>
 - <skill:mstyle-principles#principle-estimate-worst-case>

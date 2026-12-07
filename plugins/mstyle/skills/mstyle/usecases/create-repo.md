@@ -6,7 +6,7 @@ metadata:
 
 # リポジトリを作る
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-split-on-facts>
 - <skill:mstyle-principles#principle-proceed-without-asking>

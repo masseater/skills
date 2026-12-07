@@ -6,7 +6,7 @@ metadata:
 
 # Claude のフックや拡張を作る
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-find-before-build>
 - <skill:mstyle-principles#principle-measure>
