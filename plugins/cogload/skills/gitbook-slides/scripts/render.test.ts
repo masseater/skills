@@ -14,7 +14,7 @@ const slide = (title: string, notes: string): Slide => ({
 });
 
 describe("render", () => {
-  it("writes every slide, its notes and its sidebar entry into one page", () => {
+  it("writes every slide, its notes, its sidebar entry and its overview card into one page", () => {
     const html = render({
       title: "Deck",
       css: ".slide{}",
@@ -31,6 +31,24 @@ describe("render", () => {
     expect(html).toContain('<section class="slide cover" id="slide-1" data-title="A"');
     expect(html).toContain('<div class="note"><p>n</p></div>');
     expect(html).toContain("<h2>G</h2>");
+    expect(html).toContain(
+      '<button class="overview-card" type="button"><small>Slide 1 · G</small><strong>A</strong></button>',
+    );
+  });
+
+  it("starts with the 16:9 stage maximized and sidebar and notes collapsed until toggled", () => {
+    const html = render({
+      title: "Deck",
+      css: "",
+      slides: [slide("A", "<p>n</p>")],
+    });
+
+    expect(html).toContain(".shell { display: grid; grid-template-columns: 0 minmax(0, 1fr);");
+    expect(html).toContain(
+      ':root[data-sidebar="open"] .shell { grid-template-columns: var(--sidebar) minmax(0, 1fr); }',
+    );
+    expect(html).toContain(".notes { display: none;");
+    expect(html).toContain(':root[data-notes="open"] .notes { display: block; }');
   });
 });
 

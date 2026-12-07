@@ -10,6 +10,7 @@ metadata:
 
 - <skill:mstyle-principles#principle-write-only-unknowns>
 - <skill:mstyle-principles#principle-one-place>
+- <skill:mstyle-principles#principle-write-natural-japanese>
 
 ## 手順
 

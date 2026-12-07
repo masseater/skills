@@ -2,11 +2,11 @@
 
 - [表紙](cover.html)
 
-## 作る
+## 仕組み
 
 - [置くファイル](files.html)
 - [ビルドの流れ](build.html)
 
-## 見せる
+## 運用
 
-- [発表と PDF](present.html)
+- [発表と配布](present.html)
