@@ -11,7 +11,7 @@
     "@r_masseater/agent-effect-plugins": "0.5.0",
     "@r_masseater/masseater-utils": "0.18.0",
     "effect": "4.2.0",
-    "fallow": "3.51.0",
+    "fallow": "3.53.0",
     "fallow-similar-code": "3.51.0"
   }
 }
