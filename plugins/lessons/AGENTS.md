@@ -1,6 +1,6 @@
 # lessons
 
-This plugin holds the pitfalls and history that AI found while working.
+This plugin collects pitfalls and historical context that AI encounters while working.
 
-- AI writes lessons and merges them to main without waiting for the owner's review.
-- A lesson that disagrees with a principle goes here, and the principle stays as it is.
+- AI records lessons and merges them into `main` without waiting for the owner's review.
+- When a lesson conflicts with a principle, record it here and leave the principle unchanged.

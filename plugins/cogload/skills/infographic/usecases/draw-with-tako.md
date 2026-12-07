@@ -26,13 +26,13 @@ description: tako に部品がある型の図を描くときに読む。
 | サンキー図               | `sankey`（`charts.typ`）  |
 | 同じ記号の列             | `isotype`                 |
 
-16 種の型のうち部品が合わない図は、[SKILL.md](../SKILL.md) の手順どおり HTML とインライン SVG で手書きする。絵そのものを描く図や、既存部品の組み合わせにない構図がこれにあたる。そのときは、tako 側に部品として足せないかもあわせて検討する。
+16 種の型のうち絵そのものを描く図や既存部品の組み合わせにない構図は、[SKILL.md](../SKILL.md) の手順どおり HTML とインライン SVG で手書きし、tako 側に部品として追加できないかもあわせて検討する。
 
 ## 手順
 
 まず [SKILL.md](../SKILL.md) に従って、図の主役と場面を決める。
 
-次に作業ディレクトリへ `figure.typ` を書く。先頭に `#import "/.tako/tako.typ": *` と `#show: figure` を置き、部品へ要素を渡す。要素には `kind`、`icon`、短い `body` を持たせる。`kind` は `person`・`system`・`data`・`amount`・`condition`・`outside` のどれかで、`icon` は Material Symbols の名前である。`charts.typ` の部品を使う場合は `#import "/.tako/charts.typ": *` も足す。各部品の引数は [tako の README](https://github.com/masseater/ecosystems/tree/bc8ae1b7417549f0142fe34ba7c6a316aec01fc4/libs/tako#readme) を読むこと。
+次に作業ディレクトリに `figure.typ` を書く。先頭に `#import "/.tako/tako.typ": *` と `#show: figure` を置き、部品へ渡す要素に `kind`、`icon`、短い `body` を指定する。`kind` は `person`、`system`、`data`、`amount`、`condition`、`outside` のいずれかを選び、`icon` には Material Symbols の名前を入れる。`charts.typ` の部品を使う場合は `#import "/.tako/charts.typ": *` も足す。各部品の引数は [tako の README](https://github.com/masseater/ecosystems/tree/bc8ae1b7417549f0142fe34ba7c6a316aec01fc4/libs/tako#readme) を読むこと。
 
 `bunx @r_masseater/tako render figure.typ` を実行すると、`figure.light.svg` と `figure.dark.svg` ができる。生成された SVG をブラウザで開いて PNG に書き出し、[SKILL.md](../SKILL.md) と同じ観点で画像を目で見て確かめる。
 

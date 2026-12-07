@@ -2,7 +2,7 @@
 
 すべてのワークフローを [otel-cicd-action](https://github.com/corentinmusard/otel-cicd-action) でトレースとして送信する。ジョブとステップが子スパンになり、完了後に GitHub API から実行結果を読み取る仕組みのため、各ステップをラップする必要はない。
 
-ほかの全ジョブを `needs` に指定した最終ジョブへ配置し、失敗やキャンセル時も記録されるよう `always()` を付ける。権限は `actions: read` のみとする。
+ほかの全ジョブを `needs` に指定した最終ジョブとして置き、失敗やキャンセル時も記録されるよう `always()` を付ける。権限は `actions: read` だけにする。
 
 エンドポイントはリポジトリ変数 `OTEL_EXPORTER_OTLP_ENDPOINT`、ヘッダーはシークレット `OTEL_EXPORTER_OTLP_HEADERS` で渡す。フォーク先や新規リポジトリでも CI が落ちないよう、変数が未設定ならジョブをスキップさせる。アクションはコミット SHA でピン留めすること（下の例は v4.2.0）。
 
@@ -22,4 +22,4 @@ ci-telemetry:
         githubToken: ${{ github.token }}
 ```
 
-テストスイートや `web-vitals-flow` のようにステップ自身が OpenTelemetry を出すものには、同じ `OTEL_*` 変数を渡してワークフロートレースの隣へ並べる。
+テストスイートや `web-vitals-flow` のようにステップ自体が OpenTelemetry のテレメトリを送る場合は、同じ `OTEL_*` 変数を渡してワークフローのトレースと並べて記録する。

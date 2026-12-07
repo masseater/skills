@@ -1,5 +1,5 @@
 # cross-similar-code
 
-This plugin finds similar functions within and across all of masseater's repositories with fallow and returns them as requests to share the missing abstraction.
+This plugin runs fallow across all of masseater's repositories to find similar functions—both within a single repository and across repositories—and returns consolidation requests for the missing shared abstractions.
 
-- The session start hook prepares fallow and the local model, and needs Node.js and npm.
+- The SessionStart hook installs fallow and the local embedding model, and requires Node.js and npm.

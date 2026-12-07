@@ -16,6 +16,6 @@ CI ランナーの CPU 性能はばらつきが大きく単発の実行では測
 
 サンドボックス化されたコンテナ内では `--chrome-flags="--no-sandbox"` などのフラグを渡し、プロキシ配下ではさらに `--proxy-server=$HTTPS_PROXY` を渡す。Chrome が見つからない環境では `CHROME_PATH` を指定する。
 
-`OTEL_TRACES_EXPORTER=otlp` とエンドポイントが設定されていれば、`web-vitals.*` のスパンが出力される。出るのは `flow`・`load`・`transition`・`audit`・`judge` の 5 つである。合格ラインを割った指標があると `web-vitals.judge` の `failures` に列挙され、エラースパンになる。
+`OTEL_TRACES_EXPORTER=otlp` とエンドポイントが設定されていれば、`web-vitals.*` のスパンが出力される。出力されるのは `flow`・`load`・`transition` と `audit`・`judge` の 5 つである。合格ラインを割った指標があると `web-vitals.judge` の `failures` に列挙され、エラースパンになる。
 
 ラボ測定はフィールドデータの代わりにはならない。実際の訪問者の体験は、Cloudflare Web Analytics など配信基盤側のアナリティクスで確認する。

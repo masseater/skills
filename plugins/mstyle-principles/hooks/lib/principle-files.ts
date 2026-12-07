@@ -72,4 +72,4 @@ export const principlesOf = (
   );
 
 export const instruction = (principles: readonly string[]): string =>
-  `このファイルに効く原則が ${Arr.join(principles, LIST_SEPARATOR)} にある。読み進めたり変えたりする前に、Read で読む。`;
+  `このファイルに関わる原則が ${Arr.join(principles, LIST_SEPARATOR)} に書かれている。作業を続けたり変更したりする前に、Read で読むこと。`;

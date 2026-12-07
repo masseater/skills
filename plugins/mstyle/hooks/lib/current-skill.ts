@@ -207,7 +207,7 @@ export const afterSteps = (state: InvokedState, steps: readonly Step[]): Invoked
   Arr.reduce(steps, state, afterStep);
 
 const PREFACE =
-  "このセッションで呼んだ skill の今の本文。compact で会話から落ちたか、呼んだ後に更新された。前に読んだ本文と食い違うところは、こちらが今の本文である。";
+  "このセッションで呼び出した skill の最新の本文を載せる（compact で会話から消えたか、呼び出し後に更新された分）。以前の記憶と食い違う箇所はこちらに従うこと。";
 
 const askLine = (names: readonly string[]): string => {
   const listed = pipe(
@@ -215,7 +215,7 @@ const askLine = (names: readonly string[]): string => {
     Arr.map((name) => `\`${name}\``),
     Arr.join(", "),
   );
-  return `次の skill は今の本文が長く、ここに入らない。Skill ツールで呼び直して今の本文を読むこと: ${listed}`;
+  return `次の skill は更新後の本文が長すぎてここに入らないため、Skill ツールで呼び直して最新の本文を読むこと: ${listed}`;
 };
 
 const injectedPart = (steps: readonly Step[]): readonly string[] => {

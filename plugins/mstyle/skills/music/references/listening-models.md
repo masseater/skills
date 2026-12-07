@@ -4,9 +4,9 @@
 
 ## クラウドから使える経路
 
-Workers AI で音声（WAV または MP3）を受け取れるモデルは `@cf/cloudflare/clef-omni` に限られる。Clef は決定モデルであり、yes・no（`noul`）、選択（`choice`）、段階評価（`score`）の問いに確率で答える。音声は base64 の data URL で渡し、上限は 1 本あたり 8 MiB・300 秒、1 回につき 4 本までとなっている。8 秒の音声で約 420 トークンを消費し、費用は 1 回あたり 0.0001 ドルに満たない。
+Workers AI で音声（WAV か MP3）を受け取れるモデルは `@cf/cloudflare/clef-omni` に限られる。Clef は決定モデルにあたり、yes/no（`noul`）、選択（`choice`）、段階評価（`score`）の問いに確率で答える。音声は base64 の data URL で渡し、上限は 1 本あたり 8 MiB・300 秒、1 回につき 4 本までとなっている。8 秒の音声で約 420 トークンを消費し、費用は 1 回あたり 0.0001 ドルに満たない。
 
-Gemini は Cloudflare の Unified Billing 経由なら、既存の Cloudflare トークンだけで `google/gemini-3.8-flash` などを呼べる。`POST /accounts/<id>/ai/run` に、Gemini 形式の `contents` の `inlineData` で音声を渡す。ただし残高が 0 だと HTTP 402（`Insufficient unified billing credits`）で止まる。クレジットは AI Gateway のダッシュボードから持ち主がチャージする。手数料は 5% で、API からは買えない。ゲートウェイ `default` の日次上限 0.11 ドルでも、聴き比べ程度なら収まる。
+Gemini は Cloudflare の Unified Billing 経由なら、既存の Cloudflare トークンだけで `google/gemini-3.8-flash` などを呼べる。`POST /accounts/<id>/ai/run` に Gemini 形式の `contents.inlineData` で音声を渡す。ただし残高が 0 だと HTTP 402（`Insufficient unified billing credits`）で止まる。クレジットは AI Gateway のダッシュボードから持ち主がチャージする。手数料は 5% で、API からは買えない。ゲートウェイ `default` の日次上限 0.11 ドルでも、聴き比べ程度なら収まる。
 
 Flovia の `flovia_openai` と `flovia_minimax` はテキスト専用で音声を入れられない。ほかの Flovia ツールや portal サーバーにも音声対応のものはない。ゲートウェイに BYOK のプロバイダーキーは未登録で、gcloud も未ログインである。
 
@@ -31,11 +31,11 @@ Flovia の `flovia_openai` と `flovia_minimax` はテキスト専用で音声�
 3. 追従しなかった項目は「推定のまま」と報告し、持ち主が聴いて決める項目として残す。
 4. Gemini のクレジットをチャージするなどで音声対応モデルが使えるようになったら、同じ対照音で校正してから使う。ハットの並びとスウィングはモデルへ聴かせる前に [`separate-drums`](separate-drums.md) の手順で測っておくこと。
 
-## 持ち主の PC の GPU で聴く
+## 持ち主の PC 上の GPU で聴く
 
-持ち主は PC の GPU で聴く経路を決めた。`ssh win` で `E:\claude-listen\listen.ps1 <16kHz モノラル WAV> "<質問>" <最大トークン>` を実行する。中身は llama.cpp と Music Flamingo の量子化モデルで、NVIDIA の非商用研究ライセンスである。RTX 3080 では 2 分半の曲が約 60 秒で終わる。
+持ち主は PC 上の GPU で聴く経路を決めた。`ssh win` で `E:\claude-listen\listen.ps1 <16kHz モノラル WAV> "<質問>" <最大トークン>` を実行する。中身は llama.cpp と Music Flamingo の量子化モデルで、NVIDIA の非商用研究ライセンスである。RTX 3080 では 2 分半の曲が約 60 秒で終わる。
 
-信用できるのはジャンル・年代・ムードの大づかみだけである。ドラムだけの音から「ベースとパッドがある」と答え、2 ステップのキックもすべて「four-on-the-floor」と答える。楽器の有無とリズムの細部、区間ごとの和声や明暗は計測で確かめる。
+信用できるのはジャンルや年代、ムードの大づかみにとどまる。ドラムだけの音から「ベースとパッドがある」と答え、2 ステップのキックもすべて「four-on-the-floor」と答える。楽器の有無とリズムの細部、区間ごとの和声や明暗は計測で確かめる。
 
 UK garage という語は参照曲にも出ないため、ジャンル名の一致は目標にしない。
 

@@ -1,5 +1,5 @@
 ---
-description: クラウドから持ち主の PC の LUNA につなぐときに読む。
+description: クラウドから持ち主の PC にある LUNA へつなぐときに読む。
 ---
 
 # クラウドから LUNA につなぐ
@@ -12,7 +12,7 @@ description: クラウドから持ち主の PC の LUNA につなぐときに読
 
    ID トークンの有効期限は 5 分、証明書は 1 時間である。`ssh win` で `Connection closed` が返るか `tailscale status` が `Logged out` になっていたら、この手順をやり直す。
 
-2. `ssh win` の応答と、`Get-Process LUNA` での起動と、`127.0.0.1:4718` でのエンジンの待ち受けを確かめる。持ち主がすでに LUNA を開いていれば、そのまま使う。起動していなければ SSH から `Start-Process "C:\Program Files\LUNA\LUNA.exe" -WindowStyle Minimized` で直接起動し、その SSH セッションを閉じずに保つ。閉じると LUNA も終了する。タスクスケジューラは使わないこと。この起動方法ならウィンドウが出ないので、持ち主の作業画面を邪魔しない。ただし起動したまま残すと持ち主が LUNA を開けなくなるので、作業の後はセッションを保存し、自分で起動した LUNA を必ず終了する。
+2. `ssh win` の応答、`Get-Process LUNA` での起動状態、`127.0.0.1:4718` でのエンジン待ち受けを確かめる。持ち主がすでに LUNA を開いていればそのまま使う。起動していなければ画面を邪魔しないようタスクスケジューラは使わず、SSH から `Start-Process "C:\Program Files\LUNA\LUNA.exe" -WindowStyle Minimized` で直接起動する。閉じると LUNA も終了するため、その SSH セッションは閉じずに保つ。起動したまま残すと持ち主が LUNA を開けなくなるため、作業後はセッションを保存して自分で起動した LUNA を必ず終了する。
 3. ユーザーフォルダ配下の `sandbox`（`%USERPROFILE%\sandbox`）に一度だけ SDK を入れる。Windows の既定の改行コード変換では `SKILL.md` でビルドが落ちるので、次の 2 つを実行する。
 
    ```sh

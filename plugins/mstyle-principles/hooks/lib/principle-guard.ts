@@ -7,7 +7,7 @@ export const ENTRY_COMMANDS: readonly string[] = [
 
 const PRINCIPLE_FILE = "PRINCIPLE.md";
 
-export const REASON = `原則（\`principle-\` で始まるスキルと、ディレクトリごとの ${PRINCIPLE_FILE}）は持ち主だけが変える。持ち主が \`/do-principle enable\` で書けるようにしたセッションの外では、追加も編集も削除もできない。原則と食い違う事実に気づいたら、lessons プラグインの \`lessons-\` で始まるスキルに記録する。原則プラグインのコードと README、mstyle の playbooks と methods は自由に直してよい。`;
+export const REASON = `原則（\`principle-\` で始まるスキルと各ディレクトリの ${PRINCIPLE_FILE}）を変更できるのは、持ち主が \`/do-principle enable\` を実行したセッションに限られる。原則と食い違う事実に気づいたときは原則を書き換えず、lessons プラグインの \`lessons-\` で始まるスキルに記録する。原則プラグインのコードや README、mstyle の usecases と references はそのまま編集してよい。`;
 
 export interface ToolCall {
   readonly toolName: string;

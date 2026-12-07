@@ -16,16 +16,16 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. [リポジトリの役割](../references/repositories.md) の表で、置き場所が既存のどのリポジトリにも当たらないことを確かめる。当たるなら、そのリポジトリのワークスペースに置いて終える。
-2. 切り出すなら、分ける効果（CI の時間など）を実測し、何をどこへ移すかの表を持ち主に見せて OK を得る。
-3. 作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作り、セッションに加える。クラウドの GitHub 接続は private でしか作れず、GitHub App のトークンは個人アカウントにリポジトリを作れない。
-4. 返ってきた ID をすぐ masseater.dev の `infra/repositories/alchemy.github.ts` の `PUBLISHES` に足して main へ入れ、次の deploy で public にする。
-5. 履歴が要るものは履歴ごと移す。共有部分は ecosystems の `masseater-utils` のサブパスにして npm から使う。
-6. `AGENTS.md`、mstyle と原則のプラグインを有効にする `.claude/settings.json`、Vite+ の `verify` と `ci`、msch、pre-push フックを、既存の切り出したリポジトリと同じ形で置く。
-7. 設定、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で行う。持ち主に手作業を頼まない。
+1. [リポジトリの役割](../references/repositories.md) の表と照合し、既存のどのリポジトリにも当てはまらないことを確かめる。当てはまるならそのリポジトリのワークスペースに置いて終える。
+2. 既存リポジトリから切り出す場合は、分割で改善する数値（CI 時間など）を実測し、移行対象の対応表を持ち主に出して承認を得る。
+3. 作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作成し、セッションに追加する。クラウドの GitHub 接続は private でしか作れず、GitHub App トークンは個人アカウントに作れない。
+4. 返ってきたリポジトリ ID をすぐ masseater.dev の `infra/repositories/alchemy.github.ts` の `PUBLISHES` に足して main へ入れ、public に切り替える。
+5. 変更履歴を残す対象は履歴ごと移し、複数リポジトリで共有するコードは ecosystems の `masseater-utils` にサブパスとして切り出して npm 経由で使う。
+6. 既存の分離済みリポジトリと同じ構成で、`AGENTS.md`、mstyle と原則プラグインを有効化した `.claude/settings.json`、Vite+ の `verify`・`ci` タスク、msch、pre-push フックを揃える。
+7. リポジトリの設定変更やアーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で管理し、持ち主に手作業を頼まない。
 8. 空のコンテナに新しくクローンして `vp install` と `vp run verify` が通ることを確かめる。
-9. [リポジトリの役割](../references/repositories.md) の表に足す。
+9. [リポジトリの役割](../references/repositories.md) の表に新しいリポジトリを追記する。
 
 ## 返事
 
-作ったリポジトリの URL、移したもの、公開の状態を伝える。
+作成したリポジトリの URL、移した対象、公開設定の状態を伝える。

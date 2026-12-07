@@ -1,17 +1,17 @@
 # skills
 
-This repository holds masseater's Claude Code plugins in `plugins/<plugin>/`. Follow `mstyle`, which routes each kind of task to its use case and the principles it rests on.
+This repository holds masseater's Claude Code plugins under `plugins/<plugin>/`. Follow `mstyle`, which routes each task to the relevant use case and underlying principles.
 
 ## Tech stack
 
-Hooks and scripts are TypeScript that Node.js runs as is, written with Effect.
+Hooks and scripts are written in TypeScript with Effect and run directly on Node.js.
 
 ## Commands
 
-- `./node_modules/.bin/vp check` checks format, lint and types.
-- To run one test, run `vp test run <file>` in that plugin's directory. Tests sit next to each module.
+- `./node_modules/.bin/vp check` checks formatting, lint rules, and types.
+- Run a single test file with `vp test run <file>` inside that plugin's directory; test files live next to their modules.
 
 ## Rules
 
-- Principle changes collect in one open pull request, and the owner merges it after reading them together; agents do not merge it.
-- A mod, a hooks module that `hooks/hooks.json` lists under `modules`, imports only its own files and `claude-code`, so it imports a package such as Effect from `vendor/<package>.js` beside it. The root task `mod-vendor`, which `verify` runs, bundles the names the mods import out of the installed packages into `vendor/`, unminified, and fails until the result is committed or when a file passes the 1 MiB or a mod the 8 MiB that Claude Code reads. `prepare` runs the root task `mod-types`, which writes the `claude-code` declarations of the installed `@anthropic-ai/claude-code` to `plugins/<plugin>/.claude-plugin/types/claude-code/index.d.ts` for each plugin with a mod.
+- Principle changes accumulate in a single open pull request for the owner to review and merge together; agents must never merge it.
+- A mod (a hook module listed under `modules` in `hooks/hooks.json`) may import only its own files and `claude-code`, so external packages such as Effect are imported from a sibling `vendor/<package>.js`. The root `mod-vendor` task (run by `verify`) bundles the symbols that mods import from installed packages into `vendor/` without minification, failing if the output is uncommitted, if any bundled file exceeds 1 MiB, or if a mod exceeds Claude Code's 8 MiB read limit. `prepare` runs the root `mod-types` task, which writes the `claude-code` declarations from the installed `@anthropic-ai/claude-code` package to `plugins/<plugin>/.claude-plugin/types/claude-code/index.d.ts` for every plugin that defines a mod.

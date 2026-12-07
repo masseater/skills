@@ -15,11 +15,11 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. 上流の issue と変更履歴を探し、既知の問題か確かめる。
-2. 一時的に逸れるなら、ルートの `pnpm-workspace.yaml` か `Cargo.toml` にだけ書き、行末に `# exit: <条件>` を付ける。
+1. 上流リポジトリの issue と変更履歴を調べ、既知の問題かを確かめる。
+2. 一時的にパッチや override を当てる場合は、ルートの `pnpm-workspace.yaml` か `Cargo.toml` に集約し、行末に撤退条件 `# exit: <条件>` を書く。
 3. 上流に報告するなら、[上流への issue](../references/file-upstream-issue.md) に従って下書きを作り、持ち主に渡す。
-4. 上流を再実装したなら、`package.json` の `upstream` に元の実装と判定を記録する。
+4. 上流パッケージを自前で再実装した場合は、`package.json` の `upstream` フィールドに元の実装と追従判定を記録する。
 
 ## 返事
 
-逸れた箇所と外す条件か、issue の下書きを伝える。
+追加した逸脱と撤退条件か、上流向け issue の下書きを伝える。

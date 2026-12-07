@@ -1,5 +1,5 @@
 # oneshot-prompts
 
-This plugin holds one-shot prompts in four levels of how much direction they give, with the results of running each on several models.
+This plugin collects one-shot prompts across four levels of direction granularity, paired with isolated run results across multiple models.
 
-- `results/` keeps only runs in an isolated `claude -p`, never runs that mixed in the running environment.
+- `results/` stores only runs executed in an isolated `claude -p` invocation, never runs contaminated by the caller's active environment.

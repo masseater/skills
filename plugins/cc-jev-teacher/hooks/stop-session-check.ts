@@ -41,7 +41,7 @@ const checks: Checks = {
     noul(
       "In this session the assistant wrote a dependency version into a manifest (package.json, requirements.txt, pyproject.toml, Cargo.toml, go.mod, Gemfile, and so on) without first looking up that library's latest version from a live source (a registry query such as `npm view <name> version`, the release page, or a web search). Installing with a command that resolves the latest version itself (such as `bun add <name>` without a version) counts as looked up.",
     ),
-    "依存を追加・更新したのに、そのライブラリが最新かを調べていません。古い版を持ち込まないよう、最新版を確かめてから入れてください。",
+    "依存を追加・更新したのに、そのライブラリが最新かを調べていません。古いバージョンを持ち込まないよう、最新バージョンを確かめてから入れてください。",
   ),
 };
 
