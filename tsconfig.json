@@ -60,5 +60,5 @@
       }
     ]
   },
-  "include": ["*.ts", "plugins/**/*.ts", "plugins/**/*.tsx"]
+  "include": ["*.ts", "bin/*.ts", "src/**/*.ts", "plugins/**/*.ts", "plugins/**/*.tsx"]
 }
