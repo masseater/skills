@@ -1,3 +1,7 @@
+---
+description: ポエムを書くときに読む。
+---
+
 # ポエムを書く
 
 [`article`](../references/article.md) も読むこと。

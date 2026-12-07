@@ -49,7 +49,7 @@
 | パスワードを預けるサービスが、自分のソースコードを全部公開している。Bitwarden のことである。サーバーもクライアントもブラウザ拡張も、GitHub で誰でも読める。しかもそれを隠すどころか、製品の売りにしている。 | パスワード管理サービスの Bitwarden は、サーバー、クライアント、ブラウザ拡張のソースコードをすべて GitHub で公開しており[^bitwarden-github]、それを利用者が預けてよいと判断する根拠に挙げている[^bitwarden-security]。 |
 | METR は、AI が一人でこなせる作業の長さが 4 か月ほどで倍になると計測している[^metr]。この数字を読む前に、僕は手で感じていた。                                                                                | METR は、AI が一人でこなせる作業の長さが 4 か月ほどで倍になると計測している[^metr]が、これは間違いないだろう。                                                                                                        |
 
-## 主な出典
+## 出典
 
 - [@textlint-ja/textlint-rule-preset-ai-writing](https://github.com/textlint-ja/textlint-rule-preset-ai-writing) / [iKora128/stop-ai-slop-jp](https://github.com/iKora128/stop-ai-slop-jp) / [textlint-rule-preset-ja-technical-writing](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)
 - [「なんとなくAIっぽい」の正体を180本の記事で特定した](https://web.archive.org/web/20260327071133/https://qiita.com/kenimo49/items/f47bcf915e4e00140ddf) / [生成AI以前と以後でエンジニアの文章はどう変わったのか: Qiitaの7万記事を数えてみた話](https://web.archive.org/web/20261019035723/https://nyosegawa.com/posts/qiita-writing-before-after-ai/)

@@ -6,7 +6,7 @@ metadata:
 
 # 学んだことや決定を残す
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-knowledge-placement>
 - <skill:mstyle-principles#principle-make-reproducible>

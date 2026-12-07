@@ -6,7 +6,7 @@ metadata:
 
 # 上流に報告する、上流から逸れる
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-find-before-build>
 - <skill:mstyle-principles#principle-remove-unused-mechanism>

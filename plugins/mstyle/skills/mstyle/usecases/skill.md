@@ -6,7 +6,7 @@ metadata:
 
 # スキルを書く、直す、減らす
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-write-only-unknowns>
 - <skill:mstyle-principles#principle-one-place>

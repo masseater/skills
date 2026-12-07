@@ -6,7 +6,7 @@ metadata:
 
 # 原則に関わるとき
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-proceed-without-asking>
 

@@ -6,7 +6,7 @@ metadata:
 
 # 変更を main へ入れる
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-proceed-without-asking>
 - <skill:mstyle-principles#principle-fix-root-cause>

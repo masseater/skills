@@ -6,7 +6,7 @@ metadata:
 
 # バグを直す
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-measure>
 - <skill:mstyle-principles#principle-debug-like-a-human>

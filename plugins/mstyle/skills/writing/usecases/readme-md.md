@@ -1,3 +1,7 @@
+---
+description: README.md を書くときに読む。
+---
+
 # README.md を書く
 
 README を開く人間は「自分の問題を解けるか」「すぐ使い始められるか」だけを知りたがっている。内部構造や設計経緯が混ざると答えを探して読み飛ばすことになり、冒頭で判断できなければそのまま閉じられる（AI 向けの指示は `AGENTS.md` または `CLAUDE.md` に [`ai-context`](ai-context.md) で書く）。

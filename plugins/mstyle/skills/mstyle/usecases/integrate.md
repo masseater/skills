@@ -6,7 +6,7 @@ metadata:
 
 # 新しいライブラリや手段を入れる
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-do-everything-at-once>
 - <skill:mstyle-principles#principle-find-before-build>

@@ -6,7 +6,7 @@ metadata:
 
 # 機能、画面、アプリを作る
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-build-only-for-owner>
 - <skill:mstyle-principles#principle-find-before-build>

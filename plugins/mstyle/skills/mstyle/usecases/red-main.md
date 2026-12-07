@@ -6,7 +6,7 @@ metadata:
 
 # 赤い main を直す
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-fix-root-cause>
 - <skill:mstyle-principles#principle-measure>

@@ -1,3 +1,7 @@
+---
+description: リファレンス曲を分析するときに読む。
+---
+
 # リファレンス曲を分析する
 
 使うモデルやライセンス、実行環境については [`reference-tools`](../references/reference-tools.md) も読むこと。成果物は持ち主がそのまま開けるよう PC の `%USERPROFILE%\sandbox\music\<曲名>\reference\` に置く。

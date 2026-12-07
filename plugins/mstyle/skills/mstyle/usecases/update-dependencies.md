@@ -6,7 +6,7 @@ metadata:
 
 # 依存を更新する
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-fix-root-cause>
 - <skill:mstyle-principles#principle-do-everything-at-once>

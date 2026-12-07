@@ -1,3 +1,7 @@
+---
+description: 踏んだ落とし穴や経緯を lessons スキルに書き足すときに読む。
+---
+
 # record
 
 踏んだ落とし穴や経緯を lessons スキルに書き足し、main へ入れる。

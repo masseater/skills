@@ -6,7 +6,7 @@ metadata:
 
 # 調べて答える
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-measure>
 - <skill:mstyle-principles#principle-write-only-unknowns>

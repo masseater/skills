@@ -6,7 +6,7 @@ metadata:
 
 # やらかしや手作業を仕組みにする
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-make-reproducible>
 - <skill:mstyle-principles#principle-knowledge-placement>

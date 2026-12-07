@@ -6,7 +6,7 @@ metadata:
 
 # 持ち主に報告する、確かめる
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-proceed-without-asking>
 

@@ -1,3 +1,7 @@
+---
+description: AI と人間が読むコンテキストを書くときに読む。
+---
+
 # AI と人間が読むコンテキストを書く
 
 `SKILL.md`・`AGENTS.md`・`CLAUDE.md` など、AI と人間の双方が読む指示文書を扱う（`README.md` は [`readme-md`](readme-md.md) に従う）。

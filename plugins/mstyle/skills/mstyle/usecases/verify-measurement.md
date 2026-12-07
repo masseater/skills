@@ -6,7 +6,7 @@ metadata:
 
 # 計測を確かめる
 
-## 基づく原則
+## 前提
 
 - <skill:mstyle-principles#principle-measure>
 - <skill:mstyle-principles#principle-make-reproducible>
