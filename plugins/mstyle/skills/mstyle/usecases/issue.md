@@ -8,6 +8,8 @@ metadata:
 
 上流のリポジトリに出す issue は [上流](upstream.md) に従う。
 
+持ち主の issue は、作業がどのリポジトリのものでも `masseater/masseater.dev` に立てる。ほかのリポジトリは issue 機能を切ってある。
+
 ## 前提
 
 - <skill:mstyle-principles#principle-write-only-unknowns>
@@ -17,7 +19,7 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. `gh api -X GET search/issues -f q='repo:<owner>/<repo> <キーワード> is:issue'` で重複を探す。あれば新しく立てず、その issue の body を書き直す。
+1. `gh api -X GET search/issues -f q='repo:masseater/masseater.dev <キーワード> is:issue'` で重複を探す。あれば新しく立てず、その issue の body を書き直す。
 2. タイトルに完成状態を 1 文で書く。
 3. body には `## 目的` と `## 完成状態` だけを書く。目的と完成状態のみを書くこと。経緯や現在の状況は書かないこと。
 4. 完成状態は、満たしたかどうかを確かめられる文で箇条書きにする。
