@@ -19,13 +19,20 @@ import {
 } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 
-import { batchEvents } from "./lib/batch-events.ts";
-import { nowIso, quietly } from "./lib/hook-input.ts";
-import { targetIn } from "./lib/repositories.ts";
-import type { Repositories } from "./lib/repositories.ts";
-import { cursorPath, dropSent, readSpool, writeCursor } from "./lib/spool.ts";
-import { batchUrl, completeLines, destination } from "./lib/telemetry.ts";
-import type { Cursor, Destination, TelemetryEvent } from "./lib/telemetry.ts";
+import {
+  batchEvents,
+  nowIso,
+  quietly,
+  targetIn,
+  cursorPath,
+  dropSent,
+  readSpool,
+  writeCursor,
+  batchUrl,
+  completeLines,
+  destination,
+} from "./lib/index.ts";
+import type { Repositories, Cursor, Destination, TelemetryEvent } from "./lib/index.ts";
 
 const TIMEOUT_SECONDS = 8;
 const KIB = 1024;

@@ -1,7 +1,7 @@
 import { cacheRootEffect, runHook } from "@r_masseater/masseater-utils/plugin-kit";
 import { Cause, Effect, FileSystem, Path } from "effect";
 
-import { CACHE_SEGMENTS, ensureRuntime, withInstallLock } from "./lib/runtime.ts";
+import { CACHE_SEGMENTS, ensureRuntime, withInstallLock } from "./lib/index.ts";
 
 const logFailure = Effect.fn("logFailure")(function* logFailure(
   root: string,

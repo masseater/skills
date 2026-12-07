@@ -1,6 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import type { NamedRange } from "#jevgrep/python-units.ts";
 import { field, fieldText, isComment, rowRange, walkNodes } from "#jevgrep/tree.ts";
 import type { Node } from "#jevgrep/tree.ts";

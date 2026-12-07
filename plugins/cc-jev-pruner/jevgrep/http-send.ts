@@ -1,7 +1,7 @@
 import { Duration, Effect } from "effect";
 import { Headers, HttpClient, HttpClientRequest } from "effect/http";
 
-import type { SystemOneRequest } from "#hooks/backend.ts";
+import type { SystemOneRequest } from "#hooks/index.ts";
 import type { HttpReply, Send, SendFailure } from "#jevgrep/evaluator-attempts.ts";
 
 const TIMEOUT_SECONDS = 15;

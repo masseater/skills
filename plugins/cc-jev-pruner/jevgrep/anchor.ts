@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { jsonText } from "#hooks/backend.ts";
+import { jsonText } from "#hooks/index.ts";
 import { withDirectoryContent } from "#jevgrep/directory-preview.ts";
 import { discover, navigationAdmissions } from "#jevgrep/discover.ts";
 import { sortedCandidates } from "#jevgrep/probe.ts";

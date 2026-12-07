@@ -1,11 +1,13 @@
 import { definePlugin } from "@r_masseater/cc-effect-hooks";
 
-import { preToolGuard } from "./hooks/pre-tool-guard.ts";
-import { requireStyle } from "./hooks/require-style.ts";
-import { sessionStartStyle } from "./hooks/session-start-style.ts";
-import { taskGraphHook } from "./hooks/task-graph.ts";
-import { telemetryTool } from "./hooks/telemetry-tool.ts";
-import { telemetryHook } from "./hooks/telemetry.ts";
+import {
+  preToolGuard,
+  requireStyle,
+  sessionStartStyle,
+  taskGraphHook,
+  telemetryTool,
+  telemetryHook,
+} from "./hooks/index.ts";
 
 export const plugin = definePlugin({
   entry: import.meta.url,

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, Ref } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import type { EvaluationFailed } from "#jevgrep/evaluation-failed.ts";
 import type { Evaluator } from "#jevgrep/evaluator.ts";
 import type { Reader } from "#jevgrep/filesystem.ts";

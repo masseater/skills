@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, pipe } from "effect";
 
-import { jsonText } from "#hooks/backend.ts";
+import { jsonText } from "#hooks/index.ts";
 import { extensionOf } from "#jevgrep/paths.ts";
 import { sampledPreview } from "#jevgrep/python-source.ts";
 import type { Declaration, FilePreview } from "#jevgrep/requests.ts";

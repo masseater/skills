@@ -11,7 +11,7 @@ import {
   pipe,
 } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import type { Answers } from "#jevgrep/provider-reply.ts";
 import type { Tally } from "#jevgrep/types.ts";
 

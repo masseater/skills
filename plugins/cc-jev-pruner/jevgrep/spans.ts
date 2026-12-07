@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Order, pipe } from "effect";
 
-import { foldLeft } from "#hooks/fold.ts";
+import { foldLeft } from "#hooks/index.ts";
 import type { ByteSpan } from "#jevgrep/types.ts";
 
 const ONE = 1;

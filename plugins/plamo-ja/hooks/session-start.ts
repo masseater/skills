@@ -2,11 +2,15 @@ import { addContext, defineHook, runHookWithServices } from "@r_masseater/cc-eff
 import { Array as Arr, Duration, Effect, Option, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
-import { serverCommand, settingsIn } from "./lib/config.ts";
-import { isActive, openStore } from "./lib/hook.ts";
-import { pruneMessages } from "./lib/messages.ts";
-import { ensureServer } from "./lib/server.ts";
-import { TRANSLATED_FIELDS } from "./lib/tool-input.ts";
+import {
+  serverCommand,
+  settingsIn,
+  isActive,
+  openStore,
+  pruneMessages,
+  ensureServer,
+  TRANSLATED_FIELDS,
+} from "./lib/index.ts";
 
 const REMINDER =
   "Japanese display mode (plamo-ja) is on for this session. Write every message to the user in plain, " +

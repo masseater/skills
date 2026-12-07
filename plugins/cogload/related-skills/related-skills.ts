@@ -6,17 +6,27 @@ import {
 import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
-import type { Hit } from "./lib/bm25.ts";
-import { findSkills, listedName, matchListing, skillRoots } from "./lib/catalog.ts";
-import type { Listed } from "./lib/catalog.ts";
-import { startIndexing } from "./lib/indexer.ts";
-import { readShown, recordShown, stateDirectory } from "./lib/state.ts";
-import { RelatedInputSchema, contextOf, isQueriedFile, pick, queryOf } from "./lib/suggest.ts";
-import type { Query, RelatedInput } from "./lib/suggest.ts";
-import { readSessionFile } from "./lib/transcript.ts";
-import type { SessionView } from "./lib/transcript.ts";
-import { keyed, missing, pickSemantic, readVectors } from "./lib/vectors.ts";
-import type { Keyed } from "./lib/vectors.ts";
+import type { Hit, Listed, Query, RelatedInput, SessionView, Keyed } from "./lib/index.ts";
+import {
+  findSkills,
+  listedName,
+  matchListing,
+  skillRoots,
+  startIndexing,
+  readShown,
+  recordShown,
+  stateDirectory,
+  RelatedInputSchema,
+  contextOf,
+  isQueriedFile,
+  pick,
+  queryOf,
+  readSessionFile,
+  keyed,
+  missing,
+  pickSemantic,
+  readVectors,
+} from "./lib/index.ts";
 
 const QUERY_TIMEOUT_MILLIS = 3000;
 const NONE = 0;

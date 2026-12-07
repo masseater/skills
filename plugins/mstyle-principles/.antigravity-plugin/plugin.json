@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "mstyle-principles",
+  "description": "masseater の原則と、ディレクトリごとの PRINCIPLE.md。持ち主が /do-principle で始めたセッションの外では、どちらも変えられない",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#mstyle-principles",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

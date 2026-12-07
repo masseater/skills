@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import { batchesWhile } from "#jevgrep/batches.ts";
 import type { Batch } from "#jevgrep/batches.ts";
 import { SOURCE_UNIT_BYTES } from "#jevgrep/excerpts.ts";
