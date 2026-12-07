@@ -15,10 +15,10 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. 取り消せる作業は許可を待たずに済ませる。
-2. 持ち主に回すのは、合意済みの一覧にある判断と、持ち主にしかできない操作だけにする。一覧に足す、外すときは <skill:mstyle-principles#principle-proceed-without-asking> の `human-judgment-line` に従う。
+1. 後から取り消せる作業は持ち主の許可を待たずに進める。
+2. 持ち主に回すのは、合意済みの一覧に載っている判断と持ち主にしかできない操作だけに絞る。その一覧への追加・削除は <skill:mstyle-principles#principle-proceed-without-asking> の `human-judgment-line` に従う。
 3. [報告の書き方](../references/reporting.md) に従い、結果か頼みごとを先頭に書く。
-4. 持ち主の手が要るときは、1 つの操作にまとめ、リンクかそのまま貼れる文を添える。
+4. 持ち主の操作が要るときは 1 手にまとめ、開くだけのリンクかそのまま貼り付けられる文を添える。
 
 ## 返事
 

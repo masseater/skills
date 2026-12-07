@@ -1,5 +1,5 @@
 # mstyle
 
-This plugin routes each kind of task in masseater's repositories to its use case and the principles it rests on.
+Routes each kind of task across masseater's repositories to its matching use case and underlying principles.
 
-- It works together with mstyle-principles and stops work while that plugin is not enabled.
+- Requires mstyle-principles and halts work whenever that plugin is disabled.

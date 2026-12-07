@@ -1,5 +1,5 @@
 # cc-jev-pruner
 
-This plugin keeps Claude's context small: an OpenRouter judge model drops tool calls that are no longer needed and cuts long Bash output, and its MCP server finds the code behind a behavior described in words.
+This plugin keeps Claude's context small: an OpenRouter judge model drops obsolete tool calls and trims long Bash output, and its MCP server locates the code behind a behavior described in natural language.
 
-- The hooks need the `openrouter_api_key` config of the plugin, and compaction and output cutting need `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1`.
+- The hooks require the plugin's `openrouter_api_key` setting, and compaction and output trimming require `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1`.

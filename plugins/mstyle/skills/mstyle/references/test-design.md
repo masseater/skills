@@ -28,4 +28,4 @@
 
 ## Effect Schema の境界検証
 
-Schema の最小値・最大値・パターン・refinement の各制約をそのまま境界として扱い、境界値と 1 段階外側の値を `it.each` の表形式で並べる。検証には `effect/testing` の `TestSchema.Asserts` を使う。アサートは `decoding().succeed(input, expected)` と `decoding().fail(input, message)` で書く。
+Schema の最小値や最大値、パターン・refinement の各制約をそのまま境界として扱い、境界値と 1 段階外側の値を `it.each` の表形式で並べる。検証には `effect/testing` の `TestSchema.Asserts` を使う。アサートは `decoding().succeed(input, expected)` と `decoding().fail(input, message)` で書く。

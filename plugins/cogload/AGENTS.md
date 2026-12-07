@@ -1,5 +1,5 @@
 # cogload
 
-This plugin lowers what the owner of Claude Code has to read, remember and type: skills for reports, slides, pages and infographics, and the hooks that point Claude to them.
+This plugin reduces how much the Claude Code owner has to read, remember, and type, providing skills for reports, slides, multi-page documents, and infographics alongside hooks that route Claude to them.
 
-- The hooks need the Cloudflare account ID and API token set with `/config`.
+- The hooks require the Cloudflare account ID and API token to be configured via `/config`.

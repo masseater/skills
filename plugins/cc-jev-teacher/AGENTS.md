@@ -1,5 +1,5 @@
 # cc-jev-teacher
 
-This plugin has an OpenRouter judge model grade risky tool calls, written documents and the final report, and its hooks send Claude back to work when they fall short.
+This plugin uses an OpenRouter judge model to grade risky tool calls, written documents, and final reports, and its hooks send Claude back to revise whenever they fall short.
 
-- The hooks need the `openrouter_api_key` config of the plugin.
+- The hooks require the plugin's `openrouter_api_key` setting.

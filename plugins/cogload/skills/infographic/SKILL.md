@@ -5,30 +5,30 @@ description: 説明に使う図を主役中心の 1 つの場面として HTML �
 
 # infographic
 
-AI に図を作らせると文書と同じく上から順に箱を積んで文章を詰め込み、通じない箇所を凡例や注記で補おうとする。しかし見る側は主役や気になった箇所から自由な順で視線を動かし、逆に数値や条件まで線や色だけに託されると値を読み取れず凡例や本文と往復させられる。
+AI に図を作らせると文書と同じように上から箱を積んで文章を詰め込み、通じない箇所を凡例や注記で補おうとする。しかし見る側は主役や気になった箇所から自由な順で視線を動かすうえ、数値や条件まで線や色だけに預けられると値を読み取れず、凡例や本文との間で視線を往復させられる。
 
 図のどこから見始めても空間上の配置とつながりだけで意味が通り、正確な値と名前はその場の文字で読めて凡例なしに完結する図を描く。
 
 ## 主役と場面の設計
 
-主役を 1 つ決め、縮小しても最初から目立つ大きさで中央に据える。関わりの深い要素は主役の近くへ置く。主役のそばには要点を短い句で添え（要点把握率が約 2.5 倍になる。[Ajani ら 2021 の要約](https://web.archive.org/web/20261010221846/https://insight.kellogg.northwestern.edu/article/do-people-understand-your-data-visualizations)）、数字が主役なら目標値や基準値をすぐ横に並べる。ただし複数案を並べて合意形成する資料では、結論の押し付けに見えないよう特定の 1 案を主役にせず全案の描き方・色・縮尺を揃える。長い経緯は主要な転機だけを構図にし、細部は文字で添える。
+主役を 1 つ決め、縮小しても最初から目立つ大きさで中央に据える。関わりの深い要素は主役の近くに置く。主役のそばには要点を短い句で添え（要点把握率が約 2.5 倍になる。[Ajani ら 2021 の要約](https://web.archive.org/web/20261010221846/https://insight.kellogg.northwestern.edu/article/do-people-understand-your-data-visualizations)）、数字が主役なら目標値や基準値をすぐ横に並べる。ただし複数案を並べて合意形成する資料では、結論の押し付けに見えないよう特定の 1 案を主役にせず、すべての案で描き方、色、縮尺を揃える。長い経緯は主要な転機だけを構図にし、細部は文字で添える。
 
-示す関係は [FT の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/befb9cba21849432a4029d0cfdda938819ae733f/visual-vocabulary/README.md) の 9 種（偏差・相関・順位・分布・時間変化・大きさ・全体と部分・流れ・空間）から 1 つ選ぶ。その関係がそのまま空間上の位置になる場面を、1 枚で 1 つだけ組む。切り取って縦に並べ替えても意味が変わらないカード格子や表は、場面ではない。ゲージなども別図として横に並べず、場面の中へ置く。流れは左から右に統一し、戻りは下側を回る曲線で描く。異なる単位の量を同じ横幅で上下に並べず、比較する対象は必ず共通の目盛りで描く。
+示す関係は [FT の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/befb9cba21849432a4029d0cfdda938819ae733f/visual-vocabulary/README.md) が挙げる偏差、相関、順位、分布、時間変化、大きさ、全体と部分、流れ、空間の 9 種から 1 つ選ぶ。その関係がそのまま空間上の位置になる場面を 1 枚につき 1 つだけ組む。切り取って縦に並べ替えても意味が変わらないカード格子や表は場面にならない。ゲージなども別図として横に並べず、場面の中に組み込む。流れは左から右に統一し、戻りは下側を回る曲線で描く。異なる単位の量を同じ横幅で上下に並べず、比較する対象は必ず共通の目盛りで描く。
 
-全 16 種の型の選び方は [catalog.md](references/catalog.md) も読むこと。場面の系統ごとに該当する解説も読むこと。
+全 16 種の型の選び方は [catalog.md](references/catalog.md) を、場面の系統ごとの描き方は下の解説をそれぞれ読むこと。
 
 | 示す関係                     | 場面の例                           | 系統                     | 解説                                                | 見本                                                       |
 | ---------------------------- | ---------------------------------- | ------------------------ | --------------------------------------------------- | ---------------------------------------------------------- |
-| 仕組み・流れ・段階・分岐     | サイクル、路線図、漏斗、工程ライン | 模式図                   | [schematic.md](references/schematic.md)             | [schematic.svg](assets/examples/schematic.svg)             |
+| 仕組み、流れ、段階、分岐     | サイクル、路線図、漏斗、工程ライン | 模式図                   | [schematic.md](references/schematic.md)             | [schematic.svg](assets/examples/schematic.svg)             |
 | ものや場所の各部の名前と働き | 建物、地図、画面、装置             | 注記付きの図解           | [annotated.md](references/annotated.md)             | [annotated.svg](assets/examples/annotated.svg)             |
 | 数値の変化や比較             | 時間軸、ゲージ                     | エディトリアルのデータ図 | [editorial-chart.md](references/editorial-chart.md) | [editorial-chart.svg](assets/examples/editorial-chart.svg) |
 | 量の大小を数えられる形       | 同じ記号の列                       | アイソタイプ             | [isotype.md](references/isotype.md)                 | [isotype.svg](assets/examples/isotype.svg)                 |
 
-## 凡例ゼロ・文字と線・要素の分類
+## 文字、線、要素の描き分け
 
-凡例、記号の説明、読み方の案内、タイトル直下の注記は一切置かない（視線の往復が生じるため。[Datawrapper](https://web.archive.org/web/20261203075037/https://www.datawrapper.de/blog/text-in-data-visualizations)）。凡例なしで見分けられないなら構図から描き直す。図と文字の切り分け例は [figure-or-text.md](references/figure-or-text.md) も読むこと。
+視線の往復を防ぐため、凡例、記号の説明、読み方の案内、タイトル直下の注記は一切置かない（[Datawrapper](https://web.archive.org/web/20261203075037/https://www.datawrapper.de/blog/text-in-data-visualizations)）。凡例なしで見分けられないなら構図から描き直す。図と文字の切り分けは [figure-or-text.md](references/figure-or-text.md) を読むこと。
 
-名前、数値、状態名は、部位や矢印のすぐ横へ直接書く。太さや面積で量を示す場合も、数値を併記する。路線図や川などの見立てを使う場合も、「駅」「支流」ではなく実際の中身の語を書く。孤立した札や箇条書きだけの区画は置かず、すべての要素を線と矢印で結ぶ。
+名前、数値、状態名は部位や矢印のすぐ横に直接書く。太さや面積で量を示す場合も、数値を併記する。路線図や川などの見立てを使う場合も、「駅」「支流」ではなく実際の中身の語を書く。孤立した札や箇条書きだけの区画は置かず、すべての要素を線と矢印で結ぶ。
 
 図中の文字は、語と単位一体型の数値（「月 35 万円」）と短い句にとどめ、文にするのはまとめの 1 文だけにする。数値は裏付けのある実測値と計算値だけを使い、仮の数値は作らない。元資料に食い違いがあれば、勝手に片方へ寄せず持ち主に確かめる。
 
@@ -47,13 +47,13 @@ AI に図を作らせると文書と同じく上から順に箱を積んで文�
 
 要素の箱は角丸にし、淡い塗りと種類色の枠線で描く。進捗は種類色とは別の状態札に記号と言葉を併記し、順序のある状態は青の濃淡で表す。6 種類をすべて使うのは模式図と構成図だけで、グラフは 1 つの量に 1 つの色相を当てる。固有名詞にはロゴを添え、扱いは [logos.md](references/logos.md) を読むこと。
 
-## 実装・AI 臭さの排除・PNG 実物確認
+## 実装と PNG の目視確認
 
-画像生成 AI は文字と数値が不正確なので使わず、Mermaid などの自動配置も使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
+画像生成 AI は文字と数値が崩れるため使わず、Mermaid などの自動配置も使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
 
 フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/9a065038e8f4e6f63f45883d71456fb61c411de9/libs/tako/typ/theme.typ) の値を使う。
 
-描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://web.archive.org/web/20261204084313/https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://web.archive.org/web/20261204084641/https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンと絵文字を外し、意味なく 3 列に揃えたカードをやめる。高彩度のベタ塗りと、影やグラデーションの装飾も消す。要素を分類しない黒一色の図にもしない。
+描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://web.archive.org/web/20261204084313/https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://web.archive.org/web/20261204084641/https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンや絵文字を外し、意味のない 3 列カードをやめる。彩度の高いベタ塗りや、影、グラデーションの装飾も省き、要素を分けずに黒一色で描くことも避ける。
 
 そのうえで、書き出した PNG 画像そのものを目で見て確かめる。文字と線の重なりやはみ出しを直し、縮小表示で主役の目立ち方と密度の偏りを見る。不自然な余白は、無意味な装飾で埋めずに次の順で詰める。
 

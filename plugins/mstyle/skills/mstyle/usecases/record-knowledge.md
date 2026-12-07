@@ -15,12 +15,12 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. 学んだ時点で、[置き場所の決め方](../references/decide-placement.md) に従って置き場所を決め、書く。タスクの終わりまで待たない。メモリに書くときは [メモリエントリの形](../references/memory-entry.md) に従う。
-2. 機械が判定できるものは、文章でなく仕組みにする（[仕組みにする](mechanize.md)）。
-3. 作業中に踏んだ落とし穴は、lessons に書いて main へ入れる。
+1. タスクの完了を待たず、学んだその場で [置き場所の決め方](../references/decide-placement.md) に従って置き場所を決めて書き込む。メモリに残すときは [メモリエントリの形](../references/memory-entry.md) に従う。
+2. 機械で判定できる事柄は文章で残さず、[仕組みにする](mechanize.md) に従って検査やフックにする。
+3. 作業中につまずいた環境やツールの挙動は、<skill:lessons#record-lesson> に従って記録し main へ入れる。
 4. メモリが溜まったら [昇格の手順](promote-memory.md)、ストアを整理するなら [ストアの移行](../references/migrate-memory-store.md) に従う。
-5. ツールごとの事実は [Claude Code](../references/claude-code.md) と [claude.ai](../references/claude-ai.md) を読む。
+5. ツールごとの仕様と制限は [Claude Code](../references/claude-code.md) と [claude.ai](../references/claude-ai.md) を読む。
 
 ## 返事
 
-書いた先を伝える。
+記録した内容と書き込み先を伝える。

@@ -6,7 +6,7 @@
 
 `apps/*` は常に `vertical-slice-architecture` を使う。`msch.kind` で変えることはできず、書けば msch がエラーにする。
 
-`libs/*`、`tools/*`、`infra/*`、`plugins/*` と Rust クレートは `module-tree` を使う。独立した機能を多数持つワークスペースだけ、`vite.config.ts` に `msch: { kind: "vertical-slice-architecture" }` と書いて上げる。`module-tree` は既定なので、書けば msch がエラーにする。
+`libs/*`、`tools/*`、`infra/*`、`plugins/*` と Rust クレートは `module-tree` を使う。独立した機能がいくつもあるワークスペースに限り、`vite.config.ts` に `msch: { kind: "vertical-slice-architecture" }` と書いて切り替える。`module-tree` は既定なので、書けば msch がエラーにする。
 
 ## 理由
 
@@ -16,17 +16,17 @@
 
 ## vertical-slice-architecture
 
-`src/` を `app`、`features`、`shared` の 3 層に分ける。import は `app` から `features`、`features` から `shared` の下向きにだけ行う。
+`src/` を `app`・`features`・`shared` の 3 層に分け、`app` から `features`、`features` から `shared` の下向きにだけ import する。
 
 `app/` には入口と組み立てを置く。ルーター、プロバイダー、Worker の入口、CLI コマンドの組み立て、アプリ全体を組んで動かすテスト、グローバルスタイルとテーマの読み込みがこれに当たる。
 
-`features/<slice>` には 1 画面か 1 操作に要るものをすべて置く。`@effect/ui` の画面の `Component`、その画面の `Message`、`Command.Service`、`plover` の `.server.ts` は同じスライスに同居させる。スライスの UI、ロジック、スタイル、テスト、テストヘルパーもそのスライスの中に置く。スライス同士は import しない。2 つのスライスが同じものを要るなら、それを `shared` に下ろす。
+`features/<slice>` には 1 画面か 1 操作に要るものをすべて置く。`@effect/ui` の画面の `Component`、その画面の `Message`、`Command.Service`、`plover` の `.server.ts` は同じスライスに同居させる。スライスの UI、ロジック、スタイル、テスト、テストヘルパーもそのスライスの中に置く。スライス同士は import しない。2 つのスライスで共有するものは `shared` に下ろす。
 
 `shared/<segment>` には、複数のスライスで共有する `Schema`、`Service`、`Query`、共通の UI 部品だけを置く。1 つのスライスしか使わないものは置かない。
 
 スライスとセグメントの外からは、`index.*` を通して import する。`app` はスライスの `*.server.*` も直接 import できる。スライスやセグメントの名前に動詞や目的語の決まりは置かない。
 
-`app` かスライスが 40 モジュールを超えたら、wism が `crowded-slice` を報告する。スライスを分ける。
+`app` やスライスが 40 モジュールを超えると wism が `crowded-slice` を報告するため、スライスを分割する。
 
 ## module-tree
 
@@ -34,7 +34,7 @@
 
 入口では `export *` を使わず、公開する名前を書き並べる。モジュール同士は循環して import しない。循環したら、両方が使うものを別のモジュールに移し、両方からそれを import する。
 
-Claude Code のプラグインでは、フックやスキルの置き場所を Claude Code が決める。そのため木の根は `src/` ではなくプラグインのディレクトリとする。
+Claude Code のプラグインではフックやスキルの配置がツール側で決まっているため、木の起点は `src/` ではなくプラグイン直下のディレクトリとする。
 
 ## 補助 CLI
 
@@ -44,7 +44,7 @@ Claude Code のプラグインでは、フックやスキルの置き場所を C
 
 同じディレクトリのファイルは `./name.ts` で、それ以外は `#/` エイリアスで import する。親ディレクトリを辿る相対パス（`../`）は使わない。
 
-Vite の設定ファイルや `bin/` のように Node.js が直接読むコードから使う処理は、UI を巻き込まない `*.server.ts` から公開する。`index.ts` が UI や `import.meta.env` を引くからといって、入口を飛ばしてモジュール内部のファイルを import しない。
+Vite の設定ファイルや `bin/` のように Node.js が直接読むコードから使う処理は、UI を巻き込まない `*.server.ts` から公開する。`index.ts` が UI や `import.meta.env` を読み込むからといって、入口を飛ばしてモジュール内部のファイルを直接 import しない。
 
 スタイルは Tailwind v4 のユーティリティで書く。生の CSS は keyframes、複雑なセレクタ、外部部品の上書きに限り、使うスライスの中に置く。
 

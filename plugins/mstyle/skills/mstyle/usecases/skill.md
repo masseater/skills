@@ -16,11 +16,11 @@ metadata:
 
 そのままタスクの一覧に写す。
 
-1. 置き場所を決める。全作業に効く方針は原則（持ち主だけが変える）、作業の手順は `mstyle` の `usecases/`、手段の一覧や環境の事実は `references/`、1 つのドメインの基準はそのドメインのスキルに置く。
-2. [スキルの書き方](../references/writing-skills.md) を読む。新しく作るなら [作る手順](../references/create-skill.md)、指摘を受けて直すなら [直す手順](../references/revise-skill.md)、肥大したものは [減らす手順](../references/diet-skills.md) に従う。
-3. 持ち主の判断と、そこから導けることだけを書く。理由を推測で書かない。
+1. 置き場所を決める。全作業に共通する方針は原則（持ち主だけが変更する）、作業手順は `mstyle` の `usecases/`、手段の一覧や環境の仕様は `references/`、特定ドメインの基準はそのドメインのスキルに置く。
+2. [スキルの書き方](../references/writing-skills.md) を読む。新規作成は [作る手順](../references/create-skill.md)、指摘を受けた修正は [直す手順](../references/revise-skill.md)、肥大化したスキルの整理は [減らす手順](../references/diet-skills.md) に従う。
+3. 持ち主の決定とそこから導ける内容だけを書き、背景の理由を推測で補わない。
 4. `vp exec skills-ref validate` と `vp exec msch` を通し、PR を出して main へ入れる。
 
 ## 返事
 
-変えたスキルと、変えた判断を伝える。
+変更したスキルと、それによって変わる判断を伝える。

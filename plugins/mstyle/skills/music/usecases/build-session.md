@@ -16,7 +16,7 @@ description: LUNA のセッションにトラック、クリップ、ノート�
    1 ステップは `Luna.TICKS_PER_BEAT / 4` ティックである。
 
 5. クリップ長がセッションのテンポでのサンプル長と一致しないと、LUNA がタイムストレッチを掛ける。そこで `stopTick` は `startTick + round(lengthNs / (60e9 / bpm) * Luna.TICKS_PER_BEAT)` とする。同一トラックの次の発が先に始まる箇所ではそこで切り、`sourceStopNs` も同じ比率で縮める。
-6. `clip.gain.set(dB)` は `bounce` の出音に効かないため、1 発ごとの音量差は音量を振ったサンプルソースの差し替えで表す。
+6. `clip.gain.set(dB)` は `bounce` の出音に反映されないため、1 発ごとの音量差は音量を振ったサンプルソースの差し替えで表す。
 7. トラック全体のレベルは `track.gain.real.set(dB)` で設定する。
 8. クリップのソースだけを差し替える API は SDK にないため、サンプルを替えるときは対象トラックのクリップを消してから新しいソースで置き直す。
 9. MIDI パートは Polymax トラックにノートとして置く（[`luna-facts`](../references/luna-facts.md) の「Polymax のプリセットとノート」も読むこと）。

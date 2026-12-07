@@ -17,8 +17,8 @@ metadata:
 1. 公開するパッケージが [公開パッケージの基準](../references/published-packages.md) と [入口の決まり](../references/entry-points.md) を満たすか確かめる。
 2. [公開の手順](../references/publish-npm-package.md) に従ってバージョンを上げ、PR を main へ入れる。
 3. 新しい名前の確保、Trusted Publisher の登録、deprecate が要るときは、[npm への書き込み](../references/npm-web-auth.md) に従い、承認リンクを 1 通にまとめて持ち主に渡す。
-4. 公開された版をレジストリで確かめる。
+4. 公開されたバージョンをレジストリで確かめる。
 
 ## 返事
 
-公開した版を伝える。承認が要るときは、それを頼む 1 通だけを送る。
+公開したバージョンを伝える。持ち主の承認が要るときは、承認依頼をまとめた 1 通だけを送る。

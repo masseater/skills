@@ -1,17 +1,17 @@
 ---
 name: lessons-renovate
-description: Renovate の preset を書くとき、renovate.json の extends に preset を足すとき、gitIgnoredAuthors などの配列の設定を preset とリポジトリの両方に書くときに読む。AI が過去に踏んだ落とし穴と経緯を集めている。
+description: Renovate の設定で AI が経験した失敗事例と経緯をまとめ、Renovate のプリセットを書くとき、renovate.json の継承設定（extends）にプリセットを足すとき、gitIgnoredAuthors などの配列設定をプリセットとリポジトリの両方に書くときに読む。
 ---
 
 # lessons-renovate
 
-Renovate で AI が踏んだ落とし穴と、その経緯を集める。
+Renovate で AI が経験した失敗事例とその経緯をまとめる。
 
-## 配列の設定を 2 つの preset に書くと、後から当たった preset の値だけが効く
+## 配列の設定を 2 つのプリセットに書くと、後から当たったプリセットの値だけが使われる
 
-| 項目       | 内容                                                                                                                                                                                                                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 起きたこと | msch の preset は `gitIgnoredAuthors` に github-actions[bot] を、vite-plus-adopt の preset は masseater-manager[bot] を書いていた。利用側は msch、vite-plus-adopt の順に extends するので、効いていたのは masseater-manager[bot] だけだった。リポジトリ側に github-actions[bot] だけを書いたリポジトリでは、逆に masseater-manager[bot] が抜けていた。 |
-| 原因       | Renovate が連結するのは `mergeable: true` の設定（`packageRules` など）だけで、それ以外の配列は後から当たった値で丸ごと置き換える。`gitIgnoredAuthors` には `mergeable` が無い。                                                                                                                                                                       |
-| 避け方     | 連結されない配列は 1 か所にだけ書く。preset に分けて書くなら、後から当たる preset に全部の値を書く。リポジトリ側で上書きするときも preset の値を含めて全部を書く。設定ごとに `mergeable` の有無を `lib/config/options/index.ts` で確かめる。                                                                                                           |
-| 根拠       | https://github.com/renovatebot/renovate/blob/main/lib/config/options/index.ts の `gitIgnoredAuthors` と `packageRules`、https://github.com/renovatebot/renovate/blob/main/lib/config/utils.ts の `mergeChildConfig`                                                                                                                                    |
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | msch のプリセットは `gitIgnoredAuthors` に `github-actions[bot]` を、vite-plus-adopt のプリセットは `masseater-manager[bot]` を書いていた。利用側は msch、vite-plus-adopt の順に `extends` するため、有効になっていたのは `masseater-manager[bot]` だけだった。逆にリポジトリ側で `github-actions[bot]` だけを書いたリポジトリでは、`masseater-manager[bot]` が抜け落ちていた。 |
+| 原因       | Renovate が配列を連結するのは `mergeable: true` の設定（`packageRules` など）だけで、それ以外の配列は後から当たった値で丸ごと上書きされる。`gitIgnoredAuthors` には `mergeable` がない。                                                                                                                                                                                        |
+| 避け方     | 連結されない配列設定は 1 か所にまとめる。複数のプリセットにまたがるなら後から当たるプリセットに全要素を列挙し、リポジトリ側で上書きするときもプリセット側の値を含めて全要素を書く。各設定に `mergeable` があるかは Renovate 本体の `lib/config/options/index.ts` で確かめる。                                                                                                   |
+| 根拠       | https://github.com/renovatebot/renovate/blob/main/lib/config/options/index.ts の `gitIgnoredAuthors` と `packageRules`、https://github.com/renovatebot/renovate/blob/main/lib/config/utils.ts の `mergeChildConfig`                                                                                                                                                             |

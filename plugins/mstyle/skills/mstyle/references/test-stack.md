@@ -4,7 +4,7 @@
 
 全体実行は `vp test`、変更影響分のみは `vp test run --since-last-run`、不安定テストのあぶり出しは `--repeats <n>` を使う（不安定なテストはリトライでごまかさず原因を直す）。
 
-既定で `clearMocks` が有効なためモック履歴は次のテストへ残らない。引数別の戻り値は `vi.when(spy).calledWith(...)` で設定し、フェイクタイマーは `Temporal` にも効く。
+既定で `clearMocks` が有効なためモック履歴は次のテストへ残らない。引数別の戻り値は `vi.when(spy).calledWith(...)` で設定し、フェイクタイマーは `Temporal` にも対応している。
 
 ## Effect
 
@@ -18,6 +18,6 @@
 
 `cloudflare:workers` から `env` と `exports` を取得でき、`exports.default.fetch(request)` で同一 isolate 内のメイン Worker を直接呼べる。
 
-`cloudflare:test` は、実行コンテキスト用に `createExecutionContext`・`waitOnExecutionContext` を備える。Durable Object 用には `runInDurableObject`・`runDurableObjectAlarm`・`listDurableObjectIds` がある。D1 とワークフロー用には `applyD1Migrations`・`introspectWorkflowInstance` がある。外向き通信のモックには `@msw/cloudflare` を使う。
+`cloudflare:test` は、実行コンテキスト用に `createExecutionContext`・`waitOnExecutionContext` を備える。Durable Object 用には `runInDurableObject`・`runDurableObjectAlarm`・`listDurableObjectIds` を使える。D1 とワークフロー用には `applyD1Migrations` と `introspectWorkflowInstance` が用意されている。外向き通信のモックには `@msw/cloudflare` を使う。
 
 ストレージはテストファイル単位で分離されるため、別ファイルで作った Durable Object は見えない。
