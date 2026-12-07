@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cc-jev-pruner",
+  "description": "判定モデルで要らないツール呼び出しと長い Bash 出力を削り、Claude のコンテキストを小さく保つフックと jevgrep MCP サーバー",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "repository": "https://github.com/masseater/skills",
+  "license": "MIT",
+  "keywords": ["hooks", "jev", "openrouter", "compaction", "context", "search"]
+}

@@ -1,0 +1,11 @@
+{
+  "hooks/install-deps": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh",
+        "timeout": 120
+      }
+    ]
+  }
+}

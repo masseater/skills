@@ -1,0 +1,30 @@
+{
+  "related-skills/related-skills": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts",
+        "timeout": 120
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(read_file|write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts",
+        "timeout": 10
+      }
+    ]
+  }
+}

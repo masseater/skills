@@ -1,8 +1,5 @@
-import {
-  readHookInput,
-  runHookWith,
-  writeHookOutput,
-} from "@r_masseater/masseater-utils/plugin-kit";
+import { addContext, defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
+import type { InputOf } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
@@ -43,13 +40,6 @@ const fromServer = <Value>(run: () => Promise<Value>): Effect.Effect<Value, Mode
     try: run,
     catch: (cause) => ModelServerFailed.make({ reason: String(cause) }),
   });
-
-const RelatedOutput = Schema.Struct({
-  hookSpecificOutput: Schema.Struct({
-    hookEventName: Schema.String,
-    additionalContext: Schema.String,
-  }),
-});
 
 interface Search {
   readonly skills: readonly Listed[];
@@ -176,33 +166,53 @@ const suggested = Effect.fn("suggested")(function* suggested(input: RelatedInput
     skip,
   });
   if (Arr.isReadonlyArrayEmpty(hits)) {
-    return;
+    return Option.none<string>();
   }
   const names = pipe(
     hits,
     Arr.map((hit) => hit.item.listed),
   );
   yield* recordShown(state.directory, state.session, new Set([...state.shown, ...names]));
-  yield* writeHookOutput(RelatedOutput)({
-    hookSpecificOutput: {
-      hookEventName: input.hook_event_name,
-      additionalContext: contextOf(hits, state.view.described),
-    },
+  return Option.some(contextOf(hits, state.view.described));
+});
+
+const ON = {
+  SessionStart: {},
+  UserPromptSubmit: {},
+  PostToolUse: { matcher: "^(Read|Edit|Write|MultiEdit|NotebookEdit)$" },
+} as const;
+
+const decodeRelated = Schema.decodeUnknownEffect(RelatedInputSchema);
+
+const answer = Effect.fn("answer")(function* answer(hook: InputOf<typeof ON>) {
+  const input = yield* decodeRelated(hook);
+  if (hook.hook_event_name === "SessionStart") {
+    const directory = yield* stateDirectory();
+    const now = yield* Clock.currentTimeMillis;
+    yield* startIndexing(directory, orDefault(input.cwd, process.cwd()), now);
+    return {};
+  }
+  const context = yield* Option.match(queryOf(input), {
+    onNone: () => Effect.succeed(Option.none<string>()),
+    onSome: (query) => suggested(input, query),
+  });
+  return Option.match(context, {
+    onNone: () => ({}),
+    onSome: (text) => addContext(hook.hook_event_name, text),
   });
 });
 
-runHookWith({ serviceName: "cogload", services: Digest.layerWebCrypto })(
-  Effect.gen(function* relatedSkills() {
-    const input = yield* readHookInput(RelatedInputSchema);
-    if (input.hook_event_name === "SessionStart") {
-      const directory = yield* stateDirectory();
-      const now = yield* Clock.currentTimeMillis;
-      yield* startIndexing(directory, orDefault(input.cwd, process.cwd()), now);
-      return;
-    }
-    yield* Option.match(queryOf(input), {
-      onNone: () => Effect.void,
-      onSome: (query) => suggested(input, query),
-    });
-  }).pipe(Effect.ignore),
-);
+/** @internal */
+export const relatedSkillsHook = defineHook({
+  entry: import.meta.url,
+  on: ON,
+  timeout: 10,
+  run: (input) => answer(input).pipe(Effect.orElseSucceed(() => ({}))),
+});
+
+if (import.meta.main) {
+  runHookWithServices(relatedSkillsHook, {
+    serviceName: "cogload",
+    services: Digest.layerWebCrypto,
+  });
+}

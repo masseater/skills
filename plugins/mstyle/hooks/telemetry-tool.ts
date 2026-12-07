@@ -1,4 +1,4 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option } from "effect";
 
 import { nowIso, quietly, append, destination, toolEvent, fieldsOf } from "./lib/index.ts";

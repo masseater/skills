@@ -1,4 +1,4 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 
 import {

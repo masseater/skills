@@ -1,5 +1,5 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
-import type { HookInput } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
+import type { HookInput } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, String as Str } from "effect";
 
 import {

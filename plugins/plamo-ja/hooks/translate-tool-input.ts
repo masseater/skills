@@ -1,5 +1,5 @@
-import { defineHook, runHookWithServices } from "@r_masseater/cc-effect-hooks";
-import type { HookOutput } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
+import type { HookOutput } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Console, Duration, Effect, Option, Ref, Schema, pipe } from "effect";
 import { Digest } from "effect/crypto";
 

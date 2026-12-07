@@ -1,6 +1,6 @@
 {
   "name": "cc-jev-pruner",
-  "description": "Keeps Claude Code's context small with a decision model on OpenRouter: compacts without a summary by dropping tool calls the task no longer needs, trims long Bash output to the parts that matter, and finds the code behind a behavior with Jevgrep",
+  "description": "判定モデルで要らないツール呼び出しと長い Bash 出力を削り、Claude のコンテキストを小さく保つフックと jevgrep MCP サーバー",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"
@@ -13,8 +13,8 @@
       "type": "string",
       "title": "OpenRouter API key",
       "description": "API key for https://openrouter.ai. Every compaction, output trim and search goes through OpenRouter",
-      "sensitive": true,
-      "required": false
+      "required": false,
+      "sensitive": true
     },
     "openrouter_model": {
       "type": "string",

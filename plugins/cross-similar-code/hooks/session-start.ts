@@ -1,4 +1,4 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, FileSystem, Path } from "effect";
 import { ChildProcess } from "effect/process";

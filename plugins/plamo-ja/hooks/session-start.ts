@@ -1,4 +1,4 @@
-import { addContext, defineHook, runHookWithServices } from "@r_masseater/cc-effect-hooks";
+import { addContext, defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Duration, Effect, Option, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 

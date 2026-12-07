@@ -1,4 +1,4 @@
-import { defineHook, deny, runHook } from "@r_masseater/cc-effect-hooks";
+import { defineHook, deny, runHook } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, Schema } from "effect";
 
 import { transcriptSwitchedOn, ENTRY_COMMANDS, REASON, touchesPrinciple } from "./lib/index.ts";
