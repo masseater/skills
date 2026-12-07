@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
-root="${CLAUDE_PLUGIN_ROOT:-$(dirname "$(dirname "$0")")}"
-data="${CLAUDE_PLUGIN_DATA:-}"
+root="${CLAUDE_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname "$(dirname "$0")")}}"
+data="${CLAUDE_PLUGIN_DATA:-${PLUGIN_DATA:-}}"
 wait_seconds="${HOOK_DEPS_WAIT_SECONDS:-8}"
 
 installed() {

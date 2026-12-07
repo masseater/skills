@@ -9,4 +9,4 @@
 | scrap                                                     | `apps/portfolio/content/scraps/`                                                         | `.textlintrc` 対象                |
 | Zenn に出す技術記事                                       | `apps/zenn-articles/articles/`                                                           | textlint 対象外・「です・ます」調 |
 
-frontmatter の項目は `apps/portfolio/src/entities/entry/model/entry.ts` の `Frontmatter` に従う。
+frontmatter の項目は `apps/portfolio/src/shared/entry/model/entry.ts` の `Frontmatter` に従う。

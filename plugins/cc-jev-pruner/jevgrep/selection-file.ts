@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import { choose } from "#hooks/choose.ts";
+import { choose } from "#hooks/index.ts";
 import { isPartial, rangeForSpan, spanForRange } from "#jevgrep/evidence-text.ts";
 import { excerptsFor, presentationFor } from "#jevgrep/excerpts.ts";
 import type { ExcerptSource } from "#jevgrep/excerpts.ts";

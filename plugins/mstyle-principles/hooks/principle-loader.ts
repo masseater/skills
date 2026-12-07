@@ -1,9 +1,14 @@
 import { addContext, defineHook, runHook } from "@r_masseater/cc-effect-hooks";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { instruction, principlesOf } from "./lib/principle-files.ts";
-import { directoriesAbove, filePathOf, transcriptOf } from "./lib/principle-input.ts";
-import type { ToolUse } from "./lib/principle-input.ts";
+import {
+  instruction,
+  principlesOf,
+  directoriesAbove,
+  filePathOf,
+  transcriptOf,
+} from "./lib/index.ts";
+import type { ToolUse } from "./lib/index.ts";
 
 const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciples(
   input: ToolUse & Readonly<{ transcript_path: string }>,

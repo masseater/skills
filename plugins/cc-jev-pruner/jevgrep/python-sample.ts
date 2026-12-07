@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Order, pipe } from "effect";
 
-import { foldLeft } from "#hooks/fold.ts";
+import { foldLeft } from "#hooks/index.ts";
 import type { Match } from "#jevgrep/python-matches.ts";
 import { addInline, addLines, sourceOf } from "#jevgrep/python-preview.ts";
 import type { Sampled, Source, Step } from "#jevgrep/python-preview.ts";

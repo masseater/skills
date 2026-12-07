@@ -9,8 +9,7 @@ import {
   pipe,
 } from "effect";
 
-import { choose } from "#hooks/choose.ts";
-import { foldLeft } from "#hooks/fold.ts";
+import { choose, foldLeft } from "#hooks/index.ts";
 import type { DirectoryEntry, DirectoryPage, Reader } from "#jevgrep/filesystem.ts";
 import type { Status, Tally } from "#jevgrep/types.ts";
 

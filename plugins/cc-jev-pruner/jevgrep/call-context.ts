@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Order, pipe } from "effect";
 
-import { foldLeft } from "#hooks/fold.ts";
+import { foldLeft } from "#hooks/index.ts";
 import { isPartial, whole } from "#jevgrep/evidence-text.ts";
 import { SOURCE_UNIT_BYTES } from "#jevgrep/excerpts.ts";
 import type { Call } from "#jevgrep/python-calls.ts";

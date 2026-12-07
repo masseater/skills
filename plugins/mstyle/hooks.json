@@ -1,0 +1,87 @@
+{
+  "hooks/session-start-style": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh session-start-style.ts",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/telemetry": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh telemetry.ts --use-env-proxy",
+        "timeout": 15
+      }
+    ]
+  },
+  "hooks/require-style": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh require-style.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/task-graph": {
+    "PreToolUse": [
+      {
+        "matcher": "^(call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh task-graph.ts",
+            "timeout": 45
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh task-graph.ts",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/pre-tool-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "^(run_command|write_file|edit_file|call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/telemetry-tool": {
+    "PostToolUse": [
+      {
+        "matcher": "^(run_command|read_file|write_file|edit_file|lookup_skill|lookup_skills)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh telemetry-tool.ts",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

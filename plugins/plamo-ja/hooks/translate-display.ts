@@ -3,13 +3,17 @@ import type { HookInput } from "@r_masseater/cc-effect-hooks";
 import { Console, Effect, Option, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
-import { settingsIn } from "./lib/config.ts";
-import { isActive, openStore } from "./lib/hook.ts";
-import { readMessage, writeMessage } from "./lib/messages.ts";
-import { renderLines, splitLines } from "./lib/render.ts";
-import type { MessageState } from "./lib/schema.ts";
-import type { Store } from "./lib/store.ts";
-import { batchTranslator } from "./lib/translator.ts";
+import {
+  settingsIn,
+  isActive,
+  openStore,
+  readMessage,
+  writeMessage,
+  renderLines,
+  splitLines,
+  batchTranslator,
+} from "./lib/index.ts";
+import type { MessageState, Store } from "./lib/index.ts";
 
 type Input = HookInput<"MessageDisplay">;
 

@@ -1,7 +1,7 @@
 import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, Option, Path } from "effect";
 
-import { jsonText } from "#hooks/backend.ts";
+import { jsonText } from "#hooks/index.ts";
 import { makeCache } from "#jevgrep/cache.ts";
 import { makeEvaluator } from "#jevgrep/evaluator.ts";
 import { makeHttpSend } from "#jevgrep/http-send.ts";

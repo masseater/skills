@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cc-jev-teacher",
+  "description": "判定モデルがツール呼び出しと最終報告を採点し、足りなければ Claude を作業に戻すフック",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "repository": "https://github.com/masseater/skills",
+  "license": "MIT",
+  "keywords": ["hooks", "stop-hook", "guardrails", "jev", "openrouter"]
+}

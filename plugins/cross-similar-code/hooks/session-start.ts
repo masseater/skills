@@ -3,7 +3,7 @@ import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
 import { Effect, FileSystem, Path } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { CACHE_SEGMENTS } from "./lib/runtime.ts";
+import { CACHE_SEGMENTS } from "./lib/index.ts";
 
 /** @internal */
 export const sessionStart = defineHook({
