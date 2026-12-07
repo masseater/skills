@@ -24,7 +24,7 @@
 
 ### 検出行とシードの抽出
 
-GitHub MCP ツールで `masseater.dev` の最新 `daily.yml` 内 `monkey-test` ジョブを読む。`monkey.finding <kind> <target> <detail>` の全行と末尾の `monkey.done seed=<n> findings=<n>`（再現用シード）を回収する。同じシードの再実行で消えた不具合も「アプリが非決定論的である」という事実を添えてそのまま報告する。
+GitHub MCP ツールで `masseater.dev` の最新 `daily.yml` 内 `monkey-test` ジョブを読む。`daily.yml` は手動起動だけになったので、最新の実行が 24 時間より古ければこの節を飛ばす。`monkey.finding <kind> <target> <detail>` の全行と末尾の `monkey.done seed=<n> findings=<n>`（再現用シード）を回収する。同じシードの再実行で消えた不具合も「アプリが非決定論的である」という事実を添えてそのまま報告する。
 
 ## CI から届かない Access 配下の実行
 
