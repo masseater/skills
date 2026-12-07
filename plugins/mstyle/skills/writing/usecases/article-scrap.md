@@ -1,3 +1,7 @@
+---
+description: scrap を書くときに読む。
+---
+
 # scrap を書く
 
 [`article`](../references/article.md) も読むこと。

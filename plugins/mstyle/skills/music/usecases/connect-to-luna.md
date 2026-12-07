@@ -1,3 +1,7 @@
+---
+description: クラウドから持ち主の PC の LUNA につなぐときに読む。
+---
+
 # クラウドから LUNA につなぐ
 
 1. クラウドのセッションで `~/.ssh/win.pub` の 1 行を渡し、ポータルのツール `sundries_join_tailnet` を呼ぶ。返ってきた値で次のコマンドを実行し、`sshCertificate` を `~/.ssh/win-cert.pub` に書き出す。

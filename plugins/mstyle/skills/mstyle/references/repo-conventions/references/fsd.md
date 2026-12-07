@@ -1,3 +1,7 @@
+---
+description: ワークスペースのコードの置き場所を Feature-Sliced Design で決めるときに読む。
+---
+
 # Feature-Sliced Design
 
 UI の有無にかかわらず、すべてのワークスペースのコードは Feature-Sliced Design v2.1 に準拠する。公式が既定とする「ページ優先」は採らず、コードを細かいスライスに分けたうえで、スライスに属するファイルはすべてそのスライスの中に置く。feature-sliced-design スキルの「pages first」と「再利用されるまで切り出さない」には従わない。

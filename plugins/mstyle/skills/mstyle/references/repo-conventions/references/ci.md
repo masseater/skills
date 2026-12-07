@@ -1,3 +1,7 @@
+---
+description: GitHub Actions のワークフローを書く、直すときに読む。
+---
+
 # GitHub Actions ワークフローの規則
 
 ## アクション参照と認証

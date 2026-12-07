@@ -1,3 +1,7 @@
+---
+description: LUNA Builder SDK のドキュメントに載っていない挙動を確かめるときに読む。
+---
+
 # LUNA Builder SDK のドキュメントに載っていない挙動
 
 SDK 3.1.2（ベータ版）と LUNA の組み合わせで確かめた結果である。

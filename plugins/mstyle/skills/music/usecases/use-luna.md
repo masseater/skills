@@ -1,3 +1,7 @@
+---
+description: クラウドから SSH で LUNA につなぎ、セッションを組んでステムを書き出すときに読む。
+---
+
 # クラウドから SSH で LUNA につなぎ、セッションを組んでステムを書き出す
 
 LUNA は持ち主の Windows PC 上で動き、ベータ版の Luna Builder SDK には公式ドキュメントどおりに動かない API がある。SDK の基本操作は UA 公式プラグインのスキルに任せる。プラグインは `claude plugin install ua-luna-builder@luna-builder-sdk` で入れる。ここではクラウドからの SSH 接続手順と実機で確かめた挙動差分だけを定める。

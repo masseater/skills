@@ -1,3 +1,7 @@
+---
+description: コードを書くときの import、状態、型、環境変数の決まりを確かめるときに読む。
+---
+
 # コードの書き方
 
 - import と再エクスポートは、拡張子と `index.ts` まで書く（`./model/build.ts`・`./ui/index.ts`・`#/features/build-site/index.ts`）。素の Node ESM と `nodenext` でそのまま解決させるためである。

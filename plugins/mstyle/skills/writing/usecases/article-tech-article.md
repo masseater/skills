@@ -1,3 +1,7 @@
+---
+description: 技術記事を書くときに読む。
+---
+
 # 技術記事を書く
 
 [`article`](../references/article.md) も読むこと。

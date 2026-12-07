@@ -1,3 +1,7 @@
+---
+description: GitHub Actions のワークフローを計測するときに読む。
+---
+
 # CI の測定
 
 すべてのワークフローを [otel-cicd-action](https://github.com/corentinmusard/otel-cicd-action) でトレースとして送信する。ジョブとステップが子スパンになり、完了後に GitHub API から実行結果を読み取る仕組みのため、各ステップをラップする必要はない。

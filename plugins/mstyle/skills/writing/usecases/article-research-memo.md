@@ -1,3 +1,7 @@
+---
+description: 調査メモを書くときに読む。
+---
+
 # 調査メモを書く
 
 [`article`](../references/article.md) も読むこと。

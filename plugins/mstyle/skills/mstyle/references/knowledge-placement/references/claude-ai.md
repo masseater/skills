@@ -1,3 +1,7 @@
+---
+description: claude.ai のメモリとプロジェクトに何がどう残るかを確かめるときに読む。
+---
+
 # claude.ai
 
 https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context、https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects、およびプロジェクトセッションのメモリ指示より。

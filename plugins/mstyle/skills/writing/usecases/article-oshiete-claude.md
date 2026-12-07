@@ -1,3 +1,7 @@
+---
+description: 「教えてClaude」の記事を書くときに読む。
+---
+
 # 教えてClaude を書く
 
 [`article`](../references/article.md) も読むこと。

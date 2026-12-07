@@ -1,3 +1,7 @@
+---
+description: ZAP のアラートや audit の失敗を直すときに読む。
+---
+
 # 脆弱性
 
 - ZAP のアラートは警告も含めてすぐ直すこと。`.github/zap/rules.tsv` には誤検知だけを書くこと。

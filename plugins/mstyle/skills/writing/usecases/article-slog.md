@@ -1,3 +1,7 @@
+---
+description: Slog の記事を英語で書き、PLaMo で訳して公開するときに読む。
+---
+
 # Slog の記事を英語で書き、PLaMo で訳して公開する
 
 Slog は持ち主が未読のまま公開されるため、AI が記憶で数値を埋めたり直接日本語を書いたりすると、誤情報や非公開名、AI 特有の不自然な日本語がそのまま公開サイトに出る。すべての事実が執筆当日に一次資料や実機で裏取りされ、非公開情報が一切混ざらない状態にする。そのうえで英語原文から PLaMo で訳した自然な日本語として `masseater.dev` の `content/slogs/<slug>.md` に公開される状態を保つ。書式は[ポートフォリオの AGENTS.md](github:masseater/masseater.dev/apps/portfolio/AGENTS.md) に従う。

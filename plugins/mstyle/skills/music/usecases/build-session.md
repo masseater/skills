@@ -1,3 +1,7 @@
+---
+description: LUNA のセッションにトラック、クリップ、ノートを置くときに読む。
+---
+
 # セッションにトラック、クリップ、ノートを置く
 
 1. 現行ビルドでは `setTempo` が失敗するため、テンポ設定には `session.musical.setTempoInEffectAt(bpm, 0)` を使う。

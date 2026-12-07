@@ -1,3 +1,7 @@
+---
+description: 論説を書くときに読む。
+---
+
 # 論説を書く
 
 [`article`](../references/article.md) も読むこと。

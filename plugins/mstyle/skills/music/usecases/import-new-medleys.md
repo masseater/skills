@@ -1,3 +1,7 @@
+---
+description: 新着メドレーを med-db に 1 動画 1 行で足すときに読む。
+---
+
 # 新着メドレーを med-db に 1 動画 1 行で追加する
 
 `med-db`（<https://web.archive.org/web/20261207002651/https://med-db.masseater.dev/>）は、投稿されたメドレーが載っていて初めて役に立つ。データは masseater/masseater.dev の `apps/med-db/data/` に 1 動画 1 ファイルで置かれ、main へのマージで全ページが描き直される。動画 ID の一意制約はないので、確かめずに足すと行が重複する。登録済みのファイルを書き直すと、手入力したパート表が消える。
