@@ -92,6 +92,7 @@ describe("hookBypassGuard: writing to GitHub without going through git is denied
     "gh api --method PATCH repos/o/r/git/refs/heads/main -f sha=abc",
     "gh api repos/o/r/git/commits -f message=x -f tree=abc",
     "gh api -XPOST /repos/o/r/git/refs -f ref=refs/heads/x -f sha=abc",
+    "gh api -X DELETE repos/o/r/contents/a.txt -f sha=abc -f message=x",
     "curl -X PUT -H 'Authorization: token x' https://api.github.com/repos/o/r/contents/a.txt -d '{}'",
   ])("denies %s", (command) => {
     expectDenied(bash(command));
@@ -139,6 +140,8 @@ describe("hookBypassGuard: ordinary work is let through", () => {
     "gh api -X PUT repos/o/r/pulls/1/merge -f merge_method=squash",
     "gh api repos/o/r/contents/README.md",
     "gh api -X GET repos/o/r/git/refs/heads/main",
+    "gh api -X DELETE repos/o/r/git/refs/heads/old-branch",
+    "curl -X DELETE https://api.github.com/repos/o/r/git/refs/heads/old-branch",
     "curl -s https://api.github.com/repos/o/r/contents/README.md",
     "VP_GIT_HOOKS=1 git push",
   ])("lets %s through", (command) => {
