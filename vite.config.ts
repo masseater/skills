@@ -22,10 +22,9 @@ const built = await repositoryConfig({
     ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/vendor/**"],
     framework: [
       {
-        name: "vite-plus",
+        name: "skills-ref",
         enablers: ["vite-plus"],
-        entryPoints: ["vite.config.ts"],
-        toolingDependencies: ["oxlint-tsgolint", "skills-ref"],
+        toolingDependencies: ["skills-ref"],
       },
     ],
   },
