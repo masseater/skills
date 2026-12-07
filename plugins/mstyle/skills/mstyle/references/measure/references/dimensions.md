@@ -29,17 +29,17 @@ PR 作成からマージまで：`work-metrics pull-requests` で、キュー待
 
 本番環境：サーバー側は Workers tracing、ページ側は `web-vitals-flow` で測る。
 
-クラウドセッションの上限：フォアグラウンドコマンドの待機時間は既定 2 分、最大 10 分で、約 5 分を超えるセットアップスクリプトはキャッシュされない（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
+クラウドセッションの上限：フォアグラウンドコマンドの待機時間は既定 2 分、最大 10 分で、約 5 分を超えるセットアップスクリプトはキャッシュされない（[クラウド環境](https://web.archive.org/web/20261205152555/https://code.claude.com/docs/en/cloud-environments)）。
 
 ## メモリ
 
 コマンド実行中のマシン全体のピーク使用量を測る。`lap` や CI のセットアップアクションが起動する Collector が、5 秒ごとの `system.memory.usage` をトレース横の `metrics.jsonl` に記録する。これを `@r_masseater/masseater-utils/vitest-otlp/collector-files` の `metricsInFile` で読む。
 
-クラウドセッションのメモリは約 16 GB であり、それを数 GB 超えるタスクは VM ごと止められることがある（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
+クラウドセッションのメモリは約 16 GB であり、それを数 GB 超えるタスクは VM ごと止められることがある（[クラウド環境](https://web.archive.org/web/20261205152555/https://code.claude.com/docs/en/cloud-environments)）。
 
-公開リポジトリ向け GitHub ホスト型ランナーは 4 vCPU・16 GB RAM・14 GB SSD で、プライベートリポジトリ向けはこれより小さい（[ランナーの表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
+公開リポジトリ向け GitHub ホスト型ランナーは 4 vCPU・16 GB RAM・14 GB SSD で、プライベートリポジトリ向けはこれより小さい（[ランナーの表](https://web.archive.org/web/20261204024316/https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
 
-Worker の isolate 上限は 128 MB で、超過したリクエストはエラー 1102 で終了する（[Workers の制限](https://developers.cloudflare.com/workers/platform/limits/)）。
+Worker の isolate 上限は 128 MB で、超過したリクエストはエラー 1102 で終了する（[Workers の制限](https://web.archive.org/web/20261205120230/https://developers.cloudflare.com/workers/platform/limits/)）。
 
 ## ストレージ
 
@@ -47,21 +47,21 @@ Worker の isolate 上限は 128 MB で、超過したリクエストはエラ�
 
 コマンド実行中のディスク推移は、同じ `metrics.jsonl` にあるマウントポイント別の `system.filesystem.usage` と `system.filesystem.utilization` から読む。
 
-クラウドセッションのディスク容量は約 30 GB である（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
+クラウドセッションのディスク容量は約 30 GB である（[クラウド環境](https://web.archive.org/web/20261205152555/https://code.claude.com/docs/en/cloud-environments)）。
 
-GitHub ホスト型ランナーの SSD は 14 GB である（[ランナーの表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
+GitHub ホスト型ランナーの SSD は 14 GB である（[ランナーの表](https://web.archive.org/web/20261204024316/https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
 
 ## キャッシュ
 
 容量は何が追い出されるかを決め、ヒット率は何を節約できるかを決めるため、容量とヒット率は分けて測る。
 
-Actions のキャッシュは `gh cache list --json key,ref,sizeInBytes,lastAccessedAt` で測る。`GET /repos/{owner}/{repo}/actions/cache/usage` の `active_caches_size_in_bytes` でも測れるが、反映が約 5 分遅れる（[REST API](https://docs.github.com/en/rest/actions/cache)）。
+Actions のキャッシュは `gh cache list --json key,ref,sizeInBytes,lastAccessedAt` で測る。`GET /repos/{owner}/{repo}/actions/cache/usage` の `active_caches_size_in_bytes` でも測れるが、反映が約 5 分遅れる（[REST API](https://web.archive.org/web/20261118211242/https://docs.github.com/en/rest/actions/cache)）。
 
 Vite Task のキャッシュ：`vp run --last-details` でタスクごとのヒット・ミスと変化した入力を確認する。
 
 復元・保存ステップの所要時間は `work-metrics ci` から取る。
 
-Actions キャッシュの無料枠はリポジトリあたり 10 GB・保持期間 7 日で、超えると古いエントリから追い出される。上限を引き上げると 1 GiB あたり月 0.07 ドルかかる（[変更履歴](https://github.blog/changelog/2025-11-20-github-actions-cache-size-can-now-exceed-10-gb-per-repository/)）。
+Actions キャッシュの無料枠はリポジトリあたり 10 GB・保持期間 7 日で、超えると古いエントリから追い出される。上限を引き上げると 1 GiB あたり月 0.07 ドルかかる（[変更履歴](https://web.archive.org/web/20261124130026/https://github.blog/changelog/2025-11-20-github-actions-cache-size-can-now-exceed-10-gb-per-repository/)）。
 
 ## ネットワーク
 
@@ -71,9 +71,9 @@ Actions キャッシュの無料枠はリポジトリあたり 10 GB・保持期
 
 Node.js プロセスの外向きリクエストは OpenTelemetry のゼロコード計装、Worker のサブリクエストは Workers tracing で取る。
 
-クラウドセッションからはネットワークポリシーで許可されたホストにしか到達できない（[クラウド環境](https://code.claude.com/docs/en/cloud-environments)）。
+クラウドセッションからはネットワークポリシーで許可されたホストにしか到達できない（[クラウド環境](https://web.archive.org/web/20261205152555/https://code.claude.com/docs/en/cloud-environments)）。
 
-Paid プランの Worker は 1 リクエストあたり最大 10,000 件のサブリクエストを発行できる（[Workers の制限](https://developers.cloudflare.com/workers/platform/limits/)）。
+Paid プランの Worker は 1 リクエストあたり最大 10,000 件のサブリクエストを発行できる（[Workers の制限](https://web.archive.org/web/20261205120230/https://developers.cloudflare.com/workers/platform/limits/)）。
 
 ## コスト
 

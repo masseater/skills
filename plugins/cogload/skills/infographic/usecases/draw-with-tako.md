@@ -1,6 +1,6 @@
 # tako での描画
 
-型に対応する部品が用意されている図は HTML と SVG を手で書かず、[`@r_masseater/tako`](https://www.npmjs.com/package/@r_masseater/tako) で描く。内容から配置が自動で決まるため図ごとに座標や余白を選び直さずに済み、種類ごとの色と形も [palette.md](../references/palette.md) と同じ値で出力される。
+型に対応する部品が用意されている図は HTML と SVG を手で書かず、[`@r_masseater/tako`](https://web.archive.org/web/20261207002647/https://www.npmjs.com/package/@r_masseater/tako) で描く。内容から配置が自動で決まるため図ごとに座標や余白を選び直さずに済み、種類ごとの色と形も [palette.md](../references/palette.md) と同じ値で出力される。
 
 ## 部品と型
 

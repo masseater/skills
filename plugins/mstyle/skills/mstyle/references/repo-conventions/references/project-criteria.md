@@ -4,7 +4,7 @@
 
 ## 要件・公開・プライバシー
 
-設計の前提となる負荷要件（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)）、外部公開物の棚卸し、個人情報の扱い（[個人情報保護委員会のガイドライン](https://www.ppc.go.jp/personalinfo/legal/)）を確認する。
+設計の前提となる負荷要件（[AWS Well-Architected Framework](https://web.archive.org/web/20261109132907/https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)）、外部公開物の棚卸し、個人情報の扱い（[個人情報保護委員会のガイドライン](https://web.archive.org/web/20261102131428/https://www.ppc.go.jp/personalinfo/legal/)）を確認する。
 
 | 領域         | 確認項目             | 現状の確認方法                                                                         | 充足条件                                                                                                                   |
 | ------------ | -------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@
 
 ## 認証・権限・セキュリティ
 
-公開範囲・認可（[OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)）および情報漏えい・攻撃への備え（[OWASP Top 10](https://owasp.org/www-project-top-ten/)）を、実リクエストと検出ツールで確かめる。
+公開範囲・認可（[OWASP ASVS](https://web.archive.org/web/20260910002433/https://owasp.org/www-project-application-security-verification-standard/)）および情報漏えい・攻撃への備え（[OWASP Top 10](https://web.archive.org/web/20260909224359/https://owasp.org/www-project-top-ten/)）を、実リクエストと検出ツールで確かめる。
 
 | 領域         | 確認項目                    | 現状の確認方法                                                                                                                                                        | 充足条件                                                                     |
 | ------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@
 
 ## データ・信頼性・配信
 
-元データの一本化と本番への配信経路（[The Twelve-Factor App](https://12factor.net/)）、および障害時の復旧手段（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) 信頼性の柱）を確認する。
+元データの一本化と本番への配信経路（[The Twelve-Factor App](https://web.archive.org/web/20261206080908/https://12factor.net/)）、および障害時の復旧手段（[AWS Well-Architected Framework](https://web.archive.org/web/20261109132907/https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) 信頼性の柱）を確認する。
 
 | 領域   | 確認項目                   | 現状の確認方法                                                                   | 充足条件                                                                         |
 | ------ | -------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@
 
 ## 描画・性能・アクセシビリティ・検索と共有
 
-レンダリング方式（[Rendering on the Web](https://web.dev/articles/rendering-on-the-web)）と実測速度（[Web Vitals](https://web.dev/articles/vitals)）を確認する。支援技術とキーボードへの対応（[WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA）と、検索・共有のメタデータ（[Google 検索の基本事項](https://developers.google.com/search/docs/essentials)・[Open Graph protocol](https://ogp.me/)）も確認する。
+レンダリング方式（[Rendering on the Web](https://web.archive.org/web/20261203130238/https://web.dev/articles/rendering-on-the-web)）と実測速度（[Web Vitals](https://web.archive.org/web/20261206035108/https://web.dev/articles/vitals)）を確認する。支援技術とキーボードへの対応（[WCAG 2.2](https://web.archive.org/web/20261203131133/https://www.w3.org/TR/WCAG22/) AA）と、検索・共有のメタデータ（[Google 検索の基本事項](https://web.archive.org/web/20261202155337/https://developers.google.com/search/docs/essentials/)・[Open Graph protocol](https://web.archive.org/web/20261204004425/https://ogp.me/)）も確認する。
 
 | 領域             | 確認項目                 | 現状の確認方法                                                                                                                                                              | 充足条件                                                                                                                                                                   |
 | ---------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@
 
 ## 観測・テスト・依存・費用
 
-外からの追跡可能性（[Google SRE の Production Readiness Review](https://sre.google/sre-book/evolving-sre-engagement-model/)）と再現可能な検証を確認する。依存と素材の許諾、アクセス急増時の費用上限（[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) コスト最適化の柱）を確認する。
+外からの追跡可能性（[Google SRE の Production Readiness Review](https://web.archive.org/web/20261112230356/https://sre.google/sre-book/evolving-sre-engagement-model/)）と再現可能な検証を確認する。依存と素材の許諾、アクセス急増時の費用上限（[AWS Well-Architected Framework](https://web.archive.org/web/20261109132907/https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) コスト最適化の柱）を確認する。
 
 | 領域       | 確認項目                       | 現状の確認方法                                                                                                            | 充足条件                                                                                                                                       |
 | ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
