@@ -2,7 +2,7 @@
 
 一時的な上流からの逸脱（override・パッチ・`packageExtensions`・Cargo パッチ）は、不要になった瞬間を誰も見ておらず放置される。自前の再実装も、元にした上流が進化して再実装の理由を満たすようになったとき、個別のスレッドは気づかない。撤退条件を満たした逸脱は撤去し、再実装元の上流に新リリースが出たらこの監査の場で 1 度だけ読んで方針を決める。
 
-GitHub MCP ツールで `masseater.dev` と `ecosystems` の最新の `daily.yml` にあるルートの `daily` ジョブのログを読む。クラウドのセッションから GitHub API を直接叩くと 403 になるので、`msch-exits` と `msch-upstream` は CI 側で走る。`daily.yml` の失敗通知はジョブの破損専用に残すので、該当があってもジョブ自体は成功で終わる。どちらの節でも、`could not be checked` の行があれば独立した検出事項として報告する。
+GitHub MCP ツールで `masseater.dev` と `ecosystems` の最新の `daily.yml` にあるルートの `daily` ジョブのログを読む。クラウドのセッションから GitHub API を直接叩くと 403 になるので、`msch-exits` と `msch-upstream` は CI 側で走る。`daily.yml` の失敗通知はジョブの破損専用に残すので、該当があってもジョブ自体は成功で終わる。`daily.yml` は手動起動だけになったので、最新の実行が 24 時間より古ければこの監査を飛ばす。どちらの節でも、`could not be checked` の行があれば独立した検出事項として報告する。
 
 ## 撤退条件を満たした逸脱（`msch-exits`）
 
