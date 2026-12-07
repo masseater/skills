@@ -1,0 +1,39 @@
+{
+  "hooks/session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh session-start.ts",
+        "timeout": 240
+      }
+    ]
+  },
+  "hooks/translate-tool-input": {
+    "PreToolUse": [
+      {
+        "matcher": "^(ask_question|call_mcp_tool|mcp_hearthbot_post_message|mcp_hearthbot_edit_message|mcp_hearthbot_update_progress_checklist)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh translate-tool-input.ts",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/record-tool-input": {
+    "PostToolUse": [
+      {
+        "matcher": "^(ask_question|call_mcp_tool|mcp_hearthbot_post_message|mcp_hearthbot_edit_message|mcp_hearthbot_update_progress_checklist)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh record-tool-input.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

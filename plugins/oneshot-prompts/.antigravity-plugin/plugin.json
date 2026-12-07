@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "oneshot-prompts",
+  "description": "ワンショットプロンプトの置き場。方針をどこまで示すかで 4 段階に分けたプロンプトを検索し、そのままコピーできる形でユーザーに見せる",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills#oneshot-prompts",
+  "repository": "https://github.com/masseater/skills",
+  "license": "AGPL-3.0-only"
+}

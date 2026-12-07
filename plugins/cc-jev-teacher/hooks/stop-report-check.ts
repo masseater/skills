@@ -1,4 +1,4 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { stopTeacher } from "./lib/hook.ts";

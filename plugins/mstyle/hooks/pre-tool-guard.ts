@@ -1,4 +1,4 @@
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { gatewayGuard } from "./lib/gateway-guard.ts";

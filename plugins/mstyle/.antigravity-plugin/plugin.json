@@ -1,0 +1,11 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "mstyle",
+  "description": "masseater のリポジトリで共通に使うエージェントスキル",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/skills",
+  "repository": "https://github.com/masseater/skills"
+}

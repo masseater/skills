@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 
-import { defineHook, runHook } from "@r_masseater/cc-effect-hooks";
-import type { HookInput } from "@r_masseater/cc-effect-hooks";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
+import type { HookInput } from "@r_masseater/agent-effect-plugins";
 import { installedPlugins } from "@r_masseater/masseater-utils/plugin-kit";
 import {
   Array as Arr,

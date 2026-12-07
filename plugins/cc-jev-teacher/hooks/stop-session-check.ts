@@ -1,4 +1,4 @@
-import { runHook } from "@r_masseater/cc-effect-hooks";
+import { runHook } from "@r_masseater/agent-effect-plugins";
 import { collectToolCalls, fitState } from "@r_masseater/masseater-utils/plugin-kit";
 import type {
   HistoryEntry,

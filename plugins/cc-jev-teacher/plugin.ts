@@ -1,4 +1,4 @@
-import { definePlugin } from "@r_masseater/cc-effect-hooks";
+import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
 import { codeReview } from "./hooks/code-review.ts";
 import { configRelax } from "./hooks/config-relax.ts";

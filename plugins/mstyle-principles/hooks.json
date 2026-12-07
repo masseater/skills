@@ -1,0 +1,39 @@
+{
+  "hooks/install-deps": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/pre-tool-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "^(run_command|write_file|edit_file|call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/principle-loader": {
+    "PostToolUse": [
+      {
+        "matcher": "^(read_file|write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh principle-loader.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

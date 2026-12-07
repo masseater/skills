@@ -1,7 +1,6 @@
 {
   "name": "cogload",
   "description": "人間の認知負荷を下げる",
-  "types": "./types/index.d.ts",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"
@@ -9,6 +8,7 @@
   "homepage": "https://github.com/masseater/skills#cogload",
   "repository": "https://github.com/masseater/skills",
   "license": "AGPL-3.0-only",
+  "types": "./types/index.d.ts",
   "userConfig": {
     "cloudflare_account_id": {
       "type": "string",
@@ -20,15 +20,15 @@
       "type": "string",
       "title": "Cloudflare API token",
       "description": "Workers AI Read と AI Gateway Run の権限を持つ Cloudflare の API トークン",
-      "sensitive": true,
-      "required": false
+      "required": false,
+      "sensitive": true
     },
     "cloudflare_ai_gateway": {
       "type": "string",
       "title": "AI Gateway ID",
       "description": "使う AI Gateway の名前",
-      "default": "default",
-      "required": false
+      "required": false,
+      "default": "default"
     }
   }
 }

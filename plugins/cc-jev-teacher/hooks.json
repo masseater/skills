@@ -1,0 +1,113 @@
+{
+  "hooks/install-deps": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/script-edit": {
+    "PreToolUse": [
+      {
+        "matcher": "^(run_command)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh script-edit.ts",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/search-before-build": {
+    "PreToolUse": [
+      {
+        "matcher": "^(write_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh search-before-build.ts",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/config-relax": {
+    "PreToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh config-relax.ts",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/document-review": {
+    "PostToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh document-review.ts",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/script-review": {
+    "PostToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh script-review.ts",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/code-review": {
+    "PostToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh code-review.ts",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/stop-report-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh stop-report-check.ts",
+        "timeout": 60
+      }
+    ]
+  },
+  "hooks/stop-session-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh stop-session-check.ts",
+        "timeout": 60
+      }
+    ]
+  }
+}

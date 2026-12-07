@@ -1,4 +1,4 @@
-import { definePlugin } from "@r_masseater/cc-effect-hooks";
+import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
 import { recordToolInput } from "./hooks/record-tool-input.ts";
 import { sessionStart } from "./hooks/session-start.ts";

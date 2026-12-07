@@ -1,5 +1,5 @@
-import { blockHook, defineHook } from "@r_masseater/cc-effect-hooks";
-import type { CommonOutput, Hook, HookInput } from "@r_masseater/cc-effect-hooks";
+import { blockHook, defineHook } from "@r_masseater/agent-effect-plugins";
+import type { CommonOutput, Hook, HookInput } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, Schema } from "effect";
 import type { Config, FileSystem, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";

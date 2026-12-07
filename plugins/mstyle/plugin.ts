@@ -1,4 +1,4 @@
-import { definePlugin } from "@r_masseater/cc-effect-hooks";
+import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
 import { preToolGuard } from "./hooks/pre-tool-guard.ts";
 import { requireStyle } from "./hooks/require-style.ts";
