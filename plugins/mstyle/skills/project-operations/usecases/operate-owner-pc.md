@@ -21,3 +21,8 @@ description: 持ち主の Windows PC をクラウドから操作するときに�
 - VM の画面、入力、SSH は API で扱い、持ち主のマウスとキーボードには触れない。`ssh -L` で `127.0.0.1:51152` を転送し、Bearer トークンは `C:\ProgramData\AppSandbox\host.json` の `token` を使う。起動のたびに変わる。
 - Steam のログインが要る作業は、VM `sts2-dev` のブランチ `dev` だけで行う。ログイン済みの VM からブランチを 2 つ以上起動せず、ログインを持つ VM のスナップショットを取らず、ゲストのパスワードを管理者権限でリセットしない。ゲストの Steam はオフラインに固定する。オンラインにすると、ホストにある持ち主のゲームと取り合うためである。
 - 何台も要る作業は `agent-base` から複製し、終わったら消す。
+- 本体は Windows のタスク `AppSandbox-Headless` がログオン時に起動する。管理者の処理は `ssh win` か、`C:\Users\u1\sandbox\appsandbox\jobs\job.ps1` を最上位の特権で動かすタスク `AppSandbox-Job` で行う。
+- API は `curl -H "Authorization: Bearer $T" http://127.0.0.1:51152/v1/vms` で呼ぶ。スクリーンショットは `POST /v1/vm-ids/<id>/screenshot` で、本文 `{}` が必須であり、無いと 411 になる。入力は `POST /v1/vm-ids/<id>/input` で、ゲームのボタンは move と button の押す・離すを分けて送る。トークンが 401 になったら取り直す。
+- STS2 の mod は `ssh win` で `pwsh -NoProfile -File C:\Users\u1\sandbox\appsandbox\bin\sts2-loop.ps1 -Mods <Mod>` を実行して回す。ゲスト内で取得、ビルド、導入、起動をして、`RESULT=<JSON>` と `SCREENSHOT=<PNG のパス>` を出力する。`-Instances 2` を付けると、`--fastmp=host_standard` と `--fastmp=join --clientId=N` で多重起動を確かめる。終わったらゲームを閉じる。
+- ゲストのパスワードを管理者権限でリセットすると、Steam のログを復号できなくなりログインが外れる。ログインが外れても持ち主に頼まず、原因を直す。
+- App Sandbox の `iso-patch.exe` は、bcdboot の衝突（exit 183）を避ける自前ビルドに差し替えてある。元は `iso-patch.exe.orig` である。App Sandbox を更新すると消えるので、当て直す。
