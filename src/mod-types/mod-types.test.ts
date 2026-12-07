@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
 
-import { repositoryWithMod } from "#/shared/lib/mod-fixture.test.support.ts";
+import { repositoryWithMod } from "#/mod-fixture.test.support.ts";
 
 import { writeModTypes } from "./mod-types.ts";
 import { TYPES, binaryWith } from "./zstd.test.support.ts";
