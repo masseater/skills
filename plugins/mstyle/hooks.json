@@ -8,6 +8,26 @@
       }
     ]
   },
+  "hooks/skill-refresh": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh skill-refresh.ts",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh skill-refresh.ts",
+        "timeout": 10
+      }
+    ]
+  },
   "hooks/telemetry": {
     "Stop": [
       {

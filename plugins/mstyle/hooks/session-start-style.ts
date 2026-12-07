@@ -1,37 +1,32 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
 import type { HookInput } from "@r_masseater/agent-effect-plugins";
-import { Effect, Option, String as Str } from "effect";
+import { Effect, Option, Path, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
-  nowIso,
   quietly,
   principlesPresent,
   entrySkillFile,
   readEntry,
+  recordInjected,
   startOutput,
-  append,
   STYLE_SKILL,
-  destination,
+  keyOf,
+  withInvokedSkills,
 } from "./lib/index.ts";
-import type { Entry } from "./lib/index.ts";
 
-const recordInjected = Effect.fn("recordInjected")(function* recordInjected(
-  input: HookInput<"SessionStart">,
-  entry: Entry,
-) {
-  const to = yield* destination();
-  if (Option.isNone(to) || Str.isEmpty(input.session_id)) {
-    return;
+type Input = HookInput<"SessionStart">;
+
+const calledBefore = Effect.fn("calledBefore")(function* calledBefore(input: Input, file: string) {
+  if (input.source !== "compact") {
+    return false;
   }
-  const at = yield* nowIso;
-  yield* append(input.session_id, {
-    at,
-    kind: "injected",
-    name: STYLE_SKILL,
-    sha: entry.sha,
-    source: input.source,
-  });
+  const path = yield* Path.Path;
+  const key = keyOf(path.dirname(file));
+  const found = yield* withInvokedSkills(input.session_id, input.transcript_path, (state) =>
+    Effect.succeed([Rec.has(state.skills, key), state] as const),
+  );
+  return Option.getOrElse(found, () => false);
 });
 
 /** @internal */
@@ -44,9 +39,20 @@ export const sessionStartStyle = defineHook({
       const principles = yield* principlesPresent();
       const file = yield* entrySkillFile();
       const entry = yield* readEntry(file);
-      if (principles) {
-        yield* quietly(recordInjected(input, entry));
+      if (!principles) {
+        return startOutput(principles, entry);
       }
+      const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => false));
+      if (called) {
+        return {};
+      }
+      yield* quietly(
+        recordInjected(input.session_id, {
+          name: STYLE_SKILL,
+          sha: entry.sha,
+          source: input.source,
+        }),
+      );
       return startOutput(principles, entry);
     }),
 });

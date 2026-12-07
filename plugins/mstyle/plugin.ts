@@ -4,6 +4,7 @@ import {
   preToolGuard,
   requireStyle,
   sessionStartStyle,
+  skillRefresh,
   taskGraphHook,
   telemetryTool,
   telemetryHook,
@@ -14,6 +15,7 @@ export const plugin = definePlugin({
   installDependencies: true,
   hooks: [
     sessionStartStyle,
+    skillRefresh,
     telemetryHook,
     requireStyle,
     taskGraphHook,
