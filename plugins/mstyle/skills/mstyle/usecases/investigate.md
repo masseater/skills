@@ -11,6 +11,7 @@ metadata:
 - <skill:mstyle-principles#principle-measure>
 - <skill:mstyle-principles#principle-write-only-unknowns>
 - <skill:mstyle-principles#principle-find-before-build>
+- <skill:mstyle-principles#principle-write-natural-japanese>
 
 ## 手順
 

@@ -1,86 +1,183 @@
 <section>
-  <h2>ビルドすると 1 つの HTML になる</h2>
+  <h2>build.ts が原稿を単一 HTML と PDF に束ね、preview.ts で描画崩れを検査する</h2>
   <figure>
     <svg
-      viewBox="0 0 1664 520"
+      viewBox="0 0 1664 560"
       width="1664"
-      height="520"
+      height="560"
       role="img"
-      aria-label="SUMMARY.md とスライドの HTML と deck.css が build.ts で index.html になり、--pdf を付けると slides.pdf も出る"
+      aria-label="原稿ファイル群から build.ts が単一 HTML と PDF と通し原稿を生成し、preview.ts で一覧画像を書き出して目視検査する流れ"
     >
       <defs>
         <marker
-          id="arrow"
+          id="arrow-ink"
           viewBox="0 0 10 10"
-          refX="9"
+          refX="8"
           refY="5"
-          markerWidth="10"
-          markerHeight="10"
-          orient="auto-start-reverse"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto"
         >
-          <path d="M0 0 10 5 0 10z" fill="#1d2424" />
+          <path d="M0 1 10 5 0 9z" fill="#475569" />
+        </marker>
+        <marker
+          id="arrow-focus"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto"
+        >
+          <path d="M0 1 10 5 0 9z" fill="#b45309" />
         </marker>
       </defs>
-      <g font-size="34" fill="#1d2424">
-        <g>
-          <path d="M40 40h260l40 40v80H40z" fill="#fff" stroke="#1d2424" stroke-width="3" />
-          <text x="64" y="124">SUMMARY.md</text>
-        </g>
-        <g>
-          <path d="M40 200h260l40 40v80H40z" fill="#fff" stroke="#1d2424" stroke-width="3" />
-          <text x="64" y="284">cover.html …</text>
-        </g>
-        <g>
-          <path d="M40 360h260l40 40v80H40z" fill="#fff" stroke="#1d2424" stroke-width="3" />
-          <text x="64" y="444">deck.css</text>
-        </g>
-        <path
-          d="M352 120C480 120 500 260 600 260M352 280H600M352 440C480 440 500 300 600 300"
-          fill="none"
-          stroke="#1d2424"
+      <g font-family="IBM Plex Sans JP, Noto Sans CJK JP, sans-serif">
+        <rect
+          x="16"
+          y="48"
+          width="352"
+          height="444"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
           stroke-width="3"
-          marker-end="url(#arrow)"
         />
-        <rect x="612" y="210" width="300" height="120" fill="#1d2424" />
-        <text
-          x="762"
-          y="284"
-          fill="#f7f6f2"
-          text-anchor="middle"
-          font-family="IBM Plex Mono, monospace"
-        >
-          build.ts
+        <text x="52" y="114" font-size="30" font-weight="700" fill="#334155">原稿ディレクトリ</text>
+        <rect
+          x="52"
+          y="148"
+          width="280"
+          height="84"
+          rx="12"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          stroke-width="2"
+        />
+        <text x="80" y="202" font-size="30" font-weight="600" fill="#0f172a">SUMMARY.md</text>
+        <rect
+          x="52"
+          y="254"
+          width="280"
+          height="84"
+          rx="12"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          stroke-width="2"
+        />
+        <text x="80" y="308" font-size="30" font-weight="600" fill="#0f172a">cover.html …</text>
+        <rect
+          x="52"
+          y="360"
+          width="280"
+          height="84"
+          rx="12"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          stroke-width="2"
+        />
+        <text x="80" y="414" font-size="30" font-weight="600" fill="#0f172a">deck.css</text>
+
+        <line
+          x1="368"
+          y1="220"
+          x2="478"
+          y2="220"
+          stroke="#b45309"
+          stroke-width="4"
+          marker-end="url(#arrow-focus)"
+        />
+        <line
+          x1="368"
+          y1="418"
+          x2="478"
+          y2="418"
+          stroke="#475569"
+          stroke-width="3.5"
+          marker-end="url(#arrow-ink)"
+        />
+
+        <rect
+          x="490"
+          y="136"
+          width="470"
+          height="168"
+          rx="20"
+          fill="#fffbeb"
+          stroke="#d97706"
+          stroke-width="4"
+        />
+        <text x="530" y="208" font-size="36" font-weight="800" fill="#92400e">build.ts --pdf</text>
+        <text x="530" y="262" font-size="26" font-weight="600" fill="#78350f">
+          資産を単一ファイルへ埋め込む
         </text>
-        <path d="M924 250H1120" stroke="#1d2424" stroke-width="3" marker-end="url(#arrow)" />
-        <path
-          d="M924 290C1000 290 1020 420 1120 420"
-          fill="none"
-          stroke="#0d6a66"
+
+        <rect x="490" y="346" width="470" height="146" rx="20" fill="#0f172a" />
+        <text x="530" y="410" font-size="34" font-weight="800" fill="#fbbf24">preview.ts</text>
+        <text x="530" y="458" font-size="26" font-weight="600" fill="#e2e8f0">
+          全枚タイルで描画崩れを検査
+        </text>
+
+        <line
+          x1="960"
+          y1="220"
+          x2="1070"
+          y2="220"
+          stroke="#b45309"
+          stroke-width="4"
+          marker-end="url(#arrow-focus)"
+        />
+        <line
+          x1="960"
+          y1="418"
+          x2="1070"
+          y2="418"
+          stroke="#475569"
+          stroke-width="3.5"
+          marker-end="url(#arrow-ink)"
+        />
+
+        <rect
+          x="1082"
+          y="72"
+          width="566"
+          height="264"
+          rx="20"
+          fill="#ffffff"
+          stroke="#cbd5e1"
           stroke-width="3"
-          stroke-dasharray="10 8"
-          marker-end="url(#arrow)"
         />
-        <text x="1060" y="352" fill="#0d6a66" font-size="28" font-family="IBM Plex Mono, monospace">
-          --pdf
+        <text x="1122" y="140" font-size="31" font-weight="800" fill="#0f172a">
+          index.html（Artifact 本体）
         </text>
-        <g>
-          <path d="M1132 190h300l40 40v80h-340z" fill="#fff" stroke="#1d2424" stroke-width="3" />
-          <text x="1160" y="274">index.html</text>
-        </g>
-        <g>
-          <path d="M1132 370h300l40 40v80h-340z" fill="#fff" stroke="#0d6a66" stroke-width="3" />
-          <text x="1160" y="454" fill="#0d6a66">slides.pdf</text>
-        </g>
+        <text x="1122" y="204" font-size="29" font-weight="700" fill="#334155">
+          slides.pdf（1920×1080 添付用）
+        </text>
+        <text x="1122" y="268" font-size="29" font-weight="700" fill="#334155">
+          script.md（ノート通し原稿）
+        </text>
+
+        <rect
+          x="1082"
+          y="362"
+          width="566"
+          height="130"
+          rx="20"
+          fill="#ecfdf5"
+          stroke="#10b981"
+          stroke-width="3"
+        />
+        <text x="1122" y="438" font-size="29" font-weight="800" fill="#065f46">
+          preview.png を目視確認して公開
+        </text>
       </g>
     </svg>
   </figure>
   <aside class="notes">
     <p>
-      build.ts がフォルダを読んで index.html を 1 つ書き出します。これをそのまま Artifact
-      として公開します。
-    </p>
-    <p>
-      --pdf を付けると、同じ HTML を印刷用の見た目で開き、1 枚を 1 ページにした PDF も書き出します。
+      build.ts に --pdf を渡すと、Artifact 用の単一 HTML と添付用の
+      PDF、さらにスピーカーノートの通し原稿が一度に出ます。公開前に preview.ts
+      で全枚の一覧画像を書き出し、文字の接触や折り返し崩れを目で確かめます。
     </p>
   </aside>
 </section>

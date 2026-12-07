@@ -9,6 +9,7 @@ metadata:
 ## 前提
 
 - <skill:mstyle-principles#principle-proceed-without-asking>
+- <skill:mstyle-principles#principle-write-natural-japanese>
 
 ## 手順
 

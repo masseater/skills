@@ -1,27 +1,36 @@
 <section>
-  <h2>発表するときと配るとき</h2>
+  <h2>発表・非同期の閲覧・PDF 配布の 3 場面を 1 つの出力セットでまかなう</h2>
   <table>
-    <tr>
-      <th>場面</th>
-      <th>操作</th>
-    </tr>
-    <tr>
-      <td>発表する</td>
-      <td>右上の再生ボタンで、スライドだけを全画面に出す。<br />← → で送り、Esc で戻る</td>
-    </tr>
-    <tr>
-      <td>読み物として渡す</td>
-      <td>Artifact のリンクを渡す。<br />スライドの番号が URL の <code>#3</code> に入る</td>
-    </tr>
-    <tr>
-      <td>PDF で渡す</td>
-      <td><code>--pdf</code> で書き出したファイルを添付する</td>
-    </tr>
+    <thead>
+      <tr>
+        <th>使う場面</th>
+        <th>開くもの</th>
+        <th>画面の振る舞い</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="focus-row">
+        <td>その場で発表</td>
+        <td>「発表 (F)」と経過タイマー</td>
+        <td>全画面の盤面になり、ノートは隠れる</td>
+      </tr>
+      <tr>
+        <td>非同期で閲覧</td>
+        <td>Artifact URL（<code>#3</code> で枚指定）</td>
+        <td>ノート (N)・目次 (S)・一覧 (G) を開閉</td>
+      </tr>
+      <tr>
+        <td>オフライン配布</td>
+        <td>添付の <code>slides.pdf</code></td>
+        <td><code>1920×1080</code> の 1 枚 1 ページで開く</td>
+      </tr>
+    </tbody>
   </table>
   <aside class="notes">
     <p>
-      同じファイルで、発表にも読み物にも PDF にも使えます。スピーカーノートは発表の画面と PDF
-      には出ません。
+      開いた初期状態では 16:9
+      のスライド盤面が大きく中央に出ます。非同期で読む人はノートや一覧ボタンで補足を開け、発表時は F
+      キーひとつで全画面に切り替えられます。
     </p>
   </aside>
 </section>
