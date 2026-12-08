@@ -313,8 +313,8 @@ importers:
         version: 1.65.1
     devDependencies:
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
 
   plugins/cc-jev-pruner:
     dependencies:
@@ -322,8 +322,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/masseater-utils':
         specifier: 0.18.0
         version: 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -355,8 +355,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/masseater-utils':
         specifier: 0.18.0
         version: 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -379,8 +379,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/masseater-utils':
         specifier: 0.18.0
         version: 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -400,8 +400,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/masseater-utils':
         specifier: 0.18.0
         version: 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -418,8 +418,8 @@ importers:
   plugins/lessons:
     devDependencies:
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
 
   plugins/mstyle:
     dependencies:
@@ -427,8 +427,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/masseater-utils':
         specifier: 0.18.0
         version: 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -448,8 +448,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect:
         specifier: 4.2.0
         version: 4.2.0
@@ -470,8 +470,8 @@ importers:
         version: 4.2.0
     devDependencies:
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
 
   plugins/plamo-ja:
     dependencies:
@@ -479,8 +479,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.5.0
-        version: 0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.5.3
+        version: 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/masseater-utils':
         specifier: 0.18.0
         version: 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
@@ -1652,20 +1652,8 @@ packages:
     resolution: {integrity: sha512-Tb8NJ6oYxEwWAlsC0R/PFDIxMjYyXsZQOwSjoMD0eEPppyf1BtNfcZO1oSXxM2eQsEynlpOXr6cDku9B7KUSSQ==}
     engines: {node: '>=18'}
 
-  '@r_masseater/agent-effect-plugins@0.5.0':
-    resolution: {integrity: sha512-rehof6M3dnOWOjfrLS77HKjp3+4ZIwb2gfMSnR1B1LGjEfPQOdTHCK2HpVpmcTL3lo9INiQumam9XZMBx6HZjg==}
-    engines: {node: '>=26.13.1'}
-    hasBin: true
-    peerDependencies:
-      '@anthropic-ai/claude-agent-sdk': '>=0.3.332'
-      '@effect/platform-node': ^4.1.0
-      effect: ^4.1.0
-    peerDependenciesMeta:
-      '@anthropic-ai/claude-agent-sdk':
-        optional: true
-
-  '@r_masseater/agent-effect-plugins@0.5.1':
-    resolution: {integrity: sha512-cMsexIaheXg13c9IdWrRx0BRKLlKzmyA6MyW2YlMs3I/xHNA4FXz4DWOJaAsWqEXRscND9XbNIIsKQLEDC7sog==}
+  '@r_masseater/agent-effect-plugins@0.5.3':
+    resolution: {integrity: sha512-w5Pz3o79xe1dNs7M5IcSkemICunxuZmxh6gJ6vVuQ/pBw++QQpBuzAwD9TPBYy4O6vV/N4EymFGQnnxXGj2x4Q==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -6524,154 +6512,44 @@ snapshots:
 
   '@polyhook/sdk@0.1.11': {}
 
-  '@r_masseater/agent-effect-plugins@0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/agent-effect-plugins@0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils': 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.2.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.0
     optionalDependencies:
       '@anthropic-ai/claude-agent-sdk': 0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
     transitivePeerDependencies:
-      - '@alchemy.run/cloudflare'
-      - '@bufbuild/protobuf'
-      - '@effect/atom-react'
       - '@effect/sql-sqlite-node'
-      - '@fontsource-variable/roboto-flex'
       - '@npmcli/package-json'
-      - '@opentelemetry/api'
-      - '@opentelemetry/browser-instrumentation'
-      - '@opentelemetry/browser-sdk'
-      - '@opentelemetry/exporter-logs-otlp-http'
-      - '@opentelemetry/exporter-trace-otlp-http'
-      - '@opentelemetry/sdk-logs'
-      - '@opentelemetry/sdk-node'
-      - '@opentelemetry/sdk-trace'
       - '@pnpm/deps.path'
       - '@pnpm/lockfile.fs'
       - '@pnpm/workspace.projects-reader'
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
-      - '@tailwindcss/vite'
-      - '@tanstack/react-start'
-      - '@tauri-apps/api'
-      - '@vitejs/plugin-react'
-      - '@vitest/browser-playwright'
-      - alchemy
-      - class-variance-authority
-      - clsx
-      - dejavu-fonts-ttf
-      - elysia
-      - lucide-react
-      - niconico-embed-player
-      - playwright
       - quicktype-core
-      - radix-ui
-      - react
       - srvx
-      - tailwind-merge
-      - tailwindcss
       - ts-content-mapper
-      - tw-animate-css
       - vite-plus
 
-  '@r_masseater/agent-effect-plugins@0.5.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/agent-effect-plugins@0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils': 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.2.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.0
     optionalDependencies:
       '@anthropic-ai/claude-agent-sdk': 0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
     transitivePeerDependencies:
-      - '@alchemy.run/cloudflare'
-      - '@bufbuild/protobuf'
-      - '@effect/atom-react'
       - '@effect/sql-sqlite-node'
-      - '@fontsource-variable/roboto-flex'
       - '@npmcli/package-json'
-      - '@opentelemetry/api'
-      - '@opentelemetry/browser-instrumentation'
-      - '@opentelemetry/browser-sdk'
-      - '@opentelemetry/exporter-logs-otlp-http'
-      - '@opentelemetry/exporter-trace-otlp-http'
-      - '@opentelemetry/sdk-logs'
-      - '@opentelemetry/sdk-node'
-      - '@opentelemetry/sdk-trace'
       - '@pnpm/deps.path'
       - '@pnpm/lockfile.fs'
       - '@pnpm/workspace.projects-reader'
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
-      - '@tailwindcss/vite'
-      - '@tanstack/react-start'
-      - '@tauri-apps/api'
-      - '@vitejs/plugin-react'
-      - '@vitest/browser-playwright'
-      - alchemy
-      - class-variance-authority
-      - clsx
-      - dejavu-fonts-ttf
-      - elysia
-      - lucide-react
-      - niconico-embed-player
-      - playwright
       - quicktype-core
-      - radix-ui
-      - react
       - srvx
-      - tailwind-merge
-      - tailwindcss
       - ts-content-mapper
-      - tw-animate-css
-      - vite-plus
-
-  '@r_masseater/agent-effect-plugins@0.5.1(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
-    dependencies:
-      '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils': 0.18.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      effect: 4.2.0
-    optionalDependencies:
-      '@anthropic-ai/claude-agent-sdk': 0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
-    transitivePeerDependencies:
-      - '@alchemy.run/cloudflare'
-      - '@bufbuild/protobuf'
-      - '@effect/atom-react'
-      - '@effect/sql-sqlite-node'
-      - '@fontsource-variable/roboto-flex'
-      - '@npmcli/package-json'
-      - '@opentelemetry/api'
-      - '@opentelemetry/browser-instrumentation'
-      - '@opentelemetry/browser-sdk'
-      - '@opentelemetry/exporter-logs-otlp-http'
-      - '@opentelemetry/exporter-trace-otlp-http'
-      - '@opentelemetry/sdk-logs'
-      - '@opentelemetry/sdk-node'
-      - '@opentelemetry/sdk-trace'
-      - '@pnpm/deps.path'
-      - '@pnpm/lockfile.fs'
-      - '@pnpm/workspace.projects-reader'
-      - '@pnpm/workspace.workspace-manifest-reader'
-      - '@pnpm/workspace.workspace-manifest-writer'
-      - '@tailwindcss/vite'
-      - '@tanstack/react-start'
-      - '@tauri-apps/api'
-      - '@vitejs/plugin-react'
-      - '@vitest/browser-playwright'
-      - alchemy
-      - class-variance-authority
-      - clsx
-      - dejavu-fonts-ttf
-      - elysia
-      - lucide-react
-      - niconico-embed-player
-      - playwright
-      - quicktype-core
-      - radix-ui
-      - react
-      - srvx
-      - tailwind-merge
-      - tailwindcss
-      - ts-content-mapper
-      - tw-animate-css
       - vite-plus
 
   '@r_masseater/fu4-darwin-arm64@0.7.3':
@@ -6855,7 +6733,7 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
-      '@r_masseater/agent-effect-plugins': 0.5.1(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@opentelemetry/api@1.10.0)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(playwright@1.65.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/agent-effect-plugins': 0.5.3(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/fu4': 0.7.3(6d77b8eaa572c3c5ed48d51d3b1e4865)
       '@r_masseater/h56m': 0.3.7(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/mdlct': 0.10.0(9d0a7cd60f2ddd353a28bf84a8ea11e1)
@@ -6947,6 +6825,20 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
+
+  '@r_masseater/node-repo@0.2.0(@anthropic-ai/claude-agent-sdk@0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))':
+    dependencies:
+      effect: 4.2.0
+    optionalDependencies:
+      '@anthropic-ai/claude-agent-sdk': 0.3.333(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
+      '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0))
+      '@npmcli/package-json': 8.0.1
+      '@pnpm/deps.path': 1101.0.11
+      '@pnpm/lockfile.fs': 1100.2.20(@pnpm/logger@1100.0.0)
+      '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
+      '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
+      '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
+      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1)
 
   '@r_masseater/oxlint-plugin-decision@0.12.4(@effect/platform-node-shared@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)))':
     dependencies:
