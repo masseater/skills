@@ -52,6 +52,7 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 | メモリを整理する                         | [メモリの移動](usecases/promote-memory.md)              |
 | 上流に報告する、上流から逸れる           | [上流](usecases/upstream.md)                            |
 | issue を立てる                           | [issue](usecases/issue.md)                              |
+| 別のセッションへ投げるプロンプトを出す   | [引き渡す](usecases/handoff.md)                         |
 | スキルを書く、直す、減らす               | [スキル](usecases/skill.md)                             |
 | 原則に関わる                             | [原則](usecases/principle.md)                           |
 | 学んだことや決定を残す                   | [残す](usecases/record-knowledge.md)                    |
