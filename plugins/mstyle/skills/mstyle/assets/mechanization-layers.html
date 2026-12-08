@@ -1,0 +1,2071 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>機械化の 10 層と昇格ループ</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --side: #f6f8f8;
+        --card: #fafcfc;
+        --fg: #182121;
+        --muted: #5b6868;
+        --line: #e0e6e6;
+        --soft: #eff3f3;
+        --accent: #0d6a66;
+        --accent-fg: #ffffff;
+        --good: #1a7f37;
+        --font-body:
+          "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #121718;
+          --side: #161c1d;
+          --card: #182021;
+          --fg: #e2e9e9;
+          --muted: #95a3a3;
+          --line: #2a3334;
+          --soft: #1c2425;
+          --accent: #52bcb4;
+          --accent-fg: #0b1414;
+          --good: #3fb950;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #121718;
+        --side: #161c1d;
+        --card: #182021;
+        --fg: #e2e9e9;
+        --muted: #95a3a3;
+        --line: #2a3334;
+        --soft: #1c2425;
+        --accent: #52bcb4;
+        --accent-fg: #0b1414;
+        --good: #3fb950;
+        color-scheme: dark;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.75 var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+        padding: 0.12rem 0.36rem;
+        border-radius: 4px;
+        background: var(--soft);
+        color: var(--fg);
+      }
+      .mobile-bar {
+        display: none;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--side);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 16px;
+      }
+      .mobile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .mobile-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .mobile-nav {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 2px;
+      }
+      .shell {
+        max-width: 1360px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 268px minmax(0, 1fr) 208px;
+        min-height: 100vh;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        padding: 22px 18px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .brand-sub {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .brand-title {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.35;
+        margin-top: 2px;
+      }
+      .theme-btn {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--fg);
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 12px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .theme-btn:hover {
+        background: var(--soft);
+      }
+      .nav-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        padding: 0 10px;
+        margin-bottom: 8px;
+      }
+      .desktop-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .nav-btn {
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font: 13.5px/1.4 var(--font-body);
+        background: transparent;
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .nav-btn:hover {
+        background: var(--soft);
+      }
+      .nav-btn[data-active="true"] {
+        background: var(--soft);
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .m-btn {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: 12px/1.3 var(--font-body);
+        background: var(--card);
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .m-btn[data-active="true"] {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      .sidebar-foot {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .sidebar-foot strong {
+        color: var(--fg);
+        display: block;
+        margin-bottom: 4px;
+      }
+      .content {
+        padding: 32px 40px 48px;
+        min-width: 0;
+      }
+      .article {
+        max-width: 900px;
+      }
+      .page-head {
+        padding-bottom: 16px;
+        margin-bottom: 26px;
+        border-bottom: 1px solid var(--line);
+      }
+      .page-step {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      h1 {
+        font-size: 22px;
+        line-height: 1.4;
+        margin: 6px 0 10px;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.45;
+        margin: 28px 0 10px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0;
+      }
+      ol,
+      ul {
+        margin: 0 0 14px;
+        padding-left: 22px;
+      }
+      li {
+        margin-bottom: 7px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      .card-accent {
+        border-left: 4px solid var(--good);
+      }
+      .card-title {
+        font-weight: 700;
+        font-size: 14.5px;
+        margin-bottom: 6px;
+      }
+      .card-title-primary {
+        color: var(--accent);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        border-bottom: 2px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .pager {
+        max-width: 900px;
+        margin-top: 36px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .pager-btn {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--fg);
+        cursor: pointer;
+        font-family: var(--font-body);
+      }
+      .pager-btn:hover {
+        background: var(--soft);
+      }
+      .pager-prev {
+        text-align: left;
+      }
+      .pager-next {
+        text-align: right;
+      }
+      .pager-dir {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .pager-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .toc {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        padding: 32px 20px 32px 0;
+      }
+      .toc-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .toc-nav {
+        border-left: 1px solid var(--line);
+        padding-left: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toc-link {
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .toc-link:hover {
+        color: var(--fg);
+      }
+
+      svg.tako-fig {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        --svg-bg: #ffffff;
+        --ink: #1f2933;
+        --sub: #5b6672;
+        --person: #2151af;
+        --personF: #d9e1f1;
+        --system: #966cd7;
+        --systemF: #ede6f8;
+        --data: #179a8e;
+        --dataF: #d8eeec;
+        --decision: #942464;
+        --decisionF: #eddae5;
+        --outside: #6b7785;
+        --outsideF: #f2f3f5;
+        --good-s: #1a7f37;
+        --goodF: #d8e9dd;
+        --caution: #9a6700;
+        --cautionF: #eee5d4;
+        --fail: #cf222e;
+        --failF: #f7d9db;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) svg.tako-fig {
+          --svg-bg: #14181c;
+          --ink: #e8ecef;
+          --sub: #a3adb8;
+          --person: #3769ca;
+          --personF: #1d2e4b;
+          --system: #ae84f2;
+          --systemF: #3e3556;
+          --data: #2da79b;
+          --dataF: #1b3f3e;
+          --decision: #af3e7c;
+          --decisionF: #3e2236;
+          --outside: #8d99a6;
+          --outsideF: #24292f;
+          --good-s: #3fb950;
+          --goodF: #20432a;
+          --caution: #d29922;
+          --cautionF: #473b1e;
+          --fail: #f85149;
+          --failF: #522728;
+        }
+      }
+      :root[data-theme="dark"] svg.tako-fig {
+        --svg-bg: #14181c;
+        --ink: #e8ecef;
+        --sub: #a3adb8;
+        --person: #3769ca;
+        --personF: #1d2e4b;
+        --system: #ae84f2;
+        --systemF: #3e3556;
+        --data: #2da79b;
+        --dataF: #1b3f3e;
+        --decision: #af3e7c;
+        --decisionF: #3e2236;
+        --outside: #8d99a6;
+        --outsideF: #24292f;
+        --good-s: #3fb950;
+        --goodF: #20432a;
+        --caution: #d29922;
+        --cautionF: #473b1e;
+        --fail: #f85149;
+        --failF: #522728;
+      }
+      .tako-fig .bg {
+        fill: var(--svg-bg);
+      }
+      .tako-fig .t {
+        fill: var(--ink);
+      }
+      .tako-fig .s {
+        fill: var(--sub);
+      }
+      .tako-fig .n {
+        fill: var(--f);
+        stroke: var(--s);
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
+      .tako-fig .hero {
+        fill: var(--f);
+        stroke: var(--s);
+        stroke-width: 3;
+        stroke-linejoin: round;
+      }
+      .tako-fig .box {
+        fill: var(--svg-bg);
+        stroke: var(--s);
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
+      .tako-fig .o {
+        stroke-dasharray: 6 5;
+      }
+      .tako-fig .k-person {
+        --s: var(--person);
+        --f: var(--personF);
+      }
+      .tako-fig .k-system {
+        --s: var(--system);
+        --f: var(--systemF);
+      }
+      .tako-fig .k-data {
+        --s: var(--data);
+        --f: var(--dataF);
+      }
+      .tako-fig .k-decision {
+        --s: var(--decision);
+        --f: var(--decisionF);
+      }
+      .tako-fig .k-outside {
+        --s: var(--outside);
+        --f: var(--outsideF);
+      }
+      .tako-fig .k-good {
+        --s: var(--good-s);
+        --f: var(--goodF);
+      }
+      .tako-fig .k-caution {
+        --s: var(--caution);
+        --f: var(--cautionF);
+      }
+      .tako-fig .k-fail {
+        --s: var(--fail);
+        --f: var(--failF);
+      }
+      .tako-fig .ln {
+        stroke: var(--sub);
+        stroke-width: 2;
+        fill: none;
+      }
+      .tako-fig .cn {
+        stroke: var(--decision);
+        stroke-width: 2;
+        fill: none;
+        stroke-dasharray: 7 6;
+      }
+      .tako-fig .pn {
+        stroke: var(--good-s);
+        stroke-width: 2.5;
+        fill: none;
+      }
+      .tako-fig .halo {
+        paint-order: stroke;
+        stroke: var(--svg-bg);
+        stroke-width: 7px;
+        stroke-linejoin: round;
+      }
+
+      @media (max-width: 1120px) {
+        .shell {
+          grid-template-columns: 248px minmax(0, 1fr);
+        }
+        .toc {
+          display: none;
+        }
+      }
+      @media (max-width: 780px) {
+        .mobile-bar {
+          display: block;
+        }
+        .shell {
+          display: block;
+        }
+        .sidebar {
+          display: none;
+        }
+        .content {
+          padding: 20px 16px 36px;
+        }
+        .pager {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mobile-bar">
+      <div class="mobile-top">
+        <div class="mobile-title">機械化の 10 層と昇格ループ</div>
+        <button type="button" class="theme-btn" id="mobile-theme-btn">明 / 暗</button>
+      </div>
+      <nav id="mobile-nav" class="mobile-nav"></nav>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <div class="brand-sub">mstyle リファレンス</div>
+            <div class="brand-title">機械化の 10 層と昇格ループ</div>
+          </div>
+          <button type="button" class="theme-btn" id="desktop-theme-btn">明 / 暗</button>
+        </div>
+
+        <div class="nav-label">ページ</div>
+        <nav id="desktop-nav" class="desktop-nav"></nav>
+
+        <div class="sidebar-foot">
+          <strong>手段を選ぶ優先順</strong>
+          <div>1. 決定論（専任基盤への相乗り優先）</div>
+          <div>2. フィードバックが早いこと</div>
+          <div>3. 既存ライフサイクルに自然に乗ること</div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <article id="page-container" class="article"></article>
+        <footer id="pager" class="pager"></footer>
+      </main>
+
+      <aside class="toc">
+        <div class="toc-title">このページ</div>
+        <nav id="toc-nav" class="toc-nav"></nav>
+      </aside>
+    </div>
+
+    <template id="tpl-overview">
+      <header class="page-head">
+        <div class="page-step">1 / 4 ・ 全体構造</div>
+        <h1>
+          編集時（第 1 層）から本番の実環境 MELT（第 6 層）と操作ガード（第 7
+          層）までを決定論で順に並べ、第 8〜10
+          層の非決定論も追加制約つきの定期監査で上流へ昇格させる
+        </h1>
+        <p class="lead">
+          「決定論的にすること &gt; フィードバックが早いこと &gt;
+          既存のライフサイクルに自然に乗れること」を辞書順に適用すると、機械化の手段は第 1 層から第
+          10
+          層まで一意に並ぶ。上の門で止められない技術的理由があるときだけ次の門へ進み、非決定論（第
+          8〜10 層）に置いた規則も定期監査で見直して第 1〜7 層へ落とし込む。
+        </p>
+      </header>
+
+      <section>
+        <h2 id="sec-flow-fig">10 層の分岐ゲートと定期監査による昇格ループ</h2>
+
+        <svg
+          class="tako-fig"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1340 688"
+          role="img"
+          aria-label="機械化は第1層（型・API境界）、第2層（oxlintとoxlint用自作ルール）、第3層（自作リンター）、第4層（横断・成果物検査）、第5層（実行テスト）、第6層（実環境のMELT）、第7層（操作拒否フック）の決定論で順に受け止め、第8〜10層の非決定論も追加制約を伴う定期監査で決定論へ昇格させ続ける。"
+          font-family="'Noto Sans JP','Noto Sans CJK JP',sans-serif"
+        >
+          <defs>
+            <marker
+              id="p1-a"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M0 0 10 5 0 10z" fill="context-stroke" />
+            </marker>
+            <marker
+              id="p1-m"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="5"
+              markerHeight="5"
+              orient="auto"
+            >
+              <path d="M0 0 10 5 0 10z" fill="context-stroke" />
+            </marker>
+          </defs>
+          <rect class="bg" width="1340" height="688" />
+
+          <text
+            x="36"
+            y="28"
+            font-size="18"
+            font-weight="700"
+            dominant-baseline="central"
+            class="t"
+          >
+            決定論（静的）：編集時から pre-push までに止める（第 1〜4 層）
+          </text>
+          <rect x="36" y="42" width="560" height="4" rx="2" style="fill: var(--system)" />
+
+          <rect class="n k-good" x="52" y="80" width="176" height="30" rx="15" />
+          <text
+            x="140"
+            y="95"
+            font-size="13"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            ✓ 編集時 0ms・書けない
+          </text>
+
+          <path
+            class="n k-system"
+            d="M54 120H226Q244 120 244 138V208Q244 226 226 226H54Q36 226 36 208V138Q36 120 54 120Z"
+          />
+          <text
+            x="140"
+            y="148"
+            font-size="20"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            1. 型・API 境界
+          </text>
+          <text
+            x="140"
+            y="176"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            判別共用体・単一設定
+          </text>
+          <text
+            x="140"
+            y="199"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            withWorkersTracing
+          </text>
+
+          <path class="cn" d="M246 173Q292 159 336 173" marker-end="url(#p1-a)" />
+          <text
+            x="292"
+            y="141"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            型で表せない
+          </text>
+
+          <rect class="n k-good" x="368" y="58" width="264" height="30" rx="15" />
+          <text
+            x="500"
+            y="73"
+            font-size="13"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            ✓ 数十ms・走査と解析は専任基盤に相乗り
+          </text>
+
+          <path
+            class="hero k-system"
+            d="M358 98H642Q660 98 660 116V226Q660 244 642 244H358Q340 244 340 226V116Q340 98 358 98Z"
+          />
+          <text
+            x="500"
+            y="131"
+            font-size="21"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            2. oxlint &amp; oxlint 用自作ルール
+          </text>
+          <text
+            x="500"
+            y="161"
+            font-size="15"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            既製ルール・tsgolint・自作プラグイン
+          </text>
+          <text
+            x="500"
+            y="188"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            1 ファイルの TS/JS 構文・型規約
+          </text>
+          <text
+            x="500"
+            y="213"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            エディタ・vp lint・プリセット配信
+          </text>
+
+          <path class="cn" d="M662 173Q714 159 764 173" marker-end="url(#p1-a)" />
+          <text
+            x="714"
+            y="130"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            oxlint 対象外の
+          </text>
+          <text
+            x="714"
+            y="148"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            形式・構造のみ
+          </text>
+
+          <rect class="n k-caution" x="780" y="80" width="188" height="30" rx="15" />
+          <text
+            x="874"
+            y="95"
+            font-size="13"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            ! エンジン自前保守・バグ不安
+          </text>
+
+          <path
+            class="n k-system"
+            d="M786 120H962Q980 120 980 138V208Q980 226 962 226H786Q768 226 768 208V138Q768 120 786 120Z"
+          />
+          <text
+            x="874"
+            y="148"
+            font-size="19"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            3. 自作リンター
+          </text>
+          <text
+            x="874"
+            y="176"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            y8・wism・fu4
+          </text>
+          <text
+            x="874"
+            y="199"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            MD・構造境界・GHA YAML
+          </text>
+
+          <path class="cn" d="M982 173Q1032 159 1080 173" marker-end="url(#p1-a)" />
+          <text
+            x="1032"
+            y="130"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            複数ファイル
+          </text>
+          <text
+            x="1032"
+            y="148"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            ビルド成果物
+          </text>
+
+          <path
+            class="n k-system"
+            d="M1102 120H1290Q1308 120 1308 138V208Q1308 226 1290 226H1102Q1084 226 1084 208V138Q1084 120 1102 120Z"
+          />
+          <text
+            x="1196"
+            y="148"
+            font-size="19"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            4. 横断・成果物検査
+          </text>
+          <text
+            x="1196"
+            y="176"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            msch・fallow・publint
+          </text>
+          <text
+            x="1196"
+            y="199"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            pre-push / verify（数秒）
+          </text>
+
+          <text
+            x="68"
+            y="280"
+            font-size="16"
+            font-weight="700"
+            dominant-baseline="central"
+            class="t"
+          >
+            決定論：操作ガード（Claude 専用）
+          </text>
+          <rect x="68" y="294" width="268" height="4" rx="2" style="fill: var(--person)" />
+
+          <path class="cn" d="M54 228Q28 310 64 364" marker-end="url(#p1-a)" />
+          <text
+            x="36"
+            y="252"
+            font-size="13"
+            text-anchor="start"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            verify 前に害が出る操作・迂回
+          </text>
+
+          <path class="n k-person" d="M117 316H299A49 49 0 0 1 299 414H117A49 49 0 0 1 117 316Z" />
+          <text
+            x="208"
+            y="350"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            7. PreToolUse 拒否
+          </text>
+          <text
+            x="208"
+            y="377"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            --no-verify・危険操作の阻止
+          </text>
+
+          <path class="cn" d="M620 246Q616 282 642 312" marker-end="url(#p1-a)" />
+          <text
+            x="640"
+            y="256"
+            font-size="13"
+            text-anchor="start"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            動かして初めて分かる振る舞い
+          </text>
+
+          <text
+            x="680"
+            y="282"
+            font-size="16"
+            font-weight="700"
+            dominant-baseline="central"
+            class="t"
+          >
+            決定論（動的・実稼働）：実行と本番観測（第 5〜6 層）
+          </text>
+          <rect x="680" y="296" width="440" height="4" rx="2" style="fill: var(--system)" />
+
+          <path
+            class="n k-system"
+            d="M610 316H850Q868 316 868 334V398Q868 416 850 416H610Q592 416 592 398V334Q592 316 610 316Z"
+          />
+          <text
+            x="730"
+            y="344"
+            font-size="19"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            5. 実行テスト
+          </text>
+          <text
+            x="730"
+            y="371"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            Vitest・プロパティ・vitest-otlp
+          </text>
+          <text
+            x="730"
+            y="394"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            手元 --since-last-run / vp run ci
+          </text>
+
+          <path class="cn" d="M870 366Q930 352 988 366" marker-end="url(#p1-a)" />
+          <text
+            x="930"
+            y="324"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            テストで再現しない
+          </text>
+          <text
+            x="930"
+            y="342"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            実稼働の事実
+          </text>
+
+          <path
+            class="n k-data"
+            d="M992 330Q992 316 1006 316H1294Q1308 316 1308 330V405C1251.1 421 1206.9 396 1150 405C1093.1 421 1048.9 396 992 405Z"
+          />
+          <text
+            x="1150"
+            y="344"
+            font-size="19"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            6. 実環境の MELT
+          </text>
+          <text
+            x="1150"
+            y="370"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            Workers Observability・Issues・RUM
+          </text>
+          <text
+            x="1150"
+            y="392"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            決定論だが最遅（異常は第 1〜5 層へ再現化）
+          </text>
+
+          <path class="cn" d="M514 246Q498 370 518 488" marker-end="url(#p1-a)" />
+          <text
+            x="524"
+            y="438"
+            font-size="13"
+            text-anchor="start"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            決定論（第 1〜7 層）で書けない意味判断
+          </text>
+
+          <text
+            x="560"
+            y="460"
+            font-size="16"
+            font-weight="700"
+            dominant-baseline="central"
+            class="t"
+          >
+            非決定論の層（モデル判断・既存ライフサイクルに乗る順：第 8〜10 層）
+          </text>
+          <rect x="560" y="474" width="520" height="4" rx="2" style="fill: var(--decision)" />
+
+          <path
+            class="n k-system"
+            d="M486 492H698Q716 492 716 510V574Q716 592 698 592H486Q468 592 468 574V510Q468 492 486 492Z"
+          />
+          <text
+            x="592"
+            y="519"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            8. 既存検査に乗る判定
+          </text>
+          <text
+            x="592"
+            y="545"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            defineDecisionRule（vp check）
+          </text>
+          <text
+            x="592"
+            y="568"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            イベント注入（PostToolUse / Stop）
+          </text>
+
+          <path class="cn" d="M718 542Q760 530 800 542" marker-end="url(#p1-a)" />
+          <text
+            x="760"
+            y="512"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            多段階
+          </text>
+
+          <path
+            class="n k-system"
+            d="M822 492H1034Q1052 492 1052 510V574Q1052 592 1034 592H822Q804 592 804 574V510Q804 492 822 492Z"
+          />
+          <text
+            x="928"
+            y="519"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            9. 検証つき Agent SDK
+          </text>
+          <text
+            x="928"
+            y="545"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            段階分割 query()＋JSON 固定
+          </text>
+          <text
+            x="928"
+            y="568"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            直後に決定論コードで結果検証
+          </text>
+
+          <path class="cn" d="M1054 542Q1094 530 1132 542" marker-end="url(#p1-a)" />
+          <text
+            x="1094"
+            y="512"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            自動化不可
+          </text>
+
+          <path
+            class="n k-data o"
+            d="M1136 506Q1136 492 1150 492H1294Q1308 492 1308 506V581C1277 597 1252.9 572 1222 581C1191.1 597 1167 572 1136 581Z"
+          />
+          <text
+            x="1222"
+            y="523"
+            font-size="17"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            10. スキル・文書
+          </text>
+          <text
+            x="1222"
+            y="549"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            文脈判断・安全規則
+          </text>
+
+          <path class="ln" d="M652 594Q662 624 672 640" marker-end="url(#p1-m)" />
+          <path class="ln" d="M928 594Q920 604 914 610" marker-end="url(#p1-m)" />
+          <path class="ln" d="M1222 588Q1192 634 1154 646" marker-end="url(#p1-m)" />
+
+          <rect class="n k-good" x="674" y="612" width="478" height="62" rx="31" />
+          <text
+            x="913"
+            y="633"
+            font-size="15.5"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            ✓ 定期監査：追加制約を課して決定論（第 1〜7 層）へ昇格
+          </text>
+          <text
+            x="913"
+            y="655"
+            font-size="12.5"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            ファイル構造・書き方の強制やフレームワーク化を伴わせ、AI 判定・文を消す
+          </text>
+
+          <path class="pn" d="M672 654C424 654 392 626 392 250" marker-end="url(#p1-a)" />
+          <text
+            x="434"
+            y="614"
+            font-size="13"
+            font-weight="700"
+            text-anchor="start"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            型・oxlint（自作ルール含む）・
+          </text>
+          <text
+            x="434"
+            y="632"
+            font-size="13"
+            font-weight="700"
+            text-anchor="start"
+            dominant-baseline="central"
+            class="t halo"
+          >
+            リンター・msch・テストへ昇格
+          </text>
+        </svg>
+      </section>
+
+      <section>
+        <h2 id="sec-descent">10 層の上から順に検討する手順</h2>
+        <ol>
+          <li>
+            <strong>第 1 層（型・API・単一設定）：</strong
+            >共通ラッパー境界や判別共用体にして、そもそも違反コードを書けなくできないか（編集時
+            0ms）。
+          </li>
+          <li>
+            <strong>第 2 層（<code>oxlint</code> &amp; <code>oxlint</code> 用自作ルール）：</strong
+            >1 ファイルの TS/JS 構文・型情報で判定できる規約なら、既製ルールの有効化または
+            <code>oxlint</code>
+            用の自作プラグイン・プリセットとして書き、走査・AST・型解決は専任チームの基盤に相乗りする（<code
+              >vp lint</code
+            >
+            数十ms）。
+          </li>
+          <li>
+            <strong
+              >第 3 層（自作リンター
+              <code>y8</code>・<code>wism</code>・<code>fu4</code>）：</strong
+            ><code>oxlint</code> が対象としない形式（Markdown・GitHub Actions
+            YAML）やディレクトリ構造境界に限り自作リンターへ置く。エンジンごと自前保守でバグ不安があるため、<code
+              >oxlint</code
+            >
+            ルールとして書けるものをここへ入れない。
+          </li>
+          <li>
+            <strong>第 4 層（横断・成果物の静的検査）：</strong
+            >複数ファイル・複数形式の突き合わせやバンドル後の事実を、上流ツール（<code>fallow</code>・<code>publint</code>）への相乗り優先・無いものだけ
+            <code>msch</code> / 固有 <code>verify</code> で検査する（<code>pre-push</code> 数秒）。
+          </li>
+          <li>
+            <strong>第 5 層（決定論的な実行テスト）：</strong
+            >動かして初めて合否が決まる振る舞い（境界値・シード固定プロパティ・<code
+              >vitest-otlp</code
+            >
+            送出検証）を Vitest で保証する（手元差分 <code>--since-last-run</code>、全体
+            <code>vp run ci</code>）。
+          </li>
+          <li>
+            <strong>第 6 層（実環境の MELT）：</strong
+            >テスト環境では再現しない実トラフィック・実インフラ上の異常・性能劣化・未使用箇所を
+            Metrics / Events / Logs / Traces（Workers Observability・Issues・RUM
+            等）で決定論的に検知し、捕まえた不具合は再現ケースを切って第 1〜5 層へ引き上げる。
+          </li>
+          <li>
+            <strong>第 7 層（操作の事前拒否フック）：</strong
+            ><code>--no-verify</code> 迂回や外部への副作用コマンドなど「<code>verify</code>
+            が走る前に害が出る操作」だけを <code>PreToolUse</code> / <code>deny</code> で止める。
+          </li>
+          <li>
+            <strong>第 8 層（既存検査に乗るモデル判定）：</strong
+            >追加制約（ファイル構造・書き方の強制、フレームワーク化）を課しても決定論で書けない意味判断のうち、1
+            箇所の読解で決まるものを <code>defineDecisionRule</code>（<code>vp check</code>
+            相乗り）やイベント注入で扱う。
+          </li>
+          <li>
+            <strong>第 9 層（検証つき専用エージェント）：</strong
+            >複数ファイル横断や多段階の判断を、段階ごとの <code>query()</code> ＋ JSON 固定 ＋ 直後の決定論コード検証で固める。
+          </li>
+          <li>
+            <strong>第 10 層（自然言語スキル・安全規則）：</strong
+            >どうしても機械化できない文脈判断と不可逆操作の安全規則だけを残し、定期監査で第 1〜7
+            層へ昇格でき次第削除する。
+          </li>
+        </ol>
+      </section>
+    </template>
+
+    <template id="tpl-static">
+      <header class="page-head">
+        <div class="page-step">2 / 4 ・ 第 1〜4 層（プッシュ前の静的決定論）</div>
+        <h1>
+          単一ファイルの TS/JS 規則は自作ルールでも専任チームの <code>oxlint</code>（第 2
+          層）に載せ、エンジンごと自前保守する自作リンター（第 3 層）や独自
+          CLI・ビルド検査へ逃がさない
+        </h1>
+        <p class="lead">
+          「AST 判定ルールだけ自作して <code>oxlint</code> の上で動かす（第 2
+          層）」のと「リンターエンジンやチェック CLI 本体ごと自作する（第 3・4
+          層）」のでは、自分が背負うバグと保守の範囲が決定的に異なる。
+        </p>
+      </header>
+
+      <section>
+        <h2 id="sec-piggyback-fig">
+          第 2 層（<code>oxlint</code> &amp; <code>oxlint</code> 用自作ルール）vs エンジン・CLI
+          本体の自作
+        </h2>
+
+        <svg
+          class="tako-fig"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1180 460"
+          role="img"
+          aria-label="oxlint用自作ルールはファイル走査・AST解析・型解決の正確さを専任チームの基盤に相乗りして数十ミリ秒で結果を出すのに対し、エンジンやCLIごと自作すると走査から動作保証・タスク配線まで全て自前負担になる。"
+          font-family="'Noto Sans JP','Noto Sans CJK JP',sans-serif"
+        >
+          <defs>
+            <marker
+              id="p2-a"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M0 0 10 5 0 10z" fill="context-stroke" />
+            </marker>
+          </defs>
+          <rect class="bg" width="1180" height="460" />
+
+          <path
+            class="box k-system"
+            d="M54 34H886Q904 34 904 52V212Q904 230 886 230H54Q36 230 36 212V52Q36 34 54 34Z"
+          />
+          <text
+            x="62"
+            y="64"
+            font-size="18.5"
+            font-weight="700"
+            dominant-baseline="central"
+            class="t"
+          >
+            第 2 層：oxlint &amp; oxlint 用自作ルール（専任チームが走査・AST・型解決の正確性を保証）
+          </text>
+
+          <path
+            class="n k-outside"
+            d="M78 98H272Q290 98 290 116V188Q290 206 272 206H78Q60 206 60 188V116Q60 98 78 98Z"
+          />
+          <text
+            x="175"
+            y="136"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            並列ファイル走査
+          </text>
+          <text
+            x="175"
+            y="164"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            .gitignore・除外解決（借用）
+          </text>
+          <text
+            x="175"
+            y="186"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            追加コスト 0
+          </text>
+
+          <path class="ln" d="M292 152Q314 142 336 152" marker-end="url(#p2-a)" />
+
+          <path
+            class="n k-outside"
+            d="M358 98H562Q580 98 580 116V188Q580 206 562 206H358Q340 206 340 188V116Q340 98 358 98Z"
+          />
+          <text
+            x="460"
+            y="136"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            1 回の AST・型解決
+          </text>
+          <text
+            x="460"
+            y="164"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            oxc・tsrs スコープ解析（借用）
+          </text>
+          <text
+            x="460"
+            y="186"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            構文エッジケース対応済み
+          </text>
+
+          <path class="ln" d="M582 152Q604 142 626 152" marker-end="url(#p2-a)" />
+
+          <path
+            class="hero k-system"
+            d="M648 94H862Q880 94 880 112V192Q880 210 862 210H648Q630 210 630 192V112Q630 94 648 94Z"
+          />
+          <text
+            x="755"
+            y="132"
+            font-size="19"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            既製設定 or 自作ルール
+          </text>
+          <text
+            x="755"
+            y="160"
+            font-size="14.5"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            AST ノードの違反条件と
+          </text>
+          <text
+            x="755"
+            y="183"
+            font-size="13.5"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            直し方メッセージの数十行だけ
+          </text>
+
+          <path class="ln" d="M906 152Q930 142 954 152" marker-end="url(#p2-a)" />
+
+          <rect class="n k-good" x="960" y="98" width="188" height="108" rx="22" />
+          <text
+            x="1054"
+            y="132"
+            font-size="20"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            ✓ 数十ms で発火
+          </text>
+          <text
+            x="1054"
+            y="160"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            エディタ・vp lint で即検出
+          </text>
+          <text
+            x="1054"
+            y="182"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            プリセット 1 つで全配布
+          </text>
+
+          <text
+            x="42"
+            y="274"
+            font-size="17"
+            font-weight="700"
+            dominant-baseline="central"
+            class="s"
+          >
+            自作リンター本体（第 3 層）・独自チェック CLI
+            を作った場合（動作保証から配線まで自前負担）
+          </text>
+
+          <path
+            class="n k-caution o"
+            d="M78 304H272Q290 304 290 322V398Q290 416 272 416H78Q60 416 60 398V322Q60 304 78 304Z"
+          />
+          <text
+            x="175"
+            y="342"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            自前のファイル列挙
+          </text>
+          <text
+            x="175"
+            y="370"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            別プロセス起動・二重走査
+          </text>
+          <text
+            x="175"
+            y="392"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            除外・設定解決のバグリスク
+          </text>
+
+          <path class="ln" d="M292 360Q314 350 336 360" marker-end="url(#p2-a)" />
+
+          <path
+            class="n k-caution o"
+            d="M358 304H562Q580 304 580 322V398Q580 416 562 416H358Q340 416 340 398V322Q340 304 358 304Z"
+          />
+          <text
+            x="460"
+            y="342"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            自前エンジン・解析器
+          </text>
+          <text
+            x="460"
+            y="370"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            専任チーム不在でバグりやすい
+          </text>
+          <text
+            x="460"
+            y="392"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            正しく動いているか自体が不安
+          </text>
+
+          <path class="ln" d="M582 360Q604 350 626 360" marker-end="url(#p2-a)" />
+
+          <path
+            class="n k-caution o"
+            d="M648 304H862Q880 304 880 322V398Q880 416 862 416H648Q630 416 630 398V322Q630 304 648 304Z"
+          />
+          <text
+            x="755"
+            y="342"
+            font-size="18"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            タスク・napi・配線保守
+          </text>
+          <text
+            x="755"
+            y="370"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            エディタや vp lint 単体では不発
+          </text>
+          <text
+            x="755"
+            y="392"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            エンジン自体のテスト保守も発生
+          </text>
+
+          <path class="ln" d="M882 360Q918 350 954 360" marker-end="url(#p2-a)" />
+
+          <rect class="n k-fail" x="960" y="306" width="188" height="108" rx="22" />
+          <text
+            x="1054"
+            y="340"
+            font-size="19"
+            font-weight="700"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            ✕ verify まで遅延
+          </text>
+          <text
+            x="1054"
+            y="368"
+            font-size="14"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="t"
+          >
+            oxlint 対象外だけに絞る
+          </text>
+          <text
+            x="1054"
+            y="390"
+            font-size="13"
+            text-anchor="middle"
+            dominant-baseline="central"
+            class="s"
+          >
+            ビルド検査はさらに遅く不発あり
+          </text>
+        </svg>
+      </section>
+
+      <section>
+        <h2 id="sec-compare-static">静的検査の器ごとの比較</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>手段</th>
+                <th>1. 決定論・基盤信頼性</th>
+                <th>2. フィードバック速度</th>
+                <th>3. 既存ライフサイクルへの乗り方</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>第 1 層：型・API 境界</strong></td>
+                <td>コンパイラ（<code>tsrs</code>）が保証し、違反状態自体を表現できない</td>
+                <td><strong>0ms（編集時）</strong>。書いた瞬間に型エラーになる</td>
+                <td>通常の <code>import</code> と <code>vp check</code> に最初から乗る</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>第 2 層：<code>oxlint</code> &amp; 自作ルール</strong>
+                </td>
+                <td>
+                  走査・<code>oxc</code> AST・<code>tsgolint</code> 型解決の正確さを専任チームが保証
+                </td>
+                <td><strong>数十ms</strong>。1 回の並列パースに相乗りして即座に行・列が出る</td>
+                <td>
+                  追加タスク不要。エディタ・<code>vp lint</code> で走りプリセットで全配布できる
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>第 3 層：自作リンター</strong><br /><span class="muted"
+                    ><code>y8</code>・<code>wism</code>・<code>fu4</code></span
+                  >
+                </td>
+                <td>決定論だがエンジン自体が自前保守のためバグのリスクを負う</td>
+                <td><strong>数十〜数百ms</strong>。ただし <code>vp lint</code> 単体では走らない</td>
+                <td>
+                  <code>verify</code> タスク経由。<code>oxlint</code> が扱えない非 TS
+                  形式とディレクトリ境界に限定
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>第 4 層：横断・成果物検査</strong><br /><span class="muted"
+                    ><code>fallow</code>・<code>publint</code>・<code>msch</code></span
+                  >
+                </td>
+                <td>上流ツール優先、固有の複数ファイル突き合わせのみ <code>msch</code></td>
+                <td>
+                  <strong>数秒（<code>pre-push</code> / <code>verify</code>）</strong>
+                </td>
+                <td>引数なし 1 回の <code>verify</code> と Git フックで一括実行する</td>
+              </tr>
+              <tr>
+                <td><strong>不採用：単一ファイル用の独自 CLI / ビルド時検査</strong></td>
+                <td>自前走査・文字列判定での誤検知やエッジケース漏れが起きやすい</td>
+                <td>
+                  <strong>最も遅い</strong>。ビルド全体や <code>pre-push</code> まで気づけない
+                </td>
+                <td>
+                  タスク配線・<code>fallow</code> 登録が増え、TS
+                  直実行リポジトリではビルド検査が不発になる
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </template>
+
+    <template id="tpl-dynamic">
+      <header class="page-head">
+        <div class="page-step">3 / 4 ・ 第 5〜7 層（動的テスト・実環境 MELT・操作ガード）</div>
+        <h1>
+          動かして初めて分かる振る舞いを実行テスト（第 5 層）と実環境の MELT（第 6
+          層）で決定論的に受け止め、コード外の危険操作だけを第 7 層で拒否する
+        </h1>
+        <p class="lead">
+          静的解析（第 1〜4 層）で判定できない実行時の事象も、モデルの推測へ落とす前に第 5
+          層のテストと第 6 層の MELT で決定論的に捉える。
+        </p>
+      </header>
+
+      <section>
+        <h2 id="sec-test-boundary">第 5 層：決定論的な実行テスト（Vitest）の境界</h2>
+        <div class="card">
+          <div class="card-title">
+            静的に分かる規約を Vitest に書かず、実行時の振る舞いだけを置く
+          </div>
+          <ul>
+            <li>
+              <strong>静的規約を置かない理由：</strong><code>pre-push</code> の
+              <code>verify</code> は速度を保つため静的検査だけを回し（<code>tested-verify</code>
+              が監視）、テスト全体はプッシュ後の <code>vp run ci</code> で走る。ファイルや設定の形を
+              Vitest で検査すると <code>pre-push</code> を素通りしてフィードバックが遅れるため、第
+              2〜4 層へ置く。
+            </li>
+            <li>
+              <strong>第 5 層で保証する対象：</strong
+              >境界値の入出力、シードを固定したプロパティテスト（パーサーの往復変換・不変条件）、状態機械の遷移、<code
+                >@r_masseater/masseater-utils/vitest-otlp</code
+              >
+              による OTLP スパン実送出の検証。手元では
+              <code>vp test run --since-last-run</code> で変更差分だけを即座に回す。
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="sec-melt">第 6 層：実環境の MELT（Metrics, Events, Logs, Traces）</h2>
+        <div class="card">
+          <div class="card-title card-title-primary">
+            決定論の中では最も遅いが、非決定論（モデル判断）よりは上位の防衛線
+          </div>
+          <ul>
+            <li>
+              <strong>位置づけ：</strong>デプロイ後の実トラフィック通過を待つため第 5
+              層（テスト）より遅いが、エラースパン・閾値超過・例外発生（Workers Issues）・Web Vitals
+              劣化・呼び出し回数ゼロの事実判定は決定論であり、モデルの解釈揺れを含まない。
+            </li>
+            <li>
+              <strong>既存ライフサイクルへの相乗り：</strong><code>withWorkersTracing</code>（第 1
+              層）と付属の <code>oxlint</code> プリセット（第 2 層）により、後から追加された Worker
+              も個別の設定なしで自動的にトレース・Issues・RUM の観測ライフサイクルへ乗る。
+            </li>
+            <li>
+              <strong>上流への還元：</strong>MELT
+              で捉えた本番の異常や未想定入力は、そのまま放置せず再現ケースを切り出して第 1〜5
+              層（型制約・<code>oxlint</code> ルール・回帰テスト）へ引き上げる。
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="sec-guard">
+          第 7 層：操作の事前拒否フック（<code>PreToolUse</code> / <code>permissions.deny</code>）
+        </h2>
+        <div class="card">
+          <div class="card-title">
+            リポジトリ〜本番の共通ライフサイクルを外側から守る操作専用の決定論ガード
+          </div>
+          <p class="muted">
+            呼出時 0ms かつ決定論だが、Claude Code のセッション内でしか発火せず人間や CI
+            の実行には効かない。そのためコードや設定の検査には使わず、<code>--no-verify</code>
+            による Git フック迂回阻止、<code>/do-principle enable</code> なしの原則編集拒否、PC
+            のフォーカス奪取や未承認の課金・削除操作など「第 1〜5
+            層の検査が走る前に害が出る操作」の阻止だけに限定する。
+          </p>
+        </div>
+      </section>
+    </template>
+
+    <template id="tpl-promotion">
+      <header class="page-head">
+        <div class="page-step">4 / 4 ・ 第 8〜10 層と追加制約による昇格ループ</div>
+        <h1>
+          非決定論へ逃がす前と定期監査のたびに「追加の制約を課せば決定論にできないか」を必ず検討し、第
+          1〜7 層へ引き上げて元の AI 判定や文章を消す
+        </h1>
+        <p class="lead">
+          自由な書き方や配置を許したままでは機械判定しにくい問題も、構造や構文を縛るかフレームワークに閉じ込めれば決定論（第
+          1・2・4 層）へ落とせる。
+        </p>
+      </header>
+
+      <section>
+        <h2 id="sec-constraints">追加制約による決定論化（最初に必ず検討する 3 手法）</h2>
+        <div class="card card-accent">
+          <div class="card-title">現状の自由度のまま「モデルでしか判定できない」と結論づけない</div>
+          <ul>
+            <li>
+              <strong>ファイル構造の強制：</strong>置き場所・命名・エントリ構成を 1
+              通りに固定し、存在や対応関係を第 3・4 層で決定論的に検査できるようにする。
+            </li>
+            <li>
+              <strong>書き方の強制：</strong
+              >自由な記述を禁じて特定の構文・宣言形・ヘルパー経由だけに縛り、第 2 層（<code
+                >oxlint</code
+              >
+              &amp; 自作ルール）の AST 判定に乗せる。
+            </li>
+            <li>
+              <strong>フレームワークを作る：</strong
+              >呼び出し側に個別実装させず共通フレームワーク・ラッパー（<code>withWorkersTracing</code>、<code>repositoryConfig</code>、<code
+                >plover</code
+              >
+              等）へ閉じ込め、第 1 層（型・API 境界）で違反自体を書けなくする。
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="sec-nondeterministic">それでも残る非決定論の 3 段階（第 8〜10 層）と定期監査</h2>
+        <div class="card">
+          <div class="card-title card-title-primary">
+            第 8 層：既存の編集・検査ライフサイクルに自動で乗る非決定論
+          </div>
+          <p class="muted">
+            <code>oxlint-plugin-decision</code
+            >（<code>defineDecisionRule</code>）は判定モデルを呼ぶため非決定論だが、普段の
+            <code>vp check</code> にそのまま相乗りして自動発火する。特定ディレクトリ編集時の
+            <code>PRINCIPLE.md</code> 自動提示や <code>Stop</code> フックの点検促進もこの層に入る。
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">第 9 層：検証つき専用エージェント（段階分割 Agent SDK）</div>
+          <p class="muted">
+            複数ファイル横断や多段階の判断を、段階ごとに分けた <code>query()</code> と JSON
+            スキーマ出力で固定し、件数・実在・テスト成否などの機械判定できる部分を直後に決定論的コードで検証する。
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">第 10 層：自然言語のスキル・安全規則（＋外部状態の日次点検）</div>
+          <p class="muted">
+            第 1〜9
+            層で扱えない設計判断・手順と、検査前に取り返しのつかない害が出る操作（公開・削除・課金）の安全規則だけを残す。外部状況で結果が変わる
+            <code>msch exits / upstream / refs</code> は開発ゲートを止めない日次点検で回し、第 8〜10
+            層は定期監査のたびに追加制約つきの決定論（第 1〜7 層）へ昇格させて元の AI
+            判定や文章を削除する。
+          </p>
+        </div>
+      </section>
+    </template>
+
+    <script>
+      const PAGES = [
+        {
+          id: "overview",
+          title: "1. 3 原則と 10 層の全体像",
+          shortTitle: "1. 全体図",
+          tpl: "tpl-overview",
+        },
+        {
+          id: "static",
+          title: "2. 静的決定論（第 1〜4 層）",
+          shortTitle: "2. 第 1〜4 層",
+          tpl: "tpl-static",
+        },
+        {
+          id: "dynamic",
+          title: "3. テスト・MELT・操作ガード",
+          shortTitle: "3. 第 5〜7 層",
+          tpl: "tpl-dynamic",
+        },
+        {
+          id: "promotion",
+          title: "4. 非決定論と追加制約での昇格",
+          shortTitle: "4. 第 8〜10 層",
+          tpl: "tpl-promotion",
+        },
+      ];
+
+      let currentIndex = 0;
+
+      const toggleTheme = () => {
+        const root = document.documentElement;
+        const dark =
+          root.dataset.theme === "dark" ||
+          (!root.dataset.theme && globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.dataset.theme = dark ? "light" : "dark";
+      };
+
+      document.querySelector("#desktop-theme-btn").addEventListener("click", toggleTheme);
+      document.querySelector("#mobile-theme-btn").addEventListener("click", toggleTheme);
+
+      const renderNav = () => {
+        const desktopNav = document.querySelector("#desktop-nav");
+        const mobileNav = document.querySelector("#mobile-nav");
+        desktopNav.replaceChildren();
+        mobileNav.replaceChildren();
+
+        for (const [idx, page] of PAGES.entries()) {
+          const active = String(idx === currentIndex);
+
+          const dBtn = document.createElement("button");
+          dBtn.type = "button";
+          dBtn.className = "nav-btn";
+          dBtn.dataset.active = active;
+          dBtn.textContent = page.title;
+          dBtn.addEventListener("click", () => selectPage(idx));
+          desktopNav.append(dBtn);
+
+          const mBtn = document.createElement("button");
+          mBtn.type = "button";
+          mBtn.className = "m-btn";
+          mBtn.dataset.active = active;
+          mBtn.textContent = page.shortTitle;
+          mBtn.addEventListener("click", () => selectPage(idx));
+          mobileNav.append(mBtn);
+        }
+      };
+
+      const renderToc = () => {
+        const tocNav = document.querySelector("#toc-nav");
+        tocNav.replaceChildren();
+        for (const heading of document.querySelectorAll("#page-container h2, #page-container h3")) {
+          const link = document.createElement("a");
+          link.href = `#${heading.id}`;
+          link.className = "toc-link";
+          link.textContent = heading.textContent;
+          tocNav.append(link);
+        }
+      };
+
+      const makePagerCard = (label, title, className, targetIndex) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pager-btn ${className}`;
+        const dir = document.createElement("div");
+        dir.className = "pager-dir";
+        dir.textContent = label;
+        const name = document.createElement("div");
+        name.className = "pager-name";
+        name.textContent = title;
+        btn.append(dir, name);
+        btn.addEventListener("click", () => selectPage(targetIndex));
+        return btn;
+      };
+
+      const renderPager = () => {
+        const pager = document.querySelector("#pager");
+        pager.replaceChildren();
+
+        const prevWrap = document.createElement("div");
+        const prev = PAGES[currentIndex - 1];
+        if (prev) {
+          prevWrap.append(makePagerCard("前のページ", prev.title, "pager-prev", currentIndex - 1));
+        }
+
+        const nextWrap = document.createElement("div");
+        const next = PAGES[currentIndex + 1];
+        if (next) {
+          nextWrap.append(makePagerCard("次のページ", next.title, "pager-next", currentIndex + 1));
+        }
+
+        pager.append(prevWrap, nextWrap);
+      };
+
+      const selectPage = (idx) => {
+        currentIndex = idx;
+        const container = document.querySelector("#page-container");
+        const tpl = document.querySelector(`#${PAGES[idx].tpl}`);
+        container.replaceChildren(tpl.content.cloneNode(true));
+        renderNav();
+        renderToc();
+        renderPager();
+        globalThis.scrollTo({ top: 0, behavior: "instant" });
+      };
+
+      selectPage(0);
+    </script>
+  </body>
+</html>
