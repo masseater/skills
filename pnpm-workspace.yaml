@@ -33,6 +33,8 @@ allowBuilds:
   tree-sitter-go: false
   tree-sitter-python: false
   tree-sitter-rust: false
+  onnxruntime-node: false
+  protobufjs: false
 permissions:
   "@r_masseater/agent-effect-plugins":
     skills: true

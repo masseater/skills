@@ -5,7 +5,7 @@
   "type": "module",
   "dependencies": {
     "@effect/platform-node": "4.2.1",
-    "@r_masseater/agent-effect-plugins": "0.5.3",
+    "@r_masseater/agent-effect-plugins": "0.7.0",
     "@r_masseater/masseater-utils": "0.20.1",
     "block-no-verify": "1.4.7",
     "effect": "4.2.1",

@@ -10,6 +10,6 @@
     "playwright": "1.65.2"
   },
   "devDependencies": {
-    "@r_masseater/agent-effect-plugins": "0.5.3"
+    "@r_masseater/agent-effect-plugins": "0.7.0"
   }
 }
