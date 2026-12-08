@@ -19,12 +19,14 @@ masseater の原則を収めたプラグインである。`/plugin install mstyl
 | `/mstyle-principles:principle-find-before-build`                                                  | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書きたくなったときに読む。                             |                 |
 | `/mstyle-principles:principle-fix-root-cause`                                                     | 検査を黙らせたり、壊れたものを回避や巻き戻しで済ませたりしたくなったときに読む。                             |                 |
 | `/mstyle-principles:principle-grant-minimum-permissions`                                          | 既存の資格情報を使い回したり、必要な範囲より広い権限を与えたりしたくなったときに読む。                       |                 |
+| `/mstyle-principles:principle-handle-effect-code`                                                 | 素の TypeScript の書き方だけを想定して仕組みを作りたくなったときに読む。                                     |                 |
 | `/mstyle-principles:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定を、手近なメモリやファイルに書き留めたくなったときに読む。                           |                 |
 | `/mstyle-principles:principle-make-reproducible`                                                  | 手作業や使い捨てのスクリプトで済ませたり、やらかしを注意書きで済ませたりしたくなったときに読む。             |                 |
 | `/mstyle-principles:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]`   | 推測で決めたくなったときに読む。                                                                             |                 |
 | `/mstyle-principles:principle-naming`                                                             | プロダクトや概念に新しい名前を付けたくなったときに読む。                                                     |                 |
 | `/mstyle-principles:principle-one-place`                                                          | 同じものを 2 か所目に置きたくなったときに読む。                                                              |                 |
 | `/mstyle-principles:principle-proceed-without-asking`                                             | 持ち主に確認を取りたくなったときに読む。                                                                     |                 |
+| `/mstyle-principles:principle-read-structure-not-pattern`                                         | 正規表現や生文字列のパターンで一致・抽出・置換を書きたくなったときに読む。                                   |                 |
 | `/mstyle-principles:principle-remove-unused-mechanism`                                            | 規則・検査・定期タスク・フック・例外を足したくなったときに読む。                                             |                 |
 | `/mstyle-principles:principle-split-on-facts`                                                     | 何かを分けたくなったときに読む。                                                                             |                 |
 | `/mstyle-principles:principle-write-natural-japanese`                                             | 英語の構文をそのまま訳したり、短い文を接続語でつないだり、資料を見出しで水増ししたりしたくなったときに読む。 |                 |

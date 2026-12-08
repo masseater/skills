@@ -8,6 +8,7 @@ metadata:
 
 ## 前提
 
+- <skill:mstyle-principles#principle-read-structure-not-pattern>
 - <skill:mstyle-principles#principle-find-before-build>
 - <skill:mstyle-principles#principle-fix-root-cause>
 
