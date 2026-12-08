@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/fiberCachedKeys.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/fiberCachedKeys.js
 /**
 * Reading cached services by key lets bundlers drop unused service constructors.
 */

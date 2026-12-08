@@ -5,7 +5,7 @@ import { CurrentMetadata, forever, isSchedule, passthrough, toStepWithMetadata, 
 import { internalCall } from "../Utils.js";
 import { isEffect } from "./core.js";
 import { catchCauseFilter, fail, failCause, findRecoverableError, flatMap, map, provideService, succeed, suspend } from "./effect.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schedule.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schedule.js
 /** @internal */
 const repeatOrElse = /*#__PURE__*/ dual(3, (self, schedule, orElse) => flatMap(toStepWithMetadata(schedule), (step) => {
 	let meta = CurrentMetadata.defaultValue();

@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/internal/der.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/internal/der.js
 /**
 * The few DER operations `KeyFormat` needs to turn PKCS#1 and SEC1 private
 * keys into PKCS#8, and to find the public point of an EC private key.

@@ -6,7 +6,7 @@ import { fail, flatMap, getOrElse, isFailure, isSuccess, map, succeed } from "./
 import { makeFilterByGuard, runChecks } from "./SchemaAST.js";
 import { InvalidValue, MissingKey, Pointer } from "./SchemaIssue.js";
 import { omit, pick } from "./Struct.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Optic.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Optic.js
 /**
 * Reads and updates focused parts of values without mutating the original
 * value.

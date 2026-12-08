@@ -6,7 +6,7 @@ import { Digest } from "effect/crypto";
 import { Handlers } from "#jevgrep/handlers.ts";
 import { JevgrepTools } from "#jevgrep/tools.ts";
 import { ParsersLive } from "#jevgrep/tree.ts";
-import { TypeScriptParserLive } from "#jevgrep/typescript-parser.ts";
+import { TypeScriptParserLive } from "#jevgrep/typescript-parser-live.ts";
 
 const Server = McpServer.layerStdio({
   name: "jevgrep",

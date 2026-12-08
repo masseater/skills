@@ -9,7 +9,7 @@ import { checkAesLength, checkKeyLength, exportRaw, fromBytes, fromCryptoKey as 
 import { fail as fail$1, invalidKey, run, webCryptoError } from "./internal/webCrypto.js";
 import { SecureRandom } from "./SecureRandom.js";
 import { WebCrypto } from "./WebCrypto.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/Aead.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/Aead.js
 /**
 * Authenticated encryption: AES-GCM, ChaCha20-Poly1305, and
 * XChaCha20-Poly1305.

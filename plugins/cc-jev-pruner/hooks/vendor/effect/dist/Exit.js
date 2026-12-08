@@ -1,6 +1,6 @@
 import { exitFail, exitFailCause, exitSucceed, isExit as isExit$1 } from "./internal/core.js";
 import { exitIsFailure, exitIsSuccess, exitVoid } from "./internal/effect.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Exit.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Exit.js
 /**
 * Checks whether an unknown value is an Exit.
 *

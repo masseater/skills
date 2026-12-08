@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/count.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/count.js
 /**
 * Normalizes a collection count to a non-negative integer. `NaN` and
 * non-positive values become `0`; positive infinity is preserved.

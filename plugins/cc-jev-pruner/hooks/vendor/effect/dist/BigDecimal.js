@@ -5,7 +5,7 @@ import { none, some } from "./Option.js";
 import { String as String$1, make as make$1 } from "./Order.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/BigDecimal.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/BigDecimal.js
 /**
 * Decimal numbers and arithmetic for cases where JavaScript `number` rounding
 * is not precise enough. A `BigDecimal` stores digits as a `bigint` plus a
@@ -111,10 +111,14 @@ const make = (value, scale) => {
 	o.scale = scale;
 	return o;
 };
+const setNormalized = (self, normalized) => Object.defineProperty(self, "normalized", {
+	value: normalized,
+	writable: true,
+	configurable: true
+}).normalized;
 const makeNormalized = (value, scale) => {
 	const o = make(value, scale);
-	o.normalized = o;
-	return o;
+	return setNormalized(o, o);
 };
 const bigint0 = /*#__PURE__*/ BigInt(0);
 const bigint1 = /*#__PURE__*/ BigInt(1);
@@ -147,15 +151,11 @@ const zero = /*#__PURE__*/ makeNormalized(bigint0, 0);
 * @since 2.0.0
 */
 const normalize = (self) => {
-	if (self.normalized === void 0) {
-		if (self.value === bigint0) self.normalized = zero;
-		else {
-			const digits = `${self.value}`;
-			const zeros = trailingZeros(digits);
-			self.normalized = makeNormalized(BigInt(digits.slice(0, digits.length - zeros)), self.scale - zeros);
-		}
-	}
-	return self.normalized;
+	if (self.normalized !== void 0) return self.normalized;
+	if (self.value === bigint0) return setNormalized(self, zero);
+	const digits = `${self.value}`;
+	const zeros = trailingZeros(digits);
+	return setNormalized(self, makeNormalized(BigInt(digits.slice(0, digits.length - zeros)), self.scale - zeros));
 };
 const trailingZeros = (digits) => {
 	let end = digits.length;

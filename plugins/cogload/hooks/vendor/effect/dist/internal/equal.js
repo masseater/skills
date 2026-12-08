@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/equal.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/equal.js
 const errorSiteKeys = [
 	"line",
 	"column",
@@ -31,6 +31,20 @@ const getAllObjectKeys = (obj) => {
 };
 /** @internal */
 const byReferenceInstances = /*#__PURE__*/ new WeakSet();
+/**
+* DOM nodes and ranges compare and hash by reference: walking their properties
+* traverses the document and can throw. `Node.prototype` owns `DOCUMENT_NODE`
+* and `nodeType` in every realm. Browsers tag `AbstractRange.prototype` (the
+* base of `Range` and `StaticRange`); happy-dom's `Range.prototype` instead owns
+* `compareBoundaryPoints` and `startOffset`. Only own descriptors are read, so
+* no getter runs.
+*
+* @internal
+*/
+const isDomReference = (u) => {
+	for (let p = Object.getPrototypeOf(u); p !== null; p = Object.getPrototypeOf(p)) if (Object.hasOwn(p, "DOCUMENT_NODE") && Object.hasOwn(p, "nodeType") || Object.getOwnPropertyDescriptor(p, Symbol.toStringTag)?.value === "AbstractRange" || Object.hasOwn(p, "compareBoundaryPoints") && Object.hasOwn(p, "startOffset")) return true;
+	return false;
+};
 /** @internal */
 const objectKind = (u) => Array.isArray(u) ? 5 : ArrayBuffer.isView(u) ? u instanceof DataView ? 7 : 6 : Object.getPrototypeOf(u) === Object.prototype ? 0 : u instanceof Date ? 1 : u instanceof RegExp ? 2 : u instanceof Map ? 3 : u instanceof Set ? 4 : u instanceof ArrayBuffer ? 8 : typeof SharedArrayBuffer !== "undefined" && u instanceof SharedArrayBuffer ? 9 : 0;
 /**
@@ -73,4 +87,4 @@ const mix = (h) => {
 * @internal
 */
 const combine = (self, b) => mix(Math.imul(self, 0x9e3779b1) + Math.imul(b, 0x85ebca6b));
-export { addBackEdge, backEdges, byReferenceInstances, combine, getAllObjectKeys, hashCache, mix, objectKind, toBytes };
+export { addBackEdge, backEdges, byReferenceInstances, combine, getAllObjectKeys, hashCache, isDomReference, mix, objectKind, toBytes };

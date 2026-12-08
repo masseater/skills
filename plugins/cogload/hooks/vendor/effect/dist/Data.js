@@ -1,7 +1,7 @@
 import { Error as Error$1, TaggedError as TaggedError$1 } from "./internal/core.js";
 import { assignProperties } from "./internal/record.js";
 import { Class as Class$1 } from "./Pipeable.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Data.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Data.js
 /**
 * Provides a base class for immutable data types.
 *

@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/internal/md5.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/internal/md5.js
 /**
 * MD5 (RFC 1321), vendored from `@noble/hashes`.
 *

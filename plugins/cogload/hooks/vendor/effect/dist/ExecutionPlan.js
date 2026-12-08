@@ -1,6 +1,6 @@
 import { Reference } from "./Context.js";
 import { constant } from "./Function.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/ExecutionPlan.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/ExecutionPlan.js
 /**
 * Context reference containing metadata for the currently running
 * execution-plan attempt.

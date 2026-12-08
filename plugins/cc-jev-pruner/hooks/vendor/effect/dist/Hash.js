@@ -1,7 +1,7 @@
 import { dual } from "./Function.js";
-import { addBackEdge, backEdges, byReferenceInstances, combine as combine$1, getAllObjectKeys, hashCache, mix, objectKind, toBytes } from "./internal/equal.js";
+import { addBackEdge, backEdges, byReferenceInstances, combine as combine$1, getAllObjectKeys, hashCache, isDomReference, mix, objectKind, toBytes } from "./internal/equal.js";
 import { hasProperty } from "./internal/predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Hash.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Hash.js
 /**
 * Computes Effect hash values and defines the interface for objects that want
 * to provide their own hash implementation. Hashes are small numeric
@@ -44,6 +44,8 @@ const symbol = "~effect/Hash";
 * This function can hash primitives (numbers, strings, booleans, etc.) as well as
 * objects, arrays, and other complex data structures. It automatically handles
 * different types and provides a consistent hash value for equivalent inputs.
+* Functions, DOM nodes, and DOM ranges without a `Hash` implementation hash by
+* reference.
 *
 * **Gotchas**
 *
@@ -100,7 +102,7 @@ const hash = (self) => {
 					} else if (kind >= 5) h = hashIndexed(self);
 					else if (kind === 3) h = hashUnordered(mapSeed, self, hashMapEntry);
 					else if (kind === 4) h = hashUnordered(setSeed, self, hashSetElement);
-					else h = structure(self);
+					else h = isDomReference(self) ? random(self) : structure(self);
 				} finally {
 					visitedObjects.delete(self);
 				}

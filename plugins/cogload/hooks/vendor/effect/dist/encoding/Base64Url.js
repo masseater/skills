@@ -1,7 +1,7 @@
 import { decodeNative, encodeBuffer, stripCrlf } from "../internal/base64.js";
 import { fail, map, succeed } from "../Result.js";
 import { EncodingError } from "./EncodingError.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/encoding/Base64Url.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/encoding/Base64Url.js
 /**
 * URL-safe Base64 encoding and decoding helpers.
 *

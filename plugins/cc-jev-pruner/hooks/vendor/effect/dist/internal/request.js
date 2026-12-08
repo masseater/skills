@@ -6,7 +6,7 @@ import { makeEntry } from "../Request.js";
 import { Scheduler } from "../Scheduler.js";
 import { exitDie, isEffect, withFiber } from "./core.js";
 import { callback, exitInterrupt, flatMap, getCurrentFiber, onExit, runForkWith, suspend, sync, void as void_ } from "./effect.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/request.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/request.js
 /** @internal */
 const request = /*#__PURE__*/ dual(2, (self, resolver) => {
 	const withResolver = (resolver) => callback((resume) => {

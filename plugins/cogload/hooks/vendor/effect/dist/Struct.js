@@ -1,6 +1,6 @@
 import { dual } from "./Function.js";
 import { assignProperty, ownEnumerableKeys } from "./internal/record.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Struct.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Struct.js
 /**
 * Creates a new struct containing only the specified keys.
 *

@@ -1,7 +1,7 @@
 import { apply, get } from "../../JsonPatch.js";
 import { decodeSync, encodeSync } from "../../SchemaParser.js";
 import { toCodecJson } from "./toCodec.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toDifferJsonPatch.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toDifferJsonPatch.js
 /** @internal */
 function toDifferJsonPatch(schema) {
 	const serializer = toCodecJson(schema);

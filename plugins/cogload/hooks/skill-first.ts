@@ -1,4 +1,4 @@
-import { isPagePublish } from "./artifact-review.ts";
+import { isPagePublish } from "./artifact-publish.ts";
 import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
 import type { Engine } from "./engine.ts";
 import { fieldsOf } from "./tool-input.ts";

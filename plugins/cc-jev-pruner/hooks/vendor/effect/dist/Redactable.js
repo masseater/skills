@@ -1,6 +1,6 @@
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Redactable.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Redactable.js
 /**
 * Defines the symbol used to identify objects that implement the {@link Redactable}
 * protocol.

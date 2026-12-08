@@ -7,7 +7,7 @@ import { match as match$1 } from "../../Result.js";
 import { getCandidateIndex, getIndexSignatureKeys, isDeclaration, isOptional, toType } from "../../SchemaAST.js";
 import { _is } from "../../SchemaParser.js";
 import { resolve } from "./annotations.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toFormatter.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toFormatter.js
 function causeReasonToFormatter(error, defect) {
 	return (reason) => {
 		switch (reason._tag) {

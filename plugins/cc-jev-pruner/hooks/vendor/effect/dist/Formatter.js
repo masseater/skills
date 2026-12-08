@@ -1,6 +1,6 @@
 import { hasProperty } from "./internal/predicate.js";
 import { getRedacted, redact, symbolRedactable } from "./Redactable.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Formatter.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Formatter.js
 /**
 * Formats JavaScript values into readable strings.
 *

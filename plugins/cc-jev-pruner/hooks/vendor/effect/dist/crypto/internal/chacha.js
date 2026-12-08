@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/internal/chacha.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/internal/chacha.js
 /**
 * ChaCha20-Poly1305 (RFC 8439) and XChaCha20-Poly1305
 * (draft-irtf-cfrg-xchacha-03), vendored from `@noble/ciphers`.

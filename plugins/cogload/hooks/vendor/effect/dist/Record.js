@@ -5,7 +5,7 @@ import { assignProperty as assignProperty$1 } from "./internal/record.js";
 import { isSome, none, some as some$1 } from "./Option.js";
 import { make } from "./Reducer.js";
 import { isFailure, isSuccess } from "./Result.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Record.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Record.js
 /**
 * Works with plain JavaScript records as immutable key/value dictionaries.
 *
@@ -494,7 +494,10 @@ const filterMap = /*#__PURE__*/ dual(2, (self, f) => {
 */
 const filter = /*#__PURE__*/ dual(2, (self, predicate) => {
 	const out = empty();
-	for (const key of keys(self)) if (predicate(self[key], key)) assignProperty$1(out, key, self[key]);
+	for (const key of keys(self)) {
+		const value = self[key];
+		if (predicate(value, key)) assignProperty$1(out, key, value);
+	}
 	return out;
 });
 /**
@@ -1034,7 +1037,8 @@ const findFirst = /*#__PURE__*/ dual(2, (self, f) => {
 	const k = keys(self);
 	for (let i = 0; i < k.length; i++) {
 		const key = k[i];
-		if (f(self[key], key)) return some$1([key, self[key]]);
+		const value = self[key];
+		if (f(value, key)) return some$1([key, value]);
 	}
 	return none();
 });

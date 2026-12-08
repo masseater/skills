@@ -1,5 +1,5 @@
 import { pipeArguments } from "./Pipeable.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Function.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Function.js
 /**
 * Creates a function that can be called in data-first style or data-last
 * (`pipe`-friendly) style.

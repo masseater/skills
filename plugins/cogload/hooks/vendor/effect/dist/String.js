@@ -8,7 +8,7 @@ import { filter, fromNullOr, fromUndefinedOr, none, some } from "./Option.js";
 import { String as String$2 } from "./Order.js";
 import { isRegExp, isString as isString$1 } from "./Predicate.js";
 import { make } from "./Reducer.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/String.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/String.js
 /**
 * Works with TypeScript `string` values.
 *

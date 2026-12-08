@@ -1,6 +1,6 @@
 import { assignProperty } from "./internal/record.js";
 import { escapeToken, unescapeToken } from "./JsonPointer.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/JsonPatch.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/JsonPatch.js
 /**
 * The `JsonPatch` module computes and applies deterministic patch documents for
 * JSON values. A patch is an ordered list of `add`, `remove`, and `replace`

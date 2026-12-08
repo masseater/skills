@@ -1,7 +1,7 @@
 import { format, formatJson } from "./Formatter.js";
 import { hasProperty, isFunction } from "./Predicate.js";
 import { redact } from "./Redactable.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Inspectable.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Inspectable.js
 /**
 * Controls how values appear in logs and debugging output.
 *

@@ -1,7 +1,7 @@
 import { Reference } from "../Context.js";
 import { constTrue, constUndefined } from "../Function.js";
 import { CurrentStackFrameKey, TracerEnabledKey } from "./fiberCachedKeys.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/references.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/references.js
 /** @internal */
 const CurrentErrorReporters = /*#__PURE__*/ Reference("effect/ErrorReporter/CurrentErrorReporters", { defaultValue: () => /* @__PURE__ */ new Set() });
 /** @internal */

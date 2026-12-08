@@ -14,7 +14,7 @@ import { make } from "../Redacted.js";
 import { fail, succeed } from "../Result.js";
 import { isNonEmpty, toWellFormed } from "../String.js";
 import { decodeExtValue } from "./MultipartParser/internal/contentType.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/http/Headers.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/http/Headers.js
 /**
 * Models HTTP headers for the unstable HTTP client and server modules.
 *

@@ -5,7 +5,7 @@ import { toJson } from "../Inspectable.js";
 import { hasProperty } from "../Predicate.js";
 import { SingleShotGen } from "../Utils.js";
 import { PipeInspectableProto } from "./core.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/option.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/option.js
 /**
 * @since 2.0.0
 */

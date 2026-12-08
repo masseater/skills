@@ -1,7 +1,7 @@
 import "../core.js";
 import { succeed as succeed$1 } from "../../Exit.js";
 import { none, some } from "../../Option.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/parser.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/parser.js
 /** @internal */
 const missing = /*#__PURE__*/ Symbol.for("effect/schema/parser/missing");
 /** @internal */

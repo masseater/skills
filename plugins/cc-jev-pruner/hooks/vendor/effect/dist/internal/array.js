@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/array.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/array.js
 /**
 * @since 2.0.0
 */

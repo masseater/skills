@@ -1,5 +1,5 @@
 import { dual } from "../Function.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/doNotation.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/doNotation.js
 /** @internal */
 const let_ = (map) => dual(3, (self, name, f) => map(self, (a) => ({
 	...a,

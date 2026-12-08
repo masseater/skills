@@ -7,7 +7,7 @@ import { isEffect } from "./core.js";
 import { as, clockWith, flatMap, fromResult, ignoreCause, onExit, provideServiceEffect, result, suspend, sync, uninterruptibleMask, whileLoop } from "./effect.js";
 import { provide } from "./layer.js";
 import { buildFromOptions, retry } from "./schedule.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/executionPlan.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/executionPlan.js
 /** @internal */
 const makeEventEmitter = (onEvent, currentMetadata) => {
 	let lastStepIndex = -1;

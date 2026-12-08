@@ -7,7 +7,7 @@ import { isNone, none, some } from "../Option.js";
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
 import { backEdges } from "./equal.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/hashMap.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/hashMap.js
 /**
 * @since 2.0.0
 */

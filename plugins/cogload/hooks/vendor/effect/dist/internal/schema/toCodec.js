@@ -6,7 +6,7 @@ import { String, forbidden, passthrough, transform, transformOptional } from "..
 import { is } from "../../SchemaParser.js";
 import { Transformation } from "../../SchemaTransformation.js";
 import { make } from "./make.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toCodec.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toCodec.js
 /** @internal */
 function toCodecJson(schema) {
 	return make(toCodecJsonAST(schema.ast), { schema });

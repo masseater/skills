@@ -5,7 +5,7 @@ import { array, combine, hash, number, optimize, string, symbol as symbol$1 } fr
 import { BaseProto } from "../Inspectable.js";
 import { hasProperty } from "../Predicate.js";
 import { fail, flatMap, isFailure, isSuccess, map, succeed } from "../Result.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/net/NetAddress.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/net/NetAddress.js
 const TypeId = "~effect/net/NetAddress";
 const ipv4Value = (self) => self.value;
 const ipv6Words = (self) => self;

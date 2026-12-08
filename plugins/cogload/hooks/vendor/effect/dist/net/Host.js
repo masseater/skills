@@ -4,7 +4,7 @@ import { BaseProto } from "../Inspectable.js";
 import { hasProperty } from "../Predicate.js";
 import { fail, isSuccess, map, succeed } from "../Result.js";
 import { NetAddressError, formatIp, ipFromString, scopedIpv6LiteralFromString } from "./NetAddress.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/net/Host.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/net/Host.js
 const TypeId = "~effect/net/Host";
 const hostError = (input, message) => fail(new NetAddressError({
 	input,

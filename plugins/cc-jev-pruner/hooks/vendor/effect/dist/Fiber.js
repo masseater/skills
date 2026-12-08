@@ -1,7 +1,7 @@
 import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { FiberTypeId, fiberAwait, fiberAwaitAll, fiberInterrupt, fiberInterruptAll, fiberInterruptAllAs, fiberInterruptAs, fiberJoin, fiberJoinAll, fiberRunIn, getCurrentFiber } from "./internal/effect.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Fiber.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Fiber.js
 var Fiber_exports = /* @__PURE__ */ __exportAll({
 	await: () => await_,
 	awaitAll: () => awaitAll,

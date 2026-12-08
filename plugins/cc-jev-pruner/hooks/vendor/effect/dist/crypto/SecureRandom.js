@@ -1,5 +1,5 @@
 import { Service } from "../Context.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/SecureRandom.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/SecureRandom.js
 /**
 * Cryptographically secure randomness: random bytes, uniform integers,
 * shuffles, UUIDv4, UUIDv7, and ULIDs.

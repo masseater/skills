@@ -3,7 +3,7 @@ import { annotate, getContextOwner, getLastEncoding, isMutable, isOptional, toTy
 import { assignProperty } from "../record.js";
 import { IDENTIFIER_FALLBACK_KEY, resolveIdentifier, resolveIdentifierFallback } from "./annotations.js";
 import { getContent } from "./content.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toRepresentation.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toRepresentation.js
 const defaultReferencePolicy = ({ identifier }) => identifier;
 function annotationsField(annotations) {
 	return annotations === void 0 ? void 0 : { annotations };

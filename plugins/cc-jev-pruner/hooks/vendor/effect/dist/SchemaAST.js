@@ -1,6 +1,6 @@
 import { empty, isArrayNonEmpty } from "./Array.js";
 import { map } from "./Cause.js";
-import { catchCause, die, exit, fail, flatMap, flatMapEager, fnUntracedEager, mapBothEager, succeed, suspend } from "./Effect.js";
+import { catchCause, die, exit, fail, flatMap, flatMapEager, fnUntracedEager, mapEager, mapErrorEager, succeed, suspend } from "./Effect.js";
 import { fail as fail$1, failCause, void as void_$1 } from "./Exit.js";
 import { format, formatPropertyKey } from "./Formatter.js";
 import { args } from "./internal/core.js";
@@ -10,13 +10,14 @@ import { assignProperty, ownEnumerableKeys } from "./internal/record.js";
 import { CONSTRUCTOR_ANNOTATION_KEY, SENTINELS_ANNOTATION_KEY } from "./internal/schema/annotations.js";
 import { getSchemaIssue } from "./internal/schema/cause.js";
 import { isSameExit, missing, missingExit, sameExit, succeed as succeed$1 } from "./internal/schema/parser.js";
+import { makeSteps, segment } from "./internal/schema/templateLiteral.js";
 import { Class } from "./Pipeable.js";
 import { isBigInt, isBoolean, isFunction, isNever as isNever$1, isNotNullish, isNumber, isObjectKeyword, isPropertyKey, isString, isSymbol, isUnknown } from "./Predicate.js";
 import { fail as fail$2, succeed as succeed$2 } from "./Result.js";
 import { Number as Number$1, String as String$1, transform, transformEffect } from "./SchemaGetter.js";
 import { AnyOf, Composite, Filter as Filter$1, Forbidden, InvalidType, InvalidValue, MissingKey, OneOf, Pointer, UnexpectedKey, normalizeFilterOutput } from "./SchemaIssue.js";
 import { Transformation, bigintFromString, numberFromString, passthrough } from "./SchemaTransformation.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/SchemaAST.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/SchemaAST.js
 /**
 * Represents Effect schemas as runtime trees.
 *
@@ -486,37 +487,27 @@ const Enum = class extends ASTNodeImpl {
 		return this.enums.map(([_, value]) => JSON.stringify(value)).join(" | ");
 	}
 };
-function formatTemplateLiteralPath(path) {
-	return typeof path === "number" ? `parts[${path}]` : path;
-}
 function isTemplateLiteralPart(ast, path, validated) {
 	if (validated.has(ast)) return true;
-	if (ast.encoding) throw new Error(`TemplateLiteral parts cannot have an encoding at ${formatTemplateLiteralPath(path)}`);
-	let valid;
+	if (ast.encoding) throw new Error(`TemplateLiteral parts cannot have an encoding at ${path}`);
 	switch (ast._tag) {
 		case "String":
 		case "Number":
-		case "BigInt":
-			valid = true;
-			break;
+		case "BigInt": break;
 		case "Literal":
 		case "Enum":
-			valid = !ast.checks;
+			if (ast.checks) return false;
 			break;
-		case "TemplateLiteral": {
-			const currentPath = formatTemplateLiteralPath(path);
-			valid = !ast.checks && ast.parts.every((part, index) => isTemplateLiteralPart(part, `${currentPath}.parts[${index}]`, validated));
+		case "TemplateLiteral":
+			if (ast.checks || !ast.parts.every((part, index) => isTemplateLiteralPart(part, `${path}.parts[${index}]`, validated))) return false;
 			break;
-		}
-		case "Union": {
-			const currentPath = formatTemplateLiteralPath(path);
-			valid = !ast.checks && ast.types.every((part, index) => isTemplateLiteralPart(part, `${currentPath}.types[${index}]`, validated));
+		case "Union":
+			if (ast.checks || !ast.types.every((part, index) => isTemplateLiteralPart(part, `${path}.types[${index}]`, validated))) return false;
 			break;
-		}
 		default: return false;
 	}
-	if (valid) validated.add(ast);
-	return valid;
+	validated.add(ast);
+	return true;
 }
 /**
 * Constructs a {@link TemplateLiteral}.
@@ -532,13 +523,6 @@ function isTemplateLiteralPart(ast, path, validated) {
 */
 const TemplateLiteral = class extends ASTNodeImpl {
 	_tag = "TemplateLiteral";
-	parts;
-	/** @internal */
-	encodedParts;
-	/** @internal */
-	literals;
-	/** @internal */
-	suffixLengths;
 	constructor(parts, annotations, checks, encoding, context) {
 		super(annotations, checks, encoding, context);
 		const encodedParts = [];
@@ -546,30 +530,26 @@ const TemplateLiteral = class extends ASTNodeImpl {
 		const validated = /* @__PURE__ */ new Set();
 		for (let index = 0; index < parts.length; index++) {
 			const part = parts[index];
-			if (!isTemplateLiteralPart(part, index, validated)) throw new Error(`Invalid TemplateLiteral part ${part._tag}`);
+			if (!isTemplateLiteralPart(part, `parts[${index}]`, validated)) throw new Error(`Invalid TemplateLiteral part ${part._tag}`);
 			encodedParts.push(part);
 			literals.push(part._tag === "Literal" ? globalThis.String(part.literal) : void 0);
 		}
-		const suffixLengths = new Array(encodedParts.length + 1);
-		suffixLengths[encodedParts.length] = 0;
+		const suffixLengths = new Array(encodedParts.length + 1).fill(0);
 		for (let i = encodedParts.length - 1; i >= 0; i--) suffixLengths[i] = suffixLengths[i + 1] + (literals[i]?.length ?? 0);
-		this.parts = parts;
+		this.parts = encodedParts;
 		this.encodedParts = encodedParts;
 		this.literals = literals;
 		this.suffixLengths = suffixLengths;
 	}
 	/** @internal */
 	getParser(compile) {
-		const tuple = new Arrays(false, this.parts.map(partFromString), []);
-		const parser = compile(decodeTo(string, tuple, templateLiteralTransformation(this)));
+		const link = new Link(string, templateLiteralTransformation(this));
+		const parser = compile(new Arrays(false, this.encodedParts.map(plainPartFromString), [], void 0, void 0, [link]));
 		return (input, options) => {
 			if (input === missing) return missingExit;
 			const result = parser(input, options);
 			if (result._tag === "Success") return sameExit;
-			return mapBothEager(result, {
-				onSuccess: () => input,
-				onFailure: (issue) => new Composite(this, [issue], input, options)
-			});
+			return mapEager(mapErrorEager(result, (issue) => new Composite(this, [issue], input, options)), () => input);
 		};
 	}
 	/** @internal */
@@ -638,7 +618,6 @@ const UniqueSymbol = class extends ASTNodeImpl {
 */
 const Literal = class extends ASTNodeImpl {
 	_tag = "Literal";
-	literal;
 	constructor(literal, annotations, checks, encoding, context) {
 		super(annotations, checks, encoding, context);
 		if (typeof literal === "number" && !globalThis.Number.isFinite(literal)) throw new Error(`A numeric literal must be finite, got ${format(literal)}`);
@@ -646,7 +625,8 @@ const Literal = class extends ASTNodeImpl {
 	}
 	/** @internal */
 	getParser() {
-		return fromConst(this, this.literal);
+		const literal = this.literal;
+		return fromRefinement(this, (input) => input === literal);
 	}
 	/** @internal */
 	matchPart(s, _options) {
@@ -727,6 +707,11 @@ const Number = class extends ASTNodeImpl {
 	/** @internal */
 	matchPart(s, options) {
 		return this._match(isStringFiniteRegExp, s, options);
+	}
+	/** @internal */
+	getPrefixEnd(input, pos) {
+		templateNumberPrefix.lastIndex = pos;
+		return templateNumberPrefix.test(input) ? templateNumberPrefix.lastIndex : pos - 1;
 	}
 	_match(regexp, s, options) {
 		if (!regexp.test(s)) return void 0;
@@ -2395,52 +2380,61 @@ function fromRefinement(ast, refinement) {
 	refinements.set(parser, refinement);
 	return parser;
 }
+const templateNumberPrefix = /*#__PURE__*/ new globalThis.RegExp(FINITE_PATTERN, "y");
 function segmentTemplateLiteralParts(ast, input, options) {
 	const parts = ast.encodedParts;
 	const literals = ast.literals;
 	const inputLength = input.length;
-	for (let i = 0; i < literals.length; i++) {
-		const literal = literals[i];
-		if (literal && !input.includes(literal)) return void 0;
-	}
+	for (const literal of literals) if (literal && !input.includes(literal)) return void 0;
 	if (ast.suffixLengths[0] > inputLength) return void 0;
 	const out = new Array(parts.length);
 	let failures;
+	let untried;
+	let attemptsLeft = parts.length * 2;
+	function canMatch() {
+		if (--attemptsLeft < 0 && parts.some((part) => part.checks || part._tag !== "String" && part._tag !== "Number" && part._tag !== "Literal")) attemptsLeft = 1e400;
+		return attemptsLeft >= 0;
+	}
 	function go(i, pos) {
 		if (i === parts.length) return pos === inputLength;
 		if (failures?.has(i * (inputLength + 1) + pos)) return false;
 		const part = parts[i];
-		if (i === parts.length - 1) {
-			const s = input.slice(pos);
-			if (part.matchPart(s, options) !== void 0) {
-				out[i] = s;
-				return true;
-			}
-		} else if (part._tag === "Literal") {
+		const anyString = part._tag === "String" && !part.checks;
+		if (part._tag === "Literal") {
 			const s = literals[i];
 			if (input.startsWith(s, pos) && go(i + 1, pos + s.length)) {
 				out[i] = s;
 				return true;
 			}
+		} else if (i === parts.length - 1) {
+			const s = input.slice(pos);
+			if (anyString || canMatch() && part.matchPart(s, options) !== void 0) {
+				out[i] = s;
+				return true;
+			}
 		} else {
-			const maximumEnd = inputLength - ast.suffixLengths[i + 1];
+			let maximumEnd = inputLength - ast.suffixLengths[i + 1];
+			if (part._tag === "Number" && parts[i + 1]._tag === "String" && part.getPrefixEnd) {
+				if (!canMatch()) return false;
+				maximumEnd = Math.min(maximumEnd, part.getPrefixEnd(input, pos));
+			}
 			const anchor = literals[i + 1];
-			let end = anchor === void 0 ? maximumEnd : input.lastIndexOf(anchor, maximumEnd);
-			while (end >= pos) {
-				const s = input.slice(pos, end);
-				if (part.matchPart(s, options) !== void 0 && go(i + 1, end)) {
-					out[i] = s;
+			let end = (anyString ? untried?.[i] : void 0) ?? (anchor === void 0 ? maximumEnd : input.lastIndexOf(anchor, maximumEnd));
+			while (end >= pos && attemptsLeft >= 0) {
+				if ((anyString || canMatch() && part.matchPart(input.slice(pos, end), options) !== void 0) && go(i + 1, end)) {
+					out[i] = input.slice(pos, end);
 					return true;
 				}
-				if (end === 0) break;
-				end = anchor === void 0 ? end - 1 : input.lastIndexOf(anchor, end - 1);
+				end = end === 0 || anchor === void 0 ? end - 1 : input.lastIndexOf(anchor, end - 1);
 			}
+			if (anyString) (untried ??= [])[i] = end;
 		}
 		failures ??= /* @__PURE__ */ new Set();
 		failures.add(i * (inputLength + 1) + pos);
 		return false;
 	}
-	return go(0, 0) ? out : void 0;
+	if (go(0, 0)) return out;
+	if (attemptsLeft < 0) return segment(makeSteps(ast), input);
 }
 /** @internal */
 const parameterFromPropertyKey = /*#__PURE__*/ applyToSelfOrLastLinkEncodingIdempotent((ast) => {
@@ -2458,6 +2452,10 @@ const parameterFromString = /*#__PURE__*/ applyToSelfOrLastLinkEncodingIdempoten
 		case "UniqueSymbol": return ast.toCodecStringTree();
 		case "Union": return ast.recur(parameterFromString);
 	}
+});
+const plainPartFromString = /*#__PURE__*/ memoize((part) => {
+	if ("toCodecStringTree" in part) return part.toCodecStringTree();
+	return "recur" in part ? part.recur(plainPartFromString) : part;
 });
 const partFromString = /*#__PURE__*/ applyToSelfOrLastLinkEncodingIdempotent((ast) => {
 	switch (ast._tag) {

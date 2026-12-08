@@ -5,7 +5,7 @@ import { getOrThrowWith, none, some } from "./Option.js";
 import { Number as Number$2, clamp as clamp$1, isBetween, isGreaterThan as isGreaterThan$1, isGreaterThanOrEqualTo as isGreaterThanOrEqualTo$1, isLessThan as isLessThan$1, isLessThanOrEqualTo as isLessThanOrEqualTo$1, max as max$1, min as min$1 } from "./Order.js";
 import { isNumber as isNumber$1 } from "./Predicate.js";
 import { make } from "./Reducer.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Number.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Number.js
 /**
 * Works with TypeScript `number` values.
 *
@@ -698,6 +698,7 @@ const parse = (s) => {
 * @since 3.8.0
 */
 const round = /*#__PURE__*/ dual(2, (self, precision) => {
+	if (precision > 0 && Number.isInteger(precision) && Number.isInteger(self)) return self;
 	const factor = Math.pow(10, precision);
 	return Math.round(self * factor) / factor;
 });

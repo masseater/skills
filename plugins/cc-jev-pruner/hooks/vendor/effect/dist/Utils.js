@@ -1,5 +1,5 @@
 import { getStackTraceLimit, setStackTraceLimit } from "./internal/stackTraceLimit.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Utils.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Utils.js
 /**
 * Yields its wrapped value exactly once, then completes with the value sent
 * back in.

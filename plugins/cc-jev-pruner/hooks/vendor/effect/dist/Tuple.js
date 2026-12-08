@@ -1,6 +1,6 @@
 import "./Predicate.js";
 import { Tuple } from "./Equivalence.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Tuple.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Tuple.js
 /**
 * Creates a tuple from the provided arguments.
 *

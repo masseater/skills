@@ -3,7 +3,7 @@ import { format } from "../../Formatter.js";
 import { encodeEffect } from "../../SchemaParser.js";
 import { resolveIdentifier, resolveTitle } from "./annotations.js";
 import { toCodecStringTree } from "./toCodec.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toEncoderXml.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toEncoderXml.js
 /** @internal */
 function toEncoderXml(codec, options) {
 	const rootName = resolveIdentifier(codec.ast) ?? resolveTitle(codec.ast);

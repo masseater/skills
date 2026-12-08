@@ -6,7 +6,7 @@ import { NodeInspectSymbol } from "./Inspectable.js";
 import { none, some } from "./Option.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Rational.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Rational.js
 const TypeId = "~effect/Rational";
 const bigint0 = /*#__PURE__*/ BigInt(0);
 const bigint1 = /*#__PURE__*/ BigInt(1);

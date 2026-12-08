@@ -8,7 +8,7 @@ import { SingleShotGen } from "../Utils.js";
 import { combine } from "./equal.js";
 import { hasProperty } from "./predicate.js";
 import { assignProperties, ownEnumerableKeys } from "./record.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/core.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/core.js
 /** @internal */
 const EffectTypeId = `~effect/Effect`;
 /** @internal */

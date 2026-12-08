@@ -7,7 +7,7 @@ import { as, catchCause, clockWith, failCause, flatMap, map, sleep, succeed, sus
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
 import { matchEffect } from "./Pull.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Schedule.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Schedule.js
 const TypeId = "~effect/Schedule";
 /**
 * Context reference containing metadata for the currently running schedule step.
