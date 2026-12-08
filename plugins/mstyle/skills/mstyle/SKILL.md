@@ -36,6 +36,7 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 | 計測が取れているか、適切かを確かめる     | [計測を確かめる](usecases/verify-measurement.md)        |
 | プロンプトの改善を確かめる               | [プロンプトの改善を確かめる](usecases/verify-prompt.md) |
 | 機能、画面、アプリを作る                 | [作る](usecases/build-feature.md)                       |
+| 一致判定、抽出、パースを書く             | [一致・抽出を書く](usecases/match-input.md)             |
 | 新しいライブラリや手段を入れる           | [入れる](usecases/integrate.md)                         |
 | やらかしや手作業を仕組みにする           | [仕組みにする](usecases/mechanize.md)                   |
 | Claude のフックや拡張を作る              | [拡張を作る](usecases/build-claude-extension.md)        |
