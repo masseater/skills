@@ -19,6 +19,7 @@ masseater の原則を収めたプラグインである。`/plugin install mstyl
 | `/mstyle-principles:principle-find-before-build`                                                  | 新しい処理・ヘルパー・ラッパー・ツール・クライアントを書きたくなったときに読む。                             |                 |
 | `/mstyle-principles:principle-fix-root-cause`                                                     | 検査を黙らせたり、壊れたものを回避や巻き戻しで済ませたりしたくなったときに読む。                             |                 |
 | `/mstyle-principles:principle-grant-minimum-permissions`                                          | 既存の資格情報を使い回したり、必要な範囲より広い権限を与えたりしたくなったときに読む。                       |                 |
+| `/mstyle-principles:principle-handle-effect-code`                                                 | 素の TypeScript の書き方だけを想定して仕組みを作りたくなったときに読む。                                     |                 |
 | `/mstyle-principles:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定を、手近なメモリやファイルに書き留めたくなったときに読む。                           |                 |
 | `/mstyle-principles:principle-make-reproducible`                                                  | 手作業や使い捨てのスクリプトで済ませたり、やらかしを注意書きで済ませたりしたくなったときに読む。             |                 |
 | `/mstyle-principles:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]`   | 推測で決めたくなったときに読む。                                                                             |                 |
