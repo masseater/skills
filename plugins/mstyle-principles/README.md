@@ -25,6 +25,7 @@ masseater の原則を収めたプラグインである。`/plugin install mstyl
 | `/mstyle-principles:principle-naming`                                                             | プロダクトや概念に新しい名前を付けたくなったときに読む。                                                     |                 |
 | `/mstyle-principles:principle-one-place`                                                          | 同じものを 2 か所目に置きたくなったときに読む。                                                              |                 |
 | `/mstyle-principles:principle-proceed-without-asking`                                             | 持ち主に確認を取りたくなったときに読む。                                                                     |                 |
+| `/mstyle-principles:principle-read-structure-not-pattern`                                         | 正規表現や生文字列のパターンで一致・抽出・置換を書きたくなったときに読む。                                   |                 |
 | `/mstyle-principles:principle-remove-unused-mechanism`                                            | 規則・検査・定期タスク・フック・例外を足したくなったときに読む。                                             |                 |
 | `/mstyle-principles:principle-split-on-facts`                                                     | 何かを分けたくなったときに読む。                                                                             |                 |
 | `/mstyle-principles:principle-write-natural-japanese`                                             | 英語の構文をそのまま訳したり、短い文を接続語でつないだり、資料を見出しで水増ししたりしたくなったときに読む。 |                 |
