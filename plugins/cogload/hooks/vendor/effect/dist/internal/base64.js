@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/base64.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/base64.js
 /**
 * Decodes `str` with native `Uint8Array.fromBase64`, falling back to `Buffer`.
 *

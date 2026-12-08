@@ -5,7 +5,7 @@ import { DEFAULT_BOUNDS, inspect } from "#jevgrep/source.ts";
 import type { Inspection } from "#jevgrep/source.ts";
 import { ParsersLive } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
-import { TypeScriptParserLive } from "#jevgrep/typescript-parser.ts";
+import { TypeScriptParserLive } from "#jevgrep/typescript-parser-live.ts";
 
 export const Parsing = Layer.mergeAll(ParsersLive, TypeScriptParserLive);
 

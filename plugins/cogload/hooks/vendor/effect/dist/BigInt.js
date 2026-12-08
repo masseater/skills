@@ -1,6 +1,6 @@
 import { dual } from "./Function.js";
 import { none, some } from "./Option.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/BigInt.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/BigInt.js
 /**
 * Exposes the global bigint constructor for JavaScript bigint coercion.
 *

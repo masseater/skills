@@ -13,7 +13,7 @@ import { isRedacted, make as make$2 } from "../Redacted.js";
 import { makeEquivalence as makeEquivalence$1 } from "../Tuple.js";
 import { isRedactedName as isRedactedName$1 } from "./Headers.js";
 import { unwrap } from "./internal/urlParams.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/http/UrlParams.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/http/UrlParams.js
 /**
 * Models URL query parameters as ordered string pairs.
 *

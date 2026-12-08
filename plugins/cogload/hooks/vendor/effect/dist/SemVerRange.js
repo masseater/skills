@@ -5,7 +5,7 @@ import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
 import { getOrThrow } from "./Result.js";
 import { invalid, parseComponent, prereleaseIdentifier, tryParse } from "./SemVer.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/SemVerRange.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/SemVerRange.js
 /**
 * npm-style version ranges over `SemVer` values.
 *

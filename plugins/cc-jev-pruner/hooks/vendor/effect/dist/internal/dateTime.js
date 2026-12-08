@@ -11,7 +11,7 @@ import { clamp as clamp$1, isBetween, isGreaterThan as isGreaterThan$1, isGreate
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
 import { map as map$1, try as try_ } from "./effect.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/dateTime.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/dateTime.js
 /** @internal */
 const TypeId = "~effect/DateTime";
 /** @internal */
@@ -182,7 +182,11 @@ const makeUnsafe = (input) => {
 		const date = /* @__PURE__ */ new Date(0);
 		setPartsDate(date, input);
 		return fromDateUnsafe(date);
-	} else if (typeof input === "string" && !hasZone(input) && !dateOnlyRegExp.test(input)) return fromDateUnsafe(/* @__PURE__ */ new Date(input + "Z"));
+	} else if (typeof input === "string" && !hasZone(input) && !dateOnlyRegExp.test(input)) {
+		const date = /* @__PURE__ */ new Date(input + "Z");
+		const utc = isNaN(date.getTime()) ? /* @__PURE__ */ new Date(input + " UTC") : date;
+		return fromDateUnsafe(utc);
+	}
 	return fromDateUnsafe(new Date(input));
 };
 const dateOnlyRegExp = /^(?:[+-]\d{6}|\d{4})(?:-\d{2}(?:-\d{2})?)?$/;
@@ -330,10 +334,11 @@ const zoneMakeLocal = () => {
 	return zoneMakeIntl(format, format.resolvedOptions().timeZone);
 };
 const offsetZoneRegExp = /^(?:GMT)?[+-]/;
+const standaloneOffsetRegExp = /^(?:GMT)?([+-])([01]\d|2[0-3]):?([0-5]\d)$/;
 /** @internal */
 const zoneFromString = (zone) => {
 	if (offsetZoneRegExp.test(zone)) {
-		const offset = parseOffset(zone);
+		const offset = parseOffset(zone, standaloneOffsetRegExp);
 		return offset === null ? none() : some(zoneMakeOffset(offset));
 	}
 	return zoneMakeNamed(zone);
@@ -465,15 +470,23 @@ const setParts = /*#__PURE__*/ dual(2, (self, parts) => mutateWithOffset(self, (
 /** @internal */
 const setPartsUtc = /*#__PURE__*/ dual(2, (self, parts) => mutateUtc(self, (date) => setPartsDate(date, parts)));
 const constDayMillis = 864e5;
+const clampBeforeGap = (adjustedMillis, lo, hi, zone) => {
+	while (lo + 1 < hi) {
+		const mid = lo + Math.floor((hi - lo) / 2);
+		if (toDate(makeZonedProto(mid, zone)).getTime() <= adjustedMillis) lo = mid;
+		else hi = mid;
+	}
+	return makeZonedProto(lo, zone);
+};
 const makeZonedFromAdjusted = (adjustedMillis, zone, disambiguation) => {
 	if (zone._tag === "Offset") return makeZonedProto(adjustedMillis - zone.offset, zone);
-	const beforeOffset = calculateNamedOffset(adjustedMillis - constDayMillis, adjustedMillis, zone);
-	const afterOffset = calculateNamedOffset(adjustedMillis + constDayMillis, adjustedMillis, zone);
+	const beforeOffset = calculateNamedOffset(adjustedMillis - constDayMillis, zone);
+	const afterOffset = calculateNamedOffset(adjustedMillis + constDayMillis, zone);
 	if (beforeOffset === afterOffset) return makeZonedProto(adjustedMillis - beforeOffset, zone);
 	const isForwards = beforeOffset < afterOffset;
 	const transitionMillis = beforeOffset - afterOffset;
 	if (isForwards) {
-		if (calculateNamedOffset(adjustedMillis - afterOffset, adjustedMillis, zone) === afterOffset) return makeZonedProto(adjustedMillis - afterOffset, zone);
+		if (calculateNamedOffset(adjustedMillis - afterOffset, zone) === afterOffset) return makeZonedProto(adjustedMillis - afterOffset, zone);
 		const before = makeZonedProto(adjustedMillis - beforeOffset, zone);
 		if (adjustedMillis !== toDate(before).getTime()) switch (disambiguation) {
 			case "reject": {
@@ -481,14 +494,15 @@ const makeZonedFromAdjusted = (adjustedMillis, zone, disambiguation) => {
 				throw new RangeError(`Gap time: ${formatted} does not exist in time zone ${zone.id}`);
 			}
 			case "earlier": return makeZonedProto(adjustedMillis - afterOffset, zone);
+			case "endOf": return clampBeforeGap(adjustedMillis, adjustedMillis - afterOffset, adjustedMillis - beforeOffset, zone);
 			case "compatible":
 			case "later": return before;
 		}
 		return before;
 	}
-	if (calculateNamedOffset(adjustedMillis - beforeOffset, adjustedMillis, zone) === beforeOffset) {
+	if (calculateNamedOffset(adjustedMillis - beforeOffset, zone) === beforeOffset) {
 		if (disambiguation === "earlier" || disambiguation === "compatible") return makeZonedProto(adjustedMillis - beforeOffset, zone);
-		if (calculateNamedOffset(adjustedMillis - beforeOffset + transitionMillis, adjustedMillis + transitionMillis, zone) === beforeOffset) return makeZonedProto(adjustedMillis - beforeOffset, zone);
+		if (calculateNamedOffset(adjustedMillis - beforeOffset + transitionMillis, zone) === beforeOffset) return makeZonedProto(adjustedMillis - beforeOffset, zone);
 		if (disambiguation === "reject") {
 			const formatted = new Date(adjustedMillis).toISOString();
 			throw new RangeError(`Ambiguous time: ${formatted} occurs twice in time zone ${zone.id}`);
@@ -496,34 +510,34 @@ const makeZonedFromAdjusted = (adjustedMillis, zone, disambiguation) => {
 	}
 	return makeZonedProto(adjustedMillis - afterOffset, zone);
 };
-const offsetRegExp = /([+-])(\d{2}):?(\d{2})$/;
-const parseOffset = (offset) => {
-	const match = offsetRegExp.exec(offset);
+const offsetRegExp = /([+-])([01]\d|2[0-3]):?([0-5]\d)$/;
+const parseOffset = (offset, regExp = offsetRegExp) => {
+	const match = regExp.exec(offset);
 	if (match === null) return null;
 	const [, sign, hours, minutes] = match;
 	return (sign === "+" ? 1 : -1) * (Number(hours) * 60 + Number(minutes)) * 60 * 1e3;
 };
-const calculateNamedOffset = (utcMillis, adjustedMillis, zone) => {
+const calculateNamedOffset = (utcMillis, zone) => {
 	const offset = zone.format.formatToParts(utcMillis).find((_) => _.type === "timeZoneName")?.value ?? "";
 	if (offset === "GMT") return 0;
 	const result = parseOffset(offset);
-	if (result === null) return zonedOffset(makeZonedProto(adjustedMillis, zone));
+	if (result === null) return zonedOffset(makeZonedProto(utcMillis, zone));
 	return result;
 };
-/** @internal */
-const mutate = /*#__PURE__*/ dual(isDateTimeArgs, (self, f, options) => {
+const mutateInternal = (self, f, disambiguation = "compatible") => {
 	if (self._tag === "Utc") {
 		const date = toDateUtc(self);
 		f(date);
 		return makeUtc(date.getTime());
 	}
-	const adjustedDate = toDate(self);
-	const newAdjustedDate = new Date(adjustedDate.getTime());
-	f(newAdjustedDate);
-	return makeZonedFromAdjusted(newAdjustedDate.getTime(), self.zone, options?.disambiguation ?? "compatible");
-});
+	const date = toDate(self);
+	f(date);
+	return makeZonedFromAdjusted(date.getTime(), self.zone, disambiguation);
+};
+/** @internal */
+const mutate = /*#__PURE__*/ dual(isDateTimeArgs, (self, f, options) => mutateInternal(self, f, options?.disambiguation));
 const mutateWithOffset = (self, f, disambiguation = "compatible") => {
-	if (self._tag === "Utc" || self.zone._tag === "Offset") return mutate(self, f, { disambiguation });
+	if (self._tag === "Utc" || self.zone._tag === "Offset") return mutateInternal(self, f, disambiguation);
 	const date = toDate(self);
 	const offset = date.getTime() - Math.trunc(self.epochMilliseconds);
 	f(date);
@@ -583,7 +597,7 @@ const subtract = /*#__PURE__*/ dual(2, (self, parts) => {
 	for (const key in parts) newParts[key] = -1 * parts[key];
 	return add(self, newParts);
 });
-const mutateRounding = (self, part, f, disambiguation) => part === "day" || part === "week" || part === "month" || part === "year" ? mutate(self, f, { disambiguation }) : mutateWithOffset(self, f, disambiguation);
+const mutateRounding = (self, part, f, disambiguation) => part === "day" || part === "week" || part === "month" || part === "year" ? mutateInternal(self, f, disambiguation) : mutateWithOffset(self, f, disambiguation);
 const startOfDate = (date, part, options) => {
 	switch (part) {
 		case "second":
@@ -647,7 +661,7 @@ const endOfDate = (date, part, options) => {
 	}
 };
 /** @internal */
-const endOf = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => mutateRounding(self, part, (date) => endOfDate(date, part, options), "later"));
+const endOf = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => mutateRounding(self, part, (date) => endOfDate(date, part, options), "endOf"));
 /** @internal */
 const nearest = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => mutateRounding(self, part, (date) => {
 	if (part === "millisecond") return;
@@ -661,21 +675,18 @@ const nearest = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => muta
 	if (millis - startMillis < endMillis - millis) date.setTime(startMillis);
 	else date.setTime(endMillis);
 }));
-const intlTimeZone = (self) => {
-	if (self._tag === "Named") return self.id;
-	return offsetToString(self.offset);
-};
 /** @internal */
 const format = /*#__PURE__*/ dual(isDateTimeArgs, (self, options) => {
+	const timeZone = options?.timeZone;
 	try {
 		return new Intl.DateTimeFormat(options?.locale, {
-			timeZone: self._tag === "Utc" ? "UTC" : intlTimeZone(self.zone),
-			...options
+			...options,
+			timeZone: timeZone !== void 0 ? timeZone : self._tag === "Utc" ? "UTC" : zoneToString(self.zone)
 		}).format(self.epochMilliseconds);
 	} catch {
 		return new Intl.DateTimeFormat(options?.locale, {
-			timeZone: "UTC",
-			...options
+			...options,
+			timeZone: timeZone === void 0 ? "UTC" : timeZone
 		}).format(toDate(self));
 	}
 });

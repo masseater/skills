@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Combiner.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Combiner.js
 /**
 * Creates a `Combiner` from a binary function.
 *

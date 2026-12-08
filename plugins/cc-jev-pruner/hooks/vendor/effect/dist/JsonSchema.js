@@ -2,7 +2,7 @@ import { getSubschemaKind } from "./internal/jsonSchema.js";
 import { assignProperty } from "./internal/record.js";
 import { formatUriFragment, parseUriFragment } from "./JsonPointer.js";
 import { isObject } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/JsonSchema.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/JsonSchema.js
 /**
 * Helpers for normalizing and converting JSON Schema and OpenAPI schema
 * documents. Supported inputs include JSON Schema Draft-07, Draft 2020-12,

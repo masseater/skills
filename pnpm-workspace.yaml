@@ -2,20 +2,20 @@ packages:
   - plugins/*
 
 catalog:
-  "@anthropic-ai/claude-code": 2.1.333
+  "@anthropic-ai/claude-code": 2.1.337
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/msch": 0.160.2
-  "@r_masseater/masseater-utils": 0.18.0
-  fallow: 3.51.0
+  "@r_masseater/masseater-utils": 0.20.1
+  fallow: 3.54.0
   skills-ref: 0.1.5
   rolldown: 1.4.0
   vite-plus: 1.9.0
   "@effect/tsgo": 0.76.0
-  "@effect/platform-node": 4.2.0
-  "@effect/vitest": 4.2.0
+  "@effect/platform-node": 4.2.1
+  "@effect/vitest": 4.2.1
   "@types/node": 26.6.11
-  effect: 4.2.0
-  fallow-type-aware: 3.51.0
+  effect: 4.2.1
+  fallow-type-aware: 3.54.0
   oxlint-tsgolint: 7.0.2009
   tsrs: 7.1.0-beta.tsrs9
   typescript: 7.1.0-dev.20261129.1
@@ -69,3 +69,5 @@ minimumReleaseAgeExclude:
   - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
   - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
   - vite-plus@1.9.0
+patchedDependencies:
+  "fallow-type-aware@3.54.0": patches/fallow-type-aware@3.54.0.patch # exit: npm:fallow-type-aware@>3.54.0

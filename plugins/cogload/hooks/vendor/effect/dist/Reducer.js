@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Reducer.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Reducer.js
 /**
 * Reusable strategies for reducing many values into one value. A `Reducer<A>`
 * extends `Combiner.Combiner` with an `initialValue` for empty collections and

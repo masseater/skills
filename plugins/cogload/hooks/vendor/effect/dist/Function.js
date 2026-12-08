@@ -1,6 +1,6 @@
 import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { pipeArguments } from "./Pipeable.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Function.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Function.js
 var Function_exports = /* @__PURE__ */ __exportAll({
 	SK: () => SK,
 	absurd: () => absurd,

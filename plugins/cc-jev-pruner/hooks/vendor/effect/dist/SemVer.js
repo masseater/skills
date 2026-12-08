@@ -6,7 +6,7 @@ import { NodeInspectSymbol } from "./Inspectable.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
 import { mapError, try as try_ } from "./Result.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/SemVer.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/SemVer.js
 /**
 * Immutable [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
 * values with strict parsing, canonical formatting, spec precedence ordering,

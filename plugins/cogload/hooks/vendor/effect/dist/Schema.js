@@ -14,7 +14,7 @@ import { isPrivateKey as isPrivateKey$2, isPublicKey as isPublicKey$2, privateKe
 import { Class as Class$1, TaggedError as TaggedError$1 } from "./Data.js";
 import { Equivalence, formatIso, formatIsoZoned, isDateTime, isTimeZone, isTimeZoneNamed, isTimeZoneOffset, isUtc, isZoned, make as make$1, makeUnsafe, makeZonedFromString, makeZonedUnsafe, toDateUtc, toEpochMillis, toUtc, zoneFromString, zoneMakeNamed, zoneMakeNamedUnsafe, zoneMakeOffset, zoneToString } from "./DateTime.js";
 import { formatIso as formatIso$1, fromInput, fromIso, infinity, isDuration, isFinite as isFinite$1, isNegative, millis, nanos, negativeInfinity, seconds, toMillis, toNanos, toSeconds } from "./Duration.js";
-import { catchCause, catchEager, fail, failCauseSync, flatMap, flatMapEager, fromResult, mapBothEager, mapError, mapErrorEager, promise, runPromiseExit, runSyncExit, succeed, succeedNone, try as try_, tryPromise, void as void_ } from "./Effect.js";
+import { catchCause, catchEager, fail, failCauseSync, flatMap, flatMapEager, fromResult, mapBothEager, mapEager, mapError, mapErrorEager, promise, runPromiseExit, runSyncExit, succeed, succeedNone, try as try_, tryPromise, void as void_ } from "./Effect.js";
 import { decode as decode$1, encode as encode$2 } from "./encoding/Base64.js";
 import { makeCompareMap, makeCompareSet } from "./Equal.js";
 import { failCause, isExit, isSuccess, succeed as succeed$1 } from "./Exit.js";
@@ -59,14 +59,14 @@ import { isRedacted, make as make$4, makeEquivalence as makeEquivalence$1, value
 import { escape } from "./RegExp.js";
 import { fail as fail$1, isFailure, isResult, isSuccess as isSuccess$1, mapError as mapError$1, match as match$1, succeed as succeed$2 } from "./Result.js";
 import { Arrays, Declaration, Enum as Enum$1, FilterGroup, Json as Json$1, Link, Literal as Literal$1, MutableJson as MutableJson$1, Suspend, TemplateLiteral as TemplateLiteral$1, UniqueSymbol as UniqueSymbol$1, annotate as annotate$1, annotateKey as annotateKey$1, any, appendChecks, bigInt, bigIntString, boolean, collectSentinels, decodeTo as decodeTo$1, finite, flip as flip$1, getAST, isFinite as isFinite$2, isPattern as isPattern$1, isStringBigInt as isStringBigInt$1, isStringFinite as isStringFinite$1, isStringSymbol as isStringSymbol$1, isUnion, makeFilter as makeFilter$1, makeFilterByGuard, middlewareDecoding as middlewareDecoding$1, middlewareEncoding as middlewareEncoding$1, mutable as mutable$1, mutableKey as mutableKey$1, never, null as null_, number, objectKeyword, optional as optional$1, optionalKey as optionalKey$1, record, string, struct, structWithRest, symbol, templateLiteralParser, toEncoded as toEncoded$1, toType as toType$1, tuple, tupleWithRest, undefined as undefined_, union, unknown, void as void_$1, withConstructorDefault as withConstructorDefault$1 } from "./SchemaAST.js";
-import { decodeBase64Url, decodeHex, encodeBase64Url, encodeHex, forbidden, forbiddenEncoding, omit, passthrough, transform, transformEffect, withDefault } from "./SchemaGetter.js";
+import { decodeBase64Url, decodeHex, encodeBase64Url, encodeHex, forbidden, forbiddenEncoding, omit, passthrough, transform, transformEffect, transformOptionalEffect, withDefault } from "./SchemaGetter.js";
 import { Composite, Forbidden, InvalidType, InvalidValue, MissingKey, Pointer, defaultFormatter, makeCompositeAtKey } from "./SchemaIssue.js";
 import { _issue, asserts as asserts$1, decodeEffect as decodeEffect$1, decodeOption as decodeOption$1, decodeUnknownEffect as decodeUnknownEffect$1, decodeUnknownExit as decodeUnknownExit$1, decodeUnknownOption as decodeUnknownOption$1, decodeUnknownResult as decodeUnknownResult$1, encodeOption as encodeOption$1, encodeUnknownEffect as encodeUnknownEffect$1, encodeUnknownExit as encodeUnknownExit$1, encodeUnknownOption as encodeUnknownOption$1, encodeUnknownResult as encodeUnknownResult$1, is as is$1, makeClassSync, makeOption } from "./SchemaParser.js";
 import { Middleware, Transformation, bigintFromString, byteSizeFromBigInt, byteSizeFromNumber, byteSizeFromString, dateFromMillis, dateFromString, defectFromJson, errorFromJsonError, fromFormData as fromFormData$1, fromJsonString as fromJsonString$1, fromURLSearchParams as fromURLSearchParams$1, makeTransformation, numberFromString, optionFromNullOr, optionFromNullishOr, optionFromOptional, optionFromOptionalKey, optionFromUndefinedOr, passthrough as passthrough$1, stringFromBase64String, stringFromBase64UrlString, stringFromHexString, stringFromUriComponent, transform as transform$1, transformEffect as transformEffect$1, transformOptional, trim, uint8ArrayFromBase64String, urlFromString } from "./SchemaTransformation.js";
 import { format as format$5, isSemVer, make as make$5, parse } from "./SemVer.js";
 import { format as format$6, isSemVerRange, parse as parse$1, parseUnsafe } from "./SemVerRange.js";
 import { assign, lambda, map as map$1, renameKeys } from "./Struct.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Schema.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Schema.js
 /**
 * Describes data shapes and how unknown input becomes trusted values.
 *
@@ -3340,9 +3340,10 @@ function toIssueEffect(self) {
 *
 * **Details**
 *
-* The key uses `optionalKey` on the encoded side, so it may be absent from the
-* input object but **not** `undefined`. The default value is specified in terms
-* of the `Encoded` type (before any decoding transformations).
+* The key uses `optionalKey` on the encoded side. A present value, including
+* `undefined` when the field's encoded schema accepts it, follows the field's
+* usual decoding. The default is specified as an `Encoded` value and is
+* applied before the field's decoding transformations.
 *
 * Options:
 *
@@ -3369,24 +3370,28 @@ function toIssueEffect(self) {
 * @since 4.0.0
 */
 function withDecodingDefaultKey(defaultValue, options) {
+	const fallback = mapEager(toIssueEffect(defaultValue), some);
+	const decode = transformOptionalEffect((input) => isSome(input) ? succeed(input) : fallback);
 	const encode = options?.encodingStrategy === "omit" ? omit() : passthrough();
-	return (self) => {
-		return optionalKey(toEncoded(self)).pipe(decodeTo(self, {
-			decode: withDefault(toIssueEffect(defaultValue)),
-			encode
-		}));
-	};
+	return (self) => optionalKey(toEncoded(self)).pipe(decodeTo(self, {
+		decode,
+		encode
+	}));
 }
 /**
-* Makes a struct key optional on the `Encoded` side (`optionalKey`, so the
-* key may be absent but **not** `undefined`) and provides a default `Type`
-* value when the key is missing during decoding.
+* Makes a struct key optional on the `Encoded` side and provides a default
+* `Type` value when the key is still missing after the field's decoding
+* transformations.
 *
 * **Details**
 *
 * Unlike {@link withDecodingDefaultKey}, the default value is specified in
 * terms of the `Type` (decoded) representation, so it does not need to go
 * through the decoding transformation.
+*
+* A present decoded value, including `undefined`, is preserved. If the field's
+* decoding transformations turn a missing input key into a present value, the
+* default is not applied.
 *
 * Options:
 *
@@ -9790,7 +9795,7 @@ function OptionFromOptionalNullOr(schema, options) {
 * @category schemas
 * @since 3.10.0
 */
-function Redacted(value$2, options) {
+function Redacted(value$3, options) {
 	const label = typeof options?.label === "string" ? options.label : void 0;
 	const disallowJsonEncode = options?.disallowJsonEncode === true;
 	const normalizedOptions = label !== void 0 ? disallowJsonEncode ? {
@@ -9798,10 +9803,10 @@ function Redacted(value$2, options) {
 		disallowJsonEncode: true
 	} : { label } : disallowJsonEncode ? { disallowJsonEncode: true } : void 0;
 	const decodeLabel = label !== void 0 ? decodeUnknownEffect$1(Literal(label)) : void 0;
-	const schema = declareConstructor()([value$2], ([value$4]) => (input, ast, poptions) => {
+	const schema = declareConstructor()([value$3], ([value$2]) => (input, ast, poptions) => {
 		if (isRedacted(input)) {
 			const label = decodeLabel !== void 0 ? mapErrorEager(decodeLabel(input.label, poptions), (issue) => new Pointer(["label"], issue)) : void_;
-			return flatMapEager(label, () => mapBothEager(decodeUnknownEffect$1(value$4)(value(input), poptions), {
+			return flatMapEager(label, () => mapBothEager(decodeUnknownEffect$1(value$2)(value(input), poptions), {
 				onSuccess: (value) => make$4(value, { label: input.label }),
 				onFailure: () => {
 					return new Composite(ast, [new Pointer(["value"], new InvalidValue(void 0, input, poptions))], input, poptions);
@@ -9815,13 +9820,13 @@ function Redacted(value$2, options) {
 			payload: normalizedOptions ?? null
 		},
 		expected: "Redacted",
-		toCodecJson: ([value$1]) => link()(value$1, {
+		toCodecJson: ([value$4]) => link()(value$4, {
 			decode: transform((e) => make$4(e, { label })),
 			encode: disallowJsonEncode ? forbidden((oe) => "Cannot serialize Redacted" + (isSome(oe) && typeof oe.value.label === "string" ? ` with label: "${oe.value.label}"` : "")) : transform(value)
 		}),
 		toEquivalence: ([value]) => makeEquivalence$1(value)
 	});
-	return make(schema.ast, { value: value$2 });
+	return make(schema.ast, { value: value$3 });
 }
 /**
 * Decodes a value and wraps it in `Redacted<A>`. Unlike {@link Redacted} which
@@ -9833,14 +9838,14 @@ function Redacted(value$2, options) {
 * @category schemas
 * @since 4.0.0
 */
-function RedactedFromValue(value$3, options) {
-	return decodeTo(Redacted(toType(value$3), {
+function RedactedFromValue(value$1, options) {
+	return decodeTo(Redacted(toType(value$1), {
 		label: options?.label,
 		disallowJsonEncode: options?.disallowEncode
 	}), {
 		decode: transform((t) => make$4(t, { label: options?.label })),
 		encode: options?.disallowEncode ? forbidden((oe) => "Cannot encode Redacted" + (isSome(oe) && typeof oe.value.label === "string" ? ` with label: "${oe.value.label}"` : "")) : transform(value)
-	})(value$3);
+	})(value$1);
 }
 /**
 * Schema for `Result<A, E>` values.

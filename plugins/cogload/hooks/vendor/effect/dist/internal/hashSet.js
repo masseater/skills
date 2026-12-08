@@ -5,7 +5,7 @@ import { NodeInspectSymbol, toJson } from "../Inspectable.js";
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
 import { empty, has as has$1, keys, set, size as size$1 } from "./hashMap.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/hashSet.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/hashSet.js
 /**
 * @since 2.0.0
 */

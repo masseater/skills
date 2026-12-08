@@ -7,7 +7,7 @@ import { PipeInspectableProto, exitSucceed, withFiber } from "./internal/core.js
 import { fiberCachedKeys } from "./internal/fiberCachedKeys.js";
 import { hasProperty } from "./internal/predicate.js";
 import { none, some } from "./Option.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Context.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Context.js
 var Context_exports = /* @__PURE__ */ __exportAll({
 	Reference: () => Reference,
 	Service: () => Service,

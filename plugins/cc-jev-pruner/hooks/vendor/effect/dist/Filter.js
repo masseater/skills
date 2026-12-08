@@ -1,6 +1,6 @@
 import { none, some } from "./Option.js";
 import { isFailure } from "./Result.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Filter.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Filter.js
 /**
 * Converts a `Filter` into a function that returns `Some` for passed values
 * and `None` for filtered-out values.

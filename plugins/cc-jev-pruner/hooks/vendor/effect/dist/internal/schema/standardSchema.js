@@ -9,7 +9,7 @@ import { decodeUnknownEffect } from "../../SchemaParser.js";
 import { toCodecJsonAST } from "./toCodec.js";
 import { toJsonSchemaDocument as toJsonSchemaDocument$1 } from "./toJsonSchemaDocument.js";
 import { toRepresentation } from "./toRepresentation.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/standardSchema.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/standardSchema.js
 function makeStandardResult(exit) {
 	return isSuccess(exit) ? exit.value : { issues: [{ message: pretty(exit.cause) }] };
 }

@@ -6,7 +6,7 @@ import { assignProperty } from "../internal/record.js";
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
 import { fail, getOrThrow, succeed } from "../Result.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/http/Cookies.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/http/Cookies.js
 const TypeId = "~effect/http/Cookies";
 /**
 * Returns `true` when a value is a `Cookies` collection.

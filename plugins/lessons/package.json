@@ -4,6 +4,6 @@
   "description": "作業中に AI が見つけた落とし穴と経緯の置き場。AI が自分で書き足し、レビューを待たずに main へ入れる",
   "type": "module",
   "devDependencies": {
-    "@r_masseater/agent-effect-plugins": "0.5.0"
+    "@r_masseater/agent-effect-plugins": "0.5.3"
   }
 }

@@ -1,6 +1,6 @@
 import { toNumber as toNumber$1 } from "./BigInt.js";
 import { liftThrowable } from "./Option.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/ByteSize.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/ByteSize.js
 /**
 * Represents exact, non-negative, integral byte counts.
 *

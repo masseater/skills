@@ -1,5 +1,5 @@
 import { fromIterable as fromIterable$1, isHashSet as isHashSet$1, size as size$1 } from "./internal/hashSet.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/HashSet.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/HashSet.js
 /**
 * Creates a HashSet from an iterable collection of values.
 *

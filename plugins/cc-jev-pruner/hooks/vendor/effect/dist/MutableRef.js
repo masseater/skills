@@ -3,7 +3,7 @@ import { equals } from "./Equal.js";
 import { dual } from "./Function.js";
 import { toJson } from "./Inspectable.js";
 import { PipeInspectableProto } from "./internal/core.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/MutableRef.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/MutableRef.js
 /**
 * Stores synchronous mutable state in a small reference object.
 *

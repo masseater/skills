@@ -7,7 +7,7 @@ import { FINITE_PATTERN, STRING_PATTERN, isJson } from "../../SchemaAST.js";
 import { errorWithPath } from "../errors.js";
 import { assignProperty } from "../record.js";
 import { IDENTIFIER_FALLBACK_KEY, annotationExcludedKeys, jsonSchemaAnnotationKeys } from "./annotations.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toJsonSchemaDocument.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toJsonSchemaDocument.js
 function formatDefinitionReference(key) {
 	return `#/$defs/${formatUriFragmentToken(key)}`;
 }

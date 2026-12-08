@@ -1,6 +1,6 @@
 import { isFailReason } from "../../Cause.js";
 import { isIssue } from "../../SchemaIssue.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/cause.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/cause.js
 /** @internal */
 function getSchemaIssue(cause) {
 	let issue;

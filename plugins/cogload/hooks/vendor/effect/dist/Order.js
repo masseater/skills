@@ -1,5 +1,5 @@
 import { dual } from "./Function.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Order.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Order.js
 /**
 * Defines comparison functions for ordered values.
 *

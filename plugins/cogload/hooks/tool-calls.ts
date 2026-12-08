@@ -1,6 +1,6 @@
 import type { ToolCallInput, ToolCallResult } from "claude-code";
 
-import { afterArtifactCall, succeeded } from "./artifact-review.ts";
+import { afterArtifactCall, succeeded } from "./artifact-publish.ts";
 import { recordSkill } from "./skill-first.ts";
 import { fieldsOf } from "./tool-input.ts";
 import { Effect, Option } from "./vendor/effect.js";

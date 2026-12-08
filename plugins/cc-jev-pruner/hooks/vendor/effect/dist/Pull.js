@@ -2,7 +2,7 @@ import { fromReasons, isDone } from "./Cause.js";
 import { dual } from "./Function.js";
 import { catchCauseFilter, matchCauseEffect } from "./internal/effect.js";
 import { fail, isFailure, succeed } from "./Result.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Pull.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Pull.js
 /**
 * Models one low-level pull step for stream-like consumers.
 *

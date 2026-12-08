@@ -8,7 +8,7 @@ import { exportRaw, fromBytes, fromCryptoKey as fromCryptoKey$1, makeBytes, make
 import { run } from "./internal/webCrypto.js";
 import { SecureRandom } from "./SecureRandom.js";
 import { WebCrypto } from "./WebCrypto.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/Mac.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/Mac.js
 /**
 * Message authentication codes: HMAC with SHA-1, SHA-256, SHA-384, or
 * SHA-512.

@@ -14,7 +14,7 @@ import { toEntries } from "./Record.js";
 import { make as make$1 } from "./Reducer.js";
 import { isFailure, isSuccess } from "./Result.js";
 import { make as make$2 } from "./Tuple.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Array.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Array.js
 /**
 * Works with JavaScript arrays, readonly arrays, and non-empty arrays.
 *
@@ -1876,8 +1876,7 @@ const reverse = (self) => Array.from(self).reverse();
 */
 const sort = /*#__PURE__*/ dual(2, (self, O) => {
 	const out = Array.from(self);
-	out.sort(O);
-	return out;
+	return out.includes(void 0) ? sortWith(out, identity, O) : out.sort(O);
 });
 /**
 * Sorts an array by a derived key using a mapping function and an `Order` for

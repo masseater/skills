@@ -10,7 +10,7 @@ import { fail, getFailure as getFailure$1, getSuccess as getSuccess$1, isFailure
 import { make as make$2 } from "./Order.js";
 import { isFunction } from "./Predicate.js";
 import { make as make$3 } from "./Reducer.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Option.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Option.js
 /**
 * Models a value that may be present or absent.
 *

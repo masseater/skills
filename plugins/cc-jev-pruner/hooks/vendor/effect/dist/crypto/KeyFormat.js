@@ -11,7 +11,7 @@ import { fail, invalidKey as invalidKey$1, notExtractable, rehome, runWithRefere
 import { family } from "./KeyAgreement.js";
 import { family as family$1, secretFamily } from "./KeyWrap.js";
 import { family as family$2 } from "./Signature.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/KeyFormat.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/KeyFormat.js
 /**
 * Key formats: SPKI, PKCS#8, JWK, and PEM, with import-only PKCS#1 and SEC1.
 *

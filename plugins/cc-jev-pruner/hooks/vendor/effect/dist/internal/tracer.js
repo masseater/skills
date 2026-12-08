@@ -1,5 +1,5 @@
 import { getStackTraceLimit, setStackTraceLimit } from "./stackTraceLimit.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/tracer.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/tracer.js
 /** @internal */
 const addSpanStackTrace = (options) => {
 	if (options?.captureStackTrace === false) return options;

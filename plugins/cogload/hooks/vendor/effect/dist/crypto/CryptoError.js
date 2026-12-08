@@ -1,5 +1,5 @@
 import { TaggedError } from "../Data.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/CryptoError.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/CryptoError.js
 /**
 * The `CryptoError` returned by the `effect/crypto` modules, and the reasons it
 * carries.

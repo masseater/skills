@@ -1,7 +1,7 @@
 import { hasProperty } from "../Predicate.js";
 import { checkNamedCurve, checkPoint, checkSeedLength, toBytes as toBytes$1, x25519Prefix } from "./internal/asymmetric.js";
 import { fromBytes, redactedProto } from "./internal/key.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/KeyAgreement.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/KeyAgreement.js
 const PrivateKeyTypeId = "~effect/crypto/KeyAgreement/PrivateKey";
 const PublicKeyTypeId = "~effect/crypto/KeyAgreement/PublicKey";
 const PrivateKeyProto = /*#__PURE__*/ redactedProto(PrivateKeyTypeId, "KeyAgreement.PrivateKey");

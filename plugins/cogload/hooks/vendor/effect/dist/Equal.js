@@ -1,7 +1,7 @@
 import { hash, isHash } from "./Hash.js";
-import { addBackEdge, backEdges, byReferenceInstances, getAllObjectKeys, hashCache, objectKind, toBytes } from "./internal/equal.js";
+import { addBackEdge, backEdges, byReferenceInstances, getAllObjectKeys, hashCache, isDomReference, objectKind, toBytes } from "./internal/equal.js";
 import { hasProperty } from "./internal/predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Equal.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Equal.js
 /**
 * Defines the unique string identifier for the `Equal` interface.
 *
@@ -126,7 +126,7 @@ function compareStructure(self, that) {
 	else if (kind === 6) return self.byteLength === that.byteLength && compareTypedArrays(self, that);
 	else if (kind === 3) return self.size === that.size && compareHashed(self, that, entryHash, equalEntries);
 	else if (kind === 4) return self.size === that.size && compareHashed(self, that, hash, compareBoth);
-	return compareRecords(self, that);
+	return !isDomReference(self) && !isDomReference(that) && compareRecords(self, that);
 }
 function compareArrays(self, that) {
 	if (self.length !== that.length) return false;

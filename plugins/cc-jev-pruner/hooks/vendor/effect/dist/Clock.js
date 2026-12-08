@@ -1,5 +1,5 @@
 import { currentTimeMillis as currentTimeMillis$1 } from "./internal/effect.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Clock.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Clock.js
 /**
 * Returns an Effect that succeeds with the current Unix time in milliseconds.
 *

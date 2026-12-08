@@ -1,5 +1,5 @@
 import { make } from "./Equivalence.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Bytes.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Bytes.js
 /**
 * Joins and compares byte sequences stored in `Uint8Array` values.
 *

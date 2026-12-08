@@ -1,6 +1,6 @@
 import { fail, map, succeed } from "../Result.js";
 import { EncodingError } from "./EncodingError.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/encoding/Hex.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/encoding/Hex.js
 /**
 * Hexadecimal encoding, decoding, and random value helpers.
 *

@@ -5,7 +5,7 @@ import { nameSuffix } from "./Digest.js";
 import { checkHash, toBytes as toBytes$1 } from "./internal/asymmetric.js";
 import { checkKeyLength, exportRaw, fromBytes, redactedProto, toBytes as toBytes$2 } from "./internal/key.js";
 import { Mac_exports } from "./Mac.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/KeyWrap.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/KeyWrap.js
 const KeyTypeId = "~effect/crypto/KeyWrap/Key";
 const PrivateKeyTypeId = "~effect/crypto/KeyWrap/PrivateKey";
 const PublicKeyTypeId = "~effect/crypto/KeyWrap/PublicKey";

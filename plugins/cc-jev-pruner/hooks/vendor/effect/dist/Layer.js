@@ -5,7 +5,7 @@ import { withFiber } from "./internal/core.js";
 import { forEach, map, onExit, onExitPrimitive, provideService, scopeAddFinalizerUnsafe, succeed as succeed$1, suspend, sync as sync$1, void as void_ } from "./internal/effect.js";
 import { pipeArguments } from "./Pipeable.js";
 import { close, forkUnsafe, makeUnsafe as makeUnsafe$1, provide } from "./Scope.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Layer.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Layer.js
 const TypeId = "~effect/Layer";
 const MemoMapTypeId = "~effect/Layer/MemoMap";
 const makeMemoMapEntry = (memoMap, layer) => {

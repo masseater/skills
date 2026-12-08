@@ -2,7 +2,7 @@ import { Reference } from "./Context.js";
 import { constUndefined, dual } from "./Function.js";
 import { SupervisorKey } from "./internal/fiberCachedKeys.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Supervisor.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Supervisor.js
 /**
 * Observes the lifecycles of fibers: when each one starts, blocks, unblocks
 * and ends, and what a blocked fiber waits on.
@@ -35,9 +35,11 @@ import { hasProperty } from "./Predicate.js";
 *
 * **What a blocked fiber waits on**
 *
-* `onBlock` receives the object the fiber waits on. A defined value means
-* only the program itself can complete the wait; `undefined` means something
-* outside the program may (I/O, a timer, a promise). The objects are:
+* `onBlock` receives the object the fiber waits on. A defined value is an
+* Effect wait primitive (such as a `Deferred`, `Queue`, or another fiber),
+* which an external callback may still complete. `undefined` means an
+* untracked external wait, such as I/O, a live timer or a promise.
+* The objects are:
 *
 * - `Deferred.await`: the Deferred.
 * - Queue take, offer and await: the Queue.

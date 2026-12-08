@@ -13,7 +13,7 @@ import { repeat as repeat$1, repeatOrElse as repeatOrElse$1, retry as retry$1, r
 import { update } from "./Metric.js";
 import { CurrentLogAnnotations, CurrentLogSpans } from "./References.js";
 import { Supervisor, combine } from "./Supervisor.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Effect.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Effect.js
 var Effect_exports = /* @__PURE__ */ __exportAll({
 	Do: () => Do,
 	Transaction: () => Transaction,

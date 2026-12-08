@@ -1,7 +1,7 @@
 import { dual } from "./Function.js";
 import { isSome, none, some } from "./Option.js";
 import { isBoolean } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Iterable.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Iterable.js
 /**
 * Returns the first element that satisfies the specified
 * predicate, or `None` if no such element exists.

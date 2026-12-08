@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/JsonPointer.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/JsonPointer.js
 /**
 * Helpers for escaping JSON Pointer path segments and converting JSON Pointer
 * URI fragments. JSON Pointer uses `/` to separate path tokens inside a JSON

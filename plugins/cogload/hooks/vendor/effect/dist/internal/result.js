@@ -7,7 +7,7 @@ import { hasProperty } from "../Predicate.js";
 import { SingleShotGen } from "../Utils.js";
 import { PipeInspectableProto } from "./core.js";
 import { isNone, none, some } from "./option.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/result.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/result.js
 const TypeId = "~effect/Result";
 const CommonProto = {
 	[TypeId]: {

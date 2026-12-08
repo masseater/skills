@@ -5,7 +5,7 @@ import { callbackNoSignal, causeInterrupt, exit, flatMap, succeed as succeed$1, 
 import { fromUndefinedOr } from "./Option.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Deferred.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Deferred.js
 var Deferred_exports = /* @__PURE__ */ __exportAll({
 	await: () => _await,
 	complete: () => complete,

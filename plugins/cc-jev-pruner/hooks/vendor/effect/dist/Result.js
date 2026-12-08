@@ -6,7 +6,7 @@ import { isNone, none, some } from "./internal/option.js";
 import { assignProperty, ownEnumerableKeys } from "./internal/record.js";
 import { fail as fail$1, fromOption as fromOption$1, getFailure as getFailure$1, getSuccess as getSuccess$1, isFailure as isFailure$1, isResult as isResult$1, isSuccess as isSuccess$1, succeed as succeed$1 } from "./internal/result.js";
 import { isFunction } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Result.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Result.js
 /**
 * Models a value that has already succeeded or failed.
 *

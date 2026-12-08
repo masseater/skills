@@ -5,7 +5,7 @@ import { isObject } from "../../Predicate.js";
 import { getCandidateIndex, getIndexSignatureKeys, isDeclaration, isOptional, toType } from "../../SchemaAST.js";
 import { _is } from "../../SchemaParser.js";
 import { resolve } from "./annotations.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/toEquivalence.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/toEquivalence.js
 /** @internal */
 const toEquivalence = (ast) => {
 	return recur(toType(ast));

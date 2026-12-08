@@ -1,7 +1,7 @@
 import { pipeArguments } from "../../Pipeable.js";
 import { annotate, annotateKey, appendChecks } from "../../SchemaAST.js";
 import { make as make$1, makeEffect, makeOption } from "../../SchemaParser.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/schema/make.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/make.js
 /** @internal */
 const TypeId = "~effect/Schema/Schema";
 const RebuildOptions = /*#__PURE__*/ Symbol();

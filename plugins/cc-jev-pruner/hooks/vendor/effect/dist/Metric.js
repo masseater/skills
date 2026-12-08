@@ -1,6 +1,6 @@
 import { dual } from "./Function.js";
 import { withFiberSucceed } from "./internal/core.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Metric.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Metric.js
 /**
 * Updates the metric with the specified input.
 *

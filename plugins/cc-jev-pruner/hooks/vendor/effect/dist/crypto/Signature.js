@@ -2,7 +2,7 @@ import { hasProperty } from "../Predicate.js";
 import { nameSuffix } from "./Digest.js";
 import { checkHash, checkLength, checkNamedCurve, checkPoint, checkSeedLength, ed25519Prefix, toBytes as toBytes$1 } from "./internal/asymmetric.js";
 import { fromBytes, redactedProto } from "./internal/key.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/crypto/Signature.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/Signature.js
 const PrivateKeyTypeId = "~effect/crypto/Signature/PrivateKey";
 const PublicKeyTypeId = "~effect/crypto/Signature/PublicKey";
 /**

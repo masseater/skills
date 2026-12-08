@@ -4,7 +4,7 @@ import { NodeInspectSymbol } from "../Inspectable.js";
 import { none, some } from "../Option.js";
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/internal/graph.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/graph.js
 /** @internal */
 const TypeId = "~effect/Graph";
 /** @internal */

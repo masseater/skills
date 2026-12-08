@@ -1,4 +1,12 @@
-import { Option, Predicate, Record as Rec, Schema, String as Str, pipe } from "effect";
+import {
+  Function as Fn,
+  Option,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 import { parse } from "yaml";
 
 const FRONTMATTER = /^---\r?\n(?<block>[\s\S]*?)\r?\n---\r?\n?/u;
@@ -6,6 +14,8 @@ const SPACES = /\s+/gu;
 const HEADING = /^#{1,6}\s+(?<title>.*)$/u;
 
 export type Groups = Readonly<Record<string, string>>;
+
+const noGroups = Fn.constant<Groups>({});
 
 export const groupsOf = (pattern: RegExp, text: string): Option.Option<Groups> =>
   pipe(
@@ -45,7 +55,7 @@ const metadataOf = (record: Readonly<Record<string, unknown>>): Groups =>
     Option.flatMap(decodeFields),
     Option.map(scalarsOf),
     Option.map(Rec.mapKeys((key) => `metadata.${key}`)),
-    Option.getOrElse((): Groups => ({})),
+    Option.getOrElse(noGroups),
   );
 
 const fieldsIn = (block: string): Groups =>
@@ -53,17 +63,17 @@ const fieldsIn = (block: string): Groups =>
     parsedYaml(block),
     Option.flatMap(decodeFields),
     Option.map((record): Groups => ({ ...scalarsOf(record), ...metadataOf(record) })),
-    Option.getOrElse((): Groups => ({})),
+    Option.getOrElse(noGroups),
   );
 
 export const frontmatterOf = (text: string): Frontmatter =>
   Option.match(Option.fromNullishOr(FRONTMATTER.exec(text)), {
-    onNone: (): Frontmatter => ({ fields: {}, body: text }),
+    onNone: (): Frontmatter => ({ fields: noGroups(), body: text }),
     onSome: ([whole]): Frontmatter => ({
       fields: pipe(
         groupsOf(FRONTMATTER, whole),
         Option.map((groups) => fieldsIn(groupIn(groups, "block"))),
-        Option.getOrElse((): Groups => ({})),
+        Option.getOrElse(noGroups),
       ),
       body: Str.slice(whole.length)(text),
     }),

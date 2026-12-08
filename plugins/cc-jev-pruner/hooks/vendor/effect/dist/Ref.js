@@ -3,7 +3,7 @@ import { sync } from "./Effect.js";
 import { dual, identity } from "./Function.js";
 import { PipeInspectableProto } from "./internal/core.js";
 import { make as make$1, set as set$1 } from "./MutableRef.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Ref.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Ref.js
 /**
 * Stores fiber-safe mutable state inside Effect programs.
 *

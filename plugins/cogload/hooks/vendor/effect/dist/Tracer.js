@@ -2,7 +2,7 @@ import { Reference, Service } from "./Context.js";
 import { random } from "./encoding/Hex.js";
 import { constFalse } from "./Function.js";
 import { getOrUndefined } from "./Option.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Tracer.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Tracer.js
 /**
 * Defines the low-level tracing model used by Effect.
 *

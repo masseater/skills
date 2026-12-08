@@ -1,7 +1,7 @@
 import "./Scheduler.js";
 import "./Tracer.js";
 import { CurrentLogAnnotations as CurrentLogAnnotations$1, CurrentLogSpans as CurrentLogSpans$1 } from "./internal/references.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/References.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/References.js
 /**
 * Context reference for managing log annotations that are automatically added to all log entries.
 * These annotations provide contextual metadata that appears in every log message.

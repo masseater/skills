@@ -1,6 +1,6 @@
 import { Reference, shareDefaultValue } from "./Context.js";
 import { SchedulerKey } from "./internal/fiberCachedKeys.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Scheduler.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Scheduler.js
 /**
 * Controls how runnable Effect fiber tasks are dispatched.
 *
@@ -64,15 +64,34 @@ const postTask = (scheduler, f) => {
 		cancelled = true;
 	};
 };
+let channel;
+const makeChannel = () => {
+	const tasks = [];
+	const { port1, port2 } = new MessageChannel();
+	port1.onmessage = () => tasks.shift()();
+	return { postTask(task) {
+		port2.postMessage(0);
+		tasks.push(task);
+	} };
+};
 const setTimer = typeof globalThis.setImmediate === "function" ? (f) => {
 	const timer = globalThis.setImmediate(f);
 	return () => globalThis.clearImmediate(timer);
 } : (f) => {
 	const scheduler = globalThis.scheduler;
 	if (typeof scheduler?.postTask === "function") return postTask(scheduler, f);
+	if ("onmessage" in globalThis && typeof MessageChannel === "function") return postTask(channel ??= makeChannel(), f);
 	const timer = setTimeout(f, 0);
 	return () => clearTimeout(timer);
 };
+/**
+* Schedules `f` for the next macrotask and returns a cancellation function.
+*
+* Falls back to a microtask if the host rejects timer setup, as Cloudflare
+* Workers can at module load.
+*
+* @internal
+*/
 const setImmediate = (f) => {
 	try {
 		return setTimer(f);
@@ -191,4 +210,4 @@ var MixedSchedulerDispatcher = class {
 		}
 	}
 };
-export { MixedScheduler, Scheduler, getDefaultScheduler };
+export { MixedScheduler, Scheduler, getDefaultScheduler, setImmediate };

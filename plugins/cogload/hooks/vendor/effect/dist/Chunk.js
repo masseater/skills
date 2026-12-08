@@ -5,7 +5,7 @@ import { array, symbol as symbol$1 } from "./Hash.js";
 import { NodeInspectSymbol, toJson } from "./Inspectable.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Chunk.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Chunk.js
 const TypeId = "~effect/Chunk";
 function copy(src, srcPos, dest, destPos, len) {
 	for (let i = srcPos; i < Math.min(src.length, srcPos + len); i++) dest[destPos + i - srcPos] = src[i];

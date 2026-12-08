@@ -4,7 +4,7 @@ import { hash, symbol as symbol$1 } from "./Hash.js";
 import { PipeInspectableProto } from "./internal/core.js";
 import { redactedRegistry, value as value$1 } from "./internal/redacted.js";
 import { hasProperty, isString } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Redacted.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Redacted.js
 /**
 * Wraps sensitive values so normal output does not reveal them.
 *

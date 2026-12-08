@@ -1,6 +1,6 @@
 import { Die, Fail, causeDie, causeFromReasons, done as done$1, isCause as isCause$1, isCauseReason, isDone as isDone$1, isFailReason as isFailReason$1 } from "./internal/core.js";
 import { IllegalArgumentError as IllegalArgumentError$1, causeMap, causePretty, makeInterruptReason as makeInterruptReason$1 } from "./internal/effect.js";
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/Cause.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Cause.js
 /**
 * Checks whether an arbitrary value is a `Cause`.
 *

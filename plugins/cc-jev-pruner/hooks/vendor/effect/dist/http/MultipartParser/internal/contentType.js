@@ -1,4 +1,4 @@
-// ../../node_modules/.pnpm/effect@4.2.0/node_modules/effect/dist/http/MultipartParser/internal/contentType.js
+// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/http/MultipartParser/internal/contentType.js
 const defaultContentType = {
 	value: "",
 	parameters: /*#__PURE__*/ Object.create(null)
