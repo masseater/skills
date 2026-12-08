@@ -1,0 +1,20 @@
+{
+  "hooks/install-deps": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/prompt": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh prompt.ts",
+        "timeout": 15
+      }
+    ]
+  }
+}

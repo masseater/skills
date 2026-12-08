@@ -26,13 +26,13 @@
     }
   },
   "enabledPlugins": {
-    "kogane@masseater-dev": true,
     "watashi@masseater-dev": true,
     "art-workflow@masseater": true,
     "cc-jev-pruner@masseater": true,
     "cc-jev-teacher@masseater": true,
     "cogload@masseater": true,
     "cross-similar-code@masseater": true,
+    "kogane@masseater": true,
     "lessons@masseater": true,
     "mstyle@masseater": true,
     "mstyle-principles@masseater": true,
