@@ -6,8 +6,13 @@ import type { Suggestion } from "#/hooks/api/index.ts";
 import { Embedder } from "#/hooks/embedder.ts";
 import type { EmbeddingFailed } from "#/hooks/embedding-failed.ts";
 import type { VectorsUnsaved } from "#/hooks/vectors-unsaved.ts";
-import { monorepoRoots, workspacesIn } from "#/hooks/workspace/index.ts";
-import type { WorkspaceUnreadable } from "#/hooks/workspace/index.ts";
+import {
+  dependenciesIn,
+  monorepoRoots,
+  workspaceProjects,
+  workspacesIn,
+} from "#/hooks/workspace/index.ts";
+import type { Kind, WorkspaceUnreadable } from "#/hooks/workspace/index.ts";
 
 import { rank } from "./rank.ts";
 import type { Scored } from "./rank.ts";
@@ -30,20 +35,34 @@ export class WorkspaceIndex extends Context.Service<
 >()("kogane/hooks/serve-suggestions/workspace-index/WorkspaceIndex") {}
 
 const locatedIn = Effect.fn("locatedIn")(function* locatedIn(root: string) {
-  const workspaces = yield* workspacesIn(root);
+  const projects = yield* workspaceProjects(root);
+  const own = yield* workspacesIn(root, projects);
+  const dependencies = yield* dependenciesIn(root, projects);
+  const workspaces = [...own, ...dependencies];
   return pipe(
     workspaces,
     Arr.map((workspace): Located => ({ root, workspace })),
   );
 });
 
+const identities: Readonly<Record<Kind, (located: Located) => string>> = {
+  workspace: ({ root, workspace }) => `${root}/${workspace.directory}`,
+  dependency: ({ workspace }) => workspace.name,
+};
+
+const identityOf = (located: Located): string => identities[located.workspace.kind](located);
+
 const located = Effect.fn("located")(function* located(directory: string) {
   const roots = yield* monorepoRoots(directory);
   const found = yield* Effect.forEach(roots, locatedIn, { concurrency: ROOT_CONCURRENCY });
-  return Arr.flatten(found);
+  return pipe(
+    Arr.flatten(found),
+    Arr.dedupeWith((left, right) => identityOf(left) === identityOf(right)),
+  );
 });
 
 const suggestionOf = ({ item: { root, workspace }, score }: Scored<Located>): Suggestion => ({
+  kind: workspace.kind,
   name: workspace.name,
   root,
   directory: workspace.directory,

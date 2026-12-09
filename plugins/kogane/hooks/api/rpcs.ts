@@ -4,6 +4,7 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { SuggestFailed } from "./suggest-failed.ts";
 
 const SuggestionSchema = Schema.Struct({
+  kind: Schema.Literals(["workspace", "dependency"]),
   name: Schema.String,
   root: Schema.String,
   directory: Schema.String,

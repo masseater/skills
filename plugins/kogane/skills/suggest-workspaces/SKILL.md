@@ -2,28 +2,29 @@
 name: suggest-workspaces
 description: >
   Use when the kogane Claude Code plugin adds a "kogane:" list of existing workspaces
-  to a prompt, when installing or troubleshooting that plugin, or when writing the package.json
+  and installed dependencies to a prompt, when installing or troubleshooting that plugin, or when writing the package.json
   description that kogane matches prompts against.
 ---
 
 # suggest-workspaces
 
-kogane adds a short list of existing workspaces to a prompt when their `package.json` `description` is close to what the prompt asks for.
-The list starts with `kogane:` and names each workspace with its absolute directory.
+kogane adds a short list of existing workspaces and installed dependencies to a prompt when their `package.json` `description` is close to what the prompt asks for.
+It reads the dependencies that the root and each workspace list directly, from `node_modules`.
+The list starts with `kogane:` and names each entry with its kind (`workspace` or `dependency`) and its absolute directory.
 
 ## Act on a suggestion
 
-1. Read the suggested workspace's AGENTS.md or README before writing new code for the task.
-2. Use or extend that workspace when it covers the task.
-3. Do not say a tool does not exist while a suggested workspace may provide it.
+1. Read the suggested workspace's AGENTS.md or README, or the dependency's README and the skills it bundles, before writing new code for the task.
+2. Use or extend that workspace, or use that dependency, when it covers the task.
+3. Do not say a tool does not exist while a suggestion may provide it.
 
-A suggestion is a lead, not a verdict. When a suggested workspace does not fit, carry on without it.
+A suggestion is a lead, not a verdict. When a suggestion does not fit, carry on without it.
 
 ## Write descriptions kogane can match
 
 kogane compares the prompt only with the `description` field.
 Write it as one sentence that says what the workspace does, in the words someone asking for it would use.
-A workspace without a description is never suggested.
+A workspace or dependency without a description is never suggested.
 
 ## Install
 

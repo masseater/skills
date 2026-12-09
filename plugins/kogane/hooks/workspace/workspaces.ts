@@ -5,7 +5,10 @@ import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect"
 
 import { WorkspaceUnreadable } from "./workspace-unreadable.ts";
 
+export type Kind = "workspace" | "dependency";
+
 export interface Workspace {
+  readonly kind: Kind;
   readonly name: string;
   readonly directory: string;
   readonly description: string;
@@ -34,22 +37,33 @@ const projectsIn = (
   });
 
 /** @internal */
-export const workspacesIn = Effect.fn("workspacesIn")(function* workspacesIn(root: string) {
-  const path = yield* Path.Path;
+export const workspaceProjects = Effect.fn("workspaceProjects")(function* workspaceProjects(
+  root: string,
+) {
   const patterns = yield* patternsIn(root);
   if (!Arr.isReadonlyArrayNonEmpty(patterns)) {
     return [];
   }
-  const projects = yield* projectsIn(root, patterns);
-  return pipe(
-    projects,
-    Arr.map(({ rootDir, manifest }) => ({
-      name: Option.getOrElse(Option.fromUndefinedOr(manifest.name), () => ""),
-      directory: path.relative(root, rootDir),
-      description: Option.getOrElse(Option.fromUndefinedOr(manifest.description), () => ""),
-    })),
-    Arr.filter(
-      ({ directory, description }) => Str.isNonEmpty(directory) && Str.isNonEmpty(description),
-    ),
-  );
+  return yield* projectsIn(root, patterns);
 });
+
+/** @internal */
+export const workspacesIn = (
+  root: string,
+  projects: readonly Project[],
+): Effect.Effect<readonly Workspace[], never, Path.Path> =>
+  Effect.gen(function* workspacesOf() {
+    const path = yield* Path.Path;
+    return pipe(
+      projects,
+      Arr.map(({ rootDir, manifest }): Workspace => ({
+        kind: "workspace",
+        name: Option.getOrElse(Option.fromUndefinedOr(manifest.name), () => ""),
+        directory: path.relative(root, rootDir),
+        description: Option.getOrElse(Option.fromUndefinedOr(manifest.description), () => ""),
+      })),
+      Arr.filter(
+        ({ directory, description }) => Str.isNonEmpty(directory) && Str.isNonEmpty(description),
+      ),
+    );
+  });

@@ -16,7 +16,7 @@ const TWICE = 2;
 
 const located = (directory: string, description: string): Located => ({
   root: "/repo",
-  workspace: { name: directory, directory, description },
+  workspace: { kind: "workspace", name: directory, directory, description },
 });
 
 const CANDIDATES = [located("libs/a", "Reads files."), located("libs/b", "Writes files.")];
