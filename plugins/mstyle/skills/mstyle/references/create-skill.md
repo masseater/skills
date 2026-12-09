@@ -1,3 +1,7 @@
+---
+description: スキルを新規作成するときの判断基準と手順を確認するときに読む。
+---
+
 # スキルを新規作成する
 
 複数リポジトリで共有するスキルは [masseater/skills](github:masseater/skills/plugins/mstyle/skills) に置く（プラグイン `mstyle` として配布される）。単一リポジトリ固有のスキルはそのリポジトリ内に置く。
