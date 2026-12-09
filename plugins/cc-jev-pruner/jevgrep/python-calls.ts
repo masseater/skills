@@ -8,9 +8,12 @@ import { field, normalized } from "#jevgrep/tree.ts";
 import type { Node } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.two */
 const TWO = 2;
 
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.call */
 export interface Call extends Range {
   readonly caller: string;
   readonly name: string;
@@ -38,6 +41,7 @@ const uniqueByName = (nodes: readonly Node[]): ReadonlyMap<string, Node> => {
   return named;
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.classes */
 interface Classes {
   readonly classes: ReadonlyMap<string, Node>;
   readonly methods: ReadonlyMap<string, ReadonlyMap<string, Node>>;
@@ -95,6 +99,7 @@ const classesOf = (root: Node): Classes => {
   };
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.site */
 interface Site {
   readonly owner: string;
   readonly method: string;
@@ -149,6 +154,7 @@ const sitesOf = (
     ),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.resolution */
 interface Resolution {
   readonly classes: Classes;
   readonly ranges: readonly Range[];
@@ -184,6 +190,7 @@ const headerOf = (node: Node): Range => ({
   ),
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-python-calls.found */
 interface Found {
   readonly ancestor: string;
   readonly target: Node;

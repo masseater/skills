@@ -10,6 +10,7 @@ import type { TranslationPair } from "./schema.ts";
 import { appendHistory, history } from "./store.ts";
 import type { Store } from "./store.ts";
 
+/** @hime5 plamo-ja.hooks.lib.translator.server-slots */
 export const SERVER_SLOTS = 4;
 
 const taggedError = Schema.TaggedError;
@@ -19,18 +20,22 @@ export class BrokenTranslation extends taggedError<
   { readonly brand: unique symbol }
 >()("BrokenTranslation", { ja: Schema.String }) {}
 
+/** @hime5 plamo-ja.hooks.lib.translator.untranslated */
 export interface Untranslated {
   readonly en: string;
   readonly cause: unknown;
 }
 
+/** @hime5 plamo-ja.hooks.lib.translator.on-failure */
 export type OnFailure = (failure: Untranslated) => Effect.Effect<void>;
 
+/** @hime5 plamo-ja.hooks.lib.translator.translation */
 export interface Translation {
   readonly settings: Settings;
   readonly onFailure: OnFailure;
 }
 
+/** @hime5 plamo-ja.hooks.lib.translator.translate-failure */
 type TranslateFailure = Effect.Error<ReturnType<typeof translate>> | BrokenTranslation;
 
 const checked = (
@@ -72,13 +77,17 @@ export const translateSources = (
     concurrency: SERVER_SLOTS,
   });
 
+/** @hime5 plamo-ja.hooks.lib.translator.batch */
 export interface Batch {
   readonly store: Store;
   readonly sessionId: string;
   readonly settings: Settings;
 }
 
-/** @internal */
+/**
+ * @hime5 plamo-ja.hooks.lib.translator.batch-needs
+ * @internal
+ */
 export type BatchNeeds = HttpClient.HttpClient | FileSystem.FileSystem | Path.Path;
 
 const pairsOf = (

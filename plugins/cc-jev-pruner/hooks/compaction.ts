@@ -22,10 +22,13 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction.one */
 const ONE = 1;
 const KEEP_ALL: CallAnswer = { keepCall: ONE, keepResult: ONE };
 
+/** @hime5 cc-jev-pruner.hooks-compaction.compact-stats */
 export interface CompactStats {
   readonly messagesBefore: number;
   readonly messagesAfter: number;
@@ -42,6 +45,7 @@ export interface CompactStats {
   readonly ms: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction.compact-result */
 export interface CompactResult {
   readonly messages: readonly Message[];
   readonly decisions: readonly CallDecision[];
@@ -98,6 +102,7 @@ const totalChars = (messages: readonly Message[]): number =>
     ),
   );
 
+/** @hime5 cc-jev-pruner.hooks-compaction.scored */
 interface Scored {
   readonly answers: ReadonlyMap<string, CallAnswer>;
   readonly tokens: number;
@@ -105,6 +110,7 @@ interface Scored {
   readonly requests: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction.scoring */
 interface Scoring {
   readonly messages: readonly Message[];
   readonly calls: readonly ToolCall[];
@@ -137,6 +143,7 @@ const scoreCalls = Effect.fn("scoreCalls")(function* scoreCalls(ask: Ask, scorin
   };
 });
 
+/** @hime5 cc-jev-pruner.hooks-compaction.outcome */
 interface Outcome {
   readonly messages: readonly Message[];
   readonly kept: readonly Message[];

@@ -1,5 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-mro.one */
 const ONE = 1;
 
 const mergeHead = (sequences: readonly (readonly string[])[]): Option.Option<string> => {

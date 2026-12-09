@@ -8,26 +8,47 @@ import type { Message, ToolCall } from "./compaction-types.ts";
 import { call, result, transcript } from "./compaction.test.support.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.three */
 const THREE = 3;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.four */
 const FOUR = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.five */
 const FIVE = 5;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.calls */
 const CALLS = 10;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.result-chars */
 const RESULT_CHARS = 100;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.request-tokens */
 const REQUEST_TOKENS = 30_000;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.roomy-state */
 const ROOMY_STATE = 1000;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.crowded-state */
 const CROWDED_STATE = 29_600;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.full-state */
 const FULL_STATE = 29_990;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.threshold */
 const THRESHOLD = 0.5;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.high */
 const HIGH = 0.9;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.medium */
 const MEDIUM = 0.7;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.low */
 const LOW = 0.2;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.lower */
 const LOWER = 0.1;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.head */
 const HEAD = 300;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.small-head */
 const SMALL_HEAD = 50;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.long */
 const LONG = 2000;
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.short */
 const SHORT = 100;
 
 const run = <Value, Failure>(effect: Effect.Effect<Value, Failure>): Promise<Value> =>
@@ -78,6 +99,7 @@ test("batching fails when one question cannot fit", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.unpinned */
 const UNPINNED = { id: "t1", tool: "Read", pinned: false };
 
 test("the keep probabilities decide to keep, drop the result or drop the call", () => {
@@ -146,6 +168,7 @@ const itemAt = (messages: readonly Message[], index: number): Option.Option<Mess
 const messageAt = (messages: readonly Message[], index: number): Message | null =>
   Option.getOrNull(itemAt(messages, index));
 
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.decided */
 interface Decided {
   readonly calls: readonly ToolCall[];
   readonly decisions: readonly CallDecision[];
@@ -172,6 +195,7 @@ const decisionsFor = (messages: readonly Message[]): Decided => {
   return { calls, decisions };
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-decide-test.truncated */
 const TRUNCATED = new RegExp(
   `^${Str.repeat(HEAD)("x")}\\n\\[fast-jev-compaction truncated 1700 chars`,
   "u",

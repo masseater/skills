@@ -10,11 +10,16 @@ import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
 import { estimateStateTokens } from "./tokens.ts";
 import { Result } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-prepare.max-history-tokens */
 const MAX_HISTORY_TOKENS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-prepare.few-chunks */
 const FEW_CHUNKS = 2;
+/** @hime5 cc-jev-pruner.hooks-output-prepare.half */
 const HALF = 2;
+/** @hime5 cc-jev-pruner.hooks-output-prepare.none */
 const NONE = 0;
 
+/** @hime5 cc-jev-pruner.hooks-output-prepare.prepared */
 export interface Prepared {
   readonly chunks: readonly OutputChunk[];
   readonly scoring: Scoring;

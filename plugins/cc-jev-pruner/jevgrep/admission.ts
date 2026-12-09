@@ -22,9 +22,12 @@ import {
 import type { RuleCache, Scope } from "#jevgrep/ignore-rules.ts";
 import type { FilesystemPolicy } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-admission.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.eligible */
 export interface Eligible {
   readonly kind: "eligible";
   readonly path: string;
@@ -33,10 +36,12 @@ export interface Eligible {
   readonly size: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.refusal */
 export type Refusal =
   | { readonly kind: "excluded"; readonly reason: string }
   | { readonly kind: "issue"; readonly issue: string };
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.admission */
 export type Admission = Eligible | Refusal;
 
 const taggedError = Schema.TaggedError;
@@ -52,6 +57,7 @@ export const issue = (kind: string): Refusal => ({ kind: "issue", issue: kind })
 const stop = (reason: string): Effect.Effect<never, Stopped> =>
   Effect.fail(Stopped.make({ reason }));
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.env */
 export interface Env {
   readonly root: string;
   readonly policy: FilesystemPolicy;
@@ -79,6 +85,7 @@ const isProtected = Effect.fn("isProtected")(function* isProtected(env: Env, abs
   );
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.named */
 interface Named {
   readonly path: string;
   readonly absolute: string;
@@ -109,6 +116,7 @@ const scopesFor = Effect.fn("scopesFor")(function* scopesFor(
   return [...choose(nested, withoutGit(scopes), scopes), scope];
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.step */
 interface Step {
   readonly name: string;
   readonly absolute: string;
@@ -179,6 +187,7 @@ const inspectStep = Effect.fn("inspectStep")(function* inspectStep(env: Env, ste
   return { directory, size: Number(info.size) };
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-admission.walked */
 interface Walked {
   readonly directory: string;
   readonly scopes: readonly Scope[];

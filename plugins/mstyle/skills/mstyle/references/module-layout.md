@@ -1,3 +1,7 @@
+---
+description: ファイル分割やエクスポートなどモジュール構成を決めるときに読む。
+---
+
 # モジュール構成
 
 ワークスペースのコードは `vertical-slice-architecture` か `module-tree` のどちらかで並べる。どちらを使うかは msch がワークスペースごとに決め、wism が import の向きと入口を検査する。

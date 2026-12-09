@@ -17,8 +17,11 @@ const skillNamed = (name: string, description: string = name): Skill => ({
   owner: Option.none(),
 });
 
+/** @hime5 cogload.related-skills.lib.vectors.test.one */
 const ONE = 1;
+/** @hime5 cogload.related-skills.lib.vectors.test.zero */
 const ZERO = 0;
+/** @hime5 cogload.related-skills.lib.vectors.test.units */
 const UNITS: readonly (readonly number[])[] = [
   [ONE, ZERO, ZERO],
   [ZERO, ONE, ZERO],
@@ -47,17 +50,29 @@ const keyOf = (one: Skill): Effect.Effect<Keyed<Skill>, never, Digest.Digest> =>
     Effect.map((all) => Option.getOrElse(Arr.head(all), () => ({ item: one, key: "" }))),
   );
 
+/** @hime5 cogload.related-skills.lib.vectors.test.first */
 const FIRST = 0;
+/** @hime5 cogload.related-skills.lib.vectors.test.second */
 const SECOND = 1;
+/** @hime5 cogload.related-skills.lib.vectors.test.third */
 const THIRD = 2;
+/** @hime5 cogload.related-skills.lib.vectors.test.strong */
 const STRONG = 0.8;
+/** @hime5 cogload.related-skills.lib.vectors.test.faint */
 const FAINT = 0.1;
+/** @hime5 cogload.related-skills.lib.vectors.test.even */
 const EVEN = 0.5;
+/** @hime5 cogload.related-skills.lib.vectors.test.near-even */
 const NEAR_EVEN = 0.49;
+/** @hime5 cogload.related-skills.lib.vectors.test.below-even */
 const BELOW_EVEN = 0.48;
+/** @hime5 cogload.related-skills.lib.vectors.test.close */
 const CLOSE = [STRONG, FAINT, FAINT];
+/** @hime5 cogload.related-skills.lib.vectors.test.blurred */
 const BLURRED = [EVEN, NEAR_EVEN, BELOW_EVEN];
+/** @hime5 cogload.related-skills.lib.vectors.test.precise */
 const PRECISE = 0.123456789;
+/** @hime5 cogload.related-skills.lib.vectors.test.rounded */
 const ROUNDED = 0.12346;
 const never = (): boolean => false;
 

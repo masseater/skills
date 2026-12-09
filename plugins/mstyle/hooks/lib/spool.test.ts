@@ -4,7 +4,9 @@ import { Effect, FileSystem } from "effect";
 
 import { append, dropSent, readSpool, spoolPath } from "./spool.ts";
 
+/** @hime5 mstyle.hooks.lib.spool.test.first */
 const FIRST = { count: 1 };
+/** @hime5 mstyle.hooks.lib.spool.test.second */
 const SECOND = { count: 2 };
 
 const sendTwice = Effect.fn("sendTwice")(function* sendTwice(session: string) {

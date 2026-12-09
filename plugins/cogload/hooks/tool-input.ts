@@ -1,5 +1,6 @@
 import { Option, Schema } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.tool-input.fields */
 const Fields = Schema.Struct({
   action: Schema.optional(Schema.String),
   asset: Schema.optional(Schema.Boolean),

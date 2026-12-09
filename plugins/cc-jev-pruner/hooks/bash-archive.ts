@@ -44,6 +44,7 @@ export const archiveFor = (
   });
 };
 
+/** @hime5 cc-jev-pruner.hooks-bash-archive.scoring */
 export interface Scoring {
   readonly step: Step;
   readonly record: BashRecord;

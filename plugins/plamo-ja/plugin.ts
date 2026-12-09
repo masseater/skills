@@ -7,6 +7,7 @@ import {
   translateToolInputHook,
 } from "./hooks/index.ts";
 
+/** @hime5 plamo-ja.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,

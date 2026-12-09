@@ -3,6 +3,7 @@ import { expect, test } from "claude-code/testing";
 import { classifyInformation } from "./bash-retention.ts";
 import { Array as Arr, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-retention-test.cases */
 const CASES = [
   ["reference", "# Dataset usage\nSelect the metadata configuration."],
   ["reference", "Warning: unauthenticated download\n---\nconfigs:\n- config_name: metadata"],

@@ -1,21 +1,29 @@
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.select-lines.role */
 export type Role = "start" | "done" | "ask" | "detail";
 
+/** @hime5 cogload.hooks.select-lines.unit */
 export interface Unit {
   readonly text: string;
   readonly isJudged: boolean;
 }
 
+/** @hime5 cogload.hooks.select-lines.scan */
 interface Scan {
   readonly block: Option.Option<readonly string[]>;
   readonly isFenced: boolean;
 }
 
+/** @hime5 cogload.hooks.select-lines.fence */
 const FENCE = /^\s*(?:```|~~~)/u;
+/** @hime5 cogload.hooks.select-lines.table */
 const TABLE = /^\s*\|/u;
+/** @hime5 cogload.hooks.select-lines.heading */
 const HEADING = /^\s*#{1,6}\s/u;
+/** @hime5 cogload.hooks.select-lines.line-break */
 const LINE_BREAK = "\n";
+/** @hime5 cogload.hooks.select-lines.paragraph-break */
 const PARAGRAPH_BREAK = "\n\n";
 const OPEN: Scan = { block: Option.none(), isFenced: false };
 
@@ -63,6 +71,7 @@ export const splitUnits = (message: string): readonly Unit[] => {
   return [...Arr.flatten(units), ...closed(last.block)];
 };
 
+/** @hime5 cogload.hooks.select-lines.composed */
 export interface Composed {
   readonly shown: string;
   readonly ask: readonly string[];

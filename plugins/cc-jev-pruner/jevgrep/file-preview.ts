@@ -8,12 +8,19 @@ import { MAX_PARSE_BYTES, inspect, isPython } from "#jevgrep/source.ts";
 import { backToCharacter, byteLength, bytesOf, decoded } from "#jevgrep/text.ts";
 import type { Snapshot } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.min-unit-bytes */
 const MIN_UNIT_BYTES = 4;
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.opening-bytes */
 const OPENING_BYTES = 16_384;
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.text-json-bytes */
 const TEXT_JSON_BYTES = 24_000;
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.preview-json-bytes */
 const PREVIEW_JSON_BYTES = 32_000;
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.shrink */
 const SHRINK = 0.75;
 
 const cutBytes = (bytes: Uint8Array, at: number): string => {

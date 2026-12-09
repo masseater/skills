@@ -19,16 +19,27 @@ import {
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.listing-lines */
 const LISTING_LINES = 400;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.listing-budget */
 const LISTING_BUDGET = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.noise-lines */
 const NOISE_LINES = 400;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.noise-words */
 const NOISE_WORDS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.failure-at */
 const FAILURE_AT = 200;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.smallest-budget */
 const SMALLEST_BUDGET = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.fitting-budget */
 const FITTING_BUDGET = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.largest-budget */
 const LARGEST_BUDGET = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.budgets */
 const BUDGETS = [SMALLEST_BUDGET, FITTING_BUDGET, LARGEST_BUDGET] as const;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.failures */
 const FAILURES = [
   "ERROR worker-3 failed to link checkout_v2",
   "TypeError: Cannot read properties of undefined",
@@ -36,11 +47,16 @@ const FAILURES = [
   "7 high severity vulnerabilities found",
   "payments checkout-77 0/1 CrashLoopBackOff 14 22m",
 ] as const;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.source-lines-2 */
 const SOURCE_LINES = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.source-failure-at */
 const SOURCE_FAILURE_AT = 1500;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.source-budget */
 const SOURCE_BUDGET = 6000;
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.source-failure */
 const SOURCE_FAILURE =
   "src/checkout/parser.ts:88: error: Cannot read properties of undefined (reading discount)";
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.grep */
 const GREP = { command: "grep -rn export src/", goal: "list the exports" };
 
 test("a file listing full of error-named files is not kept as errors", () =>
@@ -63,6 +79,7 @@ test("a file listing full of error-named files is not kept as errors", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.noise */
 const noise = linesOf(
   NOISE_LINES,
   (index) =>
@@ -121,6 +138,7 @@ test("a reported failure and its neighbours stay at every budget", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-errors-test.source-lines */
 const sourceLines = linesOf(
   SOURCE_LINES,
   (index) =>

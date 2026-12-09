@@ -1,11 +1,14 @@
 import type { Point } from "./wobble.ts";
 
+/** @hime5 art-workflow.sheet-geometry.matrix */
 export type Matrix = Readonly<Record<"a" | "b", number>>;
 
+/** @hime5 art-workflow.sheet-geometry.screen-point */
 export interface ScreenPoint extends Point {
   readonly matrixTransform: (matrix: Matrix) => ScreenPoint;
 }
 
+/** @hime5 art-workflow.sheet-geometry.drawn */
 export interface Drawn {
   readonly id: string;
   readonly tagName: string;
@@ -16,32 +19,38 @@ export interface Drawn {
   readonly getPointAtLength: (distance: number) => ScreenPoint;
 }
 
+/** @hime5 art-workflow.sheet-geometry.length */
 export interface Length {
   readonly baseVal: { readonly value: number };
 }
 
+/** @hime5 art-workflow.sheet-geometry.canvas */
 export interface Canvas {
   readonly width: Length;
   readonly height: Length;
 }
 
+/** @hime5 art-workflow.sheet-geometry.tracing */
 export interface Tracing {
   readonly skipped: string;
   readonly step: number;
   readonly minLength: number;
 }
 
+/** @hime5 art-workflow.sheet-geometry.shape */
 export interface Shape {
   readonly length: number;
   readonly points: readonly Point[];
 }
 
+/** @hime5 art-workflow.sheet-geometry.mark */
 export interface Mark {
   readonly id: string;
   readonly tag: string;
   readonly reason: string;
 }
 
+/** @hime5 art-workflow.sheet-geometry.size */
 export interface Size {
   readonly width: number;
   readonly height: number;

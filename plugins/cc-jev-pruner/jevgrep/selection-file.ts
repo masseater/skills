@@ -11,8 +11,10 @@ import { intersection, mergeSpans } from "#jevgrep/spans.ts";
 import type { SourceText } from "#jevgrep/text.ts";
 import type { ByteSpan, EvidenceRange, FileEvidence, Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-file.source-confidence-boundary */
 export const SOURCE_CONFIDENCE_BOUNDARY = 0.7;
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-file.finished */
 export interface Finished {
   readonly ask: FileAsk;
   readonly text: SourceText;

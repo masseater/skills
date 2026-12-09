@@ -21,6 +21,7 @@ import {
 import { parseSummary, placeEntries } from "#/skills/gitbook-pages/scripts/summary.ts";
 import type { Placed } from "#/skills/gitbook-pages/scripts/summary.ts";
 
+/** @hime5 cogload.gitbook-slides.deck.slide */
 export interface Slide {
   readonly title: string;
   readonly group: Option.Option<string>;
@@ -30,25 +31,34 @@ export interface Slide {
   readonly notes: string;
 }
 
+/** @hime5 cogload.gitbook-slides.deck.deck */
 export interface Deck {
   readonly title: string;
   readonly slides: readonly Slide[];
   readonly css: string;
 }
 
+/** @hime5 cogload.gitbook-slides.deck.asset */
 interface Asset {
   readonly here: string;
   readonly deckDir: string;
   readonly source: string;
 }
 
+/** @hime5 cogload.gitbook-slides.deck.notes */
 const NOTES = /<aside\s+class="notes"\s*>(?<notes>[\s\S]*?)<\/aside>/iu;
+/** @hime5 cogload.gitbook-slides.deck.section */
 const SECTION =
   /^\s*<section(?:\s+class="(?<className>[^"]*)")?\s*>(?<body>[\s\S]*)<\/section>\s*$/iu;
+/** @hime5 cogload.gitbook-slides.deck.asset-ref */
 const ASSET_REF = /\b(?<attr>src|href)="(?<ref>[^"]+)"/gu;
+/** @hime5 cogload.gitbook-slides.deck.local */
 const LOCAL = /^#|^\//u;
+/** @hime5 cogload.gitbook-slides.deck.start */
 const START = 0;
+/** @hime5 cogload.gitbook-slides.deck.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cogload.gitbook-slides.deck.media */
 const MEDIA: Readonly<Record<string, string>> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",

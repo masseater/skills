@@ -7,9 +7,12 @@ import { renderInventory } from "#jevgrep/render-inventory.ts";
 import type { PolicyArgs } from "#jevgrep/tools.ts";
 import type { FilesystemPolicy } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-search-env.hook */
 export const HOOK = "jevgrep";
+/** @hime5 cc-jev-pruner.jevgrep-search-env.no-key */
 const NO_KEY =
   "No OpenRouter API key. Set the plugin's openrouter_api_key option or OPENROUTER_API_KEY.";
+/** @hime5 cc-jev-pruner.jevgrep-search-env.root-invalid */
 export const ROOT_INVALID = "The root must be an existing directory.";
 
 const configured = Effect.fn("configured")(function* configured(name: string) {
@@ -52,6 +55,7 @@ export const readerFor = Effect.fn("readerFor")(function* readerFor(
   return yield* makeReader(target, policy, []).pipe(Effect.mapError(() => ROOT_INVALID));
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-search-env.names */
 const NAMES = [
   "OPENROUTER_API_KEY",
   "OPENROUTER_MODEL",
@@ -81,6 +85,7 @@ export const backendFor = Effect.fn("backendFor")(function* backendFor(project: 
   return jev;
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-search-env.files-args */
 export interface FilesArgs extends PolicyArgs {
   readonly root?: string | undefined;
 }

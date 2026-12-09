@@ -1,3 +1,7 @@
+---
+description: 画面の場面ごとに適切な UI 部品を選ぶときに読む。
+---
+
 # 場面と部品
 
 共有部品は masseater-utils の [ui](github:masseater/ecosystems/libs/masseater-utils/src/ui) に置き、Effect UI 用の部品は [libs/effect-ui](github:masseater/masseater.dev/libs/effect-ui)、用途別の部品は masseater-utils の [media-notes](github:masseater/ecosystems/libs/masseater-utils/src/media-notes) に置く。`ui` の各部品がどう描画されるかは [libs/ui-gallery](github:masseater/masseater.dev/libs/ui-gallery) のスクリーンショットで確かめられる。masseater.dev の `verify` がスクリーンショットと実際の描画を照合するため、画像は常に最新の見た目と一致する（バッジだけはアプリごとにスタイルを定義するため、サンプル定義で描画している）。

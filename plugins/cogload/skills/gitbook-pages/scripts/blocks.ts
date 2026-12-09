@@ -6,6 +6,7 @@ import { parseInline } from "./inline.ts";
 import type { Inline } from "./inline.ts";
 import type { Align, Block, CalloutKind } from "./lines.ts";
 
+/** @hime5 cogload.gitbook-pages.blocks.context */
 export interface Context {
   readonly resolve: (href: string) => string;
   readonly idOf: (heading: Block) => string;

@@ -20,25 +20,32 @@ import { MAX_FILE_BYTES, PRIVATE_KEY, looksBinary } from "#jevgrep/eligibility.t
 import { makeRuleCache } from "#jevgrep/ignore-rules.ts";
 import type { FilesystemPolicy, Snapshot } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.services */
 type Services = FileSystem.FileSystem | Path.Path | Digest.Digest;
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.snapshot-result */
 export type SnapshotResult = { readonly kind: "ok"; readonly snapshot: Snapshot } | Refusal;
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.directory-entry */
 export interface DirectoryEntry {
   readonly path: string;
   readonly directory: boolean;
   readonly bytes: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.directory-page */
 export interface DirectoryPage {
   readonly entries: readonly DirectoryEntry[];
   readonly excluded: Readonly<Record<string, number>>;
   readonly issues: readonly string[];
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.reader */
 export interface Reader {
   readonly root: string;
   readonly admit: (path: string, allowMissing: boolean) => Effect.Effect<Admission>;
@@ -46,6 +53,7 @@ export interface Reader {
   readonly listDirectory: (path: string) => Effect.Effect<DirectoryPage>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.utf8 */
 const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 const decodedSource = (bytes: Uint8Array): Option.Option<string> =>
@@ -99,6 +107,7 @@ const readWith = Effect.fn("readWith")(function* readWith(env: Env, input: strin
   );
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-filesystem.listing */
 interface Listing {
   readonly entries: readonly DirectoryEntry[];
   readonly excluded: Readonly<Record<string, number>>;

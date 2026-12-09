@@ -15,8 +15,11 @@ import { requireFile } from "./links.ts";
 import { build } from "./site.ts";
 import type { Built } from "./site.ts";
 
+/** @hime5 cogload.gitbook-pages.build.version */
 const VERSION = "0.0.0";
+/** @hime5 cogload.gitbook-pages.build.indent */
 const INDENT = 2;
+/** @hime5 cogload.gitbook-pages.build.sequential */
 const sequential = { concurrency: 1 } as const;
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
@@ -60,6 +63,7 @@ const publishOf = Effect.fn("publishOf")(function* publishOf(outDir: string, bui
   };
 });
 
+/** @hime5 cogload.gitbook-pages.build.command */
 const command = Command.make(
   "build",
   {

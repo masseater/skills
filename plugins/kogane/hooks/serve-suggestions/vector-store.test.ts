@@ -9,9 +9,13 @@ import type { Document, Vector } from "#hooks/embedder.ts";
 import { vectorStore } from "./vector-store.ts";
 import type { Located } from "./vector-store.ts";
 
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.test.step */
 const STEP = 0.1;
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.test.rest */
 const REST = 0.2;
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.test.none */
 const NONE = 0;
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.test.twice */
 const TWICE = 2;
 
 const located = (directory: string, description: string): Located => ({
@@ -19,6 +23,7 @@ const located = (directory: string, description: string): Located => ({
   workspace: { kind: "workspace", name: directory, directory, description },
 });
 
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.test.candidates */
 const CANDIDATES = [located("libs/a", "Reads files."), located("libs/b", "Writes files.")];
 
 const vectorOf = ({ text }: Document): Vector => [text.length * STEP, REST];

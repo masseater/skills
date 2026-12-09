@@ -5,19 +5,23 @@ import type { Repositories } from "./repositories.ts";
 import type { TelemetryEvent } from "./telemetry.ts";
 import { transcriptEvents } from "./transcript-events.ts";
 
+/** @hime5 mstyle.hooks.lib.batch-events.sequential */
 const sequential = { concurrency: 1 } as const;
 
+/** @hime5 mstyle.hooks.lib.batch-events.tool-spool */
 const ToolSpool = Schema.Struct({
   at: Schema.String,
   kind: Schema.Literal("tool"),
   tool: Schema.String,
   paths: Schema.Array(Schema.String),
 });
+/** @hime5 mstyle.hooks.lib.batch-events.skill-spool */
 const SkillSpool = Schema.Struct({
   at: Schema.String,
   kind: Schema.Literal("skill"),
   name: Schema.String,
 });
+/** @hime5 mstyle.hooks.lib.batch-events.injected-spool */
 const InjectedSpool = Schema.Struct({
   at: Schema.String,
   kind: Schema.Literal("injected"),
@@ -25,6 +29,7 @@ const InjectedSpool = Schema.Struct({
   sha: Schema.String,
   source: Schema.String,
 });
+/** @hime5 mstyle.hooks.lib.batch-events.spool-line */
 const SpoolLine = Schema.Union([ToolSpool, SkillSpool, InjectedSpool]);
 const decodeSpool = Schema.decodeUnknownOption(Schema.fromJsonString(SpoolLine));
 

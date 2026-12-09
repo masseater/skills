@@ -16,15 +16,25 @@ import type { OutputAsset, OutputChunk } from "rolldown";
 
 import { entrySource } from "./vendor-imports.ts";
 
+/** @hime5 skills.mod-vendor-vendor-build.entry-prefix */
 const ENTRY_PREFIX = "\0mod-vendor:";
+/** @hime5 skills.mod-vendor-vendor-build.node-modules */
 const NODE_MODULES = "node_modules";
+/** @hime5 skills.mod-vendor-vendor-build.package-file */
 const PACKAGE_FILE = "package.json";
+/** @hime5 skills.mod-vendor-vendor-build.error-line */
 const ERROR_LINE = /\[[A-Z_]+\]/u;
+/** @hime5 skills.mod-vendor-vendor-build.shown-errors */
 const SHOWN_ERRORS = 3;
+/** @hime5 skills.mod-vendor-vendor-build.header */
 const HEADER = "Build failed";
+/** @hime5 skills.mod-vendor-vendor-build.no-detail */
 const NO_DETAIL = "Run the bundle to see the error.";
 
-/** @internal */
+/**
+ * @hime5 skills.mod-vendor-vendor-build.vendor-request
+ * @internal
+ */
 export interface VendorRequest {
   readonly name: string;
   readonly names: readonly string[];
@@ -103,6 +113,7 @@ const packageDirectory = Effect.fn("packageDirectory")(function* packageDirector
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";
 
+/** @hime5 skills.mod-vendor-vendor-build.virtual-plugin */
 interface VirtualPlugin {
   readonly name: string;
   readonly resolveId: (id: string) => string | null;

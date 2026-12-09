@@ -10,8 +10,11 @@ import {
 } from "./principle-files.ts";
 import type { Directory } from "./principle-files.ts";
 
+/** @hime5 mstyle-principles.hooks.lib.principle-files.test.principle */
 const PRINCIPLE = "/r/libs/msch/PRINCIPLE.md";
+/** @hime5 mstyle-principles.hooks.lib.principle-files.test.root-principle */
 const ROOT_PRINCIPLE = "/r/PRINCIPLE.md";
+/** @hime5 mstyle-principles.hooks.lib.principle-files.test.feature-principle */
 const FEATURE_PRINCIPLE = "/r/libs/msch/src/features/PRINCIPLE.md";
 
 const directoriesIn =

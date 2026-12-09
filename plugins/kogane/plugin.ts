@@ -2,6 +2,7 @@ import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
 import { promptHook } from "./hooks/index.ts";
 
+/** @hime5 kogane.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,

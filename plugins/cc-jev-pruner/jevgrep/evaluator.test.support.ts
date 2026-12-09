@@ -6,10 +6,15 @@ import type { Cache } from "#jevgrep/cache.ts";
 import type { EvaluatorConfig, HttpReply, Send } from "#jevgrep/evaluator-attempts.ts";
 import type { Answers } from "#jevgrep/provider-reply.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.ok */
 const OK = 200;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.failed */
 const FAILED = 500;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.ok-end */
 const OK_END = 300;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.limit */
 const LIMIT = 100;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.next */
 const NEXT = 1;
 
 export const BACKEND: JevBackend = backendFrom(
@@ -31,11 +36,13 @@ export const reply = (status: number, body: unknown): HttpReply => ({
   retryAfter: Option.none(),
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.sent */
 export interface Sent {
   readonly url: string;
   readonly body: unknown;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.fake */
 export interface Fake {
   readonly send: Send;
   readonly sent: Ref.Ref<readonly Sent[]>;

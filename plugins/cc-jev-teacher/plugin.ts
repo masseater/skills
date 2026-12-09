@@ -11,6 +11,7 @@ import {
   stopSessionCheck,
 } from "./hooks/index.ts";
 
+/** @hime5 cc-jev-teacher.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,

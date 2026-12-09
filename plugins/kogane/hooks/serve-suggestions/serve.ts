@@ -10,7 +10,9 @@ import { IDLE_LIMIT } from "#hooks/config/index.ts";
 import { indexLayerIn } from "./index-layer.ts";
 import { WorkspaceIndex } from "./workspace-index.ts";
 
+/** @hime5 kogane.hooks-serve-suggestions-serve.idle-check-minutes */
 const IDLE_CHECK_MINUTES = 1;
+/** @hime5 kogane.hooks-serve-suggestions-serve.idle-check */
 const IDLE_CHECK = Duration.minutes(IDLE_CHECK_MINUTES);
 
 const touchWith = (

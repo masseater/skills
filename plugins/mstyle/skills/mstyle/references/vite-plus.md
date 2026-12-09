@@ -1,3 +1,7 @@
+---
+description: Vite+ の vp にインストール・実行・検査・テストを一本化するときに読む。
+---
+
 # Vite+ の `vp` にインストールと実行・検査・テストを一本化する
 
 Vite+ の公式案内は `vp create` のときに `AGENTS.md` へ書き写される仕組みで、公式スキルはない（[#2781](https://github.com/voidzero-dev/vite-plus/issues/2781) と [#560](https://github.com/voidzero-dev/vite-plus/issues/560)）。そのため各リポジトリの写しは、バージョンが上がるたびに古くなる。基本的な使い方はインストール済みの `node_modules/vite-plus/AGENTS.md` から直接読む。詳しい引数は `vp help` や `node_modules/vite-plus/docs` で調べる。ここでは masseater のリポジトリに共通する運用規則だけを定める。

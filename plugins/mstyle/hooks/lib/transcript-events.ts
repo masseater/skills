@@ -3,7 +3,9 @@ import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effec
 import { textOf } from "./telemetry.ts";
 import type { Target, TelemetryEvent } from "./telemetry.ts";
 
+/** @hime5 mstyle.hooks.lib.transcript-events.suggestion */
 const SUGGESTION = /^(?<source>[a-z0-9-]+)（[^）]*）: (?<names>.+)$/u;
+/** @hime5 mstyle.hooks.lib.transcript-events.name-separator */
 const NAME_SEPARATOR = /[,、]\s*/u;
 
 const suggestionOf = (content: string): Option.Option<TelemetryEvent> =>
@@ -24,6 +26,7 @@ const suggestionOf = (content: string): Option.Option<TelemetryEvent> =>
     })),
   );
 
+/** @hime5 mstyle.hooks.lib.transcript-events.unknown-list */
 const UnknownList = Schema.Array(Schema.Unknown);
 const decodeList = Schema.decodeUnknownOption(Schema.fromJsonString(UnknownList));
 
@@ -47,11 +50,16 @@ const contentLines = (value: unknown): readonly string[] => {
   );
 };
 
+/** @hime5 mstyle.hooks.lib.transcript-events.no-text */
 const noText = Effect.succeed("");
+/** @hime5 mstyle.hooks.lib.transcript-events.no-items */
 const noItems = Effect.succeed([]);
+/** @hime5 mstyle.hooks.lib.transcript-events.unknown-default */
 const unknownDefault = Schema.Unknown.pipe(Schema.withDecodingDefaultKey(noText));
+/** @hime5 mstyle.hooks.lib.transcript-events.list-default */
 const listDefault = UnknownList.pipe(Schema.withDecodingDefaultKey(noItems));
 
+/** @hime5 mstyle.hooks.lib.transcript-events.attachment-schema */
 const AttachmentSchema = Schema.Struct({
   type: Schema.String,
   names: listDefault,
@@ -63,6 +71,7 @@ const AttachmentSchema = Schema.Struct({
 
 type Attachment = typeof AttachmentSchema.Type;
 
+/** @hime5 mstyle.hooks.lib.transcript-events.attachment-line */
 const AttachmentLine = Schema.Struct({
   type: Schema.Literal("attachment"),
   attachment: AttachmentSchema,
@@ -70,6 +79,7 @@ const AttachmentLine = Schema.Struct({
 
 const decodeAttachment = Schema.decodeUnknownOption(AttachmentLine);
 
+/** @hime5 mstyle.hooks.lib.transcript-events.file-entry */
 const FileEntry = Schema.Struct({ path: Schema.String });
 const decodeFile = Schema.decodeUnknownOption(FileEntry);
 
@@ -117,9 +127,12 @@ const eventsOf = (
   return [];
 };
 
+/** @hime5 mstyle.hooks.lib.transcript-events.reason-chars */
 const REASON_CHARS = 100;
+/** @hime5 mstyle.hooks.lib.transcript-events.denial */
 const DENIAL = /^(?:Error: )?(?<event>[A-Za-z]+):(?<tool>\S+) hook error: (?<reason>[^\n]*)/u;
 
+/** @hime5 mstyle.hooks.lib.transcript-events.denied-line */
 const DeniedLine = Schema.Struct({
   toolUseResult: Schema.String,
   permissionDecision: Schema.Struct({

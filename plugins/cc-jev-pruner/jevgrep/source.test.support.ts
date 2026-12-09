@@ -7,8 +7,10 @@ import { ParsersLive } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
 import { TypeScriptParserLive } from "#jevgrep/typescript-parser-live.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test-support.parsing */
 export const Parsing = Layer.mergeAll(ParsersLive, TypeScriptParserLive);
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test-support.summary */
 export interface Summary {
   readonly mode: string;
   readonly fallback: string;
@@ -36,6 +38,7 @@ export const summarize = Effect.fn("summarize")(function* summarize(path: string
   } satisfies Summary;
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test-support.ts */
 export const TS = `// Keeps the shared settings.
 import { readFileSync } from "node:fs";
 
@@ -98,6 +101,7 @@ export default class {
 load("x");
 `;
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test-support.tsx */
 export const TSX = `import { useState } from "react";
 
 // A counter.
@@ -118,6 +122,7 @@ export class View extends Component<Props> {
 }
 `;
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test-support.jsx */
 export const JSX = `export const App = () => (
   <main>
     <h1>Title</h1>
@@ -130,6 +135,7 @@ function List({ items }) {
 }
 `;
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test-support.js */
 export const JS = `#!/usr/bin/env node
 // Entry point.
 "use strict";

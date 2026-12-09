@@ -3,16 +3,21 @@ import { chunkBoundary, linesOf, protectedLines } from "./output-chunks.ts";
 import type { OutputChunk } from "./output-chunks.ts";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-render.compact-header */
 export const COMPACT_HEADER =
   "[fast-jev-output trimmed; retained lines verbatim; omissions marked]\n";
+/** @hime5 cc-jev-pruner.hooks-output-render.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-render.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-render.refined-chunk */
 export interface RefinedChunk {
   readonly text: string;
   readonly keptLines: ReadonlySet<number>;
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-render.rendering */
 export interface Rendering {
   readonly chunks: readonly OutputChunk[];
   readonly kept: ReadonlySet<number>;
@@ -106,6 +111,7 @@ export const renderOutput = (rendering: Rendering): string => {
   return markedBody(rendering);
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-render.retaining */
 export interface Retaining {
   readonly chunks: readonly OutputChunk[];
   readonly compact: boolean;

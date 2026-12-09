@@ -19,13 +19,21 @@ import { runDetached } from "#hooks/detach.ts";
 import { KoganeClient, koganeClientLayer } from "./client.ts";
 import { suggestionsText } from "./suggestions-text.ts";
 
-/** @internal */
+/**
+ * @hime5 kogane.hooks-ask-suggestions-ask.request
+ * @internal
+ */
 export type Request = Readonly<{ directory: string; prompt: string }>;
 
+/** @hime5 kogane.hooks-ask-suggestions-ask.starting-file */
 const STARTING_FILE = "starting";
+/** @hime5 kogane.hooks-ask-suggestions-ask.start-grace-minutes */
 const START_GRACE_MINUTES = 1;
+/** @hime5 kogane.hooks-ask-suggestions-ask.answer-seconds */
 const ANSWER_SECONDS = 3;
+/** @hime5 kogane.hooks-ask-suggestions-ask.start-grace */
 const START_GRACE = Duration.minutes(START_GRACE_MINUTES);
+/** @hime5 kogane.hooks-ask-suggestions-ask.answer-limit */
 const ANSWER_LIMIT = Duration.seconds(ANSWER_SECONDS);
 const NO_SUGGESTIONS: readonly Suggestion[] = [];
 

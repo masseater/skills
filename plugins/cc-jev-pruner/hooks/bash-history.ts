@@ -2,6 +2,7 @@ import { jsonText } from "./backend.ts";
 import type { HistoryToolCall, Role } from "./compaction-types.ts";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-history.conversation-message */
 export interface ConversationMessage {
   readonly role: Role;
   readonly text: string;
@@ -21,10 +22,13 @@ export interface ConversationMessage {
   }[];
 }
 
+/** @hime5 cc-jev-pruner.hooks-bash-history.part-field */
 export type PartField = "text" | "tool_calls.input" | "tool_calls.result" | "tool_results.result";
 
+/** @hime5 cc-jev-pruner.hooks-bash-history.output-history-call */
 export type OutputHistoryCall = HistoryToolCall;
 
+/** @hime5 cc-jev-pruner.hooks-bash-history.output-history-entry */
 export interface OutputHistoryEntry {
   readonly index: number;
   readonly role: Role;
@@ -38,9 +42,12 @@ export interface OutputHistoryEntry {
   };
 }
 
+/** @hime5 cc-jev-pruner.hooks-bash-history.see-results */
 const SEE_RESULTS = "see tool_results with this id";
+/** @hime5 cc-jev-pruner.hooks-bash-history.pending */
 const PENDING = "pending";
 
+/** @hime5 cc-jev-pruner.hooks-bash-history.resulting */
 type Resulting = Readonly<{ text?: string; result?: unknown; isError?: boolean }>;
 
 const resultText = (result: Resulting): string =>

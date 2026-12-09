@@ -11,11 +11,17 @@ import {
 } from "./bash.test.support.ts";
 import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.no-room */
 const NO_ROOM = 10;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.small-state */
 const SMALL_STATE = 6000;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.detail-words */
 const DETAIL_WORDS = 4000;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.archive */
 const ARCHIVE = ".claude/fast-jev-output/bash-bash-test.txt";
 
 const firstBody = (bodies: readonly string[]): unknown =>

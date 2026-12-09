@@ -1,12 +1,19 @@
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
+/** @hime5 cross-similar-code.similar-code-units.source */
 const SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/u;
+/** @hime5 cross-similar-code.similar-code-units.warm-functions */
 const WARM_FUNCTIONS = 300;
+/** @hime5 cross-similar-code.similar-code-units.pair */
 const PAIR = 2;
+/** @hime5 cross-similar-code.similar-code-units.next */
 const NEXT = 1;
+/** @hime5 cross-similar-code.similar-code-units.start */
 const START = 0;
+/** @hime5 cross-similar-code.similar-code-units.separator */
 const SEPARATOR = "/";
 
+/** @hime5 cross-similar-code.similar-code-units.unit */
 export interface Unit {
   readonly repo: string;
   readonly dir: string;
@@ -14,6 +21,7 @@ export interface Unit {
   readonly files: readonly string[];
 }
 
+/** @hime5 cross-similar-code.similar-code-units.plan */
 export interface Plan {
   readonly roots: readonly (readonly Unit[])[];
   readonly unresolved: readonly (readonly Unit[])[];

@@ -29,21 +29,37 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.floor */
 const FLOOR = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.below-floor */
 const BELOW_FLOOR = 9999;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.raised-floor */
 const RAISED_FLOOR = 20_000;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.stderr-tokens */
 const STDERR_TOKENS = 20_000;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.log-lines */
 const LOG_LINES = 30;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.log-words */
 const LOG_WORDS = 360;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.chunk-chars */
 const CHUNK_CHARS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.release-lines */
 const RELEASE_LINES = 200;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.context-from */
 const CONTEXT_FROM = 60;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.context-to */
 const CONTEXT_TO = 79;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.release-at */
 const RELEASE_AT = 65;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.context-words */
 const CONTEXT_WORDS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.progress-words */
 const PROGRESS_WORDS = 4;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.small-state */
 const SMALL_STATE = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.medium-state */
 const MEDIUM_STATE = 3000;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.fourth */
 const FOURTH = 3;
 
 const withTokens = (tokens: number): string =>
@@ -52,6 +68,7 @@ const withTokens = (tokens: number): string =>
     "\n",
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.asked */
 interface Asked {
   readonly calls: number;
   readonly result: TrimResult;
@@ -121,6 +138,7 @@ test("small stdout skips history, archives and requests even with large stderr",
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.log */
 const LOG = Arr.join(
   Arr.makeBy(LOG_LINES, () => Str.repeat(LOG_WORDS)("log ")),
   "\n",
@@ -162,6 +180,7 @@ test("each skipped or kept trim reports its decision", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.required */
 const REQUIRED = "release identifier = build-7f84";
 
 const releaseLine = (index: number): string => {
@@ -174,6 +193,7 @@ const releaseLine = (index: number): string => {
   return Str.repeat(PROGRESS_WORDS)("progress: unchanged ");
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.release */
 const RELEASE = Arr.makeBy(RELEASE_LINES, (index) => releaseLine(index));
 
 const recording =

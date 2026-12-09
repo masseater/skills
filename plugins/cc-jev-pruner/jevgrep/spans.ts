@@ -3,6 +3,7 @@ import { Array as Arr, Option, Order, pipe } from "effect";
 import { foldLeft } from "#hooks/index.ts";
 import type { ByteSpan } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-spans.one */
 const ONE = 1;
 
 const byStart: Order.Order<ByteSpan> = Order.combineAll([

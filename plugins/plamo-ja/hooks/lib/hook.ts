@@ -5,6 +5,7 @@ import { isOn } from "./store.ts";
 import type { Store } from "./store.ts";
 import { TRANSLATED_FIELDS } from "./tool-input.ts";
 
+/** @hime5 plamo-ja.hooks.lib.hook.tool-use */
 export type ToolUse = Readonly<{ session_id: string; tool_name: string; tool_input: unknown }>;
 
 /** @internal */
@@ -21,6 +22,7 @@ export const isActive = Effect.fn("isActive")(function* isActive(store: Store, s
   return yield* isOn(store, sessionId, defaultOn);
 });
 
+/** @hime5 plamo-ja.hooks.lib.hook.tool-call */
 export interface ToolCall {
   readonly input: ToolUse;
   readonly paths: readonly string[];

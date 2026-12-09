@@ -3,12 +3,17 @@ import { Array as Arr, Context, Effect, Layer, Schema, pipe } from "effect";
 
 import { EmbeddingFailed } from "./embedding-failed.ts";
 
+/** @hime5 kogane.hooks-embedder.model-id */
 const MODEL_ID = "onnx-community/embeddinggemma-2-ONNX";
+/** @hime5 kogane.hooks-embedder.model-revision */
 const MODEL_REVISION = "daa72c51243991dfcaf9f9137d2c573d8f7790c0";
+/** @hime5 kogane.hooks-embedder.dtype */
 const DTYPE = "q4";
 
+/** @hime5 kogane.hooks-embedder.vector */
 export type Vector = readonly number[];
 
+/** @hime5 kogane.hooks-embedder.document */
 export interface Document {
   readonly title: string;
   readonly text: string;

@@ -3,12 +3,19 @@ import { describe, expect, it } from "@effect/vitest";
 import { readCompletion, uniquePairs } from "./report.ts";
 import type { Pair } from "./report.ts";
 
+/** @hime5 cross-similar-code.similar-code-report-test.limit */
 const LIMIT = 10_000;
+/** @hime5 cross-similar-code.similar-code-report-test.extracted */
 const EXTRACTED = 2399;
+/** @hime5 cross-similar-code.similar-code-report-test.embedded */
 const EMBEDDED = 5636;
+/** @hime5 cross-similar-code.similar-code-report-test.side-lines */
 const SIDE_LINES = 3;
+/** @hime5 cross-similar-code.similar-code-report-test.line */
 const LINE = 1;
+/** @hime5 cross-similar-code.similar-code-report-test.similarity */
 const SIMILARITY = 0.9;
+/** @hime5 cross-similar-code.similar-code-report-test.distinct */
 const DISTINCT = 2;
 
 const side = (path: string): Pair["left"] => ({

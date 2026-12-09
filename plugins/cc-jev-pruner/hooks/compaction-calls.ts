@@ -9,11 +9,17 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.first */
 const FIRST = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.ellipsis */
 const ELLIPSIS = "…";
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.value-chars */
 const VALUE_CHARS = 200;
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.compact-input-chars */
 const COMPACT_INPUT_CHARS = 60;
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.spaces */
 const SPACES = /\s+/gu;
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
@@ -29,6 +35,7 @@ export const truncate = (text: string, limit: number): string => {
 export const isPinned = (index: number, total: number, preserveRecentMessages: number): boolean =>
   index === FIRST || index >= total - preserveRecentMessages;
 
+/** @hime5 cc-jev-pruner.hooks-compaction-calls.found */
 interface Found {
   readonly index: number;
   readonly chars: number;

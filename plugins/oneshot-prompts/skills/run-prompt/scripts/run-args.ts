@@ -1,10 +1,13 @@
 import type { Options, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
 import { Option, Record as Rec, Schema, pipe } from "effect";
 
+/** @hime5 oneshot-prompts.run-prompt.run-args.model-ids */
 const MODEL_IDS: Readonly<Record<string, string>> = { mythos: "claude-mythos-5-2" };
 
+/** @hime5 oneshot-prompts.run-prompt.run-args.tools */
 const TOOLS = ["Bash", "Write", "Edit", "Read"];
 
+/** @hime5 oneshot-prompts.run-prompt.run-args.effort */
 export const Effort = Schema.Literals(["low", "medium", "high", "xhigh", "max"]);
 
 export const Permission = Schema.Literals([
@@ -16,6 +19,7 @@ export const Permission = Schema.Literals([
   "auto",
 ]) satisfies Schema.Codec<PermissionMode>;
 
+/** @hime5 oneshot-prompts.run-prompt.run-args.run-request */
 export interface RunRequest {
   readonly model: string;
   readonly effort: Option.Option<typeof Effort.Type>;

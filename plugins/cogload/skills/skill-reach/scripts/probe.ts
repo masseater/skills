@@ -16,11 +16,16 @@ import {
 import { budgetOf } from "./reach.ts";
 import type { Probe } from "./reach.ts";
 
+/** @hime5 cogload.skill-reach.probe.date-length */
 const DATE_LENGTH = 10;
+/** @hime5 cogload.skill-reach.probe.no-skills */
 const noSkills = Effect.succeed<readonly string[]>([]);
+/** @hime5 cogload.skill-reach.probe.no-version */
 const noVersion = Effect.succeed("");
 
+/** @hime5 cogload.skill-reach.probe.names */
 const Names = Schema.Array(Schema.String);
+/** @hime5 cogload.skill-reach.probe.init-message */
 const InitMessage = Schema.Struct({
   type: Schema.Literal("system"),
   subtype: Schema.Literal("init"),
@@ -29,6 +34,7 @@ const InitMessage = Schema.Struct({
 });
 const isInit = Schema.is(InitMessage);
 
+/** @hime5 cogload.skill-reach.probe.sources */
 export interface Sources {
   readonly repositories: readonly string[];
   readonly pluginDirs: readonly string[];

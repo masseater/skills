@@ -14,6 +14,7 @@ import {
 
 export type { JevBackend, Origin, Place } from "@r_masseater/masseater-utils/plugin-kit";
 
+/** @hime5 cc-jev-pruner.hooks-backend.backend-env */
 export interface BackendEnv {
   readonly OPENROUTER_API_KEY: string;
   readonly OPENROUTER_MODEL: string;
@@ -22,6 +23,7 @@ export interface BackendEnv {
   readonly CLAUDE_CODE_REMOTE: string;
 }
 
+/** @hime5 cc-jev-pruner.hooks-backend.system-one-request */
 export interface SystemOneRequest {
   readonly url: string;
   readonly method: "POST";
@@ -29,11 +31,14 @@ export interface SystemOneRequest {
   readonly body: string;
 }
 
+/** @hime5 cc-jev-pruner.hooks-backend.attribution-headers */
 const ATTRIBUTION_HEADERS = {
   "HTTP-Referer": "https://github.com/masseater/cc-jev-teacher",
   "X-OpenRouter-Title": "cc-jev-teacher",
 };
+/** @hime5 cc-jev-pruner.hooks-backend.default-openrouter-model */
 const DEFAULT_OPENROUTER_MODEL = "respan/span-01-lite";
+/** @hime5 cc-jev-pruner.hooks-backend.text-state-prefix */
 const TEXT_STATE_PREFIX = "respan/";
 const ENV_NAMES: readonly (keyof BackendEnv)[] = [
   "OPENROUTER_API_KEY",

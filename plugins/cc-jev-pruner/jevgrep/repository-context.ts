@@ -4,7 +4,9 @@ import { choose } from "#hooks/index.ts";
 import type { Reader } from "#jevgrep/filesystem.ts";
 import type { FileEvidence, RepositoryContext } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-repository-context.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-repository-context.instructions */
 const INSTRUCTIONS = "AGENTS.md";
 
 const ancestors = (path: string): readonly string[] => {

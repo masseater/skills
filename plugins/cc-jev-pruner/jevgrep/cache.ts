@@ -15,30 +15,41 @@ import { choose } from "#hooks/index.ts";
 import type { Answers } from "#jevgrep/provider-reply.ts";
 import type { Tally } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-cache.schema-version */
 const SCHEMA_VERSION = 1;
+/** @hime5 cc-jev-pruner.jevgrep-cache.day-ms */
 const DAY_MS = 86_400_000;
+/** @hime5 cc-jev-pruner.jevgrep-cache.ttl-days */
 const TTL_DAYS = 7;
+/** @hime5 cc-jev-pruner.jevgrep-cache.ttl-ms */
 const TTL_MS = DAY_MS * TTL_DAYS;
+/** @hime5 cc-jev-pruner.jevgrep-cache.max-entry-bytes */
 const MAX_ENTRY_BYTES = 1_048_576;
+/** @hime5 cc-jev-pruner.jevgrep-cache.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-cache.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-cache.cache */
 export interface Cache {
   readonly get: (key: string) => Effect.Effect<Option.Option<Answers>>;
   readonly put: (key: string, answers: Answers) => Effect.Effect<void>;
   readonly issues: Effect.Effect<readonly Tally[]>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-cache.entry */
 const Entry = Schema.Struct({
   schema: Schema.Literal(SCHEMA_VERSION),
   createdAt: Schema.Finite,
   answers: Schema.Record(Schema.String, Schema.Finite),
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-cache.entry-json */
 const EntryJson = Schema.fromJsonString(Entry);
 const decodeEntry = Schema.decodeUnknownOption(EntryJson);
 const encodeEntry = Schema.encodeOption(EntryJson);
 
+/** @hime5 cc-jev-pruner.jevgrep-cache.issues */
 type Issues = Ref.Ref<Readonly<Record<string, number>>>;
 
 const warned = (issues: Issues, kind: string): Effect.Effect<void> =>
@@ -47,6 +58,7 @@ const warned = (issues: Issues, kind: string): Effect.Effect<void> =>
     [kind]: Option.getOrElse(Rec.get(counts, kind), () => NONE) + ONE,
   }));
 
+/** @hime5 cc-jev-pruner.jevgrep-cache.store */
 interface Store {
   readonly fs: FileSystem.FileSystem;
   readonly entries: string;

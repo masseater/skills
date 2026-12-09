@@ -14,13 +14,19 @@ import {
 import { CONFIDENT, candidatesOf, urlsIn } from "./source-check.ts";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.source-check.test.stop */
 const STOP = { stop_hook_active: false };
+/** @hime5 cogload.hooks.source-check.test.stop-again */
 const STOP_AGAIN = { stop_hook_active: true };
+/** @hime5 cogload.hooks.source-check.test.unsure */
 const UNSURE = 0.5;
 
+/** @hime5 cogload.hooks.source-check.test.official */
 const OFFICIAL = "https://developers.cloudflare.com/workers-ai/platform/pricing/";
+/** @hime5 cogload.hooks.source-check.test.blog */
 const BLOG = "https://example-blog.dev/posts/workers-ai-pricing";
 
+/** @hime5 cogload.hooks.source-check.test.turn */
 const TURN: readonly SessionMessage[] = [
   { role: "user", text: "Workers AI の料金を調べて", toolUses: [] },
   {
@@ -112,6 +118,7 @@ passes("a turn passes when the model is not sure", () =>
 
 passes("a turn passes when the call fails", failedCall);
 
+/** @hime5 cogload.hooks.source-check.test.no-pages */
 const NO_PAGES: readonly SessionMessage[] = [
   { role: "user", text: "直して", toolUses: [] },
   { role: "assistant", text: "直しました", toolUses: [] },

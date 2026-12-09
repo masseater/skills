@@ -11,12 +11,18 @@ import { questionsOf, scoringRequests } from "./output-requests.ts";
 import type { Scoring, ScoringRequest } from "./output-requests.ts";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-shrink.refine-group-lines */
 const REFINE_GROUP_LINES = 5;
+/** @hime5 cc-jev-pruner.hooks-output-shrink.single-line */
 const SINGLE_LINE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-shrink.min-groups */
 const MIN_GROUPS = 2;
+/** @hime5 cc-jev-pruner.hooks-output-shrink.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-shrink.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-shrink.shrinking */
 export interface Shrinking {
   readonly scoring: Scoring;
   readonly histories: readonly (readonly OutputHistoryEntry[])[];
@@ -26,6 +32,7 @@ export interface Shrinking {
   readonly compact: boolean;
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-shrink.shrink-target */
 export interface ShrinkTarget {
   readonly chunk: OutputChunk;
   readonly maxRequests: number;
@@ -95,6 +102,7 @@ const refinedText = (
   return Arr.join(parts, "\n");
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-shrink.kept */
 interface Kept {
   readonly lines: readonly string[];
   readonly groups: readonly OutputChunk[];

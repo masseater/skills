@@ -23,7 +23,9 @@ import type { Store } from "./store.ts";
 import { SERVER_SLOTS, batchTranslator } from "./translator.ts";
 import type { OnFailure } from "./translator.ts";
 
+/** @hime5 plamo-ja.hooks.lib.translator.test.timeout-minutes */
 const TIMEOUT_MINUTES = 1;
+/** @hime5 plamo-ja.hooks.lib.translator.test.budget */
 const BUDGET = 1000;
 
 const SETTINGS: Settings = {
@@ -35,7 +37,9 @@ const SETTINGS: Settings = {
   historyBudget: BUDGET,
 };
 
+/** @hime5 plamo-ja.hooks.lib.translator.test.message */
 const Message = Schema.Struct({ role: Schema.String, content: Schema.String });
+/** @hime5 plamo-ja.hooks.lib.translator.test.sent-body */
 const SentBody = Schema.Struct({
   messages: Schema.Array(Message),
   chat_template_kwargs: Schema.Record(Schema.String, Schema.Unknown),
@@ -46,14 +50,21 @@ type Sent = typeof SentBody.Type;
 const decodeSent = Schema.decodeUnknownEffect(Schema.fromJsonString(SentBody));
 const encodeReply = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
+/** @hime5 plamo-ja.hooks.lib.translator.test.long-en */
 const LONG_EN = "This sentence is long enough to need a Japanese translation here.";
+/** @hime5 plamo-ja.hooks.lib.translator.test.many */
 const MANY = 10;
+/** @hime5 plamo-ja.hooks.lib.translator.test.second */
 const SECOND = 1;
+/** @hime5 plamo-ja.hooks.lib.translator.test.only */
 const ONLY = 1;
+/** @hime5 plamo-ja.hooks.lib.translator.test.zero */
 const ZERO = 0;
 
+/** @hime5 plamo-ja.hooks.lib.translator.test.answer */
 type Answer = Option.Option<string>;
 
+/** @hime5 plamo-ja.hooks.lib.translator.test.server */
 interface Server {
   readonly sent: Ref.Ref<readonly Sent[]>;
   readonly active: Ref.Ref<number>;
@@ -164,6 +175,7 @@ const secondRoles = Effect.fn("secondRoles")(function* secondRoles(server: Serve
   return rolesAt(sent, SECOND);
 });
 
+/** @hime5 plamo-ja.hooks.lib.translator.test.test-services */
 const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 
 layer(TestServices)("batchTranslator の履歴", (it) => {

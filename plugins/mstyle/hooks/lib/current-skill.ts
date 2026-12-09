@@ -15,20 +15,28 @@ import { shaOf } from "./invoked-skills.ts";
 import type { Invoked, InvokedState } from "./invoked-skills.ts";
 import { BASE_PREFIX, portable, rendered } from "./skill-body.ts";
 
+/** @hime5 mstyle.hooks.lib.current-skill.synced */
 const SYNCED = /^(?<account>.+\/plugins\/synced\/[^/]+)\/(?<folder>[^/]+)\/(?<rest>.+)$/u;
+/** @hime5 mstyle.hooks.lib.current-skill.generation-suffix */
 const GENERATION_SUFFIX = /~g\d+$/u;
+/** @hime5 mstyle.hooks.lib.current-skill.first-generation */
 const FIRST_GENERATION = 1;
+/** @hime5 mstyle.hooks.lib.current-skill.next */
 const NEXT = 1;
 
+/** @hime5 mstyle.hooks.lib.current-skill.context-limit */
 export const CONTEXT_LIMIT = 9000;
 
+/** @hime5 mstyle.hooks.lib.current-skill.manifest-plugin */
 const ManifestPlugin = Schema.Struct({
   name: Schema.String,
   generation: Schema.optionalKey(Schema.Finite),
 });
+/** @hime5 mstyle.hooks.lib.current-skill.manifest */
 const Manifest = Schema.Struct({ plugins: Schema.Array(ManifestPlugin) });
 const decodeManifest = Schema.decodeUnknownEffect(Schema.fromJsonString(Manifest));
 
+/** @hime5 mstyle.hooks.lib.current-skill.current */
 export interface Current {
   readonly key: string;
   readonly name: string;
@@ -37,14 +45,17 @@ export interface Current {
   readonly sha: string;
 }
 
+/** @hime5 mstyle.hooks.lib.current-skill.reason */
 export type Reason = "compact" | "update";
 
+/** @hime5 mstyle.hooks.lib.current-skill.step */
 export interface Step {
   readonly kind: "inject" | "ask";
   readonly reason: Reason;
   readonly skill: Current;
 }
 
+/** @hime5 mstyle.hooks.lib.current-skill.synced-path */
 interface SyncedPath {
   readonly account: string;
   readonly plugin: string;
@@ -153,6 +164,7 @@ const reasonOf = (state: InvokedState, skill: Current): Reason => {
   return "update";
 };
 
+/** @hime5 mstyle.hooks.lib.current-skill.planned */
 interface Planned {
   readonly room: number;
   readonly steps: readonly Step[];
@@ -206,6 +218,7 @@ const afterStep = (state: InvokedState, step: Step): InvokedState =>
 export const afterSteps = (state: InvokedState, steps: readonly Step[]): InvokedState =>
   Arr.reduce(steps, state, afterStep);
 
+/** @hime5 mstyle.hooks.lib.current-skill.preface */
 const PREFACE =
   "このセッションで呼び出した skill の最新の本文を載せる（compact で会話から消えたか、呼び出し後に更新された分）。以前の記憶と食い違う箇所はこちらに従うこと。";
 

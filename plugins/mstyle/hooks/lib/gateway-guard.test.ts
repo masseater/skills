@@ -5,9 +5,11 @@ import { GATEWAY_HEADER, REASON, gatewayGuard } from "./gateway-guard.ts";
 import { denial } from "./tool-call.ts";
 import type { HookOutput } from "./tool-call.ts";
 
+/** @hime5 mstyle.hooks.lib.gateway-guard.test.url */
 const url =
   "https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/black-forest-labs/flux-2-klein-9b";
 
+/** @hime5 mstyle.hooks.lib.gateway-guard.test.denied */
 const denied = Option.some(denial(REASON));
 
 const bash = (command: string): Option.Option<HookOutput> =>

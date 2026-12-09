@@ -3,10 +3,15 @@ import type { CompactResult } from "./compaction.ts";
 import { foldLeft } from "./fold.ts";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-report.chunk-margin */
 const CHUNK_MARGIN = 24;
+/** @hime5 cc-jev-pruner.hooks-compaction-report.percent */
 const PERCENT = 100;
+/** @hime5 cc-jev-pruner.hooks-compaction-report.decimals */
 const DECIMALS = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-report.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-report.one */
 const ONE = 1;
 
 export const percent = (ratio: number): string => `${String(Math.round(ratio * PERCENT))}%`;

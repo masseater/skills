@@ -4,10 +4,15 @@ import type { ElementHandle, Page } from "playwright";
 import { markOf, sizeOf, traced } from "./geometry.ts";
 import type { Mark, Shape, Tracing } from "./geometry.ts";
 
+/** @hime5 art-workflow.sheet-browser.found */
 const FOUND = 1;
+/** @hime5 art-workflow.sheet-browser.marked */
 const MARKED = '[data-wobble="ignore"]';
+/** @hime5 art-workflow.sheet-browser.reasoned */
 const REASONED = `${MARKED}[data-wobble-reason]`;
+/** @hime5 art-workflow.sheet-browser.unreasoned */
 const UNREASONED = `${MARKED}:not([data-wobble-reason])`;
+/** @hime5 art-workflow.sheet-browser.shapes */
 const SHAPES = "path,polygon,polyline";
 
 const taggedError = Schema.TaggedError;
@@ -33,22 +38,26 @@ export const inBrowser = <Value>(work: () => Promise<Value>): Effect.Effect<Valu
     }),
   );
 
+/** @hime5 art-workflow.sheet-browser.exemption */
 export interface Exemption {
   readonly selector: string;
   readonly reason: string;
 }
 
+/** @hime5 art-workflow.sheet-browser.sampling */
 export interface Sampling {
   readonly step: number;
   readonly minLength: number;
   readonly ignore: readonly Exemption[];
 }
 
+/** @hime5 art-workflow.sheet-browser.ignored */
 export interface Ignored {
   readonly what: string;
   readonly reason: string;
 }
 
+/** @hime5 art-workflow.sheet-browser.sampled */
 export interface Sampled {
   readonly ignored: readonly Ignored[];
   readonly errors: readonly string[];

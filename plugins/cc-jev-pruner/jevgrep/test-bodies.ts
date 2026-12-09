@@ -11,9 +11,12 @@ import { byteLength, linesIn, sourceText } from "#jevgrep/text.ts";
 import type { FileEvidence, Range, Snapshot } from "#jevgrep/types.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-test-bodies.batch-items */
 const BATCH_ITEMS = 32;
+/** @hime5 cc-jev-pruner.jevgrep-test-bodies.batch-bytes */
 const BATCH_BYTES = 64_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-test-bodies.test-input */
 export interface TestInput {
   readonly snapshot: Snapshot;
   readonly file: FileEvidence;

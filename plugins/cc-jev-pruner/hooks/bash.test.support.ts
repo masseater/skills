@@ -19,13 +19,20 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.ok */
 const OK = 200;
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.default-score */
 const DEFAULT_SCORE = 0.1;
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.stdout-lines */
 const STDOUT_LINES = 200;
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.stdout-words */
 const STDOUT_WORDS = 55;
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.messages */
 export const MESSAGES: readonly SessionMessage[] = [
   { role: "user", text: "Keep artifact alpha.", toolUses: [] },
   { role: "assistant", text: "Alpha is needed for deployment.", toolUses: [] },
@@ -34,6 +41,7 @@ export const MESSAGES: readonly SessionMessage[] = [
   { role: "user", text: "Build now.", toolUses: [] },
 ];
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.stdout */
 export const STDOUT = Arr.join(
   Arr.makeBy(
     STDOUT_LINES,
@@ -42,6 +50,7 @@ export const STDOUT = Arr.join(
   "\n",
 );
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.setup */
 export interface Setup {
   readonly options?: Readonly<Record<string, unknown>>;
   readonly result?: Readonly<Record<string, unknown>>;
@@ -57,6 +66,7 @@ export interface Setup {
   readonly command?: string;
 }
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.run */
 export interface Run {
   readonly trimmed: Trimmed;
   readonly original: ToolCallResult;
@@ -68,6 +78,7 @@ export interface Run {
   readonly events: readonly string[];
 }
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.questions */
 const Questions = Schema.Struct({ questions: Schema.Record(Schema.String, Schema.Unknown) });
 const decodeQuestions = Schema.decodeUnknownOption(Questions);
 
@@ -99,6 +110,7 @@ export const bodyOf = (init: { readonly body?: unknown }): string =>
     Option.getOrElse(() => ""),
   );
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.recorded */
 interface Recorded {
   readonly bodies: MutableRef.MutableRef<readonly string[]>;
   readonly writes: MutableRef.MutableRef<readonly (readonly [string, string])[]>;
@@ -219,6 +231,7 @@ export const stdoutOf = (run: Run): string =>
 export const runPlain = <Value>(effect: Effect.Effect<Value>): Promise<Value> =>
   Effect.runPromise(effect);
 
+/** @hime5 cc-jev-pruner.hooks-bash-test-support.decision-prefix */
 const DECISION_PREFIX = "fast-jev-output decision ";
 
 export const decisionsOf = (run: Run): readonly Readonly<Record<string, unknown>>[] =>

@@ -20,21 +20,36 @@ import {
 import { allKept, around, importantAsk, LAST, progressWith } from "./progress.test.support.ts";
 import { Array as Arr, Effect, Option, Ref, Schema, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.error-at */
 const ERROR_AT = 850;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.boundary-error-at */
 const BOUNDARY_ERROR_AT = 839;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.summary-at */
 const SUMMARY_AT = 1200;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.budget */
 const BUDGET = 1900;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.tight-budget */
 const TIGHT_BUDGET = 1300;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.kept-chunks */
 const KEPT_CHUNKS = 3;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.chunk-lines */
 const CHUNK_LINES = 20;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.second-chunk-end */
 const SECOND_CHUNK_END = 39;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.third-chunk-start */
 const THIRD_CHUNK_START = 40;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.third-chunk-end */
 const THIRD_CHUNK_END = 59;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.dropped-rows */
 const DROPPED_ROWS = [CHUNK_LINES, SECOND_CHUNK_END, THIRD_CHUNK_START, THIRD_CHUNK_END] as const;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.diagnostics */
 const DIAGNOSTICS = 1200;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.diagnostic-words */
 const DIAGNOSTIC_WORDS = 20;
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.small-state */
 const SMALL_STATE = 1000;
 
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.blocked */
 const BLOCKED = progressWith(
   new Map([
     [ERROR_AT, "ERROR: deployment blocked by a read-only directory."],
@@ -97,6 +112,7 @@ test("context across chunk edges stays even when Jev drops every line", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.diagnosed */
 const Diagnosed = Schema.Struct({ diagnosticsAndResults: Schema.Array(Schema.String) });
 const decodeDiagnosed = Schema.decodeUnknownOption(Diagnosed);
 
@@ -107,6 +123,7 @@ const diagnosticsOf = (state: object): readonly string[] =>
     Option.getOrElse((): readonly string[] => []),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-refining-test.watched */
 interface Watched {
   readonly refinements: Ref.Ref<number>;
   readonly diagnostics: Ref.Ref<boolean>;

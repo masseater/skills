@@ -1,10 +1,15 @@
 import { Array as Arr, Option, Order, Predicate, Record as Rec, Schema, pipe } from "effect";
 
+/** @hime5 cross-similar-code.similar-code-report.truncation */
 const TRUNCATION = "token-truncation";
+/** @hime5 cross-similar-code.similar-code-report.missing */
 const MISSING = "missing";
+/** @hime5 cross-similar-code.similar-code-report.complete */
 const COMPLETE = "complete";
+/** @hime5 cross-similar-code.similar-code-report.none */
 const NONE = 0;
 
+/** @hime5 cross-similar-code.similar-code-report.side */
 export interface Side {
   readonly path: string;
   readonly name: string;
@@ -12,12 +17,14 @@ export interface Side {
   readonly endLine: number;
 }
 
+/** @hime5 cross-similar-code.similar-code-report.pair */
 export interface Pair {
   readonly similarity: number;
   readonly left: Side;
   readonly right: Side;
 }
 
+/** @hime5 cross-similar-code.similar-code-report.completion */
 export interface Completion {
   readonly capped: boolean;
   readonly embedded: boolean;
@@ -27,6 +34,7 @@ export interface Completion {
   readonly limit: number;
 }
 
+/** @hime5 cross-similar-code.similar-code-report.phase */
 const Phase = Schema.Struct({
   phase: Schema.String,
   status: Schema.optional(Schema.String),
@@ -34,15 +42,19 @@ const Phase = Schema.Struct({
   total: Schema.optional(Schema.Finite),
 });
 
+/** @hime5 cross-similar-code.similar-code-report.skip */
 const Skip = Schema.Struct({
   phase: Schema.optional(Schema.Unknown),
   reason: Schema.optional(Schema.Unknown),
 });
 
+/** @hime5 cross-similar-code.similar-code-report.unknown-list */
 const UnknownList = Schema.Array(Schema.Unknown);
 
+/** @hime5 cross-similar-code.similar-code-report.limits */
 const Limits = Schema.Struct({ max_functions: Schema.Finite });
 
+/** @hime5 cross-similar-code.similar-code-report.completion-holder */
 const CompletionHolder = Schema.Struct({
   completion: Schema.Struct({
     phases: Schema.optional(UnknownList),
@@ -51,6 +63,7 @@ const CompletionHolder = Schema.Struct({
   }),
 });
 
+/** @hime5 cross-similar-code.similar-code-report.side-schema */
 const SideSchema = Schema.Struct({
   path: Schema.String,
   name: Schema.String,
@@ -58,12 +71,14 @@ const SideSchema = Schema.Struct({
   end_line: Schema.optional(Schema.Finite),
 });
 
+/** @hime5 cross-similar-code.similar-code-report.candidate */
 const Candidate = Schema.Struct({
   similarity: Schema.optional(Schema.Finite),
   left: SideSchema,
   right: SideSchema,
 });
 
+/** @hime5 cross-similar-code.similar-code-report.candidates-holder */
 const CandidatesHolder = Schema.Struct({ candidates: Schema.Array(Schema.Unknown) });
 
 const decodePhase = Schema.decodeUnknownOption(Phase);
@@ -75,6 +90,7 @@ const decodeCandidates = Schema.decodeUnknownOption(CandidatesHolder);
 
 type PhaseRecord = typeof Phase.Type;
 
+/** @hime5 cross-similar-code.similar-code-report.read */
 interface Read {
   readonly phases: readonly PhaseRecord[];
   readonly skips: readonly (typeof Skip.Type)[];

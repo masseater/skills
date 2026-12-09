@@ -9,21 +9,37 @@ import { call, FILE_A, FIT, message, transcript } from "./compaction.test.suppor
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.three */
 const THREE = 3;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.four */
 const FOUR = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.nan-preserve */
 const NAN_PRESERVE = 2.7;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.negative-head */
 const NEGATIVE_HEAD = -1.2;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.threshold */
 const THRESHOLD = 0.5;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.preserve */
 const PRESERVE = 6;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.state-tokens */
 const STATE_TOKENS = 15_000;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.request-tokens */
 const REQUEST_TOKENS = 30_000;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.head-chars */
 const HEAD_CHARS = 300;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.word-tokens */
 const WORD_TOKENS = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.long-word-tokens */
 const LONG_WORD_TOKENS = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.digit-tokens */
 const DIGIT_TOKENS = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-fit-test.chars-per-token */
 const CHARS_PER_TOKEN = 3;
 
 const run = <Value, Failure>(effect: Effect.Effect<Value, Failure>): Promise<Value> =>

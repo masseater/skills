@@ -9,6 +9,7 @@ import { ScriptFailed, findPrompt, loadPrompts } from "#/lib/prompts.ts";
 import { Effort, Permission, runOptions } from "./run-args.ts";
 import type { RunRequest } from "./run-args.ts";
 
+/** @hime5 oneshot-prompts.run-prompt.run.version */
 const VERSION = "0.0.0";
 
 const isResult = (message: SDKMessage): message is SDKResultMessage => message.type === "result";
@@ -41,6 +42,7 @@ const runPrompt = Effect.fn("runPrompt")(function* runPrompt(request: RunRequest
   yield* Console.log(answer);
 });
 
+/** @hime5 oneshot-prompts.run-prompt.run.command */
 const command = Command.make(
   "run",
   {

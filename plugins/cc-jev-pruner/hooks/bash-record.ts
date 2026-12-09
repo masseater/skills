@@ -1,7 +1,9 @@
 import { Option, Predicate, Record as Rec, Schema, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-record.persisted-keys */
 const PERSISTED_KEYS: ReadonlySet<string> = new Set(["persistedOutputPath", "persistedOutputSize"]);
 
+/** @hime5 cc-jev-pruner.hooks-bash-record.record-fields */
 const RecordFields = Schema.Struct({
   stdout: Schema.String,
   stderr: Schema.String,
@@ -9,6 +11,7 @@ const RecordFields = Schema.Struct({
 });
 const decodeRecord = Schema.decodeUnknownOption(RecordFields);
 
+/** @hime5 cc-jev-pruner.hooks-bash-record.bash-record */
 export interface BashRecord {
   readonly raw: Readonly<Record<string, unknown>>;
   readonly stdout: string;

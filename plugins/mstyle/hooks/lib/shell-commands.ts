@@ -2,26 +2,38 @@ import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
 
+/** @hime5 mstyle.hooks.lib.shell-commands.redirects */
 const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
+/** @hime5 mstyle.hooks.lib.shell-commands.separators */
 const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
+/** @hime5 mstyle.hooks.lib.shell-commands.shells */
 const SHELLS: ReadonlySet<string> = new Set(["sh", "bash", "zsh", "dash"]);
+/** @hime5 mstyle.hooks.lib.shell-commands.assignment */
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/u;
+/** @hime5 mstyle.hooks.lib.shell-commands.leading-path */
 const LEADING_PATH = /^.*\//u;
+/** @hime5 mstyle.hooks.lib.shell-commands.script-flag */
 const SCRIPT_FLAG = "-c";
+/** @hime5 mstyle.hooks.lib.shell-commands.max-nesting */
 const MAX_NESTING = 4;
+/** @hime5 mstyle.hooks.lib.shell-commands.next */
 const NEXT = 1;
+/** @hime5 mstyle.hooks.lib.shell-commands.top-level */
 const TOP_LEVEL = 0;
 
+/** @hime5 mstyle.hooks.lib.shell-commands.simple */
 export interface Simple {
   readonly words: readonly string[];
   readonly redirectTargets: readonly string[];
 }
 
+/** @hime5 mstyle.hooks.lib.shell-commands.program */
 export interface Program {
   readonly name: string;
   readonly args: readonly string[];
 }
 
+/** @hime5 mstyle.hooks.lib.shell-commands.building */
 interface Building {
   readonly done: readonly Simple[];
   readonly current: Simple;

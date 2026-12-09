@@ -3,6 +3,7 @@ import { Effect, FileSystem, Option, pipe } from "effect";
 import { directoriesOf, principleIn, rootMarkerIn } from "./principle-files.ts";
 import type { Directory } from "./principle-files.ts";
 
+/** @hime5 mstyle-principles.hooks.lib.principle-input.tool-use */
 export type ToolUse = Readonly<{
   tool_input: Readonly<{ file_path?: string; notebook_path?: string }>;
 }>;

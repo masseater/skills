@@ -2,8 +2,11 @@ import { runMain } from "@r_masseater/masseater-utils/node-main";
 import { Array as Arr, Effect, FileSystem, Option, String as Str, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
+/** @hime5 mstyle.build-ui.wrap-artifact.version */
 const VERSION = "0.0.0";
+/** @hime5 mstyle.build-ui.wrap-artifact.body */
 const BODY = /<body[^>]*>(?<inner>[\s\S]*)<\/body>/u;
+/** @hime5 mstyle.build-ui.wrap-artifact.script */
 const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script>/gu;
 
 const blocks = (html: string, tag: string): readonly string[] =>
@@ -30,6 +33,7 @@ const wrapped = (html: string, title: string): string =>
     ...blocks(html, "script"),
   ].join("\n");
 
+/** @hime5 mstyle.build-ui.wrap-artifact.command */
 const command = Command.make(
   "wrap-artifact",
   {

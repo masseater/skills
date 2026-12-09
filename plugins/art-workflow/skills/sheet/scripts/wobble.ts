@@ -1,18 +1,27 @@
 import { Array as Arr, Number as Num, Order, pipe } from "effect";
 
+/** @hime5 art-workflow.sheet-wobble.none */
 const NONE = 0;
+/** @hime5 art-workflow.sheet-wobble.next */
 const NEXT = 1;
+/** @hime5 art-workflow.sheet-wobble.halves */
 const HALVES = 2;
+/** @hime5 art-workflow.sheet-wobble.min-half */
 const MIN_HALF = 2;
+/** @hime5 art-workflow.sheet-wobble.reversal-share */
 const REVERSAL_SHARE = 0.75;
+/** @hime5 art-workflow.sheet-wobble.full-turn */
 const FULL_TURN = HALVES * Math.PI;
+/** @hime5 art-workflow.sheet-wobble.reversal */
 const REVERSAL = REVERSAL_SHARE * Math.PI;
 
+/** @hime5 art-workflow.sheet-wobble.point */
 export interface Point {
   readonly x: number;
   readonly y: number;
 }
 
+/** @hime5 art-workflow.sheet-wobble.settings */
 export interface Settings {
   readonly window: number;
   readonly alternations: number;
@@ -22,22 +31,26 @@ export interface Settings {
   readonly step: number;
 }
 
+/** @hime5 art-workflow.sheet-wobble.wobble */
 export interface Wobble {
   readonly flagged: readonly (readonly Point[])[];
   readonly length: number;
 }
 
+/** @hime5 art-workflow.sheet-wobble.turn */
 interface Turn {
   readonly index: number;
   readonly angle: number;
 }
 
+/** @hime5 art-workflow.sheet-wobble.run */
 interface Run {
   readonly start: number;
   readonly end: number;
   readonly sum: number;
 }
 
+/** @hime5 art-workflow.sheet-wobble.span */
 interface Span {
   readonly start: number;
   readonly end: number;

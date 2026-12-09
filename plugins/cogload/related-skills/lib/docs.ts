@@ -11,6 +11,7 @@ import {
 
 import { frontmatterOf } from "#frontmatter";
 
+/** @hime5 cogload.related-skills.lib.docs.skill */
 export interface Skill {
   readonly name: string;
   readonly description: string;
@@ -21,6 +22,7 @@ export interface Skill {
   readonly owner: Option.Option<string>;
 }
 
+/** @hime5 cogload.related-skills.lib.docs.skip */
 export const SKIP: ReadonlySet<string> = new Set([
   ".git",
   "node_modules",
@@ -28,17 +30,21 @@ export const SKIP: ReadonlySet<string> = new Set([
   "build",
   ".cache",
 ]);
+/** @hime5 cogload.related-skills.lib.docs.skill-file */
 export const SKILL_FILE = "SKILL.md";
 
 export const keywordsOf = (fields: Readonly<Record<string, string>>): string =>
   Option.getOrElse(Rec.get(fields, "metadata.keywords"), () => "");
 
+/** @hime5 cogload.related-skills.lib.docs.doc-directories */
 const DOC_DIRECTORIES = ["usecases", "references"] as const;
+/** @hime5 cogload.related-skills.lib.docs.markdown */
 const MARKDOWN = ".md";
 
 export const ownerDirectory = (owner: Skill): string =>
   Str.takeLeft(owner.file, owner.file.length - SKILL_FILE.length);
 
+/** @hime5 cogload.related-skills.lib.docs.doc-file */
 interface DocFile {
   readonly owner: Skill;
   readonly name: string;

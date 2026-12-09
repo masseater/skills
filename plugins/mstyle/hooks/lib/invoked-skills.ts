@@ -22,11 +22,15 @@ import type {
   ReattachedSkills,
 } from "./transcript-lines.ts";
 
+/** @hime5 mstyle.hooks.lib.invoked-skills.sha-length */
 const SHA_LENGTH = 12;
+/** @hime5 mstyle.hooks.lib.invoked-skills.next */
 const NEXT = 1;
+/** @hime5 mstyle.hooks.lib.invoked-skills.marker */
 const MARKER =
   /<skill-refresh name="(?<name>[^"]+)" sha="[0-9a-f]+">\nBase directory for this skill: (?<dir>[^\n]+)\n\n(?<body>[\s\S]*?)\n<\/skill-refresh>/gu;
 
+/** @hime5 mstyle.hooks.lib.invoked-skills.invoked-skill */
 const InvokedSkill = Schema.Struct({
   name: Schema.String,
   dir: Schema.String,
@@ -38,6 +42,7 @@ const InvokedSkill = Schema.Struct({
 
 export type Invoked = typeof InvokedSkill.Type;
 
+/** @hime5 mstyle.hooks.lib.invoked-skills.invoked-skills */
 export const InvokedSkills = Schema.Struct({
   offset: Schema.Finite,
   order: Schema.Finite,
@@ -49,6 +54,7 @@ export type InvokedState = typeof InvokedSkills.Type;
 
 export const NO_SKILLS: InvokedState = { offset: 0, order: 0, pending: {}, skills: {} };
 
+/** @hime5 mstyle.hooks.lib.invoked-skills.worth-decoding */
 const WORTH_DECODING =
   /"name":\s*"Skill"|"sourceToolUseID"|"compact_boundary"|"invoked_skills"|<skill-refresh /u;
 
@@ -60,6 +66,7 @@ export const shaOf = Effect.fn("shaOf")(function* shaOf(text: string) {
   return Str.takeLeft(hex, SHA_LENGTH);
 });
 
+/** @hime5 mstyle.hooks.lib.invoked-skills.delivery */
 interface Delivery {
   readonly name: string;
   readonly delivered: Delivered;

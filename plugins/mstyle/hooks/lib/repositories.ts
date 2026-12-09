@@ -6,14 +6,17 @@ import { gitOutput } from "./git.ts";
 import { repositoryName, rootOf, targetOf } from "./telemetry.ts";
 import type { Target } from "./telemetry.ts";
 
+/** @hime5 mstyle.hooks.lib.repositories.repository */
 export interface Repository {
   readonly root: string;
   readonly repo: string;
   readonly head: string;
 }
 
+/** @hime5 mstyle.hooks.lib.repositories.repositories */
 export type Repositories = Ref.Ref<Readonly<Record<string, Repository>>>;
 
+/** @hime5 mstyle.hooks.lib.repositories.sequential */
 const sequential = { concurrency: 1 } as const;
 
 const discovered = Effect.fn("discovered")(function* discovered(root: string) {

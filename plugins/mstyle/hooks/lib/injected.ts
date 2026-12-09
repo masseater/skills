@@ -4,6 +4,7 @@ import { nowIso } from "./hook-input.ts";
 import { append } from "./spool.ts";
 import { destination } from "./telemetry.ts";
 
+/** @hime5 mstyle.hooks.lib.injected.injection */
 export interface Injection {
   readonly name: string;
   readonly sha: string;

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { readSession } from "./transcript.ts";
 
+/** @hime5 cogload.related-skills.lib.transcript.test.lines */
 const lines = [
   String.raw`{"attachment":{"type":"skill_listing","names":["db","cogload:slides"],"content":"- db\n- cogload:slides (alias): deck を作る"}}`,
   '{"message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"github"}}]}}',

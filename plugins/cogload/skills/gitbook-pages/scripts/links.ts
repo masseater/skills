@@ -1,6 +1,8 @@
 import { Effect, FileSystem, Path, Schema, String as Str } from "effect";
 
+/** @hime5 cogload.gitbook-pages.links.external-link */
 export const EXTERNAL_LINK = /^[a-z][a-z0-9+.-]*:/iu;
+/** @hime5 cogload.gitbook-pages.links.safe-link */
 const SAFE_LINK = /^(?:https?:|mailto:|tel:|data:image\/(?:png|jpe?g|gif|webp|svg\+xml);)/iu;
 
 const taggedError = Schema.TaggedError;

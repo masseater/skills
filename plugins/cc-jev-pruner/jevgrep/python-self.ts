@@ -3,12 +3,14 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { field, normalized, walkNodes } from "#jevgrep/tree.ts";
 import type { Node } from "#jevgrep/tree.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-self.nested */
 const NESTED: readonly string[] = [
   "function_definition",
   "class_definition",
   "lambda",
   "decorated_definition",
 ];
+/** @hime5 cc-jev-pruner.jevgrep-python-self.bindings */
 const BINDINGS: readonly string[] = [
   "assignment",
   "augmented_assignment",

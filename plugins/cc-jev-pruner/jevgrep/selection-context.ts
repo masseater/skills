@@ -11,11 +11,16 @@ import type { Range, Snapshot } from "#jevgrep/types.ts";
 import { sourceOfUnit } from "#jevgrep/units.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-context.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-selection-context.opening-lines */
 const OPENING_LINES = 20;
+/** @hime5 cc-jev-pruner.jevgrep-selection-context.surrounding-lines */
 const SURROUNDING_LINES = 8;
+/** @hime5 cc-jev-pruner.jevgrep-selection-context.whole-file-context-bytes */
 export const WHOLE_FILE_CONTEXT_BYTES = 16_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-context.group-source */
 export interface GroupSource {
   readonly snapshot: Snapshot;
   readonly text: SourceText;
@@ -67,6 +72,7 @@ export const groupContext = (
   return `Opening context:\n${linesIn(text, opening)}\nSource lines ${String(surrounding.startLine)}-${String(surrounding.endLine)}:\n${linesIn(text, surrounding)}`;
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-context.group-ask */
 export interface GroupAsk {
   readonly query: string;
   readonly evidence: Option.Option<readonly Evidence[]>;

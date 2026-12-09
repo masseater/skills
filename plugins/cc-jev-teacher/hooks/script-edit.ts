@@ -4,6 +4,7 @@ import { Effect } from "effect";
 
 import { preToolTeacher, toolField, checkOf, failedOf, reportOf } from "./lib/index.ts";
 
+/** @hime5 cc-jev-teacher.hooks-script-edit.checks */
 const checks = {
   script: checkOf(
     noul(
@@ -13,7 +14,10 @@ const checks = {
   ),
 };
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-script-edit.script-edit
+ * @internal
+ */
 export const scriptEdit = preToolTeacher(
   "script-edit",
   { entry: import.meta.url, matcher: String.raw`^Bash$` },

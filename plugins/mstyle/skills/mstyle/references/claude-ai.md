@@ -1,3 +1,7 @@
+---
+description: claude.ai のメモリやプロジェクト機能の仕様を確認するときに読む。
+---
+
 # claude.ai
 
 出典は https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context と https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects に加え、プロジェクトセッションのメモリ指示に基づく。

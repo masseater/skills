@@ -6,20 +6,29 @@ import { addInline, addLines, sourceOf } from "#jevgrep/python-preview.ts";
 import type { Sampled, Source, Step } from "#jevgrep/python-preview.ts";
 import { byteLength } from "#jevgrep/text.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.quarter */
 const QUARTER = 4;
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.third */
 const THIRD = 3;
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.share */
 const SHARE = 0.75;
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.header-cap */
 const HEADER_CAP = 512;
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.window */
 const WINDOW = 31;
 
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.python-preview */
 export interface PythonPreview {
   readonly text: string;
   readonly previewBytes: number;
   readonly truncated: boolean;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-python-sample.task */
 interface Task {
   readonly match: Match;
   readonly amount: number;

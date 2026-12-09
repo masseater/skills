@@ -1,9 +1,14 @@
 import { Array as Arr, Config, Effect, Path, String as Str, pipe } from "effect";
 
+/** @hime5 cc-jev-teacher.hooks-lib-scratch.temporary */
 const TEMPORARY = /^(?:\/tmp\/|\/private\/|\/var\/folders\/)/u;
+/** @hime5 cc-jev-teacher.hooks-lib-scratch.scratch-directories */
 const SCRATCH_DIRECTORIES = ["projects", "jobs"];
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-lib-scratch.config-dir
+ * @internal
+ */
 export const configDir = Effect.gen(function* configDirOf() {
   const path = yield* Path.Path;
   const home = yield* Config.String("HOME").pipe(Config.withDefault("/"));

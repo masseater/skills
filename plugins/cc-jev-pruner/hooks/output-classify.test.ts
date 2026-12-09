@@ -18,14 +18,19 @@ import {
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.lines */
 const LINES = 200;
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.words */
 const WORDS = 30;
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.noise */
 const NOISE = joined(
   linesOf(LINES, (index) => `${String(index)}: ${repeated("cached unchanged ", WORDS)}`),
 );
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.build */
 const BUILD = [
   "npm run build",
   "npm test -- --verbose",
@@ -49,6 +54,7 @@ const BUILD = [
   "mvn test",
 ] as const;
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.search */
 const SEARCH = [
   "rg -n auth src",
   'grep -R "user name" src',
@@ -61,6 +67,7 @@ const SEARCH = [
   "/usr/bin/grep auth app.ts",
 ] as const;
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.unknown */
 const UNKNOWN = [
   "custom-check",
   "npm run publish",
@@ -79,6 +86,7 @@ const UNKNOWN = [
   "npm exec custom-script",
 ] as const;
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.document */
 const DOCUMENT = [
   "cat file.txt",
   " bat file.txt",
@@ -139,6 +147,7 @@ const untouched = (
     ];
   });
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.document-state */
 const DOCUMENT_STATE = [true, "document", true, false, NONE];
 
 test("whole-document commands are left alone", () =>
@@ -161,8 +170,10 @@ test("whole-document commands are left alone", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.noise-lines */
 const NOISE_LINES = splitLines(NOISE);
 
+/** @hime5 cc-jev-pruner.hooks-output-classify-test.formatted */
 const FORMATTED = [
   jsonText({ items: NOISE_LINES }),
   jsonText(NOISE_LINES),

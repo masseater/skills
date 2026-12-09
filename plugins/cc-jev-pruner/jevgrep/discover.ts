@@ -13,8 +13,10 @@ import type { Snapshot } from "#jevgrep/types.ts";
 import { sourceOfUnit, splitSource } from "#jevgrep/units.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-discover.chunk-bytes */
 const CHUNK_BYTES = 12_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-discover.admissions */
 export interface Admissions {
   readonly admitted: readonly ScoredItem[];
   readonly suppressWeak: boolean;
@@ -41,6 +43,7 @@ export const navigationAdmissions = (
   };
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-discover.pass */
 export interface Pass {
   readonly retrieval: Retrieval;
   readonly anchor: Option.Option<RelationAnchor>;

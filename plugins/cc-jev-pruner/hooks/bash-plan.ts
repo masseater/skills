@@ -18,12 +18,18 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-plan.hook */
 export const HOOK = "bash-output";
+/** @hime5 cc-jev-pruner.hooks-bash-plan.archive-dir */
 export const ARCHIVE_DIR = ".claude/fast-jev-output";
+/** @hime5 cc-jev-pruner.hooks-bash-plan.visible-chars-per-request */
 const VISIBLE_CHARS_PER_REQUEST = 192;
+/** @hime5 cc-jev-pruner.hooks-bash-plan.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-plan.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-bash-plan.bash-plan */
 export interface BashPlan {
   readonly backend: JevBackend;
   readonly messages: readonly SessionMessage[];

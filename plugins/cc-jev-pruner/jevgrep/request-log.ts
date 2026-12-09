@@ -10,8 +10,11 @@ import {
 } from "#hooks/index.ts";
 import type { RequestTally } from "#hooks/index.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-request-log.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-request-log.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-request-log.hook */
 const HOOK = "jevgrep";
 
 export const makeSent: Effect.Effect<Ref.Ref<RequestTally>> = Ref.make({

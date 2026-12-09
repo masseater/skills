@@ -14,10 +14,14 @@ import {
 import { CONFIDENT } from "./short-report.ts";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.short-report.test.start */
 const START = "ログイン画面の入力チェックを直します。";
+/** @hime5 cogload.hooks.short-report.test.done */
 const DONE = "メール欄の検証を直し、テストが通りました。";
+/** @hime5 cogload.hooks.short-report.test.ask */
 const ASK = "パスワード欄も同じ直し方でよいですか。";
 
+/** @hime5 cogload.hooks.short-report.test.whole */
 const WHOLE = Arr.join(
   [
     START,
@@ -29,10 +33,13 @@ const WHOLE = Arr.join(
   ],
   "\n",
 );
+/** @hime5 cogload.hooks.short-report.test.short */
 const SHORT = Arr.join([START, DONE, "", ASK], "\n");
 
+/** @hime5 cogload.hooks.short-report.test.roles */
 const ROLES = ["start", "detail", "detail", "detail", "done", "ask"];
 
+/** @hime5 cogload.hooks.short-report.test.message */
 const MESSAGE = {
   plugin: "cogload",
   component: "AssistantMessage",
@@ -41,6 +48,7 @@ const MESSAGE = {
   props: { text: WHOLE, isFirstOfReply: true },
 } as const;
 
+/** @hime5 cogload.hooks.short-report.test.turn */
 const TURN = {
   answer: WHOLE,
   durationMs: 1,
@@ -164,6 +172,7 @@ test("without an API key the message stays whole and nothing is sent", (engine: 
   );
 });
 
+/** @hime5 cogload.hooks.short-report.test.env */
 const ENV: Readonly<Record<string, string>> = {
   CLOUDFLARE_ACCOUNT_ID: "account",
   CLOUDFLARE_API_TOKEN: "token",

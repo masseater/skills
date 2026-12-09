@@ -4,6 +4,7 @@ import { Array as Arr, Effect, pipe } from "effect";
 import { JS, JSX, Parsing, TS, TSX, inspected, summarize } from "#jevgrep/source.test.support.ts";
 import { bytesOf, decoded } from "#jevgrep/text.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test.ts-units */
 const TS_UNITS = [
   "source 2-2",
   "Settings 7-9",
@@ -25,6 +26,7 @@ const TS_UNITS = [
   "source 60-60",
 ];
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test.js-units */
 const JS_UNITS = [
   "source 3-3",
   "items 10-10",
@@ -36,8 +38,10 @@ const JS_UNITS = [
   "source 34-34",
 ];
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test.js-paths */
 const JS_PATHS = ["src/queue.js", "src/queue.mjs", "src/queue.cjs"];
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test.broken */
 const BROKEN = [
   ["src/string.js", 'const text = "open;\n'],
   ["src/import.ts", 'import { a,\\ b } from "./a.ts";\n'],
@@ -46,6 +50,7 @@ const BROKEN = [
   ["src/lib.ts", '/// <reference lib=</"dom" />\nconst a = 1;\n'],
 ] as const;
 
+/** @hime5 cc-jev-pruner.jevgrep-source-test.loose */
 const LOOSE = [
   "let x: number = 1;\nenum E {}\nconst y = x!;\n",
   "@dec const a = 1;\n",

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { rank } from "./bm25.ts";
 
+/** @hime5 cogload.related-skills.lib.bm25.test.items */
 const items = [
   {
     name: "db",

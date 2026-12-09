@@ -60,5 +60,6 @@
       }
     ]
   },
-  "include": ["*.ts", "bin/*.ts", "src/**/*.ts", "plugins/**/*.ts", "plugins/**/*.tsx"]
+  "include": ["*.ts", "bin/*.ts", "src/**/*.ts", "plugins/**/*.ts", "plugins/**/*.tsx"],
+  "exclude": ["plugins/cc-jev-pruner/hooks", "plugins/cogload/hooks", "plugins/cogload/types"]
 }

@@ -5,10 +5,15 @@ import { score } from "./live-score.ts";
 import type { LiveCase, Step, Trace } from "./live-score.ts";
 import { mutates, readsOf, traceOf } from "./live-trace.ts";
 
+/** @hime5 cogload.skill-reach.live-score.test.second */
 const SECOND = 1;
+/** @hime5 cogload.skill-reach.live-score.test.cost */
 const COST = 0.25;
+/** @hime5 cogload.skill-reach.live-score.test.none */
 const NONE = 0;
+/** @hime5 cogload.skill-reach.live-score.test.one */
 const ONE = 1;
+/** @hime5 cogload.skill-reach.live-score.test.two */
 const TWO = 2;
 
 const step = (tool: string, target: string): Step => ({
@@ -51,6 +56,7 @@ const bugCase: LiveCase = {
   prompt: "直して",
   expect: [String.raw`usecases/fix-bug\.md`],
 };
+/** @hime5 cogload.skill-reach.live-score.test.no-titles */
 const NO_TITLES = new Map<string, string>();
 const control: LiveCase = { id: "control", prompt: "17 × 23", expect: [] };
 
@@ -130,6 +136,7 @@ describe("readsOf", () => {
   });
 });
 
+/** @hime5 cogload.skill-reach.live-score.test.stream */
 const STREAM: readonly unknown[] = [
   {
     type: "system",

@@ -10,11 +10,16 @@ import {
 
 import { jsonParsed, choose } from "#hooks/index.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.second-ms */
 const SECOND_MS = 1000;
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.max-message */
 const MAX_MESSAGE = 500;
 
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.answers */
 export type Answers = Readonly<Record<string, number>>;
 
 const probability = (value: unknown): Option.Option<number> =>
@@ -24,7 +29,9 @@ const probability = (value: unknown): Option.Option<number> =>
     Option.filter((number) => Number.isFinite(number) && number >= NONE && number <= ONE),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.answer */
 const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.reply */
 const Reply = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
 const decodeReply = Schema.decodeUnknownOption(Reply);
 
@@ -77,6 +84,7 @@ export const retryAfterMs = (raw: Option.Option<string>, now: number): number =>
     Option.getOrElse(() => SECOND_MS),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.error-body */
 const ErrorBody = Schema.Struct({
   message: Schema.optional(Schema.Unknown),
   error: Schema.optional(Schema.Unknown),

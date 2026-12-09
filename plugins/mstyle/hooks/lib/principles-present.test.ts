@@ -10,9 +10,13 @@ import {
   settingsFiles,
 } from "./principles-present.ts";
 
+/** @hime5 mstyle.hooks.lib.principles-present.test.enabled */
 const ENABLED = { enabledPlugins: { "mstyle-principles@masseater": true } };
+/** @hime5 mstyle.hooks.lib.principles-present.test.disabled */
 const DISABLED = { enabledPlugins: { "mstyle-principles@masseater": false } };
+/** @hime5 mstyle.hooks.lib.principles-present.test.other-market */
 const OTHER_MARKET = { enabledPlugins: { "mstyle-principles@other": true } };
+/** @hime5 mstyle.hooks.lib.principles-present.test.other-plugin */
 const OTHER_PLUGIN = { enabledPlugins: { "mstyle@masseater": true } };
 
 describe("principlesSwitch", () => {

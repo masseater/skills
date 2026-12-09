@@ -1,3 +1,7 @@
+---
+description: AI モデルの呼び出し方とゲートウェイ経由の規則を確認するときに読む。
+---
+
 # モデルの呼び出し
 
 文章を書かせる生成モデルは、`claude -p` より先に `@anthropic-ai/claude-agent-sdk` の `query()` で呼ぶ。呼び方は [段階ごとに AI を動かす](run-ai-step-by-step.md) に書いてある。

@@ -15,6 +15,7 @@ import {
 } from "./lib/index.ts";
 import type { InvokedState, Step } from "./lib/index.ts";
 
+/** @hime5 mstyle.hooks.skill-refresh.input */
 type Input = HookInput<"PreToolUse"> | HookInput<"UserPromptSubmit">;
 
 const plan = Effect.fn("plan")(function* plan(state: InvokedState) {
@@ -55,7 +56,10 @@ const refreshed = Effect.fn("refreshed")(function* refreshed(input: Input) {
   return contextOf(steps.value);
 });
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.skill-refresh.skill-refresh
+ * @internal
+ */
 export const skillRefresh = defineHook({
   entry: import.meta.url,
   on: { PreToolUse: {}, UserPromptSubmit: {} },

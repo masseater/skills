@@ -2,8 +2,11 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Prompt } from "#/lib/prompts.ts";
 
+/** @hime5 oneshot-prompts.search.search-lines.preview-length */
 const PREVIEW_LENGTH = 60;
+/** @hime5 oneshot-prompts.search.search-lines.ellipsis */
 const ELLIPSIS = "…";
+/** @hime5 oneshot-prompts.search.search-lines.empty */
 const EMPTY = "";
 
 export const previewOf = (text: string): string => {

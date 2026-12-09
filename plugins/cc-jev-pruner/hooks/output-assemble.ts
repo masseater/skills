@@ -20,9 +20,12 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-assemble.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-assemble.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-assemble.assembling */
 export interface Assembling {
   readonly input: TrimInput;
   readonly chunks: readonly OutputChunk[];
@@ -33,6 +36,7 @@ export interface Assembling {
   readonly budget: Ref.Ref<number>;
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-assemble.work */
 interface Work {
   readonly kept: ReadonlySet<number>;
   readonly shrunk: ReadonlyMap<number, RefinedChunk>;
@@ -96,6 +100,7 @@ const candidatesOf = (assembling: Assembling, kept: ReadonlySet<number>): readon
 const allLines = (chunk: OutputChunk): ReadonlySet<number> =>
   new Set(Arr.range(NONE, linesOf(chunk.text).length - ONE));
 
+/** @hime5 cc-jev-pruner.hooks-output-assemble.refining */
 interface Refining {
   readonly chunk: OutputChunk;
   readonly index: number;
@@ -159,6 +164,7 @@ const shrinkOne = Effect.fn("shrinkOne")(function* shrinkOne(
   return applyRefined(work, { chunk, index, compact: assembling.shrinking.compact }, refined);
 });
 
+/** @hime5 cc-jev-pruner.hooks-output-assemble.shrunk */
 interface Shrunk {
   readonly fits: boolean;
   readonly work: Work;

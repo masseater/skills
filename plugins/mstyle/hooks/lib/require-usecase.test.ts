@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { USECASE_REASON, readsUsecaseNow, usecaseRequirement } from "./require-usecase.ts";
 
+/** @hime5 mstyle.hooks.lib.require-usecase.test.playbook */
 const PLAYBOOK =
   "/root/.claude/plugins/cache/masseater/mstyle/abc/skills/mstyle/usecases/fix-bug.md";
 

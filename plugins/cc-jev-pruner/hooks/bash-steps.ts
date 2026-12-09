@@ -12,18 +12,21 @@ import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-cl
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-steps.bash-call */
 export interface BashCall {
   readonly command: string;
   readonly toolUseId: string;
   readonly answer: ToolCallResult;
 }
 
+/** @hime5 cc-jev-pruner.hooks-bash-steps.bash-context */
 export interface BashContext {
   readonly config: BashConfig;
   readonly options: Readonly<Record<string, unknown>>;
   readonly archives: () => ReadonlySet<string>;
 }
 
+/** @hime5 cc-jev-pruner.hooks-bash-steps.step */
 export interface Step {
   readonly call: BashCall;
   readonly context: BashContext;

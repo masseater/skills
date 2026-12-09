@@ -2,7 +2,9 @@ import { tmpdir } from "node:os";
 
 import { Effect, FileSystem, Path, Schema, String as Str } from "effect";
 
+/** @hime5 mstyle.hooks.lib.spool.dir-name */
 const DIR_NAME = "mstyle-telemetry";
+/** @hime5 mstyle.hooks.lib.spool.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
 const safe = (session: string): string => Str.replaceAll(UNSAFE, "_")(session);

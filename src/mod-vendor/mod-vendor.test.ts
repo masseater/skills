@@ -6,9 +6,12 @@ import { repositoryWithMod } from "#/mod-fixture.test.support.ts";
 
 import { checkModVendor } from "./mod-vendor.ts";
 
+/** @hime5 skills.mod-vendor-mod-vendor-test.register */
 const REGISTER =
   'import { Option } from "./vendor/effect.js";\nexport const register = () => Option.none();\n';
+/** @hime5 skills.mod-vendor-mod-vendor-test.vendor */
 const VENDOR = "plugins/mod/hooks/vendor";
+/** @hime5 skills.mod-vendor-mod-vendor-test.one */
 const ONE = 1;
 
 const withEffect = Effect.fn("withEffect")(function* withEffect(register: string) {
@@ -50,6 +53,7 @@ const vendoredText = Effect.fn("vendoredText")(function* vendoredText(root: stri
   return yield* fs.readFileString(path.join(root, VENDOR, name));
 });
 
+/** @hime5 skills.mod-vendor-mod-vendor-test.bundles-once */
 const bundlesOnce = Effect.gen(function* bundlesOnce() {
   const root = yield* withEffect(REGISTER);
   const first = yield* checkModVendor(root);
@@ -68,6 +72,7 @@ const bundlesOnce = Effect.gen(function* bundlesOnce() {
   expect(second).toStrictEqual([]);
 });
 
+/** @hime5 skills.mod-vendor-mod-vendor-test.removes-stale */
 const removesStale = Effect.gen(function* removesStale() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -86,6 +91,7 @@ const removesStale = Effect.gen(function* removesStale() {
   expect(left).toStrictEqual([]);
 });
 
+/** @hime5 skills.mod-vendor-mod-vendor-test.reports-missing */
 const reportsMissing = Effect.gen(function* reportsMissing() {
   const root = yield* repositoryWithMod(REGISTER);
   const problems = yield* checkModVendor(root);

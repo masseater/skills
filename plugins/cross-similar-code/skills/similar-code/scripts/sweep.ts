@@ -26,10 +26,15 @@ import type { Counter, Work } from "./runs.ts";
 import { plan, sourceFiles, unitName, warmTargets } from "./units.ts";
 import type { Unit } from "./units.ts";
 
+/** @hime5 cross-similar-code.similar-code-sweep.default-budget-minutes */
 const DEFAULT_BUDGET_MINUTES = 150;
+/** @hime5 cross-similar-code.similar-code-sweep.one */
 const ONE = 1;
+/** @hime5 cross-similar-code.similar-code-sweep.none */
 const NONE = 0;
+/** @hime5 cross-similar-code.similar-code-sweep.version */
 const VERSION = "0.0.0";
+/** @hime5 cross-similar-code.similar-code-sweep.indent */
 const INDENT = 2;
 
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
@@ -44,8 +49,10 @@ class SweepIncomplete extends taggedError<SweepIncomplete, { readonly brand: uni
   public override readonly [Runtime.errorReported] = false;
 }
 
+/** @hime5 cross-similar-code.similar-code-sweep.clones */
 type Clones = ReadonlyMap<string, string>;
 
+/** @hime5 cross-similar-code.similar-code-sweep.state */
 interface State {
   readonly roots: readonly (readonly Unit[])[];
   readonly unresolved: readonly (readonly Unit[])[];
@@ -97,6 +104,7 @@ const isComplete = (state: State): boolean =>
   Arr.isReadonlyArrayEmpty(state.unresolved) &&
   Arr.isReadonlyArrayEmpty(state.skipped);
 
+/** @hime5 cross-similar-code.similar-code-sweep.run */
 interface Run {
   readonly out: string;
   readonly startedAt: number;
@@ -196,6 +204,7 @@ const sweepAll = Effect.fn("sweepAll")(function* sweepAll(
   );
 });
 
+/** @hime5 cross-similar-code.similar-code-sweep.options */
 interface Options {
   readonly repos: string;
   readonly out: string;
@@ -261,6 +270,7 @@ const sweep = Effect.fn("sweep")(function* sweep(options: Options) {
   );
 });
 
+/** @hime5 cross-similar-code.similar-code-sweep.command */
 const command = Command.make(
   "sweep",
   {

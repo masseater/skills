@@ -3,31 +3,44 @@ import { Effect, Option, Schema, pipe } from "effect";
 import { npmCall, npmFailure, say } from "./npm-registry.ts";
 import type { NpmFailed, Options, Session } from "./npm-registry.ts";
 
+/** @hime5 mstyle.mstyle.approval.job */
 export interface Job {
   readonly label: string;
   readonly run: (code: Option.Option<string>) => Effect.Effect<unknown, NpmFailed>;
 }
 
+/** @hime5 mstyle.mstyle.approval.approval */
 export interface Approval {
   readonly url: string;
   readonly doneUrl: string;
 }
 
+/** @hime5 mstyle.mstyle.approval.polled */
 export interface Polled {
   readonly status: number;
   readonly token: Option.Option<string>;
 }
 
+/** @hime5 mstyle.mstyle.approval.ok */
 const OK = 200;
+/** @hime5 mstyle.mstyle.approval.too-many */
 const TOO_MANY = 429;
+/** @hime5 mstyle.mstyle.approval.retries */
 export const RETRIES = 2;
+/** @hime5 mstyle.mstyle.approval.no-retry */
 export const NO_RETRY = 0;
+/** @hime5 mstyle.mstyle.approval.one */
 const ONE = 1;
+/** @hime5 mstyle.mstyle.approval.approval-seconds */
 export const APPROVAL_SECONDS = 300;
+/** @hime5 mstyle.mstyle.approval.pace-duration */
 const PACE = "1500 millis";
+/** @hime5 mstyle.mstyle.approval.tick */
 export const TICK = "1 second";
+/** @hime5 mstyle.mstyle.approval.token-shape */
 const TokenShape = Schema.Struct({ token: Schema.String });
 
+/** @hime5 mstyle.mstyle.approval.pace */
 export const pace = Effect.sleep(PACE);
 
 export const attempt = (
@@ -67,6 +80,7 @@ export const poll = (session: Session, options: Options, doneUrl: string): Effec
     ),
   );
 
+/** @hime5 mstyle.mstyle.approval.polling */
 interface Polling {
   readonly session: Session;
   readonly options: Options;

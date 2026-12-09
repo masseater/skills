@@ -5,13 +5,21 @@ import { repositoryOf } from "./repository.ts";
 import type { Repository } from "./repository.ts";
 import { configDir } from "./scratch.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.prose-file */
 export const PROSE_FILE = /\.(?:md|mdx|markdown|txt)$/iu;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.skill-file */
 const SKILL_FILE = /(?:^|\/)skills\/(?<name>[^/]+)\/SKILL\.md$/u;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.trailing-slash */
 const TRAILING_SLASH = /\/$/u;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.installed */
 const INSTALLED = ["skills/*/SKILL.md", "plugins/cache/*/*/*/skills/*/SKILL.md"];
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.limit */
 const LIMIT = 12_000;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.first */
 const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.one */
 const ONE = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.sequential */
 const sequential = { concurrency: 1 } as const;
 
 const clipped = (text: string): string => Str.slice(FIRST, LIMIT)(text);
@@ -46,6 +54,7 @@ const directoriesOf = (file: string): readonly string[] =>
     Arr.drop(ONE),
   );
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.mentioning */
 interface Mentioning {
   readonly root: string;
   readonly from: string;

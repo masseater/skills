@@ -10,7 +10,9 @@ export type { Language, Node } from "web-tree-sitter";
 
 export type LanguageName = Exclude<Mode, "typescript" | "text">;
 
+/** @hime5 cc-jev-pruner.jevgrep-tree.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-tree.none */
 const NONE = 0;
 
 export const field = (node: Node, name: string): Option.Option<Node> =>
@@ -44,6 +46,7 @@ export const walkNodes = (root: Node): readonly Node[] => {
   return visited;
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-tree.parsers-shape */
 export interface ParsersShape {
   readonly parse: <Value>(
     language: LanguageName,
@@ -93,6 +96,7 @@ const parsedWith = <Value>(
   }
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-tree.parsers-live */
 export const ParsersLive = Layer.effect(Parsers)(
   Effect.gen(function* parsersLive() {
     yield* Effect.promise(() => Parser.init());

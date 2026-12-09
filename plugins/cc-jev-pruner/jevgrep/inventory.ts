@@ -13,16 +13,21 @@ import { choose, foldLeft } from "#hooks/index.ts";
 import type { DirectoryEntry, DirectoryPage, Reader } from "#jevgrep/filesystem.ts";
 import type { Status, Tally } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-inventory.max-entries */
 const MAX_ENTRIES = 100_000;
+/** @hime5 cc-jev-pruner.jevgrep-inventory.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-inventory.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-inventory.directory-tally */
 export interface DirectoryTally {
   readonly path: string;
   readonly files: number;
   readonly bytes: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-inventory.inventory */
 export interface Inventory {
   readonly status: Exclude<Status, "interrupted">;
   readonly files: number;
@@ -32,8 +37,10 @@ export interface Inventory {
   readonly issues: readonly Tally[];
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-inventory.counts */
 type Counts = Readonly<Record<string, number>>;
 
+/** @hime5 cc-jev-pruner.jevgrep-inventory.walk */
 interface Walk {
   readonly pending: readonly string[];
   readonly seen: number;

@@ -14,27 +14,48 @@ import {
 import type { Run, Setup } from "./bash.test.support.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.bad-request */
 const BAD_REQUEST = 400;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.small-preview */
 const SMALL_PREVIEW = 2048;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.middle-preview */
 const MIDDLE_PREVIEW = 2146;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.large-preview */
 const LARGE_PREVIEW = 8000;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.few-requests */
 const FEW_REQUESTS = 11;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.more-requests */
 const MORE_REQUESTS = 12;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.per-request */
 const PER_REQUEST = 192;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.progress */
 const PROGRESS = 4000;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.progress-words */
 const PROGRESS_WORDS = 30;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.chunk-chars */
 const CHUNK_CHARS = 4000;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.host-repeats */
 const HOST_REPEATS = 1500;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.native-repeats */
 const NATIVE_REPEATS = 150;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.native-budget */
 const NATIVE_BUDGET = 2250;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.preview-repeats */
 const PREVIEW_REPEATS = 60;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.document-words */
 const DOCUMENT_WORDS = 12_000;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.private */
 const PRIVATE = "synthetic private content";
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.native-text */
 const NATIVE_TEXT = "native rendered text";
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.hook-preview */
 const HOOK_PREVIEW = 7;
 
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.diagnostics */
 const DIAGNOSTICS = { diagnostics: true };
 const withOptions = (options: Readonly<Record<string, unknown>>, setup: Setup = {}): Setup => ({
   ...setup,

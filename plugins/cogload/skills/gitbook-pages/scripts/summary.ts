@@ -3,34 +3,40 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { field, groupsOf, plainText } from "./inline.ts";
 import { DocumentError, decodePath } from "./links.ts";
 
+/** @hime5 cogload.gitbook-pages.summary.entry */
 export interface Entry {
   readonly title: string;
   readonly source: string;
   readonly children: readonly Entry[];
 }
 
+/** @hime5 cogload.gitbook-pages.summary.group */
 export interface Group {
   readonly title: Option.Option<string>;
   readonly entries: readonly Entry[];
 }
 
+/** @hime5 cogload.gitbook-pages.summary.summary */
 export interface Summary {
   readonly title: string;
   readonly groups: readonly Group[];
 }
 
+/** @hime5 cogload.gitbook-pages.summary.placed */
 export interface Placed {
   readonly entry: Entry;
   readonly group: Option.Option<string>;
   readonly trail: readonly string[];
 }
 
+/** @hime5 cogload.gitbook-pages.summary.item */
 interface Item {
   readonly indent: number;
   readonly title: string;
   readonly source: string;
 }
 
+/** @hime5 cogload.gitbook-pages.summary.draft */
 interface Draft {
   readonly title: string;
   readonly groups: readonly {
@@ -39,8 +45,11 @@ interface Draft {
   }[];
 }
 
+/** @hime5 cogload.gitbook-pages.summary.heading */
 const HEADING = /^(?<hashes>#{1,3})\s+(?<text>.+?)\s*$/u;
+/** @hime5 cogload.gitbook-pages.summary.link-item */
 const LINK_ITEM = /^(?<indent>\s*)[-*+]\s+\[(?<title>[^\]]+)\]\((?<source>[^)\s]+)\)\s*$/u;
+/** @hime5 cogload.gitbook-pages.summary.sequential */
 const sequential = { concurrency: 1 } as const;
 
 const headed = (draft: Draft, hashes: string, text: string): Draft => {
@@ -68,6 +77,7 @@ const itemOf = Effect.fn("itemOf")(function* itemOf(groups: Readonly<Record<stri
   } satisfies Item;
 });
 
+/** @hime5 cogload.gitbook-pages.summary.token */
 type Token =
   | { readonly kind: "heading"; readonly hashes: string; readonly text: string }
   | { readonly kind: "item"; readonly item: Item }

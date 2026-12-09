@@ -1,3 +1,7 @@
+---
+description: masseater.dev に載せる記事の置き場所と書式を確認するときに読む。
+---
+
 # masseater.dev での置き場所と書式
 
 [`apps/portfolio/AGENTS.md`](github:masseater/masseater.dev/apps/portfolio/AGENTS.md) の「記事」節も読むこと。

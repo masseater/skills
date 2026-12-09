@@ -18,11 +18,17 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.at-percent */
 const AT_PERCENT = 60;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.min-reduction */
 const MIN_REDUCTION = 0.25;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.keep */
 const KEEP = 0.3;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.state */
 const STATE = 1000;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.server-error */
 const SERVER_ERROR = 500;
 
 test("the hook configuration reads userConfig values and falls back to defaults", () => {
@@ -45,6 +51,7 @@ test("the hook configuration reads userConfig values and falls back to defaults"
   });
 });
 
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.session */
 interface Session {
   readonly bodies: MutableRef.MutableRef<readonly string[]>;
   readonly logs: MutableRef.MutableRef<readonly string[]>;
@@ -70,6 +77,7 @@ const engineFor = (
     },
   });
 
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.config */
 const config = resolveHookConfig({ preserveRecentMessages: ONE });
 
 const modelOf = (body: string): unknown =>

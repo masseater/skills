@@ -1,6 +1,7 @@
 import { Engine } from "./engine.ts";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.measure.measure */
 export interface Measure {
   readonly hook: "short-report" | "source-check";
   readonly at: number;
@@ -11,7 +12,9 @@ export interface Measure {
   readonly isShortened: boolean;
 }
 
+/** @hime5 cogload.hooks.measure.key */
 const KEY = "measure";
+/** @hime5 cogload.hooks.measure.kept */
 const KEPT = 2000;
 
 const decodeList = Schema.decodeUnknownOption(Schema.Array(Schema.Unknown));

@@ -11,26 +11,37 @@ import type { Progress, Retrieval } from "#jevgrep/retrieval-state.ts";
 import type { Parsers } from "#jevgrep/tree.ts";
 import type { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-scoring.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.half */
 const HALF = 2;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.max-request-bytes */
 const MAX_REQUEST_BYTES = 38_000;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.batch-items */
 const BATCH_ITEMS = 128;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.workers */
 const WORKERS = 32;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.relevance-boundary */
 export const RELEVANCE_BOUNDARY = 0.5;
+/** @hime5 cc-jev-pruner.jevgrep-scoring.min-positive-scores */
 export const MIN_POSITIVE_SCORES = 32;
 
+/** @hime5 cc-jev-pruner.jevgrep-scoring.scored-item */
 export interface ScoredItem {
   readonly item: NavigationItem;
   readonly score: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-scoring.outcome */
 type Outcome =
   | { readonly kind: "scored"; readonly results: readonly ScoredItem[] }
   | { readonly kind: "paused"; readonly group: Batch<NavigationItem> }
   | { readonly kind: "split"; readonly parts: readonly Batch<NavigationItem>[] }
   | { readonly kind: "skipped" };
 
+/** @hime5 cc-jev-pruner.jevgrep-scoring.scoring */
 export interface Scoring {
   readonly retrieval: Retrieval;
   readonly anchor: Option.Option<RelationAnchor>;
@@ -177,6 +188,7 @@ const afterPause = Effect.fn("afterPause")(function* afterPause(
   }
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-scoring.round */
 interface Round {
   readonly results: readonly ScoredItem[];
   readonly paused: readonly Batch<NavigationItem>[];

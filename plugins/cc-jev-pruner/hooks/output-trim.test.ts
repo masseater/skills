@@ -33,25 +33,45 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.no-tokens */
 const NO_TOKENS = 0;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.overflowed */
 const OVERFLOWED = JevFailed.make({ reason: OVERFLOW });
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.lines */
 const LINES = 200;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.words */
 const WORDS = 55;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.chunk-lines */
 const CHUNK_LINES = 20;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.chunks */
 const CHUNKS = 10;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.kept */
 const KEPT = 3;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.dropped */
 const DROPPED = 7;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.second */
 const SECOND = 2;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.last-chunk */
 const LAST_CHUNK = 10;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.first-dropped-run */
 const FIRST_DROPPED_RUN = 4;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.last-dropped-run */
 const LAST_DROPPED_RUN = 9;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.dropped-run-chunks */
 const DROPPED_RUN_CHUNKS = 6;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.dropped-run-joins */
 const DROPPED_RUN_JOINS = 5;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.attempts */
 const ATTEMPTS = 3;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.sequence */
 const SEQUENCE = 20_000;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.default-state-tokens */
 const DEFAULT_STATE_TOKENS = 25_000;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.small-state-tokens */
 const SMALL_STATE_TOKENS = 5000;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.full-output */
 const FULL_OUTPUT = ".claude/full.txt";
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.run */
 const RUN = { command: "run command", goal: "test" };
 
 const cacheLines = (): readonly string[] =>
@@ -247,6 +267,7 @@ const recordingStates =
       Effect.as(answersFor(questions, () => DROP)),
     );
 
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.sequence-run */
 const SEQUENCE_RUN = {
   command: "seq 1 20000",
   goal: "",

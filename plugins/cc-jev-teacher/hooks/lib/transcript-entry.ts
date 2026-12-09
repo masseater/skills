@@ -8,6 +8,7 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 cc-jev-teacher.hooks-lib-transcript-entry.fields */
 export type Fields = Readonly<Record<string, unknown>>;
 
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
@@ -66,6 +67,7 @@ export const textOf = (content: unknown): string =>
     Arr.join("\n"),
   );
 
+/** @hime5 cc-jev-teacher.hooks-lib-transcript-entry.not-prompt */
 const NOT_PROMPT = ["<", "Stop hook feedback"];
 
 export const promptOf = (entry: Fields): Option.Option<string> => {

@@ -32,24 +32,39 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.lines */
 const LINES = 200;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.words */
 const WORDS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.keep-chunks */
 const KEEP_CHUNKS = 0.9;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.drop-groups */
 const DROP_GROUPS = 0.1;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.state-tokens */
 const STATE_TOKENS = 25_000;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.small-budget */
 const SMALL_BUDGET = 8000;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.large-budget */
 const LARGE_BUDGET = 20_000;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.small-state */
 const SMALL_STATE = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.request-tokens */
 const REQUEST_TOKENS = 30_000;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.few-lines */
 const FEW_LINES = 10;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.many-requests */
 const MANY_REQUESTS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.prior-words */
 const PRIOR_WORDS = 2000;
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.noise */
 const NOISE = joined(
   linesOf(LINES, (index) => `${String(index)}: ${repeated("cached unchanged ", WORDS)}`),
 );
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.noise-lines */
 const NOISE_LINES = splitLines(NOISE);
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.call */
 interface Call {
   readonly state: object;
   readonly questions: Questions;
@@ -63,6 +78,7 @@ const recording =
       Effect.as(answersFor(questions, score)),
     );
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.categorized */
 const Categorized = Schema.Struct({
   category: Schema.String,
   categoryGuidance: Schema.String,
@@ -91,6 +107,7 @@ const historyOf = (state: object): string =>
     Option.getOrElse(() => ""),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.recorded */
 interface Recorded {
   readonly calls: readonly Call[];
   readonly result: TrimResult;
@@ -118,6 +135,7 @@ const isGroup = (questions: Questions): boolean =>
     Arr.some((id) => Str.startsWith("g")(id)),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.budgeted */
 const BUDGETED = [
   ["npm run build", "build", SMALL_BUDGET],
   ["rg auth src", "search", SMALL_BUDGET],
@@ -176,6 +194,7 @@ test("build and search guidance holds at every budget", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.guided */
 const GUIDED = [
   ["npm run build", "build", "artifact paths"],
   ["rg auth src", "search", "repetition alone does not make a match disposable"],
@@ -190,6 +209,7 @@ const PRIOR: readonly ConversationMessage[] = [
   },
 ];
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.diagnosed */
 const DIAGNOSED = Str.replace("100:", "ERROR: required diagnostic")(NOISE);
 
 const guided = (
@@ -248,6 +268,7 @@ test("every bounded request carries its category guidance", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-categories-test.context */
 const Context = Schema.Struct({ context: Schema.String });
 const decodeContext = Schema.decodeUnknownOption(Context);
 

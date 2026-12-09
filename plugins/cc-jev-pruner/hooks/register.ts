@@ -8,6 +8,7 @@ import { Engine, log } from "./engine.ts";
 import type { EngineShape } from "./engine.ts";
 import { Effect, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-register.env-read */
 type EnvRead = () => Promise<string | undefined>;
 
 const envReadsOf = (host: EngineInterface): Readonly<Record<string, EnvRead>> => ({
@@ -116,6 +117,7 @@ const registerBash = (on: On, options: Readonly<Record<string, unknown>>): void 
   );
 };
 
+/** @hime5 cc-jev-pruner.hooks-register.register */
 export const register: Register = (on, options) => {
   registerCompaction(on, options);
   registerBash(on, options);

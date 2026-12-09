@@ -21,19 +21,32 @@ import {
 } from "./output.test.support.ts";
 import { Array as Arr, Effect, Option, Record as Rec, Ref, Schema, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.lines */
 const LINES = 600;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.words */
 const WORDS = 12;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.release-at */
 const RELEASE_AT = 45;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.contexts */
 const CONTEXTS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.detail-words */
 const DETAIL_WORDS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.state-tokens */
 const STATE_TOKENS = 6000;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.requests */
 const REQUESTS = 19;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.most-calls */
 const MOST_CALLS = 20;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.chunks */
 const CHUNKS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.padding */
 const PADDING = 200;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.paddings */
 const PADDINGS = [NONE, PADDING] as const;
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.keep */
 const KEEP = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.log */
 const LOG = linesOf(LINES, (index) =>
   choose(
     index === RELEASE_AT,
@@ -51,6 +64,7 @@ const messagesWith = (padding: number): readonly ConversationMessage[] => [
   { role: "user", text: `KEEP_COBALT ${repeated("x", padding)}`, toolUses: [] },
 ];
 
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.history */
 const History = Schema.Struct({ history: Schema.Unknown });
 const decodeHistory = Schema.decodeUnknownOption(History);
 
@@ -61,6 +75,7 @@ const historyOf = (state: object): string =>
     Option.getOrElse(() => ""),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-ordering-test.seen */
 interface Seen {
   readonly calls: number;
   readonly histories: ReadonlySet<string>;

@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+/** @hime5 cc-jev-teacher.hooks-lib-repository.repository */
 export interface Repository {
   readonly root: string;
   readonly files: readonly string[];

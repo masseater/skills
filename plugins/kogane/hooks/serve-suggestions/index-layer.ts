@@ -10,7 +10,9 @@ import type { VectorsUnsaved } from "#hooks/vectors-unsaved.ts";
 import { workspaceIndexLayer } from "./workspace-index.ts";
 import type { WorkspaceIndex } from "./workspace-index.ts";
 
+/** @hime5 kogane.hooks-serve-suggestions-index-layer.model-directory */
 const MODEL_DIRECTORY = "models";
+/** @hime5 kogane.hooks-serve-suggestions-index-layer.vector-file */
 const VECTOR_FILE = "vectors.sqlite";
 
 /** @internal */

@@ -13,12 +13,14 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-jev.noul-question */
 export interface NoulQuestion {
   readonly type: "noul";
   readonly instructions: string;
   readonly criteria?: { readonly true: string; readonly false: string };
 }
 
+/** @hime5 cc-jev-pruner.hooks-jev.questions */
 export type Questions = Readonly<Record<string, NoulQuestion>>;
 
 const taggedError = Schema.TaggedError;
@@ -28,15 +30,20 @@ export class JevFailed extends taggedError<JevFailed, { readonly brand: unique s
   { reason: Schema.String },
 ) {}
 
+/** @hime5 cc-jev-pruner.hooks-jev.error-preview */
 const ERROR_PREVIEW = 200;
+/** @hime5 cc-jev-pruner.hooks-jev.first */
 const FIRST = 0;
 
+/** @hime5 cc-jev-pruner.hooks-jev.answer */
 const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
+/** @hime5 cc-jev-pruner.hooks-jev.response */
 const Response = Schema.fromJsonString(
   Schema.Struct({ answers: Schema.Record(Schema.String, Answer) }),
 );
 const decodeResponse = Schema.decodeUnknownOption(Response);
 
+/** @hime5 cc-jev-pruner.hooks-jev.answers */
 export type Answers = Readonly<Record<string, { readonly noul?: unknown }>>;
 
 export const answersOf = (
@@ -69,6 +76,7 @@ export const noulOf = (answers: Answers, name: string): Effect.Effect<number, Je
     Effect.mapError(() => JevFailed.make({ reason: `Invalid Jev answer for ${name}` })),
   );
 
+/** @hime5 cc-jev-pruner.hooks-jev.ask */
 export type Ask = (
   state: object,
   questions: Questions,

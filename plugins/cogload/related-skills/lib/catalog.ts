@@ -20,8 +20,11 @@ import type { Skill } from "./docs.ts";
 
 export type { Skill } from "./docs.ts";
 
+/** @hime5 cogload.related-skills.lib.catalog.max-depth */
 const MAX_DEPTH = 5;
+/** @hime5 cogload.related-skills.lib.catalog.start-depth */
 const START_DEPTH = 0;
+/** @hime5 cogload.related-skills.lib.catalog.next */
 const NEXT = 1;
 const skillIn = (file: string, fallbackName: string, content: string): Skill => {
   const { fields, body } = frontmatterOf(content);
@@ -50,8 +53,10 @@ export const skillOf = Effect.fn("skillOf")(function* skillOf(file: string) {
   );
 });
 
+/** @hime5 cogload.related-skills.lib.catalog.seen */
 type Seen = Ref.Ref<ReadonlySet<string>>;
 
+/** @hime5 cogload.related-skills.lib.catalog.walk */
 interface Walk {
   readonly seen: Seen;
   readonly depth: number;
@@ -195,6 +200,7 @@ const prefixOf = (listed: string): Option.Option<string> =>
     Option.map((colon) => Str.takeLeft(listed, colon)),
   );
 
+/** @hime5 cogload.related-skills.lib.catalog.listed */
 export interface Listed extends Skill {
   readonly listed: string;
 }

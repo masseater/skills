@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { touchesPrinciple } from "./principle-guard.ts";
 
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.principle */
 const PRINCIPLE = "/home/user/skills/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
 
 describe("touchesPrinciple", () => {

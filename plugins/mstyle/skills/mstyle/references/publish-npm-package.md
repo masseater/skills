@@ -1,3 +1,7 @@
+---
+description: パッケージを npm に公開する手順を確認するときに読む。
+---
+
 # パッケージを npm に公開する
 
 1. パッケージの `package.json` から `private` を外し、`publishConfig` を付ける。`publish.yml` はこの 2 つを見て公開対象を選ぶ。

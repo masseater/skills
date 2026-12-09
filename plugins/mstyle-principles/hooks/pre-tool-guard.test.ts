@@ -4,8 +4,11 @@ import { Array as Arr, Effect, FileSystem, Path, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+/** @hime5 mstyle-principles.hooks.pre-tool-guard.test.deny */
 const DENY = '"permissionDecision":"deny"';
+/** @hime5 mstyle-principles.hooks.pre-tool-guard.test.principle */
 const PRINCIPLE = "/r/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
+/** @hime5 mstyle-principles.hooks.pre-tool-guard.test.enable */
 const ENABLE =
   "<command-message>mstyle-principles:do-principle</command-message>\n<command-name>/mstyle-principles:do-principle</command-name>\n<command-args>enable</command-args>";
 

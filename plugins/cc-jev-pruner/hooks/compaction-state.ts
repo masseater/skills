@@ -29,6 +29,7 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-state.state-context */
 export const STATE_CONTEXT =
   "A coding assistant conversation is being compacted to free context. `history` is the whole conversation so far, oldest first; tool outputs are replaced by a short `result` note and long texts may be abridged. Each question asks whether one tool call, or the full output of that call, still needs to stay in the history verbatim. Whatever is not kept is deleted permanently, but the assistant can always re-run a tool or re-read a file.";
 
@@ -39,15 +40,25 @@ export class HistoryTooLarge extends taggedError<
   { readonly brand: unique symbol }
 >()("HistoryTooLarge", { reason: Schema.String }) {}
 
+/** @hime5 cc-jev-pruner.hooks-compaction-state.full-input-chars */
 const FULL_INPUT_CHARS = 1000;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.short-input-chars */
 const SHORT_INPUT_CHARS = 200;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.shortest-input-chars */
 const SHORTEST_INPUT_CHARS = 60;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.shorter-input-chars */
 const SHORTER_INPUT_CHARS = [SHORT_INPUT_CHARS, SHORTEST_INPUT_CHARS] as const;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.text-head */
 const TEXT_HEAD = 400;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.text-tail */
 const TEXT_TAIL = 150;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.abridge-margin */
 const ABRIDGE_MARGIN = 40;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.recent-goals */
 const RECENT_GOALS = 3;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.goal-chars */
 const GOAL_CHARS = 500;
+/** @hime5 cc-jev-pruner.hooks-compaction-state.one */
 const ONE = 1;
 
 const abridge = (text: string): string => {
@@ -158,8 +169,10 @@ const mergeRuns = (plan: Plan, history: readonly HistoryEntry[]): readonly Histo
   );
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-state.staged */
 type Staged = readonly [Fitting, boolean];
 
+/** @hime5 cc-jev-pruner.hooks-compaction-state.stage */
 type Stage = readonly [string, (fitting: Fitting) => Staged];
 
 const rebuilt = (plan: Plan, inputChars: number) => (): readonly [Fitting, boolean] => {

@@ -6,7 +6,9 @@ import { SLIDE, browserCall, printedDeck } from "./browser.ts";
 import { readDeck } from "./deck.ts";
 import { render, script } from "./render.ts";
 
+/** @hime5 cogload.gitbook-slides.build.version */
 const VERSION = "0.0.0";
+/** @hime5 cogload.gitbook-slides.build.indent */
 const INDENT = 2;
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
@@ -49,6 +51,7 @@ const writtenDeck = Effect.fn("writtenDeck")(function* writtenDeck(source: strin
   return { htmlPath, scriptPath };
 });
 
+/** @hime5 cogload.gitbook-slides.build.command */
 const command = Command.make(
   "build",
   {

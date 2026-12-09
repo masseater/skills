@@ -4,22 +4,26 @@ import type { TocEntry } from "./headings.ts";
 import { EMPTY, el, optional, raw, render } from "./html.ts";
 import type { Child, Html } from "./html.ts";
 
+/** @hime5 cogload.gitbook-pages.page.nav-item */
 export interface NavItem {
   readonly title: string;
   readonly file: string;
   readonly children: readonly NavItem[];
 }
 
+/** @hime5 cogload.gitbook-pages.page.nav-group */
 export interface NavGroup {
   readonly title: Option.Option<string>;
   readonly items: readonly NavItem[];
 }
 
+/** @hime5 cogload.gitbook-pages.page.link */
 export interface Link {
   readonly title: string;
   readonly file: string;
 }
 
+/** @hime5 cogload.gitbook-pages.page.page-props */
 export interface PageProps {
   readonly docTitle: string;
   readonly pageTitle: string;
@@ -36,8 +40,11 @@ export interface PageProps {
   readonly fonts: string;
 }
 
+/** @hime5 cogload.gitbook-pages.page.icon-paths */
 const ICON_PATHS = { panel: "M4 5h16v14H4z M9 5v14", chevron: "M9 6l6 6-6 6" } as const;
+/** @hime5 cogload.gitbook-pages.page.icon-size */
 const ICON_SIZE = 18;
+/** @hime5 cogload.gitbook-pages.page.first */
 const FIRST = 0;
 
 const Icon = (name: keyof typeof ICON_PATHS): Html =>

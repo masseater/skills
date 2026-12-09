@@ -21,31 +21,45 @@ import { ChildProcess } from "effect/process";
 import { claude } from "./claude-cli.test.support.ts";
 import type { Ran } from "./claude-cli.test.support.ts";
 
+/** @hime5 skills.plugin-manifests-test.passed */
 const PASSED = 0;
+/** @hime5 skills.plugin-manifests-test.md */
 const MD = ".md";
+/** @hime5 skills.plugin-manifests-test.md-suffix */
 const MD_SUFFIX = /\.md$/u;
+/** @hime5 skills.plugin-manifests-test.skill-file */
 const SKILL_FILE = "SKILL.md";
+/** @hime5 skills.plugin-manifests-test.no-version */
 const NO_VERSION = "No version specified";
+/** @hime5 skills.plugin-manifests-test.no-description */
 const NO_DESCRIPTION = "description: No marketplace description";
+/** @hime5 skills.plugin-manifests-test.listed */
 const LISTED = /^\s*\S+ \(\d+\)\s*/u;
 
+/** @hime5 skills.plugin-manifests-test.marketplace-entry */
 const MarketplaceEntry = Schema.Struct({ name: Schema.String, source: Schema.Unknown });
+/** @hime5 skills.plugin-manifests-test.marketplace */
 const Marketplace = Schema.fromJsonString(
   Schema.Struct({ name: Schema.String, plugins: Schema.Array(MarketplaceEntry) }),
 );
 
+/** @hime5 skills.plugin-manifests-test.warning */
 const Warning = Schema.Struct({ path: Schema.String, message: Schema.String });
+/** @hime5 skills.plugin-manifests-test.finding */
 const Finding = Schema.Struct({ warnings: Schema.Array(Warning) });
 
+/** @hime5 skills.plugin-manifests-test.report */
 const Report = Schema.fromJsonString(
   Schema.Struct({ manifest: Finding, contents: Schema.Array(Finding) }),
 );
 
+/** @hime5 skills.plugin-manifests-test.local-plugin */
 interface LocalPlugin {
   readonly name: string;
   readonly source: string;
 }
 
+/** @hime5 skills.plugin-manifests-test.sandbox-shape */
 interface SandboxShape {
   readonly root: string;
   readonly repo: string;
@@ -125,6 +139,7 @@ const addMarketplace = Effect.fn("addMarketplace")(function* addMarketplace(
   expect(added.status, added.output).toBe(PASSED);
 });
 
+/** @hime5 skills.plugin-manifests-test.sandbox */
 const sandbox = Effect.gen(function* sandbox() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -138,6 +153,7 @@ const sandbox = Effect.gen(function* sandbox() {
   return { root, repo, env, marketplace: marketplace.name, plugins: pluginsOf(marketplace) };
 });
 
+/** @hime5 skills.plugin-manifests-test.sandbox-live */
 const SandboxLive = Layer.effect(Sandbox, sandbox).pipe(Layer.provideMerge(nodeServices));
 
 const inSandbox = Effect.fn("inSandbox")(function* inSandbox(args: readonly string[]) {

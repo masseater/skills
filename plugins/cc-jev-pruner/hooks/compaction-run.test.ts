@@ -11,15 +11,25 @@ import { answersOf } from "./jev.ts";
 import { runTest } from "./output.test.support.ts";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.ok */
 const OK = 200;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.server-error */
 const SERVER_ERROR = 500;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.keep */
 const KEEP = 0.9;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.drop */
 const DROP = 0.1;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.keep-all */
 const KEEP_ALL = 0.95;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.half */
 const HALF = 0.5;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.room */
 const ROOM = 150;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.dropped */
 const DROPPED = 3;
 
 const questionsOf = (seen: readonly Seen[]): readonly string[] =>

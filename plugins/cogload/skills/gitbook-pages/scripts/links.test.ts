@@ -6,6 +6,7 @@ import { Array as Arr, Effect, pipe } from "effect";
 import type { DocumentError } from "./links.ts";
 import { EXTERNAL_LINK, resolveInside, safeLink } from "./links.ts";
 
+/** @hime5 cogload.gitbook-pages.links.test.sequential */
 const sequential = { concurrency: 1 } as const;
 
 const refused = (

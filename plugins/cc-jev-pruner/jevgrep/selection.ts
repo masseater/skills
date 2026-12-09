@@ -10,6 +10,7 @@ import { initialSelection } from "#jevgrep/selection-state.ts";
 import { groupsOf, inspectedUnits } from "#jevgrep/selection-units.ts";
 import type { FileEvidence, Tally } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-selection.selection-result */
 export interface SelectionResult {
   readonly file: FileEvidence;
   readonly declarations: readonly Declaration[];

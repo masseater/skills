@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { transcriptEvents } from "./transcript-events.ts";
 
+/** @hime5 mstyle.hooks.lib.transcript-events.test.transcript */
 const TRANSCRIPT = [
   '{"type":"attachment","attachment":{"type":"skill_listing","names":["mstyle","writing"]}}',
   '{"type":"attachment","attachment":{"type":"instructions","files":[{"path":"/r/CLAUDE.md","content":"secret"}]}}',

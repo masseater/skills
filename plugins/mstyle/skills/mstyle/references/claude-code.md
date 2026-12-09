@@ -1,3 +1,7 @@
+---
+description: Claude Code のメモリ機能の仕様を確認するときに読む。
+---
+
 # Claude Code
 
 出典は https://code.claude.com/docs/en/memory に基づく。

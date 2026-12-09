@@ -11,12 +11,19 @@ import {
 } from "./output.test.support.ts";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.lines */
 export const LINES = 1800;
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.last */
 export const LAST = 1799;
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.words */
 const WORDS = 5;
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.keep */
 export const KEEP = 0.99;
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.drop */
 export const DROP = 0.01;
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.near */
 const NEAR = 0.12;
+/** @hime5 cc-jev-pruner.hooks-progress-test-support.important */
 export const IMPORTANT = /ERROR|Exit status/u;
 
 export const progressWith = (replacements: ReadonlyMap<number, string>): readonly string[] =>

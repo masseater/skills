@@ -1,13 +1,18 @@
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
+/** @hime5 cogload.gitbook-pages.html.html */
 export interface Html {
   readonly html: string;
 }
 
+/** @hime5 cogload.gitbook-pages.html.child */
 export type Child = Html | string | number | readonly Child[];
+/** @hime5 cogload.gitbook-pages.html.attr-value */
 export type AttrValue = string | number | boolean;
+/** @hime5 cogload.gitbook-pages.html.attrs */
 export type Attrs = Readonly<Record<string, AttrValue>>;
 
+/** @hime5 cogload.gitbook-pages.html.void */
 const VOID: ReadonlySet<string> = new Set(["br", "hr", "img", "meta", "link", "input"]);
 
 export const escape = (text: string): string =>
@@ -21,6 +26,7 @@ export const escape = (text: string): string =>
 
 export const raw = (html: string): Html => ({ html });
 
+/** @hime5 cogload.gitbook-pages.html.empty */
 export const EMPTY = raw("");
 
 const isChildren = (child: Child): child is readonly Child[] => Arr.isArray(child);

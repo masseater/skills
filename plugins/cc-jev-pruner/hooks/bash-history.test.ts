@@ -18,9 +18,13 @@ import {
 import { estimateStateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.wide */
 const WIDE = 25_000;
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.tight */
 const TIGHT = 500;
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.reviews */
 const REVIEWS = 100;
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.review-words */
 const REVIEW_WORDS = 300;
 
 const TRANSCRIPT: readonly ConversationMessage[] = [
@@ -57,16 +61,19 @@ const outline = (entries: readonly OutputHistoryEntry[]): readonly unknown[] =>
     Arr.map(({ index, role, text }) => ({ index, role, text })),
   );
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.expected-outline */
 const EXPECTED_OUTLINE = pipe(
   TRANSCRIPT,
   Arr.map(({ role, text }, index) => ({ index, role, text })),
 );
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.embedded */
 const EMBEDDED = {
   text: "EMBEDDED_OUTPUT",
   data: { content: "RAW_EMBEDDED_RESULT" },
   isError: false,
 };
+/** @hime5 cc-jev-pruner.hooks-bash-history-test.returned */
 const RETURNED = { text: "RESULT_BODY", data: { content: "RAW_RESULT_BODY" }, isError: true };
 
 test("history keeps ordered text, full tool inputs and both result forms", () =>

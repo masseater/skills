@@ -11,11 +11,17 @@ const unit = (repo: string, files: readonly string[], dir = ""): Unit => ({
   files,
 });
 
+/** @hime5 cross-similar-code.similar-code-units-test.functions-per-file */
 const FUNCTIONS_PER_FILE = 10;
+/** @hime5 cross-similar-code.similar-code-units-test.few */
 const FEW = 5;
+/** @hime5 cross-similar-code.similar-code-units-test.many */
 const MANY = 20;
+/** @hime5 cross-similar-code.similar-code-units-test.flat */
 const FLAT = 40;
+/** @hime5 cross-similar-code.similar-code-units-test.one-file */
 const ONE_FILE = 1;
+/** @hime5 cross-similar-code.similar-code-units-test.two-files */
 const TWO_FILES = 2;
 
 const filesIn = (count: number, prefix: string): readonly string[] =>
@@ -113,8 +119,11 @@ describe("warmTargets", () => {
   );
 });
 
+/** @hime5 cross-similar-code.similar-code-units-test.first */
 const first = unit("a", ["x/1.ts", "y/2.ts", "3.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.second */
 const second = unit("b", ["q/1.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.third */
 const third = unit("c", ["r/1.ts"]);
 
 describe("plan without a cap", () => {

@@ -13,10 +13,15 @@ import type { TestChange } from "#jevgrep/test-body-selection.ts";
 import { emptyEvidence } from "#jevgrep/types.ts";
 import type { Candidate, FileEvidence } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-final-stages.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-final-stages.workers */
 const WORKERS = 32;
+/** @hime5 cc-jev-pruner.jevgrep-final-stages.role-above */
 const ROLE_ABOVE = 0.5;
+/** @hime5 cc-jev-pruner.jevgrep-final-stages.priority */
 const PRIORITY = "priority";
+/** @hime5 cc-jev-pruner.jevgrep-final-stages.test */
 const TEST = "test";
 
 const assess = Effect.fn("assess")(function* assess(stage: Stage, candidate: Candidate) {

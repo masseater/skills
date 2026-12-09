@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { ChildProcess } from "effect/process";
 
+/** @hime5 kogane.hooks-detach.server */
 const SERVER = fileURLToPath(new URL("./serve.ts", import.meta.url));
 
 /** @internal */

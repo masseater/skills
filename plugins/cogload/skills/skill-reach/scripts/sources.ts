@@ -17,13 +17,20 @@ import { chunkLinesOf, describedUnder, uniqueChunks } from "./reach.ts";
 import type { Chunk, Context, Entry, SkillText } from "./reach.ts";
 import { indexOf } from "./retrieval.ts";
 
+/** @hime5 cogload.skill-reach.sources.description-cap */
 const DESCRIPTION_CAP = 1536;
+/** @hime5 cogload.skill-reach.sources.hub */
 const HUB = "mstyle";
+/** @hime5 cogload.skill-reach.sources.scope */
 const SCOPE = ":";
+/** @hime5 cogload.skill-reach.sources.skill-file */
 const SKILL_FILE = "SKILL.md";
+/** @hime5 cogload.skill-reach.sources.skipped */
 const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "assets"]);
+/** @hime5 cogload.skill-reach.sources.after */
 const AFTER = 1;
 
+/** @hime5 cogload.skill-reach.sources.listed */
 interface Listed {
   readonly scope: Option.Option<string>;
   readonly name: string;
@@ -127,6 +134,7 @@ export const entryOf = Effect.fn("entryOf")(function* entryOf(
   return { ...unread, ...describedBy(frontmatterOf(text).fields) } satisfies Entry;
 });
 
+/** @hime5 cogload.skill-reach.sources.walk */
 type Walk = Effect.Effect<
   readonly string[],
   PlatformError.PlatformError,

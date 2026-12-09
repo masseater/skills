@@ -2,8 +2,10 @@ import { artifactBlock } from "./artifact-review.ts";
 import { sourceBlock } from "./source-check.ts";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.stop.options */
 export type Options = Readonly<Record<string, unknown>>;
 
+/** @hime5 cogload.hooks.stop.stop-event */
 export interface StopEvent {
   readonly stop_hook_active: boolean;
   readonly last_assistant_message?: string | undefined;

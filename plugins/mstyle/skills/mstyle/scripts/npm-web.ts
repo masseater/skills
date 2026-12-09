@@ -6,12 +6,17 @@ import { claim, login } from "./npm-claim.ts";
 import { say, sessionOf } from "./npm-registry.ts";
 import { deprecate, trust } from "./npm-trust.ts";
 
+/** @hime5 mstyle.mstyle.npm-web.version */
 const VERSION = "0.0.0";
+/** @hime5 mstyle.mstyle.npm-web.at-least-one */
 const AT_LEAST_ONE = 1;
+/** @hime5 mstyle.mstyle.npm-web.sequential */
 const sequential = { concurrency: 1 } as const;
 
+/** @hime5 mstyle.mstyle.npm-web.names */
 const names = Argument.String("package-name").pipe(Argument.atLeast(AT_LEAST_ONE));
 
+/** @hime5 mstyle.mstyle.npm-web.login-command */
 const loginCommand = Command.make(
   "login",
   {},
@@ -22,6 +27,7 @@ const loginCommand = Command.make(
   }),
 );
 
+/** @hime5 mstyle.mstyle.npm-web.claim-command */
 const claimCommand = Command.make(
   "claim",
   { packageDirs: Argument.String("package-dir").pipe(Argument.atLeast(AT_LEAST_ONE)) },
@@ -32,6 +38,7 @@ const claimCommand = Command.make(
   }),
 );
 
+/** @hime5 mstyle.mstyle.npm-web.trust-command */
 const trustCommand = Command.make(
   "trust",
   {
@@ -47,6 +54,7 @@ const trustCommand = Command.make(
   }),
 );
 
+/** @hime5 mstyle.mstyle.npm-web.deprecate-command */
 const deprecateCommand = Command.make(
   "deprecate",
   {
@@ -60,6 +68,7 @@ const deprecateCommand = Command.make(
   }),
 );
 
+/** @hime5 mstyle.mstyle.npm-web.command */
 const command = Command.make("npm-web").pipe(
   Command.withDescription("env NPM_WEB_DIR holds the session token (default: $TMPDIR/npm-web)"),
   Command.withSubcommands([loginCommand, claimCommand, trustCommand, deprecateCommand]),

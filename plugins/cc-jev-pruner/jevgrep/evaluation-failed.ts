@@ -2,7 +2,13 @@ import { Schema } from "effect";
 
 const taggedError = Schema.TaggedError;
 
-const FailureKinds = Schema.Literals(["authentication", "request-limit", "provider", "cancelled"]);
+/** @hime5 cc-jev-pruner.jevgrep-evaluation-failed.failure-kinds */
+export const FailureKinds = Schema.Enum({
+  authentication: "authentication",
+  requestLimit: "request-limit",
+  provider: "provider",
+  cancelled: "cancelled",
+} as const);
 
 export type FailureKind = typeof FailureKinds.Type;
 

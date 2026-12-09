@@ -1,6 +1,7 @@
 import { isRecord } from "@r_masseater/masseater-utils/plugin-kit";
 import { Array as Arr, Effect, Predicate, String as Str, pipe } from "effect";
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.translated-fields */
 export const TRANSLATED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   AskUserQuestion: [
     "questions[].question",
@@ -12,11 +13,15 @@ export const TRANSLATED_FIELDS: Readonly<Record<string, readonly string[]>> = {
   mcp__hearthbot__update_progress_checklist: ["text"],
 };
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.list */
 const LIST = "[]";
+/** @hime5 plamo-ja.hooks.lib.tool-input.none */
 const NONE = 0;
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.node */
 type Node = Readonly<Record<string, unknown>>;
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.replaced */
 type Replaced = readonly [unknown, readonly string[]];
 
 const segmentsOf = (path: string): readonly string[] => Str.split(path, ".");
@@ -125,6 +130,7 @@ export const withTexts = (
   return done.node;
 };
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.tool-input-translation */
 export interface ToolInputTranslation {
   readonly value: unknown;
   readonly changed: boolean;

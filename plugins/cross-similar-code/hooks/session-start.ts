@@ -5,7 +5,10 @@ import { ChildProcess } from "effect/process";
 
 import { CACHE_SEGMENTS } from "./lib/index.ts";
 
-/** @internal */
+/**
+ * @hime5 cross-similar-code.hooks-session-start.session-start
+ * @internal
+ */
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },

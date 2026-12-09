@@ -1,16 +1,22 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
+/** @hime5 cogload.skill-reach.live-score.doc-path */
 const DOC_PATH = /(?:^|\/)(?:usecases|references)\/.+\.md$/u;
+/** @hime5 cogload.skill-reach.live-score.extension */
 const EXTENSION = /\.[^.]+$/u;
+/** @hime5 cogload.skill-reach.live-score.suggestion */
 const SUGGESTION = /^[a-z0-9-]+（[^）]*）: (?<names>.+)$/u;
+/** @hime5 cogload.skill-reach.live-score.name-separator */
 const NAME_SEPARATOR = /[,、]\s*/u;
 
+/** @hime5 cogload.skill-reach.live-score.live-case */
 export interface LiveCase {
   readonly id: string;
   readonly prompt: string;
   readonly expect: readonly string[];
 }
 
+/** @hime5 cogload.skill-reach.live-score.step */
 export interface Step {
   readonly tool: string;
   readonly target: string;
@@ -19,6 +25,7 @@ export interface Step {
   readonly reads: readonly string[];
 }
 
+/** @hime5 cogload.skill-reach.live-score.hook-output */
 export interface HookOutput {
   readonly event: string;
   readonly name: string;
@@ -26,6 +33,7 @@ export interface HookOutput {
   readonly text: string;
 }
 
+/** @hime5 cogload.skill-reach.live-score.usage */
 export interface Usage {
   readonly turns: number;
   readonly costUsd: number;
@@ -35,6 +43,7 @@ export interface Usage {
   readonly cacheReadTokens: number;
 }
 
+/** @hime5 cogload.skill-reach.live-score.trace */
 export interface Trace {
   readonly id: string;
   readonly error: string;
@@ -45,6 +54,7 @@ export interface Trace {
   readonly usage: Usage;
 }
 
+/** @hime5 cogload.skill-reach.live-score.expectation */
 export interface Expectation {
   readonly pattern: string;
   readonly suggested: boolean;
@@ -53,6 +63,7 @@ export interface Expectation {
   readonly named: boolean;
 }
 
+/** @hime5 cogload.skill-reach.live-score.score */
 export interface Score {
   readonly id: string;
   readonly error: string;
@@ -83,11 +94,13 @@ export const stemOf = (target: string): string =>
     Str.replace(EXTENSION, ""),
   );
 
+/** @hime5 cogload.skill-reach.live-score.titles */
 export type Titles = ReadonlyMap<string, string>;
 
 const namesOf = (stem: string, titles: Titles): readonly string[] =>
   pipe(Option.fromUndefinedOr(titles.get(stem)), Option.toArray, Arr.prepend(stem));
 
+/** @hime5 cogload.skill-reach.live-score.observed */
 interface Observed {
   readonly trace: Trace;
   readonly firstAction: Option.Option<number>;

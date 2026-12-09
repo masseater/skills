@@ -21,14 +21,23 @@ import {
 } from "./output.test.support.ts";
 import { Array as Arr, Effect, Ref, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.state-tokens */
 const STATE_TOKENS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.sessions */
 const SESSIONS = 20;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.session-words */
 const SESSION_WORDS = 300;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.second-call */
 const SECOND_CALL = 2;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.tool-words */
 const TOOL_WORDS = 5000;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.retry-state */
 const RETRY_STATE = 12_000;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.retried-state */
 const RETRIED_STATE = 6000;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.goal-chars */
 const GOAL_CHARS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.no-room */
 const NO_ROOM = 100;
 
 const incompleteOnSecond =
@@ -45,6 +54,7 @@ const incompleteOnSecond =
       ),
     );
 
+/** @hime5 cc-jev-pruner.hooks-output-history-retry-test.sessions-of */
 const SESSIONS_OF = Arr.makeBy(SESSIONS, (index) =>
   message("user", `${String(index)} ${repeated("details ", SESSION_WORDS)}`),
 );

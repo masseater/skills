@@ -22,26 +22,33 @@ import {
 } from "./lib/index.ts";
 import type { Settings, ToolCall as Call, RewriteMode, OnFailure } from "./lib/index.ts";
 
+/** @hime5 plamo-ja.hooks.translate-tool-input.server-wait-seconds */
 const SERVER_WAIT_SECONDS = 30;
+/** @hime5 plamo-ja.hooks.translate-tool-input.server-wait */
 const SERVER_WAIT = Duration.seconds(SERVER_WAIT_SECONDS);
 
+/** @hime5 plamo-ja.hooks.translate-tool-input.resend */
 const RESEND =
   "call the same tool again with exactly this input. plamo-ja lets an input it translated " +
   "through unchanged, so the second call goes through.";
 
+/** @hime5 plamo-ja.hooks.translate-tool-input.unreachable */
 const UNREACHABLE =
   "plamo-ja could not reach its PLaMo server, so it cannot translate this call. " +
   "Write the user-facing text of this call in Japanese yourself and call the tool again.";
 
+/** @hime5 plamo-ja.hooks.translate-tool-input.promptless-tools */
 const PROMPTLESS_TOOLS = new Set(["AskUserQuestion"]);
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const asObject = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
+/** @hime5 plamo-ja.hooks.translate-tool-input.answer */
 type Answer = HookOutput<"PreToolUse">;
 
 const NOTHING: Answer = {};
 
+/** @hime5 plamo-ja.hooks.translate-tool-input.translated */
 interface Translated {
   readonly value: unknown;
   readonly json: string;
@@ -167,7 +174,10 @@ const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* transla
   return yield* translatedCall(call, settings);
 });
 
-/** @internal */
+/**
+ * @hime5 plamo-ja.hooks.translate-tool-input.translate-tool-input-hook
+ * @internal
+ */
 export const translateToolInputHook = defineHook({
   entry: import.meta.url,
   on: {

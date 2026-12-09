@@ -26,7 +26,10 @@ const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciple
   );
 });
 
-/** @internal */
+/**
+ * @hime5 mstyle-principles.hooks.principle-loader.principle-loader
+ * @internal
+ */
 export const principleLoader = defineHook({
   entry: import.meta.url,
   on: { PostToolUse: { tools: ["Read", "Write", "Edit", "NotebookEdit"] } },

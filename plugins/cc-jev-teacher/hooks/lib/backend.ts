@@ -2,6 +2,7 @@ import { jevBackend, placeOf } from "@r_masseater/masseater-utils/plugin-kit";
 import type { Origin } from "@r_masseater/masseater-utils/plugin-kit";
 import { Array as Arr, Config, Effect, Option, String as Str } from "effect";
 
+/** @hime5 cc-jev-teacher.hooks-lib-backend.attribution-headers */
 const ATTRIBUTION_HEADERS = {
   "HTTP-Referer": "https://github.com/masseater/cc-jev-teacher",
   "X-OpenRouter-Title": "cc-jev-teacher",

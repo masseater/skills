@@ -10,7 +10,9 @@ import { log, notify } from "./engine.ts";
 import type { Engine } from "./engine.ts";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-session.toast-ms */
 export const TOAST_MS = 15_000;
+/** @hime5 cc-jev-pruner.hooks-compaction-session.ui-log-max-chars */
 const UI_LOG_MAX_CHARS = 4096;
 
 const toolUseSummary = (tool: ToolUse): ToolUseSummary => {
@@ -84,6 +86,7 @@ export const toSessionMessages = (
   return pipe(output, Arr.map(ownOr(messages, rebuild)));
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-session.compact-outcome */
 export type CompactOutcome =
   | { readonly kind: "compacted"; readonly messages: readonly SessionMessage[] }
   | { readonly kind: "fallback" };
@@ -98,6 +101,7 @@ export const logDecisions = (result: CompactResult): Effect.Effect<void, never, 
   return Effect.asVoid(Effect.all(lines, { concurrency: 1 }));
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-session.compacting */
 export interface Compacting {
   readonly messages: readonly SessionMessage[];
   readonly config: HookConfig;

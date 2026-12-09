@@ -24,7 +24,10 @@ const reportIn = (input: StopUse): Option.Option<string> =>
     Option.filter(Str.isNonEmpty),
   );
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-stop-report-check.stop-report-check
+ * @internal
+ */
 export const stopReportCheck = stopTeacher("stop-report-check", import.meta.url, ({ input, jev }) =>
   Effect.gen(function* stopReportCheckRun() {
     const report = reportIn(input);

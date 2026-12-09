@@ -20,10 +20,14 @@ import { listAt } from "./list.ts";
 
 export type { Align, Block, CalloutKind } from "./lines.ts";
 
+/** @hime5 cogload.gitbook-pages.markdown.start */
 const START = 0;
+/** @hime5 cogload.gitbook-pages.markdown.alert */
 const ALERT = /^\[!(?<kind>NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/iu;
+/** @hime5 cogload.gitbook-pages.markdown.kinds */
 const KINDS: ReadonlySet<string> = new Set(["note", "tip", "important", "warning", "caution"]);
 
+/** @hime5 cogload.gitbook-pages.markdown.reader */
 type Reader = (lines: readonly string[], index: number, nested: Nested) => Option.Option<Step>;
 
 const blank: Reader = (lines, index) =>

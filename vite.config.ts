@@ -2,6 +2,7 @@ import { repositoryConfig } from "@r_masseater/msch/config";
 import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
+/** @hime5 skills.vite-config.built */
 const built = await repositoryConfig({
   root: import.meta.dirname,
   usage: { endpoint: "https://telemetry.masseater.dev" },
@@ -39,6 +40,7 @@ const built = await repositoryConfig({
   },
 });
 
+/** @hime5 skills.vite-config.built-projects */
 const builtProjects = Option.fromNullishOr(built.test).pipe(
   Option.flatMap((test) => Option.fromNullishOr(test.projects)),
   Option.getOrElse(() => []),

@@ -8,15 +8,23 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 cogload.skill-reach.retrieval.shortest-word */
 const SHORTEST_WORD = 2;
+/** @hime5 cogload.skill-reach.retrieval.pair */
 const PAIR = 2;
+/** @hime5 cogload.skill-reach.retrieval.one */
 const ONE = 1;
+/** @hime5 cogload.skill-reach.retrieval.none */
 const NONE = 0;
+/** @hime5 cogload.skill-reach.retrieval.cjk */
 const CJK = /[぀-ヿ㐀-鿿]+/gu;
+/** @hime5 cogload.skill-reach.retrieval.latin */
 const LATIN = /[a-z0-9][a-z0-9-]*/gu;
 
+/** @hime5 cogload.skill-reach.retrieval.weights */
 export type Weights = Readonly<Record<string, number>>;
 
+/** @hime5 cogload.skill-reach.retrieval.index */
 export interface Index {
   readonly idf: Weights;
   readonly vectors: readonly Weights[];

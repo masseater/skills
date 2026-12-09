@@ -4,12 +4,18 @@ import { grades, scoreFrom, traceFrom } from "./assert.ts";
 import type { AssertionContext } from "./assert.ts";
 import type { Score } from "./live-score.ts";
 
+/** @hime5 cogload.skill-reach.assert.test.half */
 const HALF = 0.5;
+/** @hime5 cogload.skill-reach.assert.test.one */
 const ONE = 1;
+/** @hime5 cogload.skill-reach.assert.test.no-titles */
 const NO_TITLES = new Map<string, string>();
+/** @hime5 cogload.skill-reach.assert.test.fix-bug */
 const FIX_BUG = String.raw`usecases/fix-bug\.md`;
+/** @hime5 cogload.skill-reach.assert.test.measure */
 const MEASURE = String.raw`usecases/measure\.md`;
 
+/** @hime5 cogload.skill-reach.assert.test.transcript */
 const TRANSCRIPT: readonly unknown[] = [
   {
     type: "attachment",

@@ -13,6 +13,7 @@ export type {
   ToolResult,
 } from "@r_masseater/masseater-utils/plugin-kit";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-types.tool-use */
 export interface ToolUse {
   readonly tool_use_id: string;
   readonly tool: string;
@@ -21,6 +22,7 @@ export interface ToolUse {
   readonly isError?: true;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction-types.message */
 export interface Message {
   readonly role: Role;
   readonly text: string;

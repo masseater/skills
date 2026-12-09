@@ -5,6 +5,7 @@ import type { Questions } from "./jev.ts";
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.compact-options */
 export interface CompactOptions {
   readonly goal?: string;
   readonly keepThreshold?: number;
@@ -14,6 +15,7 @@ export interface CompactOptions {
   readonly truncateHeadChars?: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.resolved-compact-options */
 export interface ResolvedCompactOptions {
   readonly goal: string;
   readonly keepThreshold: number;
@@ -23,14 +25,18 @@ export interface ResolvedCompactOptions {
   readonly truncateHeadChars: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.call-answer */
 export interface CallAnswer {
   readonly keepCall: number;
   readonly keepResult: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.call-action */
 export type CallAction = "keep" | "drop_result" | "drop_call";
+/** @hime5 cc-jev-pruner.hooks-compaction-options.call-reason */
 export type CallReason = "pinned" | "kept" | "result_dropped" | "call_dropped";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.call-decision */
 export interface CallDecision extends CallAnswer {
   readonly id: string;
   readonly tool: string;
@@ -54,8 +60,11 @@ export const DEFAULT_OPTIONS: ResolvedCompactOptions = {
   truncateHeadChars: 300,
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.request-overhead-tokens */
 const REQUEST_OVERHEAD_TOKENS = 20;
+/** @hime5 cc-jev-pruner.hooks-compaction-options.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-options.one */
 const ONE = 1;
 
 const finite = (value: number | undefined, fallback: number): number =>
@@ -101,6 +110,7 @@ const questionTokens = (call: ToolCall): number => {
   return estimateTokens(text);
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-options.batching */
 interface Batching {
   readonly done: readonly (readonly ToolCall[])[];
   readonly current: readonly ToolCall[];

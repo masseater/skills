@@ -15,10 +15,14 @@ import { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./tool-input.
 
 const upper = (text: string): Effect.Effect<string> => Effect.succeed(Str.toUpperCase(text));
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.test.questions */
 const QUESTIONS = Option.getOrThrow(Rec.get(TRANSLATED_FIELDS, "AskUserQuestion"));
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.test.matcher */
 const Matcher = Schema.Struct({ matcher: Schema.String });
+/** @hime5 plamo-ja.hooks.lib.tool-input.test.hooks */
 const Hooks = Schema.Struct({ PreToolUse: Schema.NonEmptyArray(Matcher) });
+/** @hime5 plamo-ja.hooks.lib.tool-input.test.hooks-file */
 const HooksFile = Schema.fromJsonString(Schema.Struct({ hooks: Hooks }));
 
 const questionsInput = (): unknown => ({
@@ -34,6 +38,7 @@ const questionsInput = (): unknown => ({
   ],
 });
 
+/** @hime5 plamo-ja.hooks.lib.tool-input.test.translated */
 const TRANSLATED = {
   changed: true,
   value: {

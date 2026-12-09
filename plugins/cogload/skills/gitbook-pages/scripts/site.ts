@@ -11,23 +11,32 @@ import { parseSummary, placeEntries } from "./summary.ts";
 import type { Entry, Summary } from "./summary.ts";
 import { FONTS, SCRIPT, STYLE } from "./theme.ts";
 
+/** @hime5 cogload.gitbook-pages.site.built */
 export interface Built {
   readonly files: readonly (readonly [string, string])[];
   readonly assets: readonly (readonly [string, string])[];
 }
 
+/** @hime5 cogload.gitbook-pages.site.flat */
 interface Flat {
   readonly entry: Entry;
   readonly file: string;
   readonly trail: readonly string[];
 }
 
+/** @hime5 cogload.gitbook-pages.site.next */
 const NEXT = 1;
+/** @hime5 cogload.gitbook-pages.site.first */
 const FIRST = 0;
+/** @hime5 cogload.gitbook-pages.site.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cogload.gitbook-pages.site.md-suffix */
 const MD_SUFFIX = /\.md$/iu;
+/** @hime5 cogload.gitbook-pages.site.separators */
 const SEPARATORS = /[\\/]+/gu;
+/** @hime5 cogload.gitbook-pages.site.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
+/** @hime5 cogload.gitbook-pages.site.edge-dashes */
 const EDGE_DASHES = /^-+|-+$/gu;
 
 const uniqueName = (name: string, index: number, used: ReadonlySet<string>): string => {
@@ -78,6 +87,7 @@ const navOf = (entries: readonly Entry[], fileOf: (source: string) => string): r
     })),
   );
 
+/** @hime5 cogload.gitbook-pages.site.site */
 interface Site {
   readonly sourceDir: string;
   readonly summary: Summary;

@@ -18,12 +18,14 @@ const rendered = (text: string, fence: Option.Option<string>): Effect.Effect<Ren
 const shown = (text: string): Effect.Effect<string> =>
   rendered(text, Option.none()).pipe(Effect.map((done) => done.text));
 
+/** @hime5 plamo-ja.hooks.lib.render.test.case */
 interface Case {
   readonly name: string;
   readonly text: string;
   readonly expected: string;
 }
 
+/** @hime5 plamo-ja.hooks.lib.render.test.table */
 const TABLE = "```ts\nconst a = 1;\n```\n| a | b |\n";
 
 const CASES: readonly Case[] = [

@@ -10,8 +10,10 @@ import { byteLength, linesIn, sourceText } from "#jevgrep/text.ts";
 import type { SourceText } from "#jevgrep/text.ts";
 import type { CallLead, Excerpt, FileEvidence, Range, Snapshot } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-call-context.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-call-context.call-context */
 export interface CallContext {
   readonly presentationExcerpts: readonly Excerpt[];
   readonly callLeads: readonly CallLead[];

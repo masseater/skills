@@ -16,6 +16,7 @@ import {
   toolUsesOf,
 } from "./lib/index.ts";
 
+/** @hime5 cc-jev-teacher.hooks-search-before-build.checks */
 const checks = {
   build: checkOf(
     noul(
@@ -25,7 +26,10 @@ const checks = {
   ),
 };
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-search-before-build.search-before-build
+ * @internal
+ */
 export const searchBeforeBuild = preToolTeacher(
   "search-before-build",
   { entry: import.meta.url, matcher: String.raw`^Write$` },

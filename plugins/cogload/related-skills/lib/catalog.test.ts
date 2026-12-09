@@ -39,6 +39,7 @@ describe("frontmatterOf", () => {
 const installed = (install: string): string =>
   `{"plugins":{"cogload@m":[{"installPath":"${install}","version":"1","gitCommitSha":"a"}]}}`;
 
+/** @hime5 cogload.related-skills.lib.catalog.test.fixture */
 const fixture = Effect.gen(function* fixture() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

@@ -25,7 +25,9 @@ import {
   readVectors,
 } from "./lib/index.ts";
 
+/** @hime5 cogload.related-skills.related-skills.query-timeout-millis */
 const QUERY_TIMEOUT_MILLIS = 3000;
+/** @hime5 cogload.related-skills.related-skills.none */
 const NONE = 0;
 
 const taggedError = Schema.TaggedError;
@@ -41,6 +43,7 @@ const fromServer = <Value>(run: () => Promise<Value>): Effect.Effect<Value, Mode
     catch: (cause) => ModelServerFailed.make({ reason: String(cause) }),
   });
 
+/** @hime5 cogload.related-skills.related-skills.search */
 interface Search {
   readonly skills: readonly Listed[];
   readonly keyed: readonly Keyed<Listed>[];
@@ -108,6 +111,7 @@ const orDefault = (value: string, fallback: string): string =>
     Option.getOrElse(() => fallback),
   );
 
+/** @hime5 cogload.related-skills.related-skills.session-state */
 interface SessionState {
   readonly cwd: string;
   readonly directory: string;
@@ -176,6 +180,7 @@ const suggested = Effect.fn("suggested")(function* suggested(input: RelatedInput
   return Option.some(contextOf(hits, state.view.described));
 });
 
+/** @hime5 cogload.related-skills.related-skills.on */
 const ON = {
   SessionStart: {},
   UserPromptSubmit: {},
@@ -202,7 +207,10 @@ const answer = Effect.fn("answer")(function* answer(hook: InputOf<typeof ON>) {
   });
 });
 
-/** @internal */
+/**
+ * @hime5 cogload.related-skills.related-skills.related-skills-hook
+ * @internal
+ */
 export const relatedSkillsHook = defineHook({
   entry: import.meta.url,
   on: ON,

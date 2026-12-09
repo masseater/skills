@@ -1,5 +1,6 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
+/** @hime5 oneshot-prompts.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   manifest: {

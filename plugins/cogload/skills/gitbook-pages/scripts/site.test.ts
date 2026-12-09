@@ -14,6 +14,7 @@ import {
 import { build } from "./site.ts";
 import { parseSummary } from "./summary.ts";
 
+/** @hime5 cogload.gitbook-pages.site.test.unsafe-links */
 const UNSAFE_LINKS = [
   "[x](javascript:alert(1))",
   "[x](JavaScript:alert(1))",
@@ -22,6 +23,7 @@ const UNSAFE_LINKS = [
   "![x](javascript:alert(1))",
 ];
 
+/** @hime5 cogload.gitbook-pages.site.test.safe-links */
 const SAFE_LINKS = [
   "[x](https://example.com/a)",
   "[x](mailto:a@example.com)",
@@ -29,7 +31,9 @@ const SAFE_LINKS = [
   "![x](data:image/png;base64,AAAA)",
 ];
 
+/** @hime5 cogload.gitbook-pages.site.test.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cogload.gitbook-pages.site.test.unsafe-reason */
 const UNSAFE_REASON = "only http, https, mailto, tel and image data links";
 
 const fileWritten = Effect.fn("fileWritten")(function* fileWritten(
@@ -68,9 +72,12 @@ const fileOf = (files: readonly (readonly [string, string])[], name: string): st
     Option.getOrElse(() => ""),
   );
 
+/** @hime5 cogload.gitbook-pages.site.test.nested */
 const NESTED = 1;
+/** @hime5 cogload.gitbook-pages.site.test.leaf */
 const LEAF = 0;
 
+/** @hime5 cogload.gitbook-pages.site.test.built-pages */
 const builtPages = Effect.gen(function* builtPagesOf() {
   const dir = yield* written({
     "SUMMARY.md": "# Doc\n\n## Start\n\n* [Intro](intro.md)\n  * [Child](sub/child.md)\n",

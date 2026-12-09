@@ -10,9 +10,13 @@ import { installRuntime } from "#/hooks/lib/runtime.ts";
 import { ensureServer } from "#/hooks/lib/server.ts";
 import { clearHistory, setOn } from "#/hooks/lib/store.ts";
 
+/** @hime5 plamo-ja.display-mode.plamo-ja.version */
 const VERSION = "0.0.0";
+/** @hime5 plamo-ja.display-mode.plamo-ja.server-wait-minutes */
 const SERVER_WAIT_MINUTES = 1;
+/** @hime5 plamo-ja.display-mode.plamo-ja.server-wait */
 const SERVER_WAIT = Duration.minutes(SERVER_WAIT_MINUTES);
+/** @hime5 plamo-ja.display-mode.plamo-ja.unsupported */
 const UNSUPPORTED = 1;
 
 const taggedError = Schema.TaggedError;
@@ -24,6 +28,7 @@ class Unsupported extends taggedError<Unsupported, { readonly brand: unique symb
   public override readonly [Runtime.errorExitCode] = UNSUPPORTED;
 }
 
+/** @hime5 plamo-ja.display-mode.plamo-ja.session-flags */
 const sessionFlags = {
   session: Flag.String("session").pipe(Flag.withDescription("The Claude Code session ID")),
   data: Flag.Directory("data").pipe(
@@ -32,6 +37,7 @@ const sessionFlags = {
   ),
 };
 
+/** @hime5 plamo-ja.display-mode.plamo-ja.session */
 interface Session {
   readonly session: string;
   readonly data: Option.Option<string>;
@@ -104,6 +110,7 @@ const install = Effect.fn("install")(function* install() {
   });
 });
 
+/** @hime5 plamo-ja.display-mode.plamo-ja.command */
 const command = Command.make("plamo-ja").pipe(
   Command.withSubcommands([
     Command.make("on", sessionFlags, turnOn),

@@ -9,8 +9,11 @@ import type { TypeScriptParserShape } from "#jevgrep/typescript-parser.ts";
 import { analyze } from "#jevgrep/typescript-units.ts";
 import type { TypeScriptUnits } from "#jevgrep/typescript-units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-parser-live.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-typescript-parser-live.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-typescript-parser-live.options */
 const OPTIONS = { allowJs: true, noLib: true, noResolve: true, types: [] };
 
 const virtualFs = (files: ReadonlyMap<string, string>): APIOptions => ({
@@ -29,6 +32,7 @@ const virtualFs = (files: ReadonlyMap<string, string>): APIOptions => ({
 const attempt = <Value>(run: () => Promise<Value>): Effect.Effect<Value, ParseFailed> =>
   Effect.tryPromise({ try: run, catch: () => ParseFailed.make({}) });
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-parser-live.unresolved */
 const UNRESOLVED = { moduleResolutions: { fallback: "unresolved" as const, entries: [] } };
 
 const FALLBACK: TypeScriptUnits = { units: [], comments: [], syntax: true };
@@ -40,6 +44,7 @@ const baseName = (path: string): string =>
     Option.getOrElse(() => "source.ts"),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-parser-live.type-script-parser-live */
 export const TypeScriptParserLive = Layer.effect(TypeScriptParser)(
   Effect.gen(function* typeScriptParserLive() {
     const files = new Map<string, string>();

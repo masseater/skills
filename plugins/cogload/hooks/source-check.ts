@@ -14,20 +14,30 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.source-check.confident */
 export const CONFIDENT = 0.7;
+/** @hime5 cogload.hooks.source-check.unsure */
 const UNSURE = 0;
+/** @hime5 cogload.hooks.source-check.max-urls */
 const MAX_URLS = 12;
+/** @hime5 cogload.hooks.source-check.request-chars */
 const REQUEST_CHARS = 1500;
+/** @hime5 cogload.hooks.source-check.excerpt-chars */
 const EXCERPT_CHARS = 500;
+/** @hime5 cogload.hooks.source-check.start */
 const START = 0;
+/** @hime5 cogload.hooks.source-check.url-pattern */
 const URL_PATTERN = /https?:\/\/[^\s)\]>"'`<）」』。、]+/gu;
+/** @hime5 cogload.hooks.source-check.trailing */
 const TRAILING = /[.,;:!?。、」』）]+$/u;
 
+/** @hime5 cogload.hooks.source-check.page */
 export interface Page {
   readonly url: string;
   readonly excerpt: string;
 }
 
+/** @hime5 cogload.hooks.source-check.turn */
 export interface Turn {
   readonly request: string;
   readonly answer: string;
@@ -127,6 +137,7 @@ export const candidatesOf = (turn: Turn): readonly Page[] => {
   );
 };
 
+/** @hime5 cogload.hooks.source-check.source-criteria */
 const SOURCE_CRITERIA = {
   official:
     "Yes: vendor documentation, a specification or standard, the project's own repository or release notes, the vendor's own blog or announcement, or the primary source of a paper, a law or a dataset",
@@ -177,6 +188,7 @@ const snippetsOf = (turn: Turn, candidates: readonly Page[]): Readonly<Record<st
     Rec.set("request", Str.slice(START, REQUEST_CHARS)(turn.request)),
   );
 
+/** @hime5 cogload.hooks.source-check.options */
 export type Options = Readonly<Record<string, unknown>>;
 
 const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(

@@ -1,11 +1,17 @@
 import { Array as Arr, Boolean as Bool, Option, String as Str, pipe } from "effect";
 
+/** @hime5 mstyle-principles.hooks.lib.principle-files.principle-file */
 const PRINCIPLE_FILE = "PRINCIPLE.md";
+/** @hime5 mstyle-principles.hooks.lib.principle-files.root-marker */
 const ROOT_MARKER = ".git";
+/** @hime5 mstyle-principles.hooks.lib.principle-files.separator */
 const SEPARATOR = "/";
+/** @hime5 mstyle-principles.hooks.lib.principle-files.list-separator */
 const LIST_SEPARATOR = "、";
+/** @hime5 mstyle-principles.hooks.lib.principle-files.last */
 const LAST = 1;
 
+/** @hime5 mstyle-principles.hooks.lib.principle-files.directory */
 export interface Directory {
   readonly path: string;
   readonly principle: boolean;

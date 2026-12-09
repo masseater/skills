@@ -4,20 +4,26 @@ import { field, groupsOf } from "./inline.ts";
 import { ITEM, NEXT, indentOf, isBlank, lineAt, startsBlock } from "./lines.ts";
 import type { Block, Nested, Step } from "./lines.ts";
 
+/** @hime5 cogload.gitbook-pages.list.digit */
 const DIGIT = /\d/u;
+/** @hime5 cogload.gitbook-pages.list.decimal */
 const DECIMAL = 10;
+/** @hime5 cogload.gitbook-pages.list.first */
 const FIRST = 1;
 
+/** @hime5 cogload.gitbook-pages.list.shape */
 interface Shape {
   readonly base: number;
   readonly ordered: boolean;
 }
 
+/** @hime5 cogload.gitbook-pages.list.take */
 interface Take {
   readonly start: boolean;
   readonly text: string;
 }
 
+/** @hime5 cogload.gitbook-pages.list.collected */
 interface Collected {
   readonly items: readonly (readonly string[])[];
   readonly next: number;
@@ -78,6 +84,7 @@ const added = (
   );
 };
 
+/** @hime5 cogload.gitbook-pages.list.scan */
 interface Scan {
   readonly lines: readonly string[];
   readonly shape: Shape;

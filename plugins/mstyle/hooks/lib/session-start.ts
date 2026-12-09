@@ -4,15 +4,19 @@ import { Digest } from "effect/crypto";
 import { MISSING } from "./principles-present.ts";
 import { STYLE_SKILL } from "./style-skill.ts";
 
+/** @hime5 mstyle.hooks.lib.session-start.sha-length */
 const SHA_LENGTH = 12;
 
+/** @hime5 mstyle.hooks.lib.session-start.instruction */
 export const INSTRUCTION = `${STYLE_SKILL} スキルを読むこと。`;
 
+/** @hime5 mstyle.hooks.lib.session-start.entry */
 export interface Entry {
   readonly context: string;
   readonly sha: string;
 }
 
+/** @hime5 mstyle.hooks.lib.session-start.start-output */
 export interface StartOutput {
   readonly systemMessage?: string;
   readonly hookSpecificOutput: {

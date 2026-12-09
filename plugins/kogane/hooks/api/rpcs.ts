@@ -3,8 +3,17 @@ import { Rpc, RpcGroup } from "effect/rpc";
 
 import { SuggestFailed } from "./suggest-failed.ts";
 
+/** @hime5 kogane.hooks-api-rpcs.kind */
+export const Kinds = Schema.Enum({
+  workspace: "workspace",
+  dependency: "dependency",
+} as const);
+
+export type Kind = typeof Kinds.Type;
+
+/** @hime5 kogane.hooks-api-rpcs.suggestion-schema */
 const SuggestionSchema = Schema.Struct({
-  kind: Schema.Literals(["workspace", "dependency"]),
+  kind: Kinds,
   name: Schema.String,
   root: Schema.String,
   directory: Schema.String,

@@ -13,10 +13,14 @@ import {
   toolEvent,
 } from "./telemetry.ts";
 
+/** @hime5 mstyle.hooks.lib.telemetry.test.at */
 const AT = "2026-12-02T00:00:00.000Z";
+/** @hime5 mstyle.hooks.lib.telemetry.test.consumed */
 const CONSUMED = 8;
+/** @hime5 mstyle.hooks.lib.telemetry.test.sequence */
 const SEQUENCE = 3;
 
+/** @hime5 mstyle.hooks.lib.telemetry.test.sandbox */
 const sandbox = Effect.gen(function* sandbox() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

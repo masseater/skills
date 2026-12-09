@@ -5,14 +5,17 @@ import { bodyOf, unparenthesized } from "#jevgrep/python-nodes.ts";
 import { field } from "#jevgrep/tree.ts";
 import type { Language, Node } from "#jevgrep/tree.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-valid.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-python-valid.checks */
 const CHECKS = `[
   (exec_statement) (print_statement) (except_clause) (raise_statement) (for_in_clause)
   (concatenated_string) (function_definition) (class_definition) (integer)
   (comparison_operator) (string_start) (string) (parameters) (lambda_parameters) (delete_statement)
 ] @check`;
 
+/** @hime5 cc-jev-pruner.jevgrep-python-valid.deletable */
 const DELETABLE: readonly string[] = [
   "identifier",
   "attribute",
