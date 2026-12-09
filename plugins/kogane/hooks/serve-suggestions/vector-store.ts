@@ -5,7 +5,7 @@ import type { SqlError } from "effect/sql/SqlError";
 import type { Embedder, Vector } from "#/hooks/embedder.ts";
 import type { EmbeddingFailed } from "#/hooks/embedding-failed.ts";
 import { VectorsUnsaved } from "#/hooks/vectors-unsaved.ts";
-import type { Workspace } from "#/hooks/workspace/index.ts";
+import type { Kind, Workspace } from "#/hooks/workspace/index.ts";
 
 import type { Candidate } from "./rank.ts";
 
@@ -35,8 +35,13 @@ const vectorFrom = (bytes: Uint8Array): Vector => [
 
 const unsaved = (cause: unknown): VectorsUnsaved => VectorsUnsaved.make({ cause });
 
+const titles: Readonly<Record<Kind, (workspace: Workspace) => string>> = {
+  workspace: ({ directory }) => directory,
+  dependency: ({ name }) => name,
+};
+
 const documentOf = ({ workspace }: Located): Readonly<{ title: string; text: string }> => ({
-  title: workspace.directory,
+  title: titles[workspace.kind](workspace),
   text: workspace.description,
 });
 
