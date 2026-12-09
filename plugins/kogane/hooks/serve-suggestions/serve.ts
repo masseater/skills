@@ -4,8 +4,8 @@ import { Clock, DateTime, Duration, Effect, FileSystem, Layer, Path, Ref, Schedu
 import type { Rpc, RpcGroup } from "effect/rpc";
 import { RpcServer } from "effect/rpc";
 
-import { KoganeRpcs, SuggestFailed } from "#/hooks/api/index.ts";
-import { IDLE_LIMIT } from "#/hooks/config/index.ts";
+import { KoganeRpcs, SuggestFailed } from "#hooks/api/index.ts";
+import { IDLE_LIMIT } from "#hooks/config/index.ts";
 
 import { indexLayerIn } from "./index-layer.ts";
 import { WorkspaceIndex } from "./workspace-index.ts";

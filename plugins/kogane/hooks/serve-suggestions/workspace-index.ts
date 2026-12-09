@@ -2,17 +2,17 @@ import { Array as Arr, Context, Effect, Layer, pipe } from "effect";
 import type { FileSystem, Path } from "effect";
 import type { SqlClient } from "effect/sql/SqlClient";
 
-import type { Suggestion } from "#/hooks/api/index.ts";
-import { Embedder } from "#/hooks/embedder.ts";
-import type { EmbeddingFailed } from "#/hooks/embedding-failed.ts";
-import type { VectorsUnsaved } from "#/hooks/vectors-unsaved.ts";
+import type { Suggestion } from "#hooks/api/index.ts";
+import { Embedder } from "#hooks/embedder.ts";
+import type { EmbeddingFailed } from "#hooks/embedding-failed.ts";
+import type { VectorsUnsaved } from "#hooks/vectors-unsaved.ts";
 import {
   dependenciesIn,
   monorepoRoots,
   workspaceProjects,
   workspacesIn,
-} from "#/hooks/workspace/index.ts";
-import type { Kind, WorkspaceUnreadable } from "#/hooks/workspace/index.ts";
+} from "#hooks/workspace/index.ts";
+import type { Kind, WorkspaceUnreadable } from "#hooks/workspace/index.ts";
 
 import { rank } from "./rank.ts";
 import type { Scored } from "./rank.ts";

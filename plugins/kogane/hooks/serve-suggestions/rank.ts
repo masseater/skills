@@ -1,6 +1,6 @@
 import { Array as Arr, Number as Num, Order, pipe } from "effect";
 
-import type { Vector } from "#/hooks/embedder.ts";
+import type { Vector } from "#hooks/embedder.ts";
 
 const THRESHOLD = 0.69;
 const MARGIN = 0.06;

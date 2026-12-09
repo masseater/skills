@@ -4,7 +4,7 @@
   "description": "Claude Code plugin that suggests existing workspaces and installed dependencies of the current pnpm monorepo for each prompt, ranked with EmbeddingGemma 2 on the user's machine.",
   "type": "module",
   "imports": {
-    "#/*": "./*"
+    "#hooks/*": "./hooks/*"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.1",

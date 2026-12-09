@@ -1,8 +1,8 @@
 import { addContext, defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option } from "effect";
 
-import { ask } from "#/hooks/ask-suggestions/index.ts";
-import { dataDirectory } from "#/hooks/config/index.ts";
+import { ask } from "#hooks/ask-suggestions/index.ts";
+import { dataDirectory } from "#hooks/config/index.ts";
 
 /** @internal */
 export const promptHook = defineHook({

@@ -3,8 +3,8 @@ import { SqliteClient } from "@effect/sql-sqlite-node";
 import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, FileSystem, Layer, Path, Ref, pipe } from "effect";
 
-import { Embedder } from "#/hooks/embedder.ts";
-import type { Document, Vector } from "#/hooks/embedder.ts";
+import { Embedder } from "#hooks/embedder.ts";
+import type { Document, Vector } from "#hooks/embedder.ts";
 
 import { vectorStore } from "./vector-store.ts";
 import type { Located } from "./vector-store.ts";
