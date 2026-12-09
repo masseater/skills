@@ -4,9 +4,13 @@ import { Headers, HttpClient, HttpClientRequest } from "effect/http";
 import type { SystemOneRequest } from "#hooks/index.ts";
 import type { HttpReply, Send, SendFailure } from "#jevgrep/evaluator-attempts.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-http-send.timeout-seconds */
 const TIMEOUT_SECONDS = 15;
+/** @hime5 cc-jev-pruner.jevgrep-http-send.ok-first */
 const OK_FIRST = 200;
+/** @hime5 cc-jev-pruner.jevgrep-http-send.ok-end */
 const OK_END = 300;
+/** @hime5 cc-jev-pruner.jevgrep-http-send.timeout */
 const TIMEOUT = Duration.seconds(TIMEOUT_SECONDS);
 
 const requestOf = (request: SystemOneRequest): HttpClientRequest.HttpClientRequest =>

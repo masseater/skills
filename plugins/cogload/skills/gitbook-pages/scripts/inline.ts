@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
+/** @hime5 cogload.gitbook-pages.inline.inline */
 export type Inline =
   | { readonly type: "text"; readonly text: string }
   | { readonly type: "code"; readonly text: string }
@@ -10,20 +11,25 @@ export type Inline =
   | { readonly type: "image"; readonly src: string; readonly alt: string }
   | { readonly type: "break" };
 
+/** @hime5 cogload.gitbook-pages.inline.groups */
 export type Groups = Readonly<Record<string, string>>;
+/** @hime5 cogload.gitbook-pages.inline.nested */
 type Nested = (text: string) => readonly Inline[];
 
+/** @hime5 cogload.gitbook-pages.inline.rule */
 interface Rule {
   readonly pattern: RegExp;
   readonly make: (groups: Groups, nested: Nested) => Inline;
 }
 
+/** @hime5 cogload.gitbook-pages.inline.found */
 interface Found {
   readonly index: number;
   readonly length: number;
   readonly inline: Inline;
 }
 
+/** @hime5 cogload.gitbook-pages.inline.start */
 const START = 0;
 
 /** @internal */

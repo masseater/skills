@@ -17,13 +17,19 @@ import { score, stemOf } from "./live-score.ts";
 import type { Expectation, LiveCase, Score, Titles, Trace } from "./live-score.ts";
 import { traceOf } from "./live-trace.ts";
 
+/** @hime5 cogload.skill-reach.assert.none */
 const NONE = 0;
+/** @hime5 cogload.skill-reach.assert.full */
 const FULL = 1;
+/** @hime5 cogload.skill-reach.assert.heading */
 const HEADING = /^# (?<title>.+)$/mu;
 
+/** @hime5 cogload.skill-reach.assert.denial */
 const Denial = Schema.Struct({ tool_use_id: Schema.String });
+/** @hime5 cogload.skill-reach.assert.denials */
 const Denials = Schema.Array(Denial);
 
+/** @hime5 cogload.skill-reach.assert.response */
 const Response = Schema.Struct({
   sessionId: Schema.String,
   output: Schema.optionalKey(Schema.Unknown),
@@ -35,16 +41,19 @@ const Response = Schema.Struct({
   }),
 });
 
+/** @hime5 cogload.skill-reach.assert.vars */
 const Vars = Schema.Struct({
   id: Schema.String,
   prompt: Schema.String,
   expect: Schema.Array(Schema.String),
 });
 
+/** @hime5 cogload.skill-reach.assert.context-schema */
 const ContextSchema = Schema.Struct({ vars: Vars, providerResponse: Response });
 
 export type AssertionContext = typeof ContextSchema.Type;
 
+/** @hime5 cogload.skill-reach.assert.grade */
 export interface Grade {
   readonly pass: boolean;
   readonly score: number;
@@ -55,6 +64,7 @@ const decodeContext = Schema.decodeUnknownEffect(ContextSchema);
 const decodeLine = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
+/** @hime5 cogload.skill-reach.assert.config-directory */
 const configDirectory = Config.String("CLAUDE_CONFIG_DIR").pipe(
   Config.withDefault(`${homedir()}/.claude`),
 );
@@ -117,7 +127,9 @@ const replyOf = (output: unknown): string => {
   return Option.getOrElse(encodeJson(output), () => "");
 };
 
+/** @hime5 cogload.skill-reach.assert.text-block */
 const TextBlock = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
+/** @hime5 cogload.skill-reach.assert.assistant-text */
 const AssistantText = Schema.Struct({
   type: Schema.Literal("assistant"),
   message: Schema.Struct({ content: Schema.Array(Schema.Unknown) }),
@@ -192,6 +204,7 @@ const controlGrade =
     return gradeOf(NONE, noise.length, `${label}: ${Arr.join(noise, ", ")}`);
   };
 
+/** @hime5 cogload.skill-reach.assert.grades */
 export const grades = {
   suggested: expectationGrade((each) => each.suggested, "提示された"),
   read: expectationGrade((each) => Option.isSome(each.readAt), "読んだ"),

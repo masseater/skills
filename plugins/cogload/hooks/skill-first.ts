@@ -4,13 +4,18 @@ import type { Engine } from "./engine.ts";
 import { fieldsOf } from "./tool-input.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.skill-first.figure-request */
 export const FIGURE_REQUEST =
   /インフォグラフィック|図示|図解|図にし|図で|図を[作描書出]|構成図|概念図|フロー図|関係図|ダイアグラム|infographic|diagram|flowchart/iu;
 
+/** @hime5 cogload.hooks.skill-first.ui-file */
 const UI_FILE = /\.(?:tsx|jsx|vue|svelte|html|css)$/u;
+/** @hime5 cogload.hooks.skill-first.svg-file */
 const SVG_FILE = /\.svg$/u;
+/** @hime5 cogload.hooks.skill-first.slides-build */
 const SLIDES_BUILD = /gitbook-slides\/scripts\/build\.ts/u;
 
+/** @hime5 cogload.hooks.skill-first.rules */
 export const RULES = [
   { skill: "stop-describing-ui", path: UI_FILE },
   { skill: "cognitive-load", path: UI_FILE },
@@ -18,12 +23,16 @@ export const RULES = [
   { skill: "cognitive-load", path: SVG_FILE },
 ] as const;
 
+/** @hime5 cogload.hooks.skill-first.figure-skill */
 export const FIGURE_SKILL = "infographic";
 
+/** @hime5 cogload.hooks.skill-first.figure-file */
 export const FIGURE_FILE = /\.(?:html|svg|tsx|jsx|vue|svelte)$/u;
 
+/** @hime5 cogload.hooks.skill-first.drawn-figure */
 export const DRAWN_FIGURE = /<svg\b[\s\S]*<(?:text|marker)\b/iu;
 
+/** @hime5 cogload.hooks.skill-first.command-rules */
 export const COMMAND_RULES = [
   { skill: "slide-content", command: SLIDES_BUILD },
   { skill: "infographic", command: SLIDES_BUILD },
@@ -31,6 +40,7 @@ export const COMMAND_RULES = [
   { skill: "cognitive-load", command: SLIDES_BUILD },
 ] as const;
 
+/** @hime5 cogload.hooks.skill-first.target */
 interface Target {
   readonly filePath?: string | undefined;
   readonly command?: string | undefined;

@@ -33,23 +33,40 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.noise-lines */
 const NOISE_LINES = 400;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.noise-words */
 const NOISE_WORDS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.budget */
 const BUDGET = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.wide-budget */
 const WIDE_BUDGET = 20_000;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.first-kept */
 const FIRST_KEPT = 100;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.kept-gap */
 const KEPT_GAP = 60;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.release-at */
 const RELEASE_AT = 207;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.sure */
 const SURE = 0.99;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.barely-unsure */
 const BARELY_UNSURE = 0.11;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.undecided */
 const UNDECIDED = 0.49;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.unsure-scores */
 const UNSURE_SCORES = [BARELY_UNSURE, UNDECIDED, SURE] as const;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.earlier */
 const EARLIER = 10;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.earlier-words */
 const EARLIER_WORDS = 150;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.state-tokens */
 const STATE_TOKENS = 5000;
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.many-requests */
 const MANY_REQUESTS = 200;
 
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.noise */
 const NOISE = joined(
   linesOf(
     NOISE_LINES,
@@ -57,6 +74,7 @@ const NOISE = joined(
   ),
 );
 
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.references */
 const REFERENCES = [
   [
     'node -e "console.log(readme)"',
@@ -105,6 +123,7 @@ test("reference content above the token floor stays whole", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.retained */
 const RETAINED = [
   "WARNING: deprecated runtime option",
   "Tests: 17 passed, 0 failed",
@@ -216,6 +235,7 @@ test("task facts stay when refinement fails", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-retention-test.scored */
 const Scored = Schema.Struct({
   history: Schema.Unknown,
   chunks: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String })),

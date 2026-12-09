@@ -19,6 +19,7 @@ import type { Scored } from "./rank.ts";
 import { vectorStore } from "./vector-store.ts";
 import type { Located } from "./vector-store.ts";
 
+/** @hime5 kogane.hooks-serve-suggestions-workspace-index.root-concurrency */
 const ROOT_CONCURRENCY = 4;
 
 export class WorkspaceIndex extends Context.Service<

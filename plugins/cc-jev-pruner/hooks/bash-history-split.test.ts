@@ -20,11 +20,16 @@ import {
 import { estimateStateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-split-test.small-segment */
 const SMALL_SEGMENT = 300;
+/** @hime5 cc-jev-pruner.hooks-bash-history-split-test.large-segment */
 const LARGE_SEGMENT = 1800;
+/** @hime5 cc-jev-pruner.hooks-bash-history-split-test.text-repeats */
 const TEXT_REPEATS = 700;
+/** @hime5 cc-jev-pruner.hooks-bash-history-split-test.high-surrogate-at-end */
 const HIGH_SURROGATE_AT_END = /[\uD800-\uDBFF]$/u;
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-split-test.long-text */
 const LONG_TEXT = Str.repeat(TEXT_REPEATS)('unicode 😀 \\ " 1234567890\n');
 
 const OVERSIZED: readonly ConversationMessage[] = [
@@ -55,6 +60,7 @@ const valueOf = (entry: OutputHistoryEntry, field: PartField): string => {
   return values[field];
 };
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-split-test.joined */
 interface Joined {
   readonly text: string;
   readonly intact: boolean;

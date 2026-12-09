@@ -3,9 +3,13 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { deliveredOf, keyOf, portable, rendered } from "./skill-body.ts";
 
+/** @hime5 mstyle.hooks.lib.skill-body.test.root */
 const ROOT = "/home/u/.claude/plugins/synced/account/demo";
+/** @hime5 mstyle.hooks.lib.skill-body.test.dir */
 const DIR = `${ROOT}/skills/rule`;
+/** @hime5 mstyle.hooks.lib.skill-body.test.moved */
 const MOVED = "/home/u/.claude/plugins/synced/account/demo~g3/skills/rule";
+/** @hime5 mstyle.hooks.lib.skill-body.test.file */
 const FILE = `---\nname: rule\n---\n\nRun \${CLAUDE_SKILL_DIR}/a.sh, then \${CLAUDE_PLUGIN_ROOT}/hooks/b.sh.\n`;
 
 describe("rendered", () => {

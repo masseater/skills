@@ -1,10 +1,16 @@
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-tokens.pieces */
 const PIECES = /(?<alpha>[A-Za-z]+)|(?<digits>\d+)|(?<other>[^\sA-Za-z\d])/gu;
+/** @hime5 cc-jev-pruner.hooks-tokens.digit */
 const DIGIT = /\d/gu;
+/** @hime5 cc-jev-pruner.hooks-tokens.digits-per-token */
 const DIGITS_PER_TOKEN = 2;
+/** @hime5 cc-jev-pruner.hooks-tokens.letters-per-token */
 const LETTERS_PER_TOKEN = 6;
+/** @hime5 cc-jev-pruner.hooks-tokens.symbol-tokens */
 const SYMBOL_TOKENS = 0.9;
+/** @hime5 cc-jev-pruner.hooks-tokens.one */
 const ONE = 1;
 
 const groupOf = (match: RegExpMatchArray, key: string): Option.Option<string> =>

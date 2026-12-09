@@ -21,14 +21,23 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-history-test.steps */
 const STEPS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.step-words */
 const STEP_WORDS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.state-tokens */
 const STATE_TOKENS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.many-requests */
 const MANY_REQUESTS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.chunks */
 const CHUNKS = 10;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.wanted */
 const WANTED = 0.9;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.unwanted */
 const UNWANTED = 0.1;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.fourth */
 const FOURTH = 3;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.settle-2 */
 const SETTLE = 200;
 
 const TRANSCRIPT: readonly ConversationMessage[] = [
@@ -69,12 +78,14 @@ test("the state carries the task, command, history and chunks", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-history-test.scored */
 const Scored = Schema.Struct({
   history: Schema.Unknown,
   chunks: Schema.Array(Schema.Struct({ id: Schema.String })),
 });
 const decodeScored = Schema.decodeUnknownOption(Scored);
 
+/** @hime5 cc-jev-pruner.hooks-output-history-test.waiting */
 interface Waiting {
   readonly started: Ref.Ref<number>;
   readonly seen: Ref.Ref<ReadonlyMap<string, ReadonlySet<string>>>;
@@ -128,6 +139,7 @@ const SEGMENTED: readonly ConversationMessage[] = [
   message("user", "", { toolResults: [{ tool_use_id: "read", text: "REQUIRED_BY_TOOL_RESULT" }] }),
 ];
 
+/** @hime5 cc-jev-pruner.hooks-output-history-test.settle */
 const settle = Effect.repeat(Effect.yieldNow, { times: SETTLE });
 
 const makeWaiting: Effect.Effect<Waiting> = Effect.gen(function* made() {
@@ -139,6 +151,7 @@ const makeWaiting: Effect.Effect<Waiting> = Effect.gen(function* made() {
   };
 });
 
+/** @hime5 cc-jev-pruner.hooks-output-history-test.all-chunks */
 const ALL_CHUNKS = Arr.makeBy(CHUNKS, (index) => `c${String(index + ONE)}`);
 
 const sawEveryChunk = (seen: ReadonlyMap<string, ReadonlySet<string>>): boolean =>

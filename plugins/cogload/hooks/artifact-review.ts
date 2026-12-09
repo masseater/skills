@@ -1,6 +1,7 @@
 import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.artifact-review.review-skill */
 export const REVIEW_SKILL = "stop-describing-ui";
 
 const reviewRequest = (name: string): string =>

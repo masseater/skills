@@ -4,7 +4,9 @@ import { Array as Arr, Effect, Exit, Order, pipe } from "effect";
 
 import { findPrompt, idOf, levelOf, loadPrompts } from "./prompts.ts";
 
+/** @hime5 oneshot-prompts.lib.prompts.test.clear-brief */
 const CLEAR_BRIEF = 3;
+/** @hime5 oneshot-prompts.lib.prompts.test.level-count */
 const LEVEL_COUNT = 4;
 
 describe("levelOf", () => {

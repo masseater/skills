@@ -14,13 +14,18 @@ import { modsIn } from "#/mods.ts";
 
 import { embeddedTypes } from "./embedded-types.ts";
 
+/** @hime5 skills.mod-types-mod-types.claude-code */
 const CLAUDE_CODE = "node_modules/@anthropic-ai/claude-code";
+/** @hime5 skills.mod-types-mod-types.binary */
 const BINARY = "bin/claude.exe";
+/** @hime5 skills.mod-types-mod-types.types-file */
 const TYPES_FILE = ".claude-plugin/types/claude-code/index.d.ts";
+/** @hime5 skills.mod-types-mod-types.concurrency */
 const CONCURRENCY = 4;
 
 const stampOf = (version: string): string => `// Written by Claude Code ${version}.`;
 
+/** @hime5 skills.mod-types-mod-types.manifest */
 const Manifest = Schema.fromJsonString(Schema.Struct({ version: Schema.String }));
 const decodeManifest = Schema.decodeUnknownOption(Manifest);
 

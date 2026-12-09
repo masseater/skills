@@ -10,6 +10,7 @@ import {
   telemetryHook,
 } from "./hooks/index.ts";
 
+/** @hime5 mstyle.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,

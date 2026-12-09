@@ -3,7 +3,9 @@ import { expect, test } from "claude-code/testing";
 import { compose, splitUnits } from "./select-lines.ts";
 import { Array as Arr, Option, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.select-lines.test.fenced */
 const FENCED = 2;
+/** @hime5 cogload.hooks.select-lines.test.one-detail */
 const ONE_DETAIL = 1;
 
 test("a fenced block, a table and a heading are units the model does not judge", () => {

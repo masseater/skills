@@ -9,8 +9,10 @@ import type { Html } from "./html.ts";
 import type { Block } from "./lines.ts";
 
 type List = Extract<Block, { readonly type: "list" }>;
+/** @hime5 cogload.gitbook-pages.content.nested */
 type Nested = (blocks: readonly Block[]) => Html;
 
+/** @hime5 cogload.gitbook-pages.content.first */
 const FIRST = 1;
 
 const listItem = (item: readonly Block[], ctx: Context, nested: Nested): Html =>
@@ -66,6 +68,7 @@ export const Blocks = (blocks: readonly Block[], ctx: Context): Html => {
   );
 };
 
+/** @hime5 cogload.gitbook-pages.content.rendered */
 export interface Rendered {
   readonly html: Html;
   readonly toc: readonly TocEntry[];

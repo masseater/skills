@@ -34,11 +34,16 @@ import {
 } from "./lib/index.ts";
 import type { Repositories, Cursor, Destination, TelemetryEvent } from "./lib/index.ts";
 
+/** @hime5 mstyle.hooks.telemetry.timeout-seconds */
 const TIMEOUT_SECONDS = 8;
+/** @hime5 mstyle.hooks.telemetry.nothing */
 const NOTHING = 0;
+/** @hime5 mstyle.hooks.telemetry.next */
 const NEXT = 1;
+/** @hime5 mstyle.hooks.telemetry.batch-version */
 const BATCH_VERSION = 2;
 
+/** @hime5 mstyle.hooks.telemetry.input */
 type Input = HookInput<"Stop"> | HookInput<"SessionEnd">;
 
 const taggedError = Schema.TaggedError;
@@ -48,8 +53,11 @@ class GzipFailed extends taggedError<GzipFailed, { readonly brand: unique symbol
   { reason: Schema.String },
 ) {}
 
+/** @hime5 mstyle.hooks.telemetry.no-bytes */
 const noBytes = Effect.succeed(NOTHING);
+/** @hime5 mstyle.hooks.telemetry.zero */
 const zero = Schema.Finite.pipe(Schema.withDecodingDefaultKey(noBytes));
+/** @hime5 mstyle.hooks.telemetry.cursor-schema */
 const CursorSchema = Schema.Struct({ offset: zero, sequence: zero });
 const decodeCursor = Schema.decodeUnknownEffect(Schema.fromJsonString(CursorSchema));
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
@@ -72,6 +80,7 @@ const gzipped = (text: string): Effect.Effect<Uint8Array, GzipFailed> =>
     catch: (failure) => GzipFailed.make({ reason: String(failure) }),
   });
 
+/** @hime5 mstyle.hooks.telemetry.batch */
 interface Batch {
   readonly input: Input;
   readonly repositories: Repositories;
@@ -163,7 +172,10 @@ const telemetry = Effect.fn("telemetry")(function* telemetry(input: Input) {
   yield* flushed(to.value, input);
 });
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.telemetry.telemetry-hook
+ * @internal
+ */
 export const telemetryHook = defineHook({
   entry: import.meta.url,
   on: { Stop: {}, SessionEnd: {} },

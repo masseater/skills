@@ -25,31 +25,50 @@ import {
 } from "./output.test.support.ts";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.items */
 const ITEMS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.item-chars */
 const ITEM_CHARS = 80;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.needle-at */
 const NEEDLE_AT = 2010;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.tail-at */
 const TAIL_AT = 3810;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.state-tokens */
 const STATE_TOKENS = 25_000;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.keep */
 const KEEP = 0.99;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.drop */
 const DROP = 0.01;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.short-chars */
 const SHORT_CHARS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.budget */
 const BUDGET = 8000;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.retries */
 const RETRIES = 2;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.modules */
 const MODULES = 200;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.module-words */
 const MODULE_WORDS = 55;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.messages */
 const MESSAGES = 30;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.message-words */
 const MESSAGE_WORDS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.small-state */
 const SMALL_STATE = 6000;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.next-to-last */
 const NEXT_TO_LAST = 2;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.needle */
 const NEEDLE = "serial=SN-88431-XQ";
 
 const itemLine = (index: number): string => `item ${String(index)} ${repeated("z", ITEM_CHARS)}`;
 
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.item-lines */
 const ITEM_LINES = linesOf(ITEMS, (index) => itemLine(index));
 
 const withLine = (at: number, line: string): string =>
   joined(linesOf(ITEMS, (index) => choose(index === at, line, itemLine(index))));
 
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.needled */
 interface Needled {
   readonly seen: Ref.Ref<boolean>;
   readonly largest: Ref.Ref<number>;
@@ -148,10 +167,12 @@ test("unscored tails stay when the request allowance runs out", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.module-lines */
 const MODULE_LINES = linesOf(
   MODULES,
   (index) => `module ${String(index)} ${repeated("cache ", MODULE_WORDS)}`,
 );
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.details */
 const DETAILS = Arr.makeBy(MESSAGES, () => ({
   role: "user" as const,
   text: repeated("details ", MESSAGE_WORDS),

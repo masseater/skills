@@ -14,25 +14,38 @@ import {
 import { systemOneRequest, choose } from "#hooks/index.ts";
 import type { JevBackend, SystemOneRequest } from "#hooks/index.ts";
 import type { Cache } from "#jevgrep/cache.ts";
-import { EvaluationFailed, failure } from "#jevgrep/evaluation-failed.ts";
+import { EvaluationFailed, FailureKinds, failure } from "#jevgrep/evaluation-failed.ts";
 import type { Answers } from "#jevgrep/provider-reply.ts";
 import { answersIn, providerMessage, retryAfterMs } from "#jevgrep/provider-reply.ts";
 import type { EvaluationRequest } from "#jevgrep/requests.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.concurrency */
 const CONCURRENCY = 32;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.max-wait-ms */
 const MAX_WAIT_MS = 60_000;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.too-many */
 const TOO_MANY = 429;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.timeout-status */
 const TIMEOUT_STATUS = 408;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.server-first */
 const SERVER_FIRST = 500;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.server-last */
 const SERVER_LAST = 599;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.unauthorized */
 const UNAUTHORIZED = 401;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.forbidden */
 const FORBIDDEN = 403;
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.max-concurrent */
 export const MAX_CONCURRENT = CONCURRENCY;
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.http-reply */
 export interface HttpReply {
   readonly status: number;
   readonly ok: boolean;
@@ -40,10 +53,13 @@ export interface HttpReply {
   readonly retryAfter: Option.Option<string>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.send-failure */
 export type SendFailure = "timeout" | "network";
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.send */
 export type Send = (request: SystemOneRequest) => Effect.Effect<HttpReply, SendFailure>;
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.evaluator-config */
 export interface EvaluatorConfig {
   readonly backend: JevBackend;
   readonly cache: Cache;
@@ -53,12 +69,14 @@ export interface EvaluatorConfig {
   readonly onRequest: (body: string) => Effect.Effect<void>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.attempted */
 interface Attempted {
   readonly status: Option.Option<number>;
   readonly transient: boolean;
   readonly description: string;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.state */
 export interface State {
   readonly config: EvaluatorConfig;
   readonly requests: Ref.Ref<number>;
@@ -140,6 +158,7 @@ const sendOnce = Effect.fn("sendOnce")(function* sendOnce(
   );
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.plan */
 export interface Plan {
   readonly navigation: boolean;
   readonly multiple: boolean;
@@ -151,12 +170,14 @@ export const guarded = Effect.fn("guarded")(function* guarded(state: State) {
   const sent = yield* Ref.get(state.requests);
   yield* choose<Effect.Effect<void, EvaluationFailed>>(
     failed,
-    Effect.fail(failure("authentication", "Jev evaluation failed: authentication")),
+    Effect.fail(
+      failure(FailureKinds.enums.authentication, "Jev evaluation failed: authentication"),
+    ),
     Effect.void,
   );
   yield* choose<Effect.Effect<void, EvaluationFailed>>(
     sent >= state.config.requestLimit,
-    Effect.fail(failure("request-limit", "Jev evaluation failed: request-limit")),
+    Effect.fail(failure(FailureKinds.enums.requestLimit, "Jev evaluation failed: request-limit")),
     Effect.void,
   );
 });
@@ -166,7 +187,7 @@ const isAuthentication = (status: Option.Option<number>): boolean =>
 
 const failedProvider = (plan: Plan, attempted: Attempted): EvaluationFailed =>
   EvaluationFailed.make({
-    kind: "provider",
+    kind: FailureKinds.enums.provider,
     splitEligible:
       plan.navigation &&
       plan.multiple &&
@@ -191,7 +212,7 @@ const afterFailure = Effect.fn("afterFailure")(function* afterFailure(
 ) {
   if (isAuthentication(attempted.status)) {
     yield* Ref.set(state.authenticationFailed, true);
-    return yield* failure("authentication", attempted.description);
+    return yield* failure(FailureKinds.enums.authentication, attempted.description);
   }
   yield* guarded(state);
   return retryPlan(plan, attempted);
@@ -219,5 +240,5 @@ export const attempts = (
         return yield* failedProvider(current, outcome.failure);
       }
     }
-    return yield* failure("provider", "Jev evaluation failed: provider");
+    return yield* failure(FailureKinds.enums.provider, "Jev evaluation failed: provider");
   });

@@ -16,25 +16,40 @@ import type { Mod } from "#/mods.ts";
 import { vendorFiles } from "./vendor-build.ts";
 import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
 
+/** @hime5 skills.mod-vendor-mod-vendor.vendor */
 const VENDOR = "vendor";
+/** @hime5 skills.mod-vendor-mod-vendor.node-modules */
 const NODE_MODULES = "node_modules";
+/** @hime5 skills.mod-vendor-mod-vendor.source-file */
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
+/** @hime5 skills.mod-vendor-mod-vendor.relative */
 const RELATIVE = /^\.\.?\//u;
+/** @hime5 skills.mod-vendor-mod-vendor.file-limit */
 const FILE_LIMIT = 1_048_576;
+/** @hime5 skills.mod-vendor-mod-vendor.total-limit */
 const TOTAL_LIMIT = 8_388_608;
+/** @hime5 skills.mod-vendor-mod-vendor.concurrency */
 const CONCURRENCY = 4;
+/** @hime5 skills.mod-vendor-mod-vendor.empty */
 const EMPTY = "";
+/** @hime5 skills.mod-vendor-mod-vendor.separator */
 const SEPARATOR = "/";
 
-/** @internal */
+/**
+ * @hime5 skills.mod-vendor-mod-vendor.vendor-problem
+ * @internal
+ */
 export interface VendorProblem {
   readonly vendor: string;
   readonly message: string;
 }
 
+/** @hime5 skills.mod-vendor-mod-vendor.files */
 type Files = Readonly<Record<string, string>>;
+/** @hime5 skills.mod-vendor-mod-vendor.wanted */
 type Wanted = Readonly<Record<string, readonly string[]>>;
 
+/** @hime5 skills.mod-vendor-mod-vendor.vendored-mod */
 interface VendoredMod {
   readonly vendor: string;
   readonly sources: readonly string[];
@@ -200,6 +215,7 @@ const rewrite = Effect.fn("rewrite")(function* rewrite(
   );
 });
 
+/** @hime5 skills.mod-vendor-mod-vendor.rewritten */
 const REWRITTEN =
   "A mod imports packages only as files of its own, so this check bundles the names the mod imports from vendor/<package>.js out of the installed package, unminified. It rewrote the vendor directory; commit the result.";
 

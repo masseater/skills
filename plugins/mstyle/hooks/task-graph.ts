@@ -31,10 +31,14 @@ import {
 } from "./lib/index.ts";
 import type { Graph } from "./lib/index.ts";
 
+/** @hime5 mstyle.hooks.task-graph.transcript-head-bytes */
 const TRANSCRIPT_HEAD_BYTES = 262_144;
+/** @hime5 mstyle.hooks.task-graph.verify-after-seconds */
 const VERIFY_AFTER_SECONDS = 10;
+/** @hime5 mstyle.hooks.task-graph.fraction */
 const FRACTION = /\.\d+Z$/u;
 
+/** @hime5 mstyle.hooks.task-graph.input */
 type Input = Readonly<{
   transcript_path: string;
   hook_event_name: string;
@@ -42,12 +46,14 @@ type Input = Readonly<{
   tool_input: Readonly<Record<string, unknown>>;
 }>;
 
+/** @hime5 mstyle.hooks.task-graph.context */
 interface Context {
   readonly input: Input;
   readonly path: string;
   readonly threadId: string;
 }
 
+/** @hime5 mstyle.hooks.task-graph.timestamp */
 const timestamp = DateTime.now.pipe(
   Effect.map((now) => now.pipe(DateTime.formatIso, Str.replace(FRACTION, "Z"))),
 );
@@ -171,6 +177,7 @@ const recorded = Effect.fn("recorded")(function* recorded(context: Context) {
   }
 });
 
+/** @hime5 mstyle.hooks.task-graph.graph-path */
 const graphPath = Effect.gen(function* graphPathOf() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Config.String("TASK_GRAPH_PATH").pipe(Config.withDefault(GRAPH_PATH));
@@ -192,7 +199,10 @@ const taskGraph = Effect.fn("taskGraph")(function* taskGraph(input: Input) {
   yield* recorded({ input, path, threadId: threadId.value });
 });
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.task-graph.task-graph-hook
+ * @internal
+ */
 export const taskGraphHook = defineHook({
   entry: import.meta.url,
   on: {

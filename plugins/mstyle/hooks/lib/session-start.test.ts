@@ -6,6 +6,7 @@ import { Digest } from "effect/crypto";
 import { MISSING } from "./principles-present.ts";
 import { INSTRUCTION, entrySkillFile, readEntry, startOutput } from "./session-start.ts";
 
+/** @hime5 mstyle.hooks.lib.session-start.test.test-services */
 const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 
 layer(TestServices)("readEntry", (test) => {
@@ -22,6 +23,7 @@ layer(TestServices)("readEntry", (test) => {
   );
 });
 
+/** @hime5 mstyle.hooks.lib.session-start.test.entry */
 const ENTRY = { context: "本文", sha: "000000000000" };
 
 describe("startOutput", () => {

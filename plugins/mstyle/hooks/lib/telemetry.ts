@@ -10,11 +10,13 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 mstyle.hooks.lib.telemetry.target */
 export type Target =
   | { readonly repo: string; readonly path: string }
   | { readonly plugin: string; readonly path: string }
   | { readonly path: string };
 
+/** @hime5 mstyle.hooks.lib.telemetry.spool-event */
 export type SpoolEvent =
   | {
       readonly at: string;
@@ -32,6 +34,7 @@ export type SpoolEvent =
       readonly source: string;
     };
 
+/** @hime5 mstyle.hooks.lib.telemetry.telemetry-event */
 export type TelemetryEvent =
   | {
       readonly at: string;
@@ -56,33 +59,48 @@ export type TelemetryEvent =
       readonly reason: string;
     };
 
+/** @hime5 mstyle.hooks.lib.telemetry.destination */
 export interface Destination {
   readonly url: string;
   readonly key: Option.Option<string>;
 }
 
+/** @hime5 mstyle.hooks.lib.telemetry.cursor */
 export interface Cursor {
   readonly offset: number;
   readonly sequence: number;
 }
 
+/** @hime5 mstyle.hooks.lib.telemetry.repo-root */
 export interface RepoRoot {
   readonly root: string;
   readonly repo: string;
 }
 
+/** @hime5 mstyle.hooks.lib.telemetry.newline */
 const NEWLINE = 10;
+/** @hime5 mstyle.hooks.lib.telemetry.nothing */
 const NOTHING = 0;
+/** @hime5 mstyle.hooks.lib.telemetry.next */
 const NEXT = 1;
+/** @hime5 mstyle.hooks.lib.telemetry.max-command-paths */
 const MAX_COMMAND_PATHS = 20;
+/** @hime5 mstyle.hooks.lib.telemetry.max-session-length */
 const MAX_SESSION_LENGTH = 100;
+/** @hime5 mstyle.hooks.lib.telemetry.plugin-cache */
 const PLUGIN_CACHE =
   /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
+/** @hime5 mstyle.hooks.lib.telemetry.shell-word */
 const SHELL_WORD = /[^\s'"`;|&<>()$]+/gu;
+/** @hime5 mstyle.hooks.lib.telemetry.path-like */
 const PATH_LIKE = /[/.]/u;
+/** @hime5 mstyle.hooks.lib.telemetry.trailing-slashes */
 const TRAILING_SLASHES = /\/+$/u;
+/** @hime5 mstyle.hooks.lib.telemetry.git-suffix */
 const GIT_SUFFIX = /\.git$/u;
+/** @hime5 mstyle.hooks.lib.telemetry.owner-and-name */
 const OWNER_AND_NAME = /^.*[/:](?<name>[^/:]+\/[^/]+)$/u;
+/** @hime5 mstyle.hooks.lib.telemetry.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
 export const textOf = (value: unknown): string =>
@@ -150,6 +168,7 @@ export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
   return pipe(Arr.dedupe(files), Arr.take(MAX_COMMAND_PATHS));
 });
 
+/** @hime5 mstyle.hooks.lib.telemetry.tool-event-input */
 export type ToolEventInput = Readonly<{
   tool_name: string;
   tool_input: Readonly<Record<string, unknown>>;

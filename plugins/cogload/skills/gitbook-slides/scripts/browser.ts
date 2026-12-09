@@ -2,15 +2,18 @@ import { createRequire } from "node:module";
 
 import { Effect, Predicate, Schema } from "effect";
 
+/** @hime5 cogload.gitbook-slides.browser.viewport */
 export interface Viewport {
   readonly width: number;
   readonly height: number;
 }
 
+/** @hime5 cogload.gitbook-slides.browser.shot */
 export interface Shot {
   readonly screenshot: () => Promise<Uint8Array>;
 }
 
+/** @hime5 cogload.gitbook-slides.browser.browser-page */
 export interface BrowserPage {
   readonly goto: (url: string, options: { readonly waitUntil: "networkidle" }) => Promise<unknown>;
   readonly emulateMedia: (options: { readonly media: "print" | "screen" }) => Promise<void>;
@@ -30,11 +33,13 @@ export interface BrowserPage {
   }) => Promise<unknown>;
 }
 
+/** @hime5 cogload.gitbook-slides.browser.browser */
 interface Browser {
   readonly newPage: (options: { readonly viewport?: Viewport }) => Promise<BrowserPage>;
   readonly close: () => Promise<void>;
 }
 
+/** @hime5 cogload.gitbook-slides.browser.playwright */
 interface Playwright {
   readonly chromium: { readonly launch: () => Promise<Browser> };
 }
@@ -77,6 +82,7 @@ export const pageScoped = Effect.fn("pageScoped")(function* pageScoped(viewport:
   return yield* browserCall(() => browser.newPage({ viewport }));
 });
 
+/** @hime5 cogload.gitbook-slides.browser.slide */
 export const SLIDE = { width: 1920, height: 1080 } as const;
 
 export const printedDeck = Effect.fn("printedDeck")(function* printedDeck(htmlPath: string) {

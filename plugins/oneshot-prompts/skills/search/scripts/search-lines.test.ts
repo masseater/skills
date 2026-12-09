@@ -5,7 +5,9 @@ import type { Prompt } from "#/lib/prompts.ts";
 
 import { previewOf, searchLines } from "./search-lines.ts";
 
+/** @hime5 oneshot-prompts.search.search-lines.test.clear-brief */
 const CLEAR_BRIEF = 3;
+/** @hime5 oneshot-prompts.search.search-lines.test.shown */
 const SHOWN = 60;
 
 const PROMPTS: readonly Prompt[] = [

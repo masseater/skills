@@ -12,8 +12,11 @@ import { RELEVANCE_BOUNDARY, score } from "#jevgrep/scoring.ts";
 import { inspect } from "#jevgrep/source.ts";
 import { byteLength } from "#jevgrep/text.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-anchor.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-anchor.min-unit-bytes */
 const MIN_UNIT_BYTES = 4;
+/** @hime5 cc-jev-pruner.jevgrep-anchor.max-classes-bytes */
 const MAX_CLASSES_BYTES = 4000;
 
 const classesIn = Effect.fn("classesIn")(function* classesIn(

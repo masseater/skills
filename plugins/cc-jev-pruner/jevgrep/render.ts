@@ -4,19 +4,33 @@ import { jsonText, choose, onlyIf, foldLeft } from "#hooks/index.ts";
 import { byteLength, linesOf } from "#jevgrep/text.ts";
 import type { Excerpt, FileEvidence, RetrievalResult, Tally } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-render.navigation-byte-budget */
 export const NAVIGATION_BYTE_BUDGET = 8_000_000;
+/** @hime5 cc-jev-pruner.jevgrep-render.max-output-bytes */
 const MAX_OUTPUT_BYTES = 256_000;
+/** @hime5 cc-jev-pruner.jevgrep-render.fence */
 const FENCE = 3;
+/** @hime5 cc-jev-pruner.jevgrep-render.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-render.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-render.hex */
 const HEX = 16;
+/** @hime5 cc-jev-pruner.jevgrep-render.hex-width */
 const HEX_WIDTH = 4;
+/** @hime5 cc-jev-pruner.jevgrep-render.delete */
 const DELETE = 127;
+/** @hime5 cc-jev-pruner.jevgrep-render.c1-end */
 const C1_END = 159;
+/** @hime5 cc-jev-pruner.jevgrep-render.line-separator */
 const LINE_SEPARATOR = 8232;
+/** @hime5 cc-jev-pruner.jevgrep-render.override-end */
 const OVERRIDE_END = 8238;
+/** @hime5 cc-jev-pruner.jevgrep-render.isolate */
 const ISOLATE = 8294;
+/** @hime5 cc-jev-pruner.jevgrep-render.isolate-end */
 const ISOLATE_END = 8297;
+/** @hime5 cc-jev-pruner.jevgrep-render.unsafe-ranges */
 const UNSAFE_RANGES: readonly (readonly [number, number])[] = [
   [DELETE, C1_END],
   [LINE_SEPARATOR, OVERRIDE_END],
@@ -183,11 +197,13 @@ const locationLines = (file: FileEvidence): readonly string[] => [
   ...onlyIf(file.sourceOmitted, "  Some source omitted; locations remain available."),
 ];
 
+/** @hime5 cc-jev-pruner.jevgrep-render.end */
 const END = "\n\nEnd context.\n";
 
 const suffixOf = (omitted: number): string =>
   `\nOutput truncated at the byte limit (${String(MAX_OUTPUT_BYTES)} bytes); ${String(omitted)} original bytes omitted.${END}`;
 
+/** @hime5 cc-jev-pruner.jevgrep-render.clipping */
 interface Clipping {
   readonly prefix: string;
   readonly bytes: number;

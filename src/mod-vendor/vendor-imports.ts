@@ -1,12 +1,18 @@
 import { Array as Arr, Option, Order, Predicate, String as Str, pipe } from "effect";
 
+/** @hime5 skills.mod-vendor-vendor-imports.import-declaration */
 const IMPORT_DECLARATION =
   /import\s+(?<kind>type\s+)?\{(?<names>[^}]*)\}\s*from\s*["'](?<specifier>[^"']+)["']/gu;
+/** @hime5 skills.mod-vendor-vendor-imports.type-prefix */
 const TYPE_PREFIX = /^type\s+/u;
+/** @hime5 skills.mod-vendor-vendor-imports.alias */
 const ALIAS = /\s+as\s+\S+$/u;
+/** @hime5 skills.mod-vendor-vendor-imports.vendor-file */
 const VENDOR_FILE = /^(?<name>[\w.-]+)\.js$/u;
+/** @hime5 skills.mod-vendor-vendor-imports.separator */
 const SEPARATOR = "/";
 
+/** @hime5 skills.mod-vendor-vendor-imports.imported-names */
 export interface ImportedNames {
   readonly specifier: string;
   readonly names: readonly string[];

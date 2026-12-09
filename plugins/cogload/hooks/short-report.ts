@@ -17,12 +17,19 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.short-report.min-judged-units */
 const MIN_JUDGED_UNITS = 6;
+/** @hime5 cogload.hooks.short-report.confident */
 export const CONFIDENT = 0.8;
+/** @hime5 cogload.hooks.short-report.certain */
 const CERTAIN = 1;
+/** @hime5 cogload.hooks.short-report.kind-chars */
 const KIND_CHARS = 6000;
+/** @hime5 cogload.hooks.short-report.kept-limit */
 const KEPT = 50;
+/** @hime5 cogload.hooks.short-report.kept-before-new */
 const KEPT_BEFORE_NEW = 49;
+/** @hime5 cogload.hooks.short-report.none */
 const NONE = 0;
 
 const KIND: ChoiceQuestion = {
@@ -47,6 +54,7 @@ const ROLE_CRITERIA: Readonly<Record<Role, string>> = {
 const roleInstructions = (ref: string): string =>
   `state.snippets holds the lines of one work report from an AI coding agent to its owner, in order. Consider only snippet "${ref}". Which role does this line play in the report?`;
 
+/** @hime5 cogload.hooks.short-report.roles */
 const ROLES: readonly string[] = Rec.keys(ROLE_CRITERIA);
 
 const isRole = (value: string): value is Role => Arr.contains(ROLES, value);
@@ -114,6 +122,7 @@ const questionsOf = (
     Rec.set("kind", KIND),
   );
 
+/** @hime5 cogload.hooks.short-report.draft */
 interface Draft {
   readonly message: string;
   readonly units: readonly Unit[];
@@ -179,8 +188,10 @@ const shorten = Effect.fn("shorten")(function* shorten(
 
 const keyOf = (text: string): string => `${text.length}:${Hash.string(text)}`;
 
+/** @hime5 cogload.hooks.short-report.kept */
 export type Kept = readonly (readonly [string, string])[];
 
+/** @hime5 cogload.hooks.short-report.seen */
 export interface Seen {
   readonly messages: MutableRef.MutableRef<Kept>;
   readonly latest: MutableRef.MutableRef<string>;
@@ -226,6 +237,7 @@ export const shortTextOf = Effect.fn("shortTextOf")(function* shortTextOf(
   return Rec.get(all, key);
 });
 
+/** @hime5 cogload.hooks.short-report.options */
 export type Options = Readonly<Record<string, unknown>>;
 
 export const shortenAnswer = Effect.fn("shortenAnswer")(function* shortenAnswer(

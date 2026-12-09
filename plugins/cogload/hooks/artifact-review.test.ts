@@ -6,8 +6,11 @@ import { REVIEW_SKILL } from "./artifact-review.ts";
 import { awaited, commandOf, runTest } from "./kit.test.support.ts";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.artifact-review.test.stop */
 const STOP = { stop_hook_active: false };
+/** @hime5 cogload.hooks.artifact-review.test.stop-again */
 const STOP_AGAIN = { stop_hook_active: true };
+/** @hime5 cogload.hooks.artifact-review.test.page */
 const PAGE = { tool: "Artifact", file_path: "/s/page.html" };
 
 const quietSession = (on: On, commands: readonly string[]): void => {

@@ -18,6 +18,7 @@ import type { Completion, Pair } from "./report.ts";
 import { unitName } from "./units.ts";
 import type { Unit } from "./units.ts";
 
+/** @hime5 cross-similar-code.similar-code-runs.ignore */
 const IGNORE = [
   "**/*.test.*",
   "**/*.spec.*",
@@ -28,28 +29,41 @@ const IGNORE = [
   "**/dist/**",
   "**/vendor/**",
 ];
+/** @hime5 cross-similar-code.similar-code-runs.probe-file */
 const PROBE_FILE = "no-such-file.ts";
+/** @hime5 cross-similar-code.similar-code-runs.seed-batch */
 const SEED_BATCH = 40;
+/** @hime5 cross-similar-code.similar-code-runs.embed-attempts */
 const EMBED_ATTEMPTS = 8;
+/** @hime5 cross-similar-code.similar-code-runs.run-timeout-seconds */
 const RUN_TIMEOUT_SECONDS = 1000;
+/** @hime5 cross-similar-code.similar-code-runs.run-timeout */
 const RUN_TIMEOUT = Duration.seconds(RUN_TIMEOUT_SECONDS);
+/** @hime5 cross-similar-code.similar-code-runs.half */
 const HALF = 2;
+/** @hime5 cross-similar-code.similar-code-runs.one */
 const ONE = 1;
+/** @hime5 cross-similar-code.similar-code-runs.first */
 const FIRST = 0;
+/** @hime5 cross-similar-code.similar-code-runs.none */
 const NONE = 0;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
+/** @hime5 cross-similar-code.similar-code-runs.clones */
 export type Clones = ReadonlyMap<string, string>;
 
+/** @hime5 cross-similar-code.similar-code-runs.needs */
 type Needs = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
 
+/** @hime5 cross-similar-code.similar-code-runs.ran */
 interface Ran {
   readonly report: unknown;
   readonly completion: Completion;
 }
 
+/** @hime5 cross-similar-code.similar-code-runs.work */
 export interface Work {
   readonly dir: string;
   readonly bin: string;
@@ -57,11 +71,13 @@ export interface Work {
   readonly clones: Clones;
 }
 
+/** @hime5 cross-similar-code.similar-code-runs.swept */
 export interface Swept {
   readonly pairs: readonly Pair[];
   readonly failed: readonly string[];
 }
 
+/** @hime5 cross-similar-code.similar-code-runs.sweeping */
 interface Sweeping {
   readonly seeds: readonly string[];
   readonly size: number;
@@ -220,6 +236,7 @@ export const warm = Effect.fn("warm")(function* warm(work: Work, target: Unit) {
   );
 });
 
+/** @hime5 cross-similar-code.similar-code-runs.counter */
 export interface Counter {
   readonly work: Work;
   readonly counts: Ref.Ref<ReadonlyMap<string, number>>;

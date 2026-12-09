@@ -12,9 +12,12 @@ import { normalized, walkNodes } from "#jevgrep/tree.ts";
 import type { Node } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-matches.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-python-matches.declarations */
 const DECLARATIONS: readonly string[] = ["class_definition", "function_definition"];
 
+/** @hime5 cc-jev-pruner.jevgrep-python-matches.match */
 export interface Match {
   readonly start: number;
   readonly end: number;

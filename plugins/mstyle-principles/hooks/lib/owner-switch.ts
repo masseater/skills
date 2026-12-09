@@ -9,23 +9,32 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.off */
 const OFF = "disable";
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.text */
 const TEXT = "text";
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.line */
 const LINE = "\n";
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.space */
 const SPACE = " ";
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.owner-bodies */
 const OWNER_BODIES: readonly RegExp[] = [
   /<message\b[^>]*\bfrom="human"[^>]*\btrust="principal"[^>]*>(?<body>[\s\S]*?)<\/message>/gu,
   /<cited\b[^>]*\bauthor="user"[^>]*>(?<body>[\s\S]*?)<\/cited>/gu,
 ];
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.slash-command */
 const SLASH_COMMAND =
   /<command-name>(?<name>[^<]*)<\/command-name>(?:\s*<command-args>(?<args>[^<]*)<\/command-args>)?/u;
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.block */
 const Block = Schema.Struct({ type: Schema.String, text: Schema.optional(Schema.String) });
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.content */
 const Content = Schema.Union([Schema.String, Schema.Array(Block)]);
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.prompt-entry */
 const PromptEntry = Schema.Struct({
   type: Schema.Literal("user"),
   isMeta: Schema.optional(Schema.Boolean),

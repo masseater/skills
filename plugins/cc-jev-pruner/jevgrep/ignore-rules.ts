@@ -4,12 +4,14 @@ import type { Ignore } from "ignore";
 
 import { MAX_IGNORE_BYTES } from "#jevgrep/eligibility.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-ignore-rules.scope */
 export interface Scope {
   readonly directory: string;
   readonly git: Option.Option<Ignore>;
   readonly search: Option.Option<Ignore>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-ignore-rules.rule-cache */
 export type RuleCache = Ref.Ref<ReadonlyMap<string, Option.Option<Ignore>>>;
 
 export const makeRuleCache: Effect.Effect<RuleCache> = Ref.make<

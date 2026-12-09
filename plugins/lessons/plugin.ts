@@ -1,5 +1,6 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
+/** @hime5 lessons.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   manifest: {

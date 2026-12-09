@@ -19,34 +19,60 @@ import {
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.log-lines */
 const LOG_LINES = 30;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.log-words */
 const LOG_WORDS = 360;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.chunk-chars */
 const CHUNK_CHARS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.char-chunks */
 const CHAR_CHUNKS = 15;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.error-line */
 const ERROR_LINE = 14;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.wide-lines */
 const WIDE_LINES = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.wide-chars */
 const WIDE_CHARS = 1700;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.tiny-chunk-chars */
 const TINY_CHUNK_CHARS = 10;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.wide-state-tokens */
 const WIDE_STATE_TOKENS = 30_000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.max-chunks */
 const MAX_CHUNKS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.short-chars */
 const SHORT_CHARS = 30_000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.json-items */
 const JSON_ITEMS = 400;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.binary-chars */
 const BINARY_CHARS = 9000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.byte */
 const BYTE = 256;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.build-lines */
 const BUILD_LINES = 400;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.build-error-at */
 const BUILD_ERROR_AT = 200;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.build-words */
 const BUILD_WORDS = 30;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.detail-lines */
 const DETAIL_LINES = 6000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.detail-words */
 const DETAIL_WORDS = 20;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.small-state-tokens */
 const SMALL_STATE_TOKENS = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.huge-line */
 const HUGE_LINE = 60_006;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.few-lines */
 const FEW_LINES = 5;
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.few-chunks */
 const FEW_CHUNKS = 2;
 
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.log */
 const LOG = joined(
   linesOf(LOG_LINES, (index) => `INFO ${String(index)} ${repeated("log ", LOG_WORDS)}`),
 );
+/** @hime5 cc-jev-pruner.hooks-output-safety-test.log-lines-of */
 const LOG_LINES_OF = splitLines(LOG);
 
 test("a large log of two line-based chunks is pruned by character-based chunks", () =>

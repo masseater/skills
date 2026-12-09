@@ -12,14 +12,18 @@ import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
 import { byteLength } from "#jevgrep/text.ts";
 import type { Candidate, FileEvidence, Snapshot } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-probe.max-probes */
 const MAX_PROBES = 4;
+/** @hime5 cc-jev-pruner.jevgrep-probe.weak-score-ceiling */
 export const WEAK_SCORE_CEILING = 0.6;
 
+/** @hime5 cc-jev-pruner.jevgrep-probe.scored */
 export interface Scored {
   readonly path: string;
   readonly score: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-probe.source-ask */
 export interface SourceAsk {
   readonly snapshot: Snapshot;
   readonly score: number;

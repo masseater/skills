@@ -9,13 +9,21 @@ import type { Answers } from "#jevgrep/provider-reply.ts";
 import type { EvaluationRequest } from "#jevgrep/requests.ts";
 import { Parsing } from "#jevgrep/source.test.support.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-retrieve-test-support.strong */
 const STRONG = 0.9;
+/** @hime5 cc-jev-pruner.jevgrep-retrieve-test-support.weak */
 const WEAK = 0.1;
+/** @hime5 cc-jev-pruner.jevgrep-retrieve-test-support.none */
 export const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-retrieve-test-support.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-retrieve-test-support.policy */
 const POLICY = { hidden: false, noIgnore: false, includeDependencies: false, exclude: [] };
 
-/** @internal */
+/**
+ * @hime5 cc-jev-pruner.jevgrep-retrieve-test-support.test-services
+ * @internal
+ */
 export const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto, Parsing);
 
 const answered = (request: EvaluationRequest): Answers => {

@@ -31,7 +31,10 @@ const decided = Effect.fn("decided")(function* decided(call: ToolCall) {
   return yield* principlesGuard(call);
 });
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.pre-tool-guard.pre-tool-guard
+ * @internal
+ */
 export const preToolGuard = defineHook({
   entry: import.meta.url,
   on: {

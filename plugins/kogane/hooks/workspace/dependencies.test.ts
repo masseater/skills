@@ -7,8 +7,10 @@ import { workspaceProjects } from "./workspaces.ts";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
+/** @hime5 kogane.hooks-workspace-dependencies.test.shared */
 const SHARED = { description: "Reads shared things." };
 
+/** @hime5 kogane.hooks-workspace-dependencies.test.files */
 const FILES: Readonly<Record<string, unknown>> = {
   "package.json": { name: "root", devDependencies: { shared: "1.0.0" } },
   "libs/app/package.json": {

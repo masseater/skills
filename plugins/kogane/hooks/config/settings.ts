@@ -2,6 +2,7 @@ import { cacheRootEffect } from "@r_masseater/node-repo/cache";
 import type { CacheRootError } from "@r_masseater/node-repo/cache";
 import { Config, Duration, Effect, Option } from "effect";
 
+/** @hime5 kogane.hooks-config-settings.idle-minutes */
 const IDLE_MINUTES = 30;
 
 export const IDLE_LIMIT: Duration.Duration = Duration.minutes(IDLE_MINUTES);

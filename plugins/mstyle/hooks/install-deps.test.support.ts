@@ -10,17 +10,28 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 mstyle.hooks.install-deps.test.support.launcher */
 const LAUNCHER = /^\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/install-deps\.sh$/u;
+/** @hime5 mstyle.hooks.install-deps.test.support.launcher-file */
 const LAUNCHER_FILE = "hooks/install-deps.sh";
+/** @hime5 mstyle.hooks.install-deps.test.support.default-hooks */
 const DEFAULT_HOOKS = "hooks/hooks.json";
+/** @hime5 mstyle.hooks.install-deps.test.support.manifest-path */
 const MANIFEST = ".claude-plugin/plugin.json";
+/** @hime5 mstyle.hooks.install-deps.test.support.specifier */
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](?<specifier>[^"']+)["']/gu;
+/** @hime5 mstyle.hooks.install-deps.test.support.slash-subpath */
 const SLASH_SUBPATH = "#/";
+/** @hime5 mstyle.hooks.install-deps.test.support.relative */
 const RELATIVE = ".";
+/** @hime5 mstyle.hooks.install-deps.test.support.shell */
 const SHELL = "sh";
+/** @hime5 mstyle.hooks.install-deps.test.support.entry-argument */
 const ENTRY_ARGUMENT = 1;
+/** @hime5 mstyle.hooks.install-deps.test.support.plugins */
 const PLUGINS = `${import.meta.dirname}/../..`;
 
+/** @hime5 mstyle.hooks.install-deps.test.support.command-schema */
 const CommandSchema = Schema.Struct({
   type: Schema.String,
   command: Schema.optional(Schema.String),
@@ -28,19 +39,24 @@ const CommandSchema = Schema.Struct({
 });
 type CommandEntry = typeof CommandSchema.Type;
 
+/** @hime5 mstyle.hooks.install-deps.test.support.matchers */
 const Matchers = Schema.Array(Schema.Struct({ hooks: Schema.Array(CommandSchema) }));
 
+/** @hime5 mstyle.hooks.install-deps.test.support.hooks-file */
 const HooksFile = Schema.fromJsonString(
   Schema.Struct({ hooks: Schema.Record(Schema.String, Matchers).pipe(Schema.optional) }),
 );
 
+/** @hime5 mstyle.hooks.install-deps.test.support.hooks-paths */
 const HooksPaths = Schema.Union([Schema.String, Schema.String.pipe(Schema.Array)]);
 
+/** @hime5 mstyle.hooks.install-deps.test.support.server-schema */
 const ServerSchema = Schema.Struct({
   command: Schema.optional(Schema.String),
   args: Schema.String.pipe(Schema.Array, Schema.optional),
 });
 
+/** @hime5 mstyle.hooks.install-deps.test.support.manifest */
 const Manifest = Schema.fromJsonString(
   Schema.Struct({
     hooks: HooksPaths.pipe(Schema.optional),
@@ -48,6 +64,7 @@ const Manifest = Schema.fromJsonString(
   }),
 );
 
+/** @hime5 mstyle.hooks.install-deps.test.support.hook */
 interface Hook {
   readonly plugin: string;
   readonly file: string;
@@ -119,6 +136,7 @@ const hooksOfPlugin = Effect.fn("hooksOfPlugin")(function* hooksOfPlugin(plugin:
   return [...Arr.flatten(hooks), ...servers];
 });
 
+/** @hime5 mstyle.hooks.install-deps.test.support.command-hooks */
 const commandHooks = Effect.gen(function* commandHooks() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -156,6 +174,7 @@ const specifiersOf = (text: string): readonly string[] =>
     Arr.getSomes,
   );
 
+/** @hime5 mstyle.hooks.install-deps.test.support.walked */
 interface Walked {
   readonly seen: ReadonlySet<string>;
   readonly found: readonly string[];
@@ -213,6 +232,7 @@ const differsFromShared = Effect.fn("differsFromShared")(function* differsFromSh
   return Option.liftPredicate(plugin, () => text !== shared);
 });
 
+/** @hime5 mstyle.hooks.install-deps.test.support.differing-launchers */
 const differingLaunchers = Effect.gen(function* differingLaunchers() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -229,6 +249,7 @@ const differingLaunchers = Effect.gen(function* differingLaunchers() {
   return Arr.getSomes(differing);
 });
 
+/** @hime5 mstyle.hooks.install-deps.test.support.findings-shape */
 export interface Findings {
   readonly hooks: number;
   readonly direct: readonly string[];
@@ -237,7 +258,10 @@ export interface Findings {
   readonly subpaths: readonly string[];
 }
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.install-deps.test.support.findings
+ * @internal
+ */
 export const findings = Effect.gen(function* findingsOf() {
   const hooks = yield* commandHooks;
   const direct = pipe(

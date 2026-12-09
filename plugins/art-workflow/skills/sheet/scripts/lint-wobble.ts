@@ -18,29 +18,46 @@ import type { Sampled, Sampling } from "./browser.ts";
 import { analyze } from "./wobble.ts";
 import type { Point, Settings, Wobble } from "./wobble.ts";
 
+/** @hime5 art-workflow.sheet-lint-wobble.version */
 const VERSION = "0.0.0";
+/** @hime5 art-workflow.sheet-lint-wobble.default-config */
 const DEFAULT_CONFIG = "wobble.config.json";
+/** @hime5 art-workflow.sheet-lint-wobble.step */
 const STEP = 1.5;
+/** @hime5 art-workflow.sheet-lint-wobble.window */
 const WINDOW = 40;
+/** @hime5 art-workflow.sheet-lint-wobble.alternations */
 const ALTERNATIONS = 3;
+/** @hime5 art-workflow.sheet-lint-wobble.min-turn */
 const MIN_TURN = 0.06;
+/** @hime5 art-workflow.sheet-lint-wobble.max-turn */
 const MAX_TURN = 0.6;
+/** @hime5 art-workflow.sheet-lint-wobble.max-amplitude */
 const MAX_AMPLITUDE = 6;
+/** @hime5 art-workflow.sheet-lint-wobble.min-length */
 const MIN_LENGTH = 30;
+/** @hime5 art-workflow.sheet-lint-wobble.percent */
 const PERCENT = 100;
+/** @hime5 art-workflow.sheet-lint-wobble.digits */
 const DIGITS = 2;
+/** @hime5 art-workflow.sheet-lint-wobble.found */
 const FOUND = 1;
+/** @hime5 art-workflow.sheet-lint-wobble.refused */
 const REFUSED = 2;
 
+/** @hime5 art-workflow.sheet-lint-wobble.defaulted-number */
 type DefaultedNumber = Schema.withDecodingDefaultKey<Schema.Finite>;
 
 const defaulted = (value: number): DefaultedNumber =>
   Schema.Finite.pipe(Schema.withDecodingDefaultKey(Effect.succeed(value)));
 
+/** @hime5 art-workflow.sheet-lint-wobble.exemption */
 const Exemption = Schema.Struct({ selector: Schema.String, reason: Schema.NonEmptyString });
 
+/** @hime5 art-workflow.sheet-lint-wobble.exemptions */
 const Exemptions = Schema.Array(Exemption).pipe(Schema.withDecodingDefaultKey(Effect.succeed([])));
 
+/** @hime5 art-workflow.sheet-lint-wobble.config */
 const Config = Schema.Struct({
   window: defaulted(WINDOW),
   alternations: defaulted(ALTERNATIONS),
@@ -100,6 +117,7 @@ const samplingOf = (config: ConfigValues): Sampling => ({
   ignore: config.ignore,
 });
 
+/** @hime5 art-workflow.sheet-lint-wobble.drawing */
 interface Drawing {
   readonly svg: string;
   readonly sampled: Sampled;
@@ -130,6 +148,7 @@ const drawFlagged = Effect.fn("drawFlagged")(function* drawFlagged(
   yield* inBrowser(() => page.screenshot({ path: output }));
 });
 
+/** @hime5 art-workflow.sheet-lint-wobble.open-page */
 const openPage = Effect.acquireRelease(
   inBrowser(() => chromium.launch()),
   (browser) => Effect.promise(() => browser.close()),
@@ -173,6 +192,7 @@ const verdictOf = (drawing: Drawing): Effect.Effect<void, LintFailed> => {
   return Effect.void;
 };
 
+/** @hime5 art-workflow.sheet-lint-wobble.options */
 interface Options {
   readonly input: string;
   readonly output: Option.Option<string>;
@@ -211,6 +231,7 @@ const lint = Effect.fn("lint")(function* lint(options: Options) {
   yield* verdictOf(drawing);
 }, Effect.scoped);
 
+/** @hime5 art-workflow.sheet-lint-wobble.command */
 const command = Command.make(
   "lint-wobble",
   {

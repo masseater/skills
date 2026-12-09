@@ -19,11 +19,16 @@ import type { InvokedState } from "./invoked-skills.ts";
 import { completeLines } from "./telemetry.ts";
 import { readFrom } from "./transcript-file.ts";
 
+/** @hime5 mstyle.hooks.lib.invoked-store.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
+/** @hime5 mstyle.hooks.lib.invoked-store.stale-seconds */
 const STALE_SECONDS = 60;
+/** @hime5 mstyle.hooks.lib.invoked-store.stale-lock */
 const STALE_LOCK = Duration.seconds(STALE_SECONDS);
+/** @hime5 mstyle.hooks.lib.invoked-store.nothing */
 const NOTHING = 0;
 
+/** @hime5 mstyle.hooks.lib.invoked-store.state-json */
 const StateJson = Schema.fromJsonString(InvokedSkills);
 const decodeState = Schema.decodeUnknownEffect(StateJson);
 const encodeState = Schema.encodeEffect(StateJson);

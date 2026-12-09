@@ -4,12 +4,18 @@ import { TOP, within } from "./evaluate.ts";
 import { divergedNames } from "./reach.ts";
 import type { Channel, Context, Probe, ReachCase, Verdict } from "./reach.ts";
 
+/** @hime5 cogload.skill-reach.report.wide */
 const WIDE = 10;
+/** @hime5 cogload.skill-reach.report.none */
 const NONE = 0;
+/** @hime5 cogload.skill-reach.report.percent */
 const PERCENT = 100;
+/** @hime5 cogload.skill-reach.report.percent-digits */
 const PERCENT_DIGITS = 1;
+/** @hime5 cogload.skill-reach.report.shown-diverged */
 const SHOWN_DIVERGED = 12;
 
+/** @hime5 cogload.skill-reach.report.report */
 export interface Report {
   readonly cases: readonly ReachCase[];
   readonly verdicts: readonly Verdict[];

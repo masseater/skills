@@ -10,10 +10,15 @@ import { untrimmed } from "./output-types.ts";
 import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
 import { Array as Arr, Effect, Ref, Result, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-trim.min-retry-state-tokens */
 const MIN_RETRY_STATE_TOKENS = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-trim.retries */
 const RETRIES = 2;
+/** @hime5 cc-jev-pruner.hooks-output-trim.half */
 const HALF = 2;
+/** @hime5 cc-jev-pruner.hooks-output-trim.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-trim.one */
 const ONE = 1;
 
 export type { TrimFailure } from "./output-plan.ts";

@@ -9,10 +9,13 @@ import type { Jev } from "./jev.ts";
 import { stringOf } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-hook.timeout */
 const TIMEOUT = 60;
 
+/** @hime5 cc-jev-teacher.hooks-lib-hook.tool-use */
 export type ToolUse = HookInput<"PreToolUse"> | HookInput<"PostToolUse">;
 
+/** @hime5 cc-jev-teacher.hooks-lib-hook.stop-use */
 export type StopUse = HookInput<"Stop">;
 
 export interface Teaching<Input> {
@@ -20,7 +23,10 @@ export interface Teaching<Input> {
   readonly jev: Jev;
 }
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-lib-hook.services
+ * @internal
+ */
 export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
 
 /** @internal */
@@ -54,7 +60,10 @@ const taught = <Input extends Readonly<{ session_id: string }>, Failure>(
     return {};
   });
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-lib-hook.where
+ * @internal
+ */
 export type Where = Readonly<{ entry: string; matcher: string }>;
 
 /** @internal */

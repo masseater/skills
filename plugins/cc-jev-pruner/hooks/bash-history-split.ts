@@ -12,14 +12,19 @@ export class FragmentTooLarge extends taggedError<
   { readonly brand: unique symbol }
 >()("FragmentTooLarge", { reason: Schema.String }) {}
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-split.high-surrogate */
 const HIGH_SURROGATE = /[\uD800-\uDBFF]/u;
+/** @hime5 cc-jev-pruner.hooks-bash-history-split.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-history-split.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-history-split.half */
 const HALF = 2;
 
 const tokensOf = (entries: readonly OutputHistoryEntry[]): number =>
   estimateStateTokens(jsonText(entries));
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-split.field */
 interface Field {
   readonly text: string;
   readonly field: PartField;
@@ -152,6 +157,7 @@ const splitEntry = (
   );
 };
 
+/** @hime5 cc-jev-pruner.hooks-bash-history-split.segmenting */
 interface Segmenting {
   readonly done: readonly (readonly OutputHistoryEntry[])[];
   readonly current: readonly OutputHistoryEntry[];

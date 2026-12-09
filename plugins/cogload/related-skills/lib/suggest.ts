@@ -4,8 +4,10 @@ import { rank } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
 import type { Listed, Skill } from "./catalog.ts";
 
+/** @hime5 cogload.related-skills.lib.suggest.trigger */
 export type Trigger = "prompt" | "tool";
 
+/** @hime5 cogload.related-skills.lib.suggest.policy */
 export interface Policy {
   readonly limit: number;
   readonly minimum: number;
@@ -17,21 +19,30 @@ export const POLICIES: Readonly<Record<Trigger, Policy>> = {
   tool: { limit: 5, minimum: 23, ratio: 0.4 },
 };
 
+/** @hime5 cogload.related-skills.lib.suggest.description-chars */
 const DESCRIPTION_CHARS = 120;
+/** @hime5 cogload.related-skills.lib.suggest.query-chars */
 const QUERY_CHARS = 4000;
+/** @hime5 cogload.related-skills.lib.suggest.none */
 const NONE = 0;
 
+/** @hime5 cogload.related-skills.lib.suggest.harness-blocks */
 const HARNESS_BLOCKS =
   /<(?<tag>system-reminder|system-note|task-notification|local-command-stdout)\b[\s\S]*?<\/\k<tag>>|<!--[\s\S]*?-->/gu;
+/** @hime5 cogload.related-skills.lib.suggest.tag */
 const TAG = /<[^>]+>/gu;
+/** @hime5 cogload.related-skills.lib.suggest.spaces */
 const SPACES = /\s+/gu;
 
+/** @hime5 cogload.related-skills.lib.suggest.empty-string */
 const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
 
+/** @hime5 cogload.related-skills.lib.suggest.tool-input */
 const toolInput = Schema.Record(Schema.String, Schema.Unknown).pipe(
   Schema.withDecodingDefaultKey(Effect.succeed({})),
 );
 
+/** @hime5 cogload.related-skills.lib.suggest.related-input-schema */
 export const RelatedInputSchema = Schema.Struct({
   hook_event_name: emptyString,
   prompt: emptyString,
@@ -52,6 +63,7 @@ const promptWords = (prompt: string): string =>
     Str.trim,
   );
 
+/** @hime5 cogload.related-skills.lib.suggest.query */
 export interface Query {
   readonly trigger: Trigger;
   readonly text: string;
@@ -73,6 +85,7 @@ const toolQuery = (input: Pick<RelatedInput, "tool_input">): Option.Option<Query
     Option.map((parts): Query => ({ trigger: "tool", text: Arr.join(parts, " ") })),
   );
 
+/** @hime5 cogload.related-skills.lib.suggest.tool-events */
 const TOOL_EVENTS = new Set(["PostToolUse", "PreToolUse"]);
 
 export const queryOf = (
@@ -87,6 +100,7 @@ export const queryOf = (
   return Option.none();
 };
 
+/** @hime5 cogload.related-skills.lib.suggest.skills-directory */
 const SKILLS_DIRECTORY = "/skills/";
 
 const skillsTail = (file: string): Option.Option<string> =>

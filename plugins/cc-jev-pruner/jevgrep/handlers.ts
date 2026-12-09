@@ -12,6 +12,7 @@ import { JevgrepTools } from "#jevgrep/tools.ts";
 import type { Parsers } from "#jevgrep/tree.ts";
 import type { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-handlers.needs */
 type Needs =
   | FileSystem.FileSystem
   | Path.Path
@@ -20,7 +21,10 @@ type Needs =
   | Parsers
   | TypeScriptParser;
 
-/** @internal */
+/**
+ * @hime5 cc-jev-pruner.jevgrep-handlers.handlers
+ * @internal
+ */
 export const Handlers = JevgrepTools.toLayer(
   Effect.gen(function* handlers() {
     const context = yield* Effect.context<Needs>();

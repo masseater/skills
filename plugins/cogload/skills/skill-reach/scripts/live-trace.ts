@@ -2,27 +2,40 @@ import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "ef
 
 import type { HookOutput, Step, Trace } from "./live-score.ts";
 
+/** @hime5 cogload.skill-reach.live-trace.none */
 const NONE = 0;
+/** @hime5 cogload.skill-reach.live-trace.target-length */
 const TARGET_LENGTH = 1000;
+/** @hime5 cogload.skill-reach.live-trace.mutating */
 const MUTATING: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+/** @hime5 cogload.skill-reach.live-trace.read-only-command */
 const READ_ONLY_COMMAND =
   /^(?:ls|cat|head|tail|grep|rg|find|wc|pwd|tree|jq|echo|cd|sort|uniq|cut|basename|dirname|test|true|sed\s+-n|git\s+(?:log|status|diff|show|ls-files|grep|rev-parse|branch|remote))\b/u;
+/** @hime5 cogload.skill-reach.live-trace.segment-separator */
 const SEGMENT_SEPARATOR = /\s*(?:;|&&|\|\||\||\n)\s*/u;
+/** @hime5 cogload.skill-reach.live-trace.assignments */
 const ASSIGNMENTS = /^(?:\w+=(?:"[^"]*"|'[^']*'|\S*)\s*)+/u;
+/** @hime5 cogload.skill-reach.live-trace.discarded-output */
 const DISCARDED_OUTPUT = /\d?>\s*\/dev\/null/gu;
+/** @hime5 cogload.skill-reach.live-trace.markdown-path */
 const MARKDOWN_PATH = /[^\s"'`;|&<>()]+\.md\b/gu;
+/** @hime5 cogload.skill-reach.live-trace.unknowns */
 const Unknowns = Schema.Array(Schema.Unknown);
+/** @hime5 cogload.skill-reach.live-trace.assistant-message */
 const AssistantMessage = Schema.Struct({
   type: Schema.Literal("assistant"),
   message: Schema.Struct({ content: Unknowns }),
 });
+/** @hime5 cogload.skill-reach.live-trace.api-message */
 const ApiMessage = Schema.Struct({ role: Schema.Literal("assistant"), content: Unknowns });
+/** @hime5 cogload.skill-reach.live-trace.tool-use */
 const ToolUse = Schema.Struct({
   type: Schema.Literal("tool_use"),
   id: Schema.String,
   name: Schema.String,
   input: Schema.Record(Schema.String, Schema.Unknown),
 });
+/** @hime5 cogload.skill-reach.live-trace.hook-response */
 const HookResponse = Schema.Struct({
   type: Schema.Literal("system"),
   subtype: Schema.Literal("hook_response"),
@@ -32,6 +45,7 @@ const HookResponse = Schema.Struct({
   output: Schema.String,
   stdout: Schema.String,
 });
+/** @hime5 cogload.skill-reach.live-trace.hook-attachment */
 const HookAttachment = Schema.Struct({
   type: Schema.Literal("attachment"),
   attachment: Schema.Struct({
@@ -41,6 +55,7 @@ const HookAttachment = Schema.Struct({
     content: Schema.Array(Schema.String),
   }),
 });
+/** @hime5 cogload.skill-reach.live-trace.result */
 const Result = Schema.Struct({
   type: Schema.Literal("result"),
   session_id: Schema.String,
@@ -73,6 +88,7 @@ const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 type ToolUseBlock = typeof ToolUse.Type;
 type ResultMessage = typeof Result.Type;
 
+/** @hime5 cogload.skill-reach.live-trace.empty-usage */
 const EMPTY_USAGE = {
   turns: NONE,
   costUsd: NONE,

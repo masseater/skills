@@ -78,7 +78,9 @@ export const docChecks: Checks = {
   ),
 };
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-checks.skill */
 export const SKILL = "SKILL.md";
+/** @hime5 cc-jev-teacher.hooks-lib-document-checks.docs */
 const DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md"]);
 
 export const checksFor = (name: string): Checks => {

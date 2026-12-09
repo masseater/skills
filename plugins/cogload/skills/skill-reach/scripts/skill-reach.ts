@@ -20,11 +20,16 @@ import { report } from "./report.ts";
 import type { Report } from "./report.ts";
 import { contextOf, entryOf } from "./sources.ts";
 
+/** @hime5 cogload.skill-reach.skill-reach.version */
 const VERSION = "0.0.0";
+/** @hime5 cogload.skill-reach.skill-reach.indent */
 const INDENT = 2;
+/** @hime5 cogload.skill-reach.skill-reach.one */
 const ONE = 1;
+/** @hime5 cogload.skill-reach.skill-reach.none */
 const NONE = 0;
 
+/** @hime5 cogload.skill-reach.skill-reach.reach-case */
 const ReachCase = Schema.Struct({
   id: Schema.String,
   date: Schema.String,
@@ -33,8 +38,10 @@ const ReachCase = Schema.Struct({
   markers: Schema.Array(Schema.String),
   source: Schema.String,
 });
+/** @hime5 cogload.skill-reach.skill-reach.reach-cases */
 const ReachCases = ReachCase.pipe(Schema.Array, Schema.fromJsonString);
 
+/** @hime5 cogload.skill-reach.skill-reach.probe-file */
 const ProbeFile = Schema.Struct({
   claudeVersion: Schema.String,
   cwd: Schema.String,
@@ -57,6 +64,7 @@ class MissingInput extends taggedError<MissingInput, { readonly brand: unique sy
   public override readonly [Runtime.errorExitCode] = ONE;
 }
 
+/** @hime5 cogload.skill-reach.skill-reach.options */
 interface Options {
   readonly cases: Option.Option<string>;
   readonly probe: Option.Option<string>;
@@ -137,6 +145,7 @@ const run = Effect.fn("run")(function* run(options: Options) {
   return yield* printed(options, workspace);
 });
 
+/** @hime5 cogload.skill-reach.skill-reach.command */
 const command = Command.make(
   "skill-reach",
   {

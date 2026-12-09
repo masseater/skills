@@ -43,7 +43,10 @@ const itemOf = (
     Arr.join("\n"),
   );
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-document-review.document-review
+ * @internal
+ */
 export const documentReview = postToolTeacher(
   "document-review",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },

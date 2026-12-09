@@ -4,7 +4,9 @@ import { field, isComment, normalized } from "#jevgrep/tree.ts";
 import type { Node } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-nodes.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-python-nodes.definitions */
 const DEFINITIONS: readonly string[] = ["function_definition", "class_definition"];
 
 export const unparenthesized = (node: Option.Option<Node>): Option.Option<Node> => {

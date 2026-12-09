@@ -7,8 +7,10 @@ import { ScriptFailed, findPrompt, loadPrompts } from "#/lib/prompts.ts";
 
 import { searchLines } from "./search-lines.ts";
 
+/** @hime5 oneshot-prompts.search.search.version */
 const VERSION = "0.0.0";
 
+/** @hime5 oneshot-prompts.search.search.search-input */
 interface SearchInput {
   readonly level: Option.Option<number>;
   readonly keywords: readonly string[];
@@ -31,12 +33,14 @@ const searchPrompts = Effect.fn("searchPrompts")(function* searchPrompts(input: 
   return lines;
 });
 
+/** @hime5 oneshot-prompts.search.search.show */
 const show = Command.make(
   "show",
   { id: Argument.String("id").pipe(Argument.withDescription("The ID of the prompt")) },
   showPrompt,
 );
 
+/** @hime5 oneshot-prompts.search.search.search */
 const search = Command.make(
   "search",
   {

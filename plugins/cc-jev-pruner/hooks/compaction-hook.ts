@@ -11,7 +11,9 @@ import type { Options } from "./options.ts";
 import { makeTally, writeRequestLog } from "./request-log.ts";
 import { Cause, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-hook.hook */
 const HOOK = "compaction";
+/** @hime5 cc-jev-pruner.hooks-compaction-hook.none */
 const NONE = 0;
 
 const reasonOf = (failure: unknown): string =>

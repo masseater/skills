@@ -10,19 +10,28 @@ import {
 
 import { tokenize } from "./tokenize.ts";
 
+/** @hime5 cogload.related-skills.lib.bm25.k1 */
 const K1 = 1.2;
+/** @hime5 cogload.related-skills.lib.bm25.length-weight */
 const LENGTH_WEIGHT = 0.75;
+/** @hime5 cogload.related-skills.lib.bm25.one */
 const ONE = 1;
+/** @hime5 cogload.related-skills.lib.bm25.half */
 const HALF = 0.5;
+/** @hime5 cogload.related-skills.lib.bm25.none */
 const NONE = 0;
+/** @hime5 cogload.related-skills.lib.bm25.head-weight */
 const HEAD_WEIGHT = 2;
+/** @hime5 cogload.related-skills.lib.bm25.body-weight */
 const BODY_WEIGHT = 1;
 
+/** @hime5 cogload.related-skills.lib.bm25.field */
 interface Field {
   readonly counts: Readonly<Record<string, number>>;
   readonly length: number;
 }
 
+/** @hime5 cogload.related-skills.lib.bm25.field-index */
 interface FieldIndex {
   readonly docs: readonly Field[];
   readonly averageLength: number;
@@ -96,6 +105,7 @@ const scoreField = (index: FieldIndex, position: number, terms: readonly string[
     Option.getOrElse(() => NONE),
   );
 
+/** @hime5 cogload.related-skills.lib.bm25.searchable */
 export interface Searchable {
   readonly name: string;
   readonly description: string;

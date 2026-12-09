@@ -3,6 +3,7 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 import { plainText } from "./inline.ts";
 import type { Block } from "./lines.ts";
 
+/** @hime5 cogload.gitbook-pages.headings.toc-entry */
 export interface TocEntry {
   readonly id: string;
   readonly text: string;
@@ -10,14 +11,22 @@ export interface TocEntry {
 }
 
 type Heading = Extract<Block, { readonly type: "heading" }>;
+/** @hime5 cogload.gitbook-pages.headings.seen */
 type Seen = Readonly<Record<string, number>>;
 
+/** @hime5 cogload.gitbook-pages.headings.not-word */
 const NOT_WORD = /[^\p{L}\p{N}\s_-]/gu;
+/** @hime5 cogload.gitbook-pages.headings.spaces */
 const SPACES = /\s+/gu;
+/** @hime5 cogload.gitbook-pages.headings.first */
 const FIRST = 0;
+/** @hime5 cogload.gitbook-pages.headings.next */
 const NEXT = 1;
+/** @hime5 cogload.gitbook-pages.headings.section */
 const SECTION = 2;
+/** @hime5 cogload.gitbook-pages.headings.subsection */
 const SUBSECTION = 3;
+/** @hime5 cogload.gitbook-pages.headings.toc-levels */
 const TOC_LEVELS: ReadonlySet<number> = new Set([SECTION, SUBSECTION]);
 
 const childrenOf = (block: Block): readonly Block[] => {
@@ -61,6 +70,7 @@ const slugged = (seen: Seen, heading: Heading): readonly [Seen, string] => {
   return [next, `${base}-${count + NEXT}`];
 };
 
+/** @hime5 cogload.gitbook-pages.headings.outline */
 export interface Outline {
   readonly idOf: (heading: Block) => string;
   readonly toc: readonly TocEntry[];

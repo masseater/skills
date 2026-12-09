@@ -16,8 +16,10 @@ import {
 } from "./lib/index.ts";
 import type { Fields } from "./lib/index.ts";
 
+/** @hime5 cc-jev-teacher.hooks-config-relax.limit */
 const LIMIT = 6000;
 
+/** @hime5 cc-jev-teacher.hooks-config-relax.questions */
 const questions = {
   relax: noul(
     "Does this change from `before` to `after` loosen a safeguard, that is a setting, rule, check, guard, or limit that exists to catch problems, so that something it would have caught now passes? Adding or tightening safeguards and changes with the same behavior do not count.",
@@ -77,7 +79,10 @@ const changed = Effect.fn("changed")(function* changed(toolName: string, fields:
   return Option.some([path, [before, after]] as const);
 });
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-config-relax.config-relax
+ * @internal
+ */
 export const configRelax = preToolTeacher(
   "config-relax",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },

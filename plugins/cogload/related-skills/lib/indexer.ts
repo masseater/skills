@@ -1,7 +1,9 @@
 import { Duration, Effect, FileSystem, Path, Schema } from "effect";
 import { ChildProcess } from "effect/process";
 
+/** @hime5 cogload.related-skills.lib.indexer.fresh-minutes */
 const FRESH_MINUTES = 15;
+/** @hime5 cogload.related-skills.lib.indexer.fresh */
 const FRESH = Duration.minutes(FRESH_MINUTES);
 
 const lockOf = Effect.fn("lockOf")(function* lockOf(directory: string) {

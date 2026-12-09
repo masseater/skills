@@ -12,6 +12,7 @@ import {
   TRANSLATED_FIELDS,
 } from "./lib/index.ts";
 
+/** @hime5 plamo-ja.hooks.session-start.reminder */
 const REMINDER =
   "Japanese display mode (plamo-ja) is on for this session. Write every message to the user in plain, " +
   "complete English sentences, one sentence or list item per line, with code, paths and identifiers in " +
@@ -22,11 +23,14 @@ const REMINDER =
   "not translated. When plamo-ja refuses one of these calls and hands you its input, call the tool again " +
   "with that input as it says. Read the user's Japanese directly. `/plamo-ja:do-display off` turns this off.";
 
+/** @hime5 plamo-ja.hooks.session-start.server-down */
 const SERVER_DOWN =
   "Japanese display mode (plamo-ja) is on, but its PLaMo server is not running, so nothing is " +
   "translated. Write in the user's language as usual.";
 
+/** @hime5 plamo-ja.hooks.session-start.server-wait-minutes */
 const SERVER_WAIT_MINUTES = 1;
+/** @hime5 plamo-ja.hooks.session-start.server-wait */
 const SERVER_WAIT = Duration.minutes(SERVER_WAIT_MINUTES);
 
 const contextOf = (up: boolean): string => {
@@ -36,7 +40,10 @@ const contextOf = (up: boolean): string => {
   return SERVER_DOWN;
 };
 
-/** @internal */
+/**
+ * @hime5 plamo-ja.hooks.session-start.session-start
+ * @internal
+ */
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },

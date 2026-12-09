@@ -24,7 +24,10 @@ const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
   return mode === "unknown";
 });
 
-/** @internal */
+/**
+ * @hime5 plamo-ja.hooks.record-tool-input.record-tool-input
+ * @internal
+ */
 export const recordToolInput = defineHook({
   entry: import.meta.url,
   on: {

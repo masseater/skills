@@ -5,10 +5,14 @@ import { markersMatch } from "./reach.ts";
 import type { Channel, Context, ReachCase, Verdict } from "./reach.ts";
 import { rankOf, scoresOf } from "./retrieval.ts";
 
+/** @hime5 cogload.skill-reach.evaluate.top */
 export const TOP = 3;
+/** @hime5 cogload.skill-reach.evaluate.bullet-pattern */
 const BULLET = /^\s*[-*]\s/u;
+/** @hime5 cogload.skill-reach.evaluate.code-name */
 const CODE_NAME = /`(?<name>[a-z0-9][a-z0-9-]*)`/gu;
 
+/** @hime5 cogload.skill-reach.evaluate.bullet */
 interface Bullet {
   readonly text: string;
   readonly names: readonly string[];
@@ -150,6 +154,7 @@ const chunkRankOf = (reachCase: ReachCase, context: Context): Option.Option<numb
 export const within = (rank: Option.Option<number>, top: number): boolean =>
   Option.exists(rank, (value) => value <= top);
 
+/** @hime5 cogload.skill-reach.evaluate.ranks */
 interface Ranks {
   readonly foundIn: readonly string[];
   readonly inline: boolean;

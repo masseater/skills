@@ -2,6 +2,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { choose } from "#hooks/index.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-paths.none */
 const NONE = 0;
 
 export const baseName = (path: string): string =>

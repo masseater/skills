@@ -10,17 +10,27 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 skills.mods.plugins */
 const PLUGINS = "plugins";
+/** @hime5 skills.mods.plugin-file */
 const PLUGIN_FILE = ".claude-plugin/plugin.json";
+/** @hime5 skills.mods.hooks-file-2 */
 const HOOKS_FILE = "hooks/hooks.json";
+/** @hime5 skills.mods.concurrency */
 const CONCURRENCY = 4;
+/** @hime5 skills.mods.parent */
 const PARENT = 1;
 
+/** @hime5 skills.mods.modules */
 const Modules = Schema.String.pipe(Schema.Array, Schema.optional);
+/** @hime5 skills.mods.hooks-file */
 const HooksFile = Schema.fromJsonString(Schema.Struct({ modules: Modules }));
 const decodeHooks = Schema.decodeUnknownOption(HooksFile);
 
-/** @internal */
+/**
+ * @hime5 skills.mods.mod
+ * @internal
+ */
 export interface Mod {
   readonly plugin: string;
   readonly directory: string;

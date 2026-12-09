@@ -9,11 +9,13 @@ import type { Kind, Workspace } from "#hooks/workspace/index.ts";
 
 import type { Candidate } from "./rank.ts";
 
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.located */
 export interface Located {
   readonly root: string;
   readonly workspace: Workspace;
 }
 
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.vector-store */
 export interface VectorStore {
   readonly embedMissing: (
     candidates: readonly Located[],
@@ -21,8 +23,10 @@ export interface VectorStore {
   readonly vectorsOf: (candidates: readonly Located[]) => readonly Candidate<Located>[];
 }
 
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.batch */
 const BATCH = 8;
 
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.row */
 const Row = Schema.Struct({ key: Schema.String, vector: Schema.Uint8Array });
 
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));

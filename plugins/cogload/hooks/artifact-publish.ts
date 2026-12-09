@@ -11,6 +11,7 @@ export const isPagePublish = (input: unknown): boolean => {
   return isPublish && asset !== true;
 };
 
+/** @hime5 cogload.hooks.artifact-publish.outcome */
 export interface Outcome {
   readonly deny?: unknown;
   readonly isError?: boolean | undefined;

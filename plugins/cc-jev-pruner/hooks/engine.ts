@@ -8,6 +8,7 @@ import type {
 
 import { Context, Effect } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-engine.engine-shape */
 export interface EngineShape {
   readonly now: () => Promise<number>;
   readonly env: (name: string) => Promise<string | undefined>;

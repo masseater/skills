@@ -9,22 +9,39 @@ import { call, FIT, message, result } from "./compaction.test.support.ts";
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.three */
 const THREE = 3;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.four */
 const FOUR = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.content-chars */
 const CONTENT_CHARS = 5000;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.tight */
 const TIGHT = 300;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.input-limit */
 const INPUT_LIMIT = 200;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.calls */
 const CALLS = 40;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.last-call */
 const LAST_CALL = 39;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.compacted */
 const COMPACTED = 0.8;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.merged */
 const MERGED = 0.45;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.lorem-words */
 const LOREM_WORDS = 300;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.abridged */
 const ABRIDGED = 1800;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.collapsed */
 const COLLAPSED = 420;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.too-long */
 const TOO_LONG = 2000;
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.no-room */
 const NO_ROOM = 50;
 
 const run = <Value, Failure>(effect: Effect.Effect<Value, Failure>): Promise<Value> =>
@@ -47,6 +64,7 @@ const callsAt = (history: readonly HistoryEntry[], index: number): readonly unkn
     Option.getOrElse((): readonly unknown[] => []),
   );
 
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.with-input */
 const WithInput = Schema.Struct({ input: Schema.String });
 const decodeInput = Schema.decodeUnknownOption(WithInput);
 
@@ -105,7 +123,9 @@ const MANY: readonly Message[] = [
   message("assistant", "done"),
 ];
 
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.many-calls */
 const MANY_CALLS = collectToolCalls(MANY, ONE);
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.many-options */
 const MANY_OPTIONS = { ...FIT, preserveRecentMessages: ONE };
 
 const fitWithin = (maxStateTokens: number): Effect.Effect<FittedState, HistoryTooLarge> =>
@@ -158,6 +178,7 @@ test("old tool calls shrink to one line each, then merge", () =>
 const long = (index: number): string =>
   `${String(index)} ${Str.repeat(LOREM_WORDS)("lorem ipsum ")}`;
 
+/** @hime5 cc-jev-pruner.hooks-compaction-stages-test.long-messages */
 const LONG_MESSAGES = [
   message("user", long(NONE)),
   message("assistant", long(ONE)),

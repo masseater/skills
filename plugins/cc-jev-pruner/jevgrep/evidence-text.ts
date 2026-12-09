@@ -5,6 +5,7 @@ import type { SourceText } from "#jevgrep/text.ts";
 import type { ByteSpan, EvidenceRange, Range } from "#jevgrep/types.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-evidence-text.one */
 const ONE = 1;
 
 export const whole = (range: Range): EvidenceRange => ({

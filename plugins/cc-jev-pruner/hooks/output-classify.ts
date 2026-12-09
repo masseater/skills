@@ -3,27 +3,46 @@ import { classifyInformation } from "./bash-retention.ts";
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */
 export const MIN_OUTPUT_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-classify.binary-sample-chars */
 const BINARY_SAMPLE_CHARS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-classify.binary-control-ratio */
 const BINARY_CONTROL_RATIO = 0.05;
+/** @hime5 cc-jev-pruner.hooks-output-classify.tab */
 const TAB = 9;
+/** @hime5 cc-jev-pruner.hooks-output-classify.carriage-return */
 const CARRIAGE_RETURN = 13;
+/** @hime5 cc-jev-pruner.hooks-output-classify.space */
 const SPACE = 32;
+/** @hime5 cc-jev-pruner.hooks-output-classify.delete */
 const DELETE = 127;
+/** @hime5 cc-jev-pruner.hooks-output-classify.first */
 const FIRST = 0;
 
+/** @hime5 cc-jev-pruner.hooks-output-classify.output-category */
 export type OutputCategory = "build" | "search" | "document" | "unknown";
 
+/** @hime5 cc-jev-pruner.hooks-output-classify.markup-heads */
 const MARKUP_HEADS = ["<?xml", "<!DOCTYPE", "---\n"] as const;
+/** @hime5 cc-jev-pruner.hooks-output-classify.markup-tag */
 const MARKUP_TAG = /^<[A-Za-z_][\w:.-]*(?:\s|\/?>)/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.diff-line */
 const DIFF_LINE = /^diff --git |^--- |^@@ /mu;
+/** @hime5 cc-jev-pruner.hooks-output-classify.document-command */
 const DOCUMENT_COMMAND = /^(?:cat|bat|jq|yq|diff|git\s+(?:diff|show)|base64|openssl)(?:\s|$)/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.piped-document-command */
 const PIPED_DOCUMENT_COMMAND =
   /(?:^|[|;&]\s*)(?:cat|bat|jq|yq|git\s+(?:diff|show)|base64|openssl)\b/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.compound */
 const COMPOUND = /[\r\n|;&<>`$\\]/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.assignments */
 const ASSIGNMENTS = /^(?:[A-Za-z_]\w*=(?:[^\s'"]+|'[^']*'|"[^"]*")\s+)*/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.directory */
 const DIRECTORY = /^(?:\/?[\w.-]+\/)+/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.search-command */
 const SEARCH_COMMAND = /^(?:rg|grep|egrep|fgrep|find|fd|head|tail|sed|git\s+grep)(?:\s|$)/u;
+/** @hime5 cc-jev-pruner.hooks-output-classify.build-commands */
 const BUILD_COMMANDS = [
   /^(?:make|gmake|ninja|pytest|jest|vitest|ctest|mvn|gradle|gradlew)(?:\s|$)/u,
   /^(?:npm|pnpm|yarn|bun)\s+(?:(?:run\s+)?(?:build|test|lint|typecheck|check)(?::[\w-]+)*|install|ci|add)(?:\s|$)/u,

@@ -3,10 +3,12 @@ import type { Project } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
+import { Kinds } from "#hooks/api/index.ts";
+import type { Kind } from "#hooks/api/index.ts";
+
 import { WorkspaceUnreadable } from "./workspace-unreadable.ts";
 
-export type Kind = "workspace" | "dependency";
-
+/** @hime5 kogane.hooks-workspace-workspaces.workspace */
 export interface Workspace {
   readonly kind: Kind;
   readonly name: string;
@@ -57,7 +59,7 @@ export const workspacesIn = (
     return pipe(
       projects,
       Arr.map(({ rootDir, manifest }): Workspace => ({
-        kind: "workspace",
+        kind: Kinds.enums.workspace,
         name: Option.getOrElse(Option.fromUndefinedOr(manifest.name), () => ""),
         directory: path.relative(root, rootDir),
         description: Option.getOrElse(Option.fromUndefinedOr(manifest.description), () => ""),

@@ -17,14 +17,21 @@ import {
 } from "./lib/index.ts";
 import type { Repository, Fields } from "./lib/index.ts";
 
+/** @hime5 cc-jev-teacher.hooks-code-review.code-file */
 const CODE_FILE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|py|go|rs|rb|java|kt|swift|cs|php|scala)$/u;
+/** @hime5 cc-jev-teacher.hooks-code-review.glossary-file */
 const GLOSSARY_FILE =
   /(?:^|\/)(?:CONTEXT|CONTEXT-MAP|UBIQUITOUS_LANGUAGE|GLOSSARY)\.md$|(?:^|\/)glossary[^/]*\.md$/iu;
+/** @hime5 cc-jev-teacher.hooks-code-review.purpose-file */
 const PURPOSE_FILE = /^(?:README|AGENTS|CLAUDE)\.md$/iu;
+/** @hime5 cc-jev-teacher.hooks-code-review.limit */
 const LIMIT = 12_000;
+/** @hime5 cc-jev-teacher.hooks-code-review.short-limit */
 const SHORT_LIMIT = 2000;
+/** @hime5 cc-jev-teacher.hooks-code-review.first */
 const FIRST = 0;
 
+/** @hime5 cc-jev-teacher.hooks-code-review.checks */
 const checks = {
   mechanismName: checkOf(
     noul(
@@ -82,7 +89,10 @@ const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(path: s
   return yield* repositoryOf(path);
 });
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-code-review.code-review
+ * @internal
+ */
 export const codeReview = postToolTeacher(
   "code-review",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },

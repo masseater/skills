@@ -6,14 +6,18 @@ import { Array as Arr, Effect, FileSystem, Option, Path, Predicate, Schema, pipe
 import { claude } from "./claude-cli.test.support.ts";
 import type { Ran } from "./claude-cli.test.support.ts";
 
+/** @hime5 skills.mods-test.passed */
 const PASSED = 0;
+/** @hime5 skills.mods-test.mod-parts */
 const MOD_PARTS = [".claude-plugin", "hooks", "types", "tsconfig.json", "package.json"];
 
+/** @hime5 skills.mods-test.hooks-file */
 const HooksFile = Schema.fromJsonString(
   Schema.Struct({ modules: Schema.optional(Schema.Unknown) }),
 );
 const decodeHooks = Schema.decodeUnknownOption(HooksFile);
 
+/** @hime5 skills.mods-test.failed */
 interface Failed {
   readonly mod: string;
   readonly output: string;

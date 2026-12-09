@@ -5,15 +5,24 @@ import { ChildProcess } from "effect/process";
 
 import { MODEL_ALIAS } from "./plamo.ts";
 
+/** @hime5 plamo-ja.hooks.lib.runtime.llama-tag */
 const LLAMA_TAG = "b12228";
+/** @hime5 plamo-ja.hooks.lib.runtime.llama-releases */
 const LLAMA_RELEASES = `https://github.com/ggml-org/llama.cpp/releases/download/${LLAMA_TAG}`;
+/** @hime5 plamo-ja.hooks.lib.runtime.model-revision */
 const MODEL_REVISION = "1cf96ae02133958a20074bfdfab76517bb737d00";
+/** @hime5 plamo-ja.hooks.lib.runtime.model-base */
 const MODEL_BASE = `https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/${MODEL_REVISION}`;
+/** @hime5 plamo-ja.hooks.lib.runtime.model-file */
 const MODEL_FILE = "plamo-3-translate-0.8b-Q4_K_M.gguf";
+/** @hime5 plamo-ja.hooks.lib.runtime.template-file */
 const TEMPLATE_FILE = "chat_template.jinja";
+/** @hime5 plamo-ja.hooks.lib.runtime.context-size */
 const CONTEXT_SIZE = "16384";
+/** @hime5 plamo-ja.hooks.lib.runtime.success */
 const SUCCESS = 0;
 
+/** @hime5 plamo-ja.hooks.lib.runtime.pinned */
 export interface Pinned {
   readonly name: string;
   readonly sha256: string;
@@ -38,10 +47,13 @@ const MODEL_FILES: readonly Pinned[] = [
   },
 ];
 
+/** @hime5 plamo-ja.hooks.lib.runtime.local-hosts */
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
+/** @hime5 plamo-ja.hooks.lib.runtime.runtime-segments */
 export const RUNTIME_SEGMENTS = ["plamo-ja", "runtime"];
 
+/** @hime5 plamo-ja.hooks.lib.runtime.runtime */
 export interface Runtime {
   readonly server: string;
   readonly modelDir: string;
@@ -105,6 +117,7 @@ const isVerified = Effect.fn("isVerified")(function* isVerified(file: string, sh
   return (yield* sha256Of(file)) === sha256;
 });
 
+/** @hime5 plamo-ja.hooks.lib.runtime.curl-args */
 const CURL_ARGS = [
   "--fail",
   "--silent",
@@ -133,6 +146,7 @@ const verifiedPart = Effect.fn("verifiedPart")(function* verifiedPart(
   });
 });
 
+/** @hime5 plamo-ja.hooks.lib.runtime.download */
 interface Download {
   readonly url: string;
   readonly file: string;
@@ -214,6 +228,7 @@ export const installRuntime = Effect.fn("installRuntime")(function* installRunti
   return Option.some<Runtime>({ server, modelDir, root });
 });
 
+/** @hime5 plamo-ja.hooks.lib.runtime.append-to-log */
 const APPEND_TO_LOG = 'exec "$@" >>"$PLAMO_JA_LOG" 2>&1';
 
 /** @internal */

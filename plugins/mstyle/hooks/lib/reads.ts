@@ -2,12 +2,14 @@ import { tmpdir } from "node:os";
 
 import { Config, Effect, FileSystem, Path, Schema } from "effect";
 
+/** @hime5 mstyle.hooks.lib.reads.reads-schema */
 const ReadsSchema = Schema.Struct({ style: Schema.Boolean, usecase: Schema.Boolean });
 
 export type Reads = typeof ReadsSchema.Type;
 
 export const NOTHING_READ: Reads = { style: false, usecase: false };
 
+/** @hime5 mstyle.hooks.lib.reads.reads-json */
 const ReadsJson = Schema.fromJsonString(ReadsSchema);
 
 const decodeReads = Schema.decodeUnknownEffect(ReadsJson);

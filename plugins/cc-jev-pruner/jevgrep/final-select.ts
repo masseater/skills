@@ -10,21 +10,27 @@ import { byteLength } from "#jevgrep/text.ts";
 import { emptyEvidence } from "#jevgrep/types.ts";
 import type { Candidate, FileEvidence } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-final-select.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-final-select.workers */
 const WORKERS = 32;
+/** @hime5 cc-jev-pruner.jevgrep-final-select.max-evidence-bytes */
 const MAX_EVIDENCE_BYTES = 64_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-final-select.assessment */
 export interface Assessment {
   readonly labels: readonly string[];
   readonly priority: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-final-select.final */
 export interface Final {
   readonly files: Readonly<Record<string, FileEvidence>>;
   readonly selectedPaths: Readonly<Record<string, true>>;
   readonly assessments: Readonly<Record<string, Assessment>>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-final-select.stage */
 export interface Stage {
   readonly retrieval: Retrieval;
   readonly ordered: readonly Candidate[];

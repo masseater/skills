@@ -10,6 +10,7 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-config.compact-number-keys */
 const COMPACT_NUMBER_KEYS = [
   "keepThreshold",
   "preserveRecentMessages",
@@ -18,12 +19,14 @@ const COMPACT_NUMBER_KEYS = [
   "truncateHeadChars",
 ] as const;
 
+/** @hime5 cc-jev-pruner.hooks-compaction-config.hook-config */
 export interface HookConfig {
   readonly compact: CompactOptions;
   readonly compactAtPercent: number;
   readonly minReductionRatio: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-compaction-config.hook-defaults */
 const HOOK_DEFAULTS = { compactAtPercent: 60, minReductionRatio: 0.25 };
 
 const textOption = (options: Options, key: string): Option.Option<string> =>

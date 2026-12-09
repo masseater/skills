@@ -15,17 +15,24 @@ import { walkNodes } from "#jevgrep/tree.ts";
 import type { Node } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-units.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-python-units.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-python-units.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.jevgrep-python-units.neighbor-lines */
 const NEIGHBOR_LINES = 40;
+/** @hime5 cc-jev-pruner.jevgrep-python-units.header-lines */
 const HEADER_LINES = 39;
 
+/** @hime5 cc-jev-pruner.jevgrep-python-units.named-range */
 export interface NamedRange extends Range {
   readonly name: string;
   readonly ownerHeaders: readonly Range[];
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-python-units.owner */
 interface Owner {
   readonly name: string;
   readonly headers: readonly Range[];
@@ -39,6 +46,7 @@ const contextUnit = (owner: Owner, startLine: number, endLine: number): readonly
     ownerHeaders: owner.headers,
   });
 
+/** @hime5 cc-jev-pruner.jevgrep-python-units.item */
 type Item =
   | { readonly kind: "unit"; readonly unit: NamedRange }
   | { readonly kind: "node"; readonly node: Node; readonly owner: Owner };

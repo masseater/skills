@@ -4,8 +4,11 @@ import { ChildProcess } from "effect/process";
 import { isServerUp } from "./plamo.ts";
 import { installRuntime, isLocalUrl, startRuntime } from "./runtime.ts";
 
+/** @hime5 plamo-ja.hooks.lib.server.poll-seconds */
 const POLL_SECONDS = 1;
+/** @hime5 plamo-ja.hooks.lib.server.poll */
 const POLL = Duration.seconds(POLL_SECONDS);
+/** @hime5 plamo-ja.hooks.lib.server.default-port */
 const DEFAULT_PORT = "80";
 
 const startCommand = Effect.fn("startCommand")(function* startCommand(command: string) {

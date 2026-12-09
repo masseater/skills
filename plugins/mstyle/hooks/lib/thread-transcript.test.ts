@@ -3,7 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { lastReportLine, threadIdFromTranscript } from "./thread-transcript.ts";
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.test.thread */
 const THREAD = "cmsg_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbc12Xy";
+/** @hime5 mstyle.hooks.lib.thread-transcript.test.empty-entry */
 const EMPTY_ENTRY = '{"message":{"content":[]}}';
 
 const entry = (text: string): string =>

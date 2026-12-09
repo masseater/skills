@@ -20,19 +20,32 @@ import { toSessionMessages } from "./compaction-session.ts";
 import { runTest } from "./output.test.support.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.three */
 const THREE = 3;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.four */
 const FOUR = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.threshold */
 const THRESHOLD = 0.5;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.head */
 const HEAD = 300;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.long */
 const LONG = 2000;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.short */
 const SHORT = 100;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.log-limit */
 const LOG_LIMIT = 4096;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.narrow */
 const NARROW = 60;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.summary */
 const SUMMARY =
   /^\d+% reduction; 1 kept, 1 call_dropped; state ~\d+ tokens \(full\) in 1 request\(s\)$/u;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.truncated */
 const TRUNCATED = new RegExp(
   `^${Str.repeat(HEAD)("x")}\\n\\[fast-jev-compaction truncated 1700 chars`,
   "u",

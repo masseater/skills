@@ -5,8 +5,11 @@ import { Array as Arr, Effect, FileSystem, Option, Path, Record as Rec, pipe } f
 import { readDeck } from "./deck.ts";
 import { render } from "./render.ts";
 
+/** @hime5 cogload.gitbook-slides.deck.test.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cogload.gitbook-slides.deck.test.first */
 const FIRST = 0;
+/** @hime5 cogload.gitbook-slides.deck.test.second */
 const SECOND = 1;
 
 const fileWritten = Effect.fn("fileWritten")(function* fileWritten(

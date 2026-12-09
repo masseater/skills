@@ -25,19 +25,33 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.lines */
 const LINES = 1800;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.last */
 const LAST = 1799;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.uncertain-at */
 const UNCERTAIN_AT = 400;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.first-failure */
 const FIRST_FAILURE = 350;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.failure-gap */
 const FAILURE_GAP = 300;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.failure-count */
 const FAILURE_COUNT = 5;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.failure-lines */
 const FAILURE_LINES = Arr.makeBy(FAILURE_COUNT, (index) => FIRST_FAILURE + index * FAILURE_GAP);
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.cached-words */
 const CACHED_WORDS = 6;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.nesting */
 const NESTING = 8;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.fitting */
 const FITTING = 2175;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.too-small */
 const TOO_SMALL = 700;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.uncertain */
 const UNCERTAIN = 0.11;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.noise */
 const NOISE = 0.01;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.parts */
 const PARTS = 2;
 
 const runnerLine = (index: number): string => {
@@ -53,8 +67,11 @@ const runnerLine = (index: number): string => {
   return `progress: item ${String(index)} completed; ${repeated("cached ", CACHED_WORDS)}`;
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.runner */
 const RUNNER = linesOf(LINES, (index) => runnerLine(index));
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.path */
 const PATH = `/project/${repeated("nested-directory/", NESTING)}full.txt`;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.input */
 const INPUT = {
   command: "pytest -vv",
   goal: "Report failures and totals.",
@@ -62,6 +79,7 @@ const INPUT = {
   fullOutputPath: PATH,
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.chunks */
 const Chunks = Schema.Struct({
   chunks: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String })),
 });
@@ -89,6 +107,7 @@ const uncertainAsk: Ask = (state, questions) => {
   );
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.runner-lines */
 const RUNNER_LINES = [
   ["test_cart.py::test_regular_total[0] PASSED [  0%]", "progress"],
   ["================ 1800 passed in 2.3s ================", "result"],
@@ -110,6 +129,7 @@ test("real runner output is classified", () => {
   expect(found).toEqual(expected);
 });
 
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.kept-indexes */
 const keptIndexes = [
   NONE,
   UNCERTAIN_AT,

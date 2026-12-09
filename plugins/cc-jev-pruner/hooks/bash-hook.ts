@@ -12,6 +12,7 @@ import { makeTally, writeRequestLog } from "./request-log.ts";
 import type { Tally } from "./request-log.ts";
 import { Effect, Option, Predicate, Ref, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-hook.trimmed */
 export interface Trimmed {
   readonly answer: ToolCallResult;
   readonly archived: Option.Option<string>;
@@ -67,6 +68,7 @@ const beforeOf = (call: BashCall, started: number): Before => {
 
 const untouched = (call: BashCall): Trimmed => ({ answer: call.answer, archived: Option.none() });
 
+/** @hime5 cc-jev-pruner.hooks-bash-hook.finishing */
 interface Finishing {
   readonly context: BashContext;
   readonly before: Before;

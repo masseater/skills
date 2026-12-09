@@ -6,19 +6,25 @@ import type { Program, Simple } from "./shell-commands.ts";
 import { denial } from "./tool-call.ts";
 import type { HookOutput, ToolCall } from "./tool-call.ts";
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.reason-head */
 export const REASON_HEAD =
   "git フックの迂回は禁止されている。pre-commit や pre-push の verify が落ちたら、迂回せずに落ちた原因を直して正規に通すこと。ネットワークの許可やメモリなど環境の都合で落ちるときも、その環境を直す。";
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.rule */
 type Rule = (call: ToolCall) => Option.Option<string>;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.hook-file */
 const HOOK_FILE =
   /(?:^|\/)(?:\.git\/hooks|\.vite-hooks|\.husky)(?:\/|$)|(?:^|\/)(?:vite-plus\/hooks-init|husky\/init)\.sh$/u;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.hook-runtime-file */
 const HOOK_RUNTIME_FILE =
   /(?:^|\/)(?:\.git\/hooks|\.vite-hooks\/_|\.husky\/_)(?:\/|$)|(?:^|\/)(?:vite-plus\/hooks-init|husky\/init)\.sh$/u;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.vite-plus-skip */
 const VITE_PLUS_SKIP = /^(?:VP_GIT_HOOKS|VITE_GIT_HOOKS)=0$/u;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-mutators */
 const FILE_MUTATORS: ReadonlySet<string> = new Set([
   "rm",
   "unlink",
@@ -34,11 +40,14 @@ const FILE_MUTATORS: ReadonlySet<string> = new Set([
   "perl",
 ]);
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-write-path */
 const GITHUB_WRITE_PATH =
   /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/(?:git\/(?:refs|commits|trees|blobs|tags)|contents)(?:\/|$|\?)/u;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.branch-ref */
 const BRANCH_REF = /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/git\/refs\/heads\//u;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.gh-write-flags */
 const GH_WRITE_FLAGS: ReadonlySet<string> = new Set([
   "-f",
   "-F",
@@ -47,18 +56,29 @@ const GH_WRITE_FLAGS: ReadonlySet<string> = new Set([
   "--input",
 ]);
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.curl-data-flag */
 const CURL_DATA_FLAG = /^(?:-d|--data.*|--json|-T|--upload-file)$/u;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.method-flags */
 const METHOD_FLAGS: ReadonlySet<string> = new Set(["-X", "--method"]);
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.joined-method */
 const JOINED_METHOD = /^(?:-X|--method=)./u;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.method-prefix */
 const METHOD_PREFIX = /^(?:-X|--method=)/u;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-api-host */
 const GITHUB_API_HOST = "api.github.com";
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.get */
 const GET = "GET";
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.delete */
 const DELETE = "DELETE";
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.post */
 const POST = "POST";
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.next */
 const NEXT = 1;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-mcp-write */
 const GITHUB_MCP_WRITE = /^mcp__.*github.*__(?:create_or_update_file|delete_file|push_files)$/iu;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-tools */
 const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
 const anyMatches = (values: readonly string[], test: (value: string) => boolean): boolean =>

@@ -14,10 +14,13 @@ import {
   isScratch,
 } from "./lib/index.ts";
 
+/** @hime5 cc-jev-teacher.hooks-script-review.script-file */
 const SCRIPT_FILE =
   /(?:^|\/)(?:package\.json|vite\.config\.[cm]?[jt]s|Makefile|justfile|mise\.toml|turbo\.json|Taskfile\.ya?ml|\.github\/workflows\/[^/]+\.ya?ml)$/u;
+/** @hime5 cc-jev-teacher.hooks-script-review.limit */
 const LIMIT = 12_000;
 
+/** @hime5 cc-jev-teacher.hooks-script-review.checks */
 const checks = {
   duplicated: checkOf(
     noul(
@@ -52,7 +55,10 @@ const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {
   });
 });
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-script-review.script-review
+ * @internal
+ */
 export const scriptReview = postToolTeacher(
   "script-review",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },

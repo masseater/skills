@@ -13,9 +13,12 @@ import {
 import type { SourceText } from "#jevgrep/text.ts";
 import type { ByteSpan, Range, Snapshot } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-units.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-units.newline */
 const NEWLINE = 10;
 
+/** @hime5 cc-jev-pruner.jevgrep-units.source-unit */
 export interface SourceUnit {
   readonly id: string;
   readonly name: string;
@@ -25,6 +28,7 @@ export interface SourceUnit {
   readonly ownerHeaders: readonly Range[];
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-units.chunking */
 export interface Chunking {
   readonly name: string;
   readonly maxBytes: number;
@@ -47,6 +51,7 @@ const pieceEnd = (text: SourceText, span: ByteSpan, maxBytes: number): number =>
 
 const newlinesIn = (part: string): number => Str.split("\n")(part).length - ONE;
 
+/** @hime5 cc-jev-pruner.jevgrep-units.piece */
 interface Piece {
   readonly start: number;
   readonly finish: number;
@@ -87,6 +92,7 @@ const lastLineFixed = (
   );
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-units.walk */
 interface Walk {
   readonly whole: ByteSpan;
   readonly line: number;

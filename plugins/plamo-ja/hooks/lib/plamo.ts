@@ -4,8 +4,10 @@ import { HttpClient, HttpClientRequest } from "effect/http";
 import { Completion } from "./schema.ts";
 import type { GlossaryEntry, TranslationPair } from "./schema.ts";
 
+/** @hime5 plamo-ja.hooks.lib.plamo.form */
 export type Form = "plain" | "polite";
 
+/** @hime5 plamo-ja.hooks.lib.plamo.plamo-options */
 export interface PlamoOptions {
   readonly url: string;
   readonly context: string;
@@ -14,23 +16,33 @@ export interface PlamoOptions {
   readonly timeout: Duration.Duration;
 }
 
+/** @hime5 plamo-ja.hooks.lib.plamo.stop-tokens */
 const STOP_TOKENS = ["<|plamo:tag|>", "<|plamo:bos|>"];
+/** @hime5 plamo-ja.hooks.lib.plamo.max-tokens */
 const MAX_TOKENS = 8192;
+/** @hime5 plamo-ja.hooks.lib.plamo.tokens-per-character */
 const TOKENS_PER_CHARACTER = 3;
+/** @hime5 plamo-ja.hooks.lib.plamo.token-margin */
 const TOKEN_MARGIN = 256;
+/** @hime5 plamo-ja.hooks.lib.plamo.health-timeout-seconds */
 const HEALTH_TIMEOUT_SECONDS = 3;
+/** @hime5 plamo-ja.hooks.lib.plamo.health-timeout */
 const HEALTH_TIMEOUT = Duration.seconds(HEALTH_TIMEOUT_SECONDS);
 
+/** @hime5 plamo-ja.hooks.lib.plamo.model-alias */
 export const MODEL_ALIAS = "plamo-3-translate";
 
+/** @hime5 plamo-ja.hooks.lib.plamo.default-context */
 export const DEFAULT_CONTEXT =
   "Replies from an AI coding assistant (Claude Code) to a Japanese software developer in a terminal. " +
   "Keep technical terms, file paths, commands, identifiers and inline code unchanged.";
 
 const decodeCompletion = Schema.decodeUnknownEffect(Completion);
 
+/** @hime5 plamo-ja.hooks.lib.plamo.message */
 const Message = Schema.Struct({ role: Schema.String, content: Schema.String });
 
+/** @hime5 plamo-ja.hooks.lib.plamo.request */
 const Request = Schema.Struct({
   model: Schema.String,
   messages: Schema.Array(Message),

@@ -14,10 +14,15 @@ import { FULL_BUTTON, PANE, currentReport, lineOf } from "./surface.ts";
 import { afterToolCall } from "./tool-calls.ts";
 import { Effect, Function as Fn, Option, Predicate } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.register.report */
 const report = atom({ plugin: "cogload", key: "report" } as const, EMPTY_REPORT);
+/** @hime5 cogload.hooks.register.skills */
 const skills = atom({ plugin: "cogload", key: "skills" } as const, []);
+/** @hime5 cogload.hooks.register.shown */
 const shown = atom({ plugin: "cogload", key: "shown" } as const, {});
+/** @hime5 cogload.hooks.register.published */
 const published = atom({ plugin: "cogload", key: "published" } as const, false);
+/** @hime5 cogload.hooks.register.figure-asked */
 const figureAsked = atom({ plugin: "cogload", key: "figureAsked" } as const, false);
 
 const statesOf = (host: EngineInterface): States => ({
@@ -65,8 +70,10 @@ const run = <Value,>(
   effect: Effect.Effect<Value, never, Engine>,
 ): Promise<Value> => effect.pipe(Effect.provideService(Engine, engineOf(host)), Effect.runPromise);
 
+/** @hime5 cogload.hooks.register.options */
 type Options = Readonly<Record<string, unknown>>;
 
+/** @hime5 cogload.hooks.register.on-tool-call */
 const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
   run(
     host,
@@ -81,6 +88,7 @@ const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
     }),
   );
 
+/** @hime5 cogload.hooks.register.on-skill-prompt */
 const onSkillPrompt: MatchedHook<"skill.prompt", object> = (host, event, next) =>
   run(
     host,
@@ -90,6 +98,7 @@ const onSkillPrompt: MatchedHook<"skill.prompt", object> = (host, event, next) =
     ),
   );
 
+/** @hime5 cogload.hooks.register.on-prompt-submit */
 const onPromptSubmit: MatchedHook<"prompt.submit", object> = (host, event, next) =>
   run(
     host,
@@ -117,6 +126,7 @@ const stopped = <Result extends object>(
     });
   });
 
+/** @hime5 cogload.hooks.register.message-event */
 interface MessageEvent {
   readonly props: { readonly isSummary?: boolean | undefined; readonly text: string };
 }
@@ -136,6 +146,7 @@ const shortProps = <Props extends MessageEvent["props"]>(
     });
   });
 
+/** @hime5 cogload.hooks.register.turn-event */
 interface TurnEvent {
   readonly reason: string;
   readonly agentId?: string | undefined;
@@ -157,6 +168,7 @@ const turnCompleted = <Result,>(
 
 const pressedElsewhere = Fn.constVoid;
 
+/** @hime5 cogload.hooks.register.on-above-prompt */
 const onAbovePrompt: MatchedHook<"ui.render", { component: "AbovePrompt" }> = (host, event, next) =>
   run(
     host,
@@ -175,6 +187,7 @@ const onAbovePrompt: MatchedHook<"ui.render", { component: "AbovePrompt" }> = (h
     }),
   );
 
+/** @hime5 cogload.hooks.register.on-full-press */
 const onFullPress: MatchedHook<"ui.press", { element: typeof FULL_BUTTON }> = (host) =>
   run(
     host,
@@ -184,6 +197,7 @@ const onFullPress: MatchedHook<"ui.press", { element: typeof FULL_BUTTON }> = (h
     ),
   );
 
+/** @hime5 cogload.hooks.register.on-pane */
 const onPane: MatchedHook<"ui.render", { component: "Pane"; requestId: typeof PANE }> = (
   host,
   event,
@@ -202,6 +216,7 @@ const onPane: MatchedHook<"ui.render", { component: "Pane"; requestId: typeof PA
     }),
   );
 
+/** @hime5 cogload.hooks.register.register */
 export const register: Register = (on, options) => {
   const seen = makeSeen();
   on("tool.call", onToolCall);

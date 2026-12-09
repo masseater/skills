@@ -14,15 +14,21 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 mstyle.hooks.lib.principles-present.principles-plugin */
 export const PRINCIPLES_PLUGIN = "mstyle-principles";
 
+/** @hime5 mstyle.hooks.lib.principles-present.install */
 const INSTALL = `/plugin install ${PRINCIPLES_PLUGIN}@masseater`;
 
+/** @hime5 mstyle.hooks.lib.principles-present.missing */
 export const MISSING = `${PRINCIPLES_PLUGIN} プラグインが有効になっていない。原則なしで作業してはならない。作業を始めず、持ち主に「${INSTALL} で ${PRINCIPLES_PLUGIN} を入れて有効にしてほしい」と伝えて止まること。ファイルの変更とコマンドは、${PRINCIPLES_PLUGIN} を入れるもの以外すべて止める。`;
 
+/** @hime5 mstyle.hooks.lib.principles-present.prefix */
 const PREFIX = `${PRINCIPLES_PLUGIN}@`;
+/** @hime5 mstyle.hooks.lib.principles-present.managed-settings */
 const MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
 
+/** @hime5 mstyle.hooks.lib.principles-present.settings-layer */
 const SettingsLayer = Schema.Struct({
   enabledPlugins: Schema.Record(Schema.String, Schema.Unknown),
 });
@@ -47,6 +53,7 @@ const switchesIn = (layer: unknown): readonly boolean[] =>
 export const principlesSwitch = (layers: readonly unknown[]): Option.Option<boolean> =>
   pipe(layers, Arr.flatMap(switchesIn), Arr.last);
 
+/** @hime5 mstyle.hooks.lib.principles-present.synced-manifest */
 const SyncedManifest = Schema.Struct({
   plugins: Schema.Array(Schema.Struct({ name: Schema.String })),
 });
@@ -72,6 +79,7 @@ export const principlesSynced = (manifests: readonly unknown[]): boolean =>
     Arr.some((name) => name === PRINCIPLES_PLUGIN),
   );
 
+/** @hime5 mstyle.hooks.lib.principles-present.settings-dirs */
 export interface SettingsDirs {
   readonly configDir: string;
   readonly projectDir: string;
@@ -134,6 +142,7 @@ export const principlesPresent = Effect.fn("principlesPresent")(function* princi
   return Option.getOrElse(principlesSwitch(layers), () => principlesSynced(manifests));
 });
 
+/** @hime5 mstyle.hooks.lib.principles-present.file-tools */
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
 export const blocksWithoutPrinciples = (call: {

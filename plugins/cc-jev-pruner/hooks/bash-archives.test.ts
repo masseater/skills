@@ -21,13 +21,21 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.budget */
 const BUDGET = 8000;
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.nesting */
 const NESTING = 20;
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.stderr */
 const STDERR = "stderr stays intact";
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.archive */
 const ARCHIVE = ".claude/fast-jev-output/bash-bash-test.txt";
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.host-path */
 const HOST_PATH = "/project/.claude/tool-results/large-output.txt";
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.ending */
 const ENDING = `compiled module 199 successfully
 
 [fast-jev-output full output: ${ARCHIVE} (Read or grep it if needed)]`;

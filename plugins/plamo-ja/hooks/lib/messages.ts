@@ -5,9 +5,12 @@ import type { MessageState } from "./schema.ts";
 import { fileOf, safeName, writableFile } from "./store.ts";
 import type { Store } from "./store.ts";
 
+/** @hime5 plamo-ja.hooks.lib.messages.message-lifetime-days */
 const MESSAGE_LIFETIME_DAYS = 1;
+/** @hime5 plamo-ja.hooks.lib.messages.message-lifetime */
 const MESSAGE_LIFETIME = Duration.days(MESSAGE_LIFETIME_DAYS);
 
+/** @hime5 plamo-ja.hooks.lib.messages.message-file */
 const MessageFile = Schema.fromJsonString(MessageStateSchema);
 const decodeMessage = Schema.decodeUnknownEffect(MessageFile);
 const encodeMessage = Schema.encodeEffect(MessageFile);

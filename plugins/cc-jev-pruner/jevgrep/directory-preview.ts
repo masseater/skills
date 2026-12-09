@@ -9,17 +9,28 @@ import type { Retrieval } from "#jevgrep/retrieval-state.ts";
 import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
 import { byteLength } from "#jevgrep/text.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.thirds */
 const THIRDS = 3;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.half */
 const HALF = 2;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.max-entries */
 const MAX_ENTRIES = 64;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.max-entry-bytes */
 const MAX_ENTRY_BYTES = 4096;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.sample-total */
 const SAMPLE_TOTAL = 16_000;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.min-sample */
 const MIN_SAMPLE = 80;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.preview-bytes */
 const PREVIEW_BYTES = 28_000;
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.shrink */
 const SHRINK = 0.8;
 
+/** @hime5 cc-jev-pruner.jevgrep-directory-preview.child */
 interface Child {
   readonly name: string;
   readonly kind: string;

@@ -4,10 +4,15 @@ import { choose, onlyIf } from "#hooks/index.ts";
 import type { Inventory } from "#jevgrep/inventory.ts";
 import { quote } from "#jevgrep/render.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.kib */
 const KIB = 1024;
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.max-directories */
 const MAX_DIRECTORIES = 20;
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.units */
 const UNITS: readonly string[] = ["KiB", "MiB", "GiB"];
 
 const size = (bytes: number): string => {

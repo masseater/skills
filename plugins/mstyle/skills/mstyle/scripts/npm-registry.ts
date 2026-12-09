@@ -15,25 +15,31 @@ import {
 } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+/** @hime5 mstyle.mstyle.npm-registry.options */
 export type Options = Readonly<Record<string, unknown>>;
 
+/** @hime5 mstyle.mstyle.npm-registry.response */
 export interface Response {
   readonly status: number;
   readonly json: () => Promise<unknown>;
 }
 
+/** @hime5 mstyle.mstyle.npm-registry.fetch */
 export interface Fetch {
   (path: string, options: Options): Promise<Response>;
   readonly json: (path: string, options: Options) => Promise<unknown>;
 }
 
+/** @hime5 mstyle.mstyle.npm-registry.publish */
 export type Publish = (
   manifest: unknown,
   tarball: Uint8Array,
   options: Options,
 ) => Promise<unknown>;
+/** @hime5 mstyle.mstyle.npm-registry.tarball */
 export type Tarball = (spec: string, options: Options) => Promise<Uint8Array>;
 
+/** @hime5 mstyle.mstyle.npm-registry.session */
 export interface Session {
   readonly fetch: Fetch;
   readonly publish: Publish;
@@ -56,12 +62,17 @@ export class NpmFailed extends taggedError<NpmFailed, { readonly brand: unique s
   },
 ) {}
 
+/** @hime5 mstyle.mstyle.npm-registry.no-status */
 const NO_STATUS = 0;
+/** @hime5 mstyle.mstyle.npm-registry.one-socket */
 const ONE_SOCKET = 1;
+/** @hime5 mstyle.mstyle.npm-registry.status-shape */
 const StatusShape = Schema.Struct({ statusCode: Schema.Finite });
+/** @hime5 mstyle.mstyle.npm-registry.approval-shape */
 const ApprovalShape = Schema.Struct({
   body: Schema.Struct({ authUrl: Schema.String, doneUrl: Schema.String }),
 });
+/** @hime5 mstyle.mstyle.npm-registry.token */
 const TOKEN = /_authToken=(?<token>.+)/u;
 
 const failedOf = (failure: unknown): NpmFailed => {

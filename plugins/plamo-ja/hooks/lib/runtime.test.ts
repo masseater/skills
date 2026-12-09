@@ -6,6 +6,7 @@ import { isLocalUrl, serverArchive, serverArgs } from "./runtime.ts";
 const nameOf = (platform: string, arch: string): Option.Option<string> =>
   Option.map(serverArchive(platform, arch), (archive) => archive.name);
 
+/** @hime5 plamo-ja.hooks.lib.runtime.test.next */
 const NEXT = 1;
 
 const valueAfter = (args: readonly string[], flag: string): Option.Option<string> =>

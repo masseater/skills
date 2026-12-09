@@ -2,7 +2,9 @@ import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "eff
 
 import type { Repository } from "./repository.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-files.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cc-jev-teacher.hooks-lib-files.first */
 const FIRST = 0;
 
 /** @internal */

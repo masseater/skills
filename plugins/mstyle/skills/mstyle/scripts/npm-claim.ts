@@ -7,12 +7,19 @@ import { writeAll } from "./approvals.ts";
 import { escaped, npmCall, optionsFor, otpOf, say } from "./npm-registry.ts";
 import type { NpmFailed, Session } from "./npm-registry.ts";
 
+/** @hime5 mstyle.mstyle.npm-claim.indent */
 const INDENT = 2;
+/** @hime5 mstyle.mstyle.npm-claim.owner-only */
 const OWNER_ONLY = 0o600;
+/** @hime5 mstyle.mstyle.npm-claim.one-socket */
 const ONE_SOCKET = 1;
+/** @hime5 mstyle.mstyle.npm-claim.visible-again */
 const VISIBLE_AGAIN = "10 seconds";
+/** @hime5 mstyle.mstyle.npm-claim.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 mstyle.mstyle.npm-claim.login-shape */
 const LoginShape = Schema.Struct({ loginUrl: Schema.String, doneUrl: Schema.String });
+/** @hime5 mstyle.mstyle.npm-claim.package-shape */
 const PackageShape = Schema.fromJsonString(
   Schema.Struct({
     name: Schema.String,

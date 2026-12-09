@@ -6,12 +6,18 @@ import { field, fieldText, isComment, rowRange, walkNodes } from "#jevgrep/tree.
 import type { Node } from "#jevgrep/tree.ts";
 import type { Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-declarations.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-declarations.go-lists */
 const GO_LISTS: readonly string[] = ["type_declaration", "var_declaration", "const_declaration"];
+/** @hime5 cc-jev-pruner.jevgrep-declarations.name-types */
 const NAME_TYPES: readonly string[] = ["identifier", "type_identifier"];
+/** @hime5 cc-jev-pruner.jevgrep-declarations.attributes */
 const ATTRIBUTES: readonly string[] = ["attribute_item", "inner_attribute_item"];
+/** @hime5 cc-jev-pruner.jevgrep-declarations.containers */
 const CONTAINERS: readonly string[] = ["impl_item", "trait_item", "mod_item", "foreign_mod_item"];
 
+/** @hime5 cc-jev-pruner.jevgrep-declarations.declarations */
 export interface Declarations {
   readonly units: readonly NamedRange[];
   readonly comments: readonly Range[];
@@ -114,6 +120,7 @@ const attributedStart = (node: Node): number => {
   return rowRange(start).startLine;
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-declarations.scope */
 interface Scope {
   readonly prefix: string;
   readonly headers: readonly Range[];
@@ -141,6 +148,7 @@ const containerBody = (node: Node): Option.Option<Node> =>
     ),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-declarations.item */
 type Item =
   | { readonly kind: "unit"; readonly unit: NamedRange }
   | { readonly kind: "nodes"; readonly nodes: readonly Node[]; readonly scope: Scope };

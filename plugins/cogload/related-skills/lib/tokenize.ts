@@ -1,5 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+/** @hime5 cogload.related-skills.lib.tokenize.stopwords */
 const STOPWORDS = new Set([
   "a",
   "an",
@@ -47,14 +48,22 @@ const STOPWORDS = new Set([
   "skills",
 ]);
 
+/** @hime5 cogload.related-skills.lib.tokenize.japanese-stopwords */
 const JAPANESE_STOPWORDS = new Set(["スキ", "キル"]);
 
+/** @hime5 cogload.related-skills.lib.tokenize.japanese */
 const JAPANESE = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]+/gu;
+/** @hime5 cogload.related-skills.lib.tokenize.hiragana-only */
 const HIRAGANA_ONLY = /^[\p{Script=Hiragana}ー]+$/u;
+/** @hime5 cogload.related-skills.lib.tokenize.camel */
 const CAMEL = /(?<lower>[a-z0-9])(?<upper>[A-Z])/gu;
+/** @hime5 cogload.related-skills.lib.tokenize.not-word */
 const NOT_WORD = /[^a-z0-9]+/u;
+/** @hime5 cogload.related-skills.lib.tokenize.shortest-word */
 const SHORTEST_WORD = 2;
+/** @hime5 cogload.related-skills.lib.tokenize.pair */
 const PAIR = 2;
+/** @hime5 cogload.related-skills.lib.tokenize.single */
 const SINGLE = 1;
 
 const latinTokens = (text: string): readonly string[] =>

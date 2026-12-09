@@ -14,9 +14,13 @@ import {
 } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-transcript.call-input-chars */
 const CALL_INPUT_CHARS = 300;
+/** @hime5 cc-jev-teacher.hooks-lib-transcript.calls-chars */
 const CALLS_CHARS = 12_000;
+/** @hime5 cc-jev-teacher.hooks-lib-transcript.first */
 const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-transcript.queued-prompt */
 const QueuedPrompt = Schema.Struct({
   type: Schema.Literal("queued_command"),
   humanTurn: Schema.Literal(true),

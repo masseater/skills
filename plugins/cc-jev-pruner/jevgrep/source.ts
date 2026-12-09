@@ -14,12 +14,17 @@ import { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
 import { textUnits, wholeRange } from "#jevgrep/units.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-source.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-source.max-parse-bytes */
 export const MAX_PARSE_BYTES = 1_000_000;
+/** @hime5 cc-jev-pruner.jevgrep-source.default-unit-bytes */
 export const DEFAULT_UNIT_BYTES = 24_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-source.fallback */
 export type Fallback = "unsupported" | "syntax" | "size";
 
+/** @hime5 cc-jev-pruner.jevgrep-source.inspection */
 export interface Inspection {
   readonly units: readonly SourceUnit[];
   readonly comments: readonly Range[];
@@ -27,6 +32,7 @@ export interface Inspection {
   readonly fallback: Option.Option<Fallback>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-source.bounds */
 export interface Bounds {
   readonly maxUnitBytes: number;
   readonly maxParseBytes: number;
@@ -92,6 +98,7 @@ const unitOf = (text: SourceText, unit: NamedRange, maxBytes: number): readonly 
   );
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-source.parsed */
 type Parsed = Declarations & { readonly mode: Mode };
 
 const byStart: Order.Order<Range> = Order.mapInput(Order.Number, (range: Range) => range.startLine);

@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Path, Record as Rec } from "effect";
 
+/** @hime5 skills.mod-fixture-test-support.mod-files */
 const MOD_FILES: Readonly<Record<string, string>> = {
   "plugins/mod/.claude-plugin/plugin.json": '{ "name": "mod" }\n',
   "plugins/mod/hooks/hooks.json": '{ "modules": ["./register.ts"] }\n',

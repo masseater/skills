@@ -6,9 +6,12 @@ import { evaluate } from "./evaluate.ts";
 import type { ReachCase } from "./reach.ts";
 import { chunksOf, contextOf, entryOf } from "./sources.ts";
 
+/** @hime5 cogload.skill-reach.sources.test.roomy */
 const ROOMY = 10_000;
+/** @hime5 cogload.skill-reach.sources.test.tight */
 const TIGHT = 1;
 
+/** @hime5 cogload.skill-reach.sources.test.skill */
 interface Skill {
   readonly repository: string;
   readonly name: string;

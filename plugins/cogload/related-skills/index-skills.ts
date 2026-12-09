@@ -18,9 +18,13 @@ import {
 } from "./lib/index.ts";
 import type { Skill, Keyed, Vectors } from "./lib/index.ts";
 
+/** @hime5 cogload.related-skills.index-skills.chunk */
 const CHUNK = 32;
+/** @hime5 cogload.related-skills.index-skills.timeout-minutes */
 const TIMEOUT_MINUTES = 10;
+/** @hime5 cogload.related-skills.index-skills.timeout */
 const TIMEOUT = Duration.minutes(TIMEOUT_MINUTES);
+/** @hime5 cogload.related-skills.index-skills.version */
 const VERSION = "0.0.0";
 
 const taggedError = Schema.TaggedError;
@@ -105,10 +109,12 @@ const indexSkills = Effect.fn("indexSkills")(
   Effect.ignore(),
 );
 
+/** @hime5 cogload.related-skills.index-skills.project-argument */
 const projectArgument = Argument.String("cwd").pipe(
   Argument.withDescription("The project to index skills for"),
 );
 
+/** @hime5 cogload.related-skills.index-skills.command */
 const command = Command.make("index-skills", { cwd: projectArgument }, indexSkills);
 
 command.pipe(

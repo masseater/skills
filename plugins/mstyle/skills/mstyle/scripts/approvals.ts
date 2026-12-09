@@ -5,18 +5,21 @@ import type { Approval, Job } from "./approval.ts";
 import { npmFailure, say } from "./npm-registry.ts";
 import type { Options, Session } from "./npm-registry.ts";
 
+/** @hime5 mstyle.mstyle.approvals.pending */
 interface Pending {
   readonly job: Job;
   readonly index: number;
   readonly approval: Approval;
 }
 
+/** @hime5 mstyle.mstyle.approvals.state */
 interface State {
   readonly done: readonly (readonly [number, unknown])[];
   readonly open: readonly Pending[];
   readonly unfinished: readonly string[];
 }
 
+/** @hime5 mstyle.mstyle.approvals.writing */
 interface Writing {
   readonly session: Session;
   readonly options: Options;
@@ -24,16 +27,21 @@ interface Writing {
   readonly deadline: number;
 }
 
+/** @hime5 mstyle.mstyle.approvals.done */
 interface Done {
   readonly _tag: "Done";
   readonly index: number;
   readonly value: unknown;
 }
 
+/** @hime5 mstyle.mstyle.approvals.first */
 type First = Done | Pending;
 
+/** @hime5 mstyle.mstyle.approvals.gone */
 const GONE = 404;
+/** @hime5 mstyle.mstyle.approvals.milliseconds */
 const MILLISECONDS = 1000;
+/** @hime5 mstyle.mstyle.approvals.sequential */
 const sequential = { concurrency: 1 } as const;
 
 const firstTry = Effect.fn("firstTry")(function* firstTry(job: Job, index: number) {

@@ -19,11 +19,17 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-test-support.none */
 export const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-test-support.one */
 export const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-test-support.keep */
 export const KEEP = 0.9;
+/** @hime5 cc-jev-pruner.hooks-output-test-support.drop */
 export const DROP = 0.1;
+/** @hime5 cc-jev-pruner.hooks-output-test-support.barely */
 export const BARELY = 0.01;
+/** @hime5 cc-jev-pruner.hooks-output-test-support.overflow */
 export const OVERFLOW = 'Jev request failed (400): {"detail":{"error_type":"max_tokens_exceeded"}}';
 
 const missing = (): Promise<never> => Promise.reject(new Error("not available in tests"));
@@ -61,6 +67,7 @@ export const answersFor = (questions: Questions, score: (id: string) => number):
     ),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-test-support.counted */
 export interface Counted {
   readonly ask: Ask;
   readonly calls: Effect.Effect<number>;
@@ -90,6 +97,7 @@ export const failingWith =
 
 export const stateTokensOf = (state: object): number => estimateStateTokens(jsonText(state));
 
+/** @hime5 cc-jev-pruner.hooks-output-test-support.trimming */
 export interface Trimming {
   readonly command: string;
   readonly goal: string;
@@ -142,6 +150,7 @@ export const contains = (text: string, part: string): boolean => Str.includes(pa
 export const lineAt = (lines: readonly string[], index: number): string =>
   Option.getOrElse(Arr.get(lines, index), () => "");
 
+/** @hime5 cc-jev-pruner.hooks-output-test-support.with-chunks */
 const WithChunks = Schema.Struct({
   chunks: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String })),
   history: Schema.optional(Schema.Unknown),

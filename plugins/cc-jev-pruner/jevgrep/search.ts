@@ -10,8 +10,10 @@ import { retrieve } from "#jevgrep/retrieve.ts";
 import { HOOK, backendFor, policyOf, projectDir, readerFor } from "#jevgrep/search-env.ts";
 import type { PolicyArgs } from "#jevgrep/tools.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-search.request-limit */
 const REQUEST_LIMIT = 1000;
 
+/** @hime5 cc-jev-pruner.jevgrep-search.search-args */
 export interface SearchArgs extends PolicyArgs {
   readonly query: string;
   readonly root?: string | undefined;

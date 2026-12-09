@@ -24,35 +24,65 @@ import {
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.keep */
 const KEEP = 0.99;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.drop */
 const DROP = 0.01;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.rows */
 const ROWS = 60;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.row-chars */
 const ROW_CHARS = 1400;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.error-row */
 const ERROR_ROW = 10;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.budget */
 const BUDGET = 8000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.wide-budget */
 const WIDE_BUDGET = 40_000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.items */
 const ITEMS = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.item-chars */
 const ITEM_CHARS = 15;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.chunk-lines */
 const CHUNK_LINES = 20;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.pair */
 const PAIR = 2;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.shards */
 const SHARDS = 300;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.shard-gap */
 const SHARD_GAP = 100;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.shard-at */
 const SHARD_AT = 50;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.shard-chars */
 const SHARD_CHARS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.padding */
 const PADDING = 3;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.large-chunks */
 const LARGE_CHUNKS = 100;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.shard-budget */
 const SHARD_BUDGET = 35_000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.failures */
 const FAILURES = 600;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.failure-words */
 const FAILURE_WORDS = 20;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.small-budget */
 const SMALL_BUDGET = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.serial-rows */
 const SERIAL_ROWS = 300;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.serial-at */
 const SERIAL_AT = 130;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.messages */
 const MESSAGES = 30;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.message-words */
 const MESSAGE_WORDS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.state-tokens */
 const STATE_TOKENS = 8000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.serial-budget */
 const SERIAL_BUDGET = 20_000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.path */
 const PATH = ".claude/fast-jev-output/bash-test.txt";
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.needle */
 const NEEDLE = "serial=SN-88431-XQ";
 
 test("an oversized chunk that cannot fit leaves the output whole", () =>
@@ -82,6 +112,7 @@ test("an oversized chunk that cannot fit leaves the output whole", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.item-lines */
 const ITEM_LINES = linesOf(
   ITEMS,
   (index) => `INFO item ${String(index)} ${repeated("x", ITEM_CHARS)}`,
@@ -136,6 +167,7 @@ test("needed chunks stay and omission markers count toward the budget", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.shard-lines */
 const SHARD_LINES = linesOf(SHARDS, (index) =>
   choose(
     index % SHARD_GAP === SHARD_AT,
@@ -215,10 +247,12 @@ test("every failure stays when the failures alone exceed the budget", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.serial-lines */
 const SERIAL_LINES = linesOf(SERIAL_ROWS, (index) =>
   choose(index === SERIAL_AT, NEEDLE, `item ${String(index)} ${repeated("x", SHARD_CHARS)}`),
 );
 
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.serial-messages */
 const SERIAL_MESSAGES = [
   ...Arr.makeBy(MESSAGES, () => ({
     role: "assistant" as const,
@@ -228,6 +262,7 @@ const SERIAL_MESSAGES = [
   { role: "user" as const, text: "retain serial", toolUses: [] },
 ];
 
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.refining */
 interface Refining {
   readonly withRequirement: Ref.Ref<boolean>;
   readonly largest: Ref.Ref<number>;

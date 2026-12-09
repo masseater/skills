@@ -13,11 +13,17 @@ const SETTINGS: Settings = {
   step: 1.5,
 };
 
+/** @hime5 art-workflow.sheet-wobble-test.samples */
 const SAMPLES = 120;
+/** @hime5 art-workflow.sheet-wobble-test.flat */
 const FLAT = 0;
+/** @hime5 art-workflow.sheet-wobble-test.small */
 const SMALL = 0.5;
+/** @hime5 art-workflow.sheet-wobble-test.large */
 const LARGE = 40;
+/** @hime5 art-workflow.sheet-wobble-test.short-period */
 const SHORT_PERIOD = 2;
+/** @hime5 art-workflow.sheet-wobble-test.long-period */
 const LONG_PERIOD = 30;
 
 const wave = (amplitude: number, period: number): readonly Point[] =>

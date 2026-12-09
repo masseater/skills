@@ -4,7 +4,9 @@ import { describe, expect, it } from "vite-plus/test";
 import { applyChecklist, applyResolved, isResolved, parseChecklist } from "./task-graph.ts";
 import type { Graph, GraphTask } from "./task-graph.ts";
 
+/** @hime5 mstyle.hooks.lib.task-graph.test.at */
 const AT = "2026-11-28T13:00:00Z";
+/** @hime5 mstyle.hooks.lib.task-graph.test.thread */
 const THREAD = "cmsg_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbc12Xy";
 
 const graph = (tasks: readonly GraphTask[]): Graph => ({
@@ -34,6 +36,7 @@ const firstTask = (value: Graph): GraphTask => Option.getOrThrow(Arr.head(value.
 const resolvedTask = (value: Graph, result: string): GraphTask =>
   pipe(applyResolved(value, { threadId: THREAD, result, at: AT }), Option.getOrThrow, firstTask);
 
+/** @hime5 mstyle.hooks.lib.task-graph.test.checklist */
 const checklist = { title: "新しい作業", now: Option.some("調べる") };
 
 describe("parseChecklist", () => {

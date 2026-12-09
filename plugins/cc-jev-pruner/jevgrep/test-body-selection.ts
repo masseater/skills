@@ -20,16 +20,21 @@ import type { TestInput } from "#jevgrep/test-bodies.ts";
 import { linesIn, sourceText } from "#jevgrep/text.ts";
 import type { EvidenceRange, Excerpt, Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-test-body-selection.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-test-body-selection.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-test-body-selection.keep-above */
 const KEEP_ABOVE = 0.5;
 
+/** @hime5 cc-jev-pruner.jevgrep-test-body-selection.test-change */
 export interface TestChange {
   readonly path: string;
   readonly presentationExcerpts: readonly Excerpt[];
   readonly presentationSelected: readonly EvidenceRange[];
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-test-body-selection.decision */
 interface Decision {
   readonly candidate: TestCandidate;
   readonly keep: boolean;
@@ -54,6 +59,7 @@ const runs = (lines: readonly number[]): readonly Range[] =>
     }),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-test-body-selection.cut */
 interface Cut {
   readonly removed: readonly Range[];
   readonly kept: readonly Range[];

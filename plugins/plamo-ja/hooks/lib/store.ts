@@ -14,19 +14,27 @@ import { Digest } from "effect/crypto";
 import { TranslationPairSchema } from "./schema.ts";
 import type { TranslationPair } from "./schema.ts";
 
+/** @hime5 plamo-ja.hooks.lib.store.unsafe */
 const UNSAFE = /[^\w-]/gu;
+/** @hime5 plamo-ja.hooks.lib.store.half */
 const HALF = 2;
+/** @hime5 plamo-ja.hooks.lib.store.none */
 const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.store.line-break */
 const LINE_BREAK = "\n";
 
+/** @hime5 plamo-ja.hooks.lib.store.area */
 export type Area = "sessions" | "messages";
 
+/** @hime5 plamo-ja.hooks.lib.store.rewrite-mode */
 export type RewriteMode = "unknown" | "ok" | "refused";
 
+/** @hime5 plamo-ja.hooks.lib.store.store */
 export interface Store {
   readonly dataDir: string;
 }
 
+/** @hime5 plamo-ja.hooks.lib.store.pair-line */
 const PairLine = Schema.fromJsonString(TranslationPairSchema);
 const decodePair = Schema.decodeUnknownEffect(PairLine);
 const encodePair = Schema.encodeEffect(PairLine);
@@ -123,11 +131,13 @@ const removeSession = Effect.fn("removeSession")(function* removeSession(
   yield* fs.remove(target, { force: true });
 });
 
+/** @hime5 plamo-ja.hooks.lib.store.session-file */
 interface SessionFile {
   readonly sessionId: string;
   readonly ext: string;
 }
 
+/** @hime5 plamo-ja.hooks.lib.store.content */
 interface Content {
   readonly text: string;
   readonly flag: "a" | "w";

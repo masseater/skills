@@ -11,8 +11,11 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.truncate-margin */
 const TRUNCATE_MARGIN = 120;
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.unserializable-chars */
 const UNSERIALIZABLE_CHARS = 20;
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.none */
 const NONE = 0;
 
 const truncatedResultText = (text: string, isError: boolean, headChars: number): string => {
@@ -30,6 +33,7 @@ const truncatedResultText = (text: string, isError: boolean, headChars: number):
   return `${head}[fast-jev-compaction truncated ${String(Str.length(text) - headChars)} chars of this tool result${error}; re-run the tool if needed]`;
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.actions */
 type Actions = ReadonlyMap<string, CallAction>;
 
 const actionsOf = (decisions: readonly CallDecision[], calls: readonly ToolCall[]): Actions => {
@@ -155,6 +159,7 @@ const rebuiltMessage = (
   return [{ role: message.role, text: message.text, toolUses }];
 };
 
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.applying */
 export interface Applying {
   readonly decisions: readonly CallDecision[];
   readonly calls: readonly ToolCall[];

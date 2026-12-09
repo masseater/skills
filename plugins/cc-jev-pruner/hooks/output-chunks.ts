@@ -2,11 +2,16 @@ import { isProtectedLine } from "./bash-retention.ts";
 import { choose, onlyIf } from "./choose.ts";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-chunks.max-chunks */
 export const MAX_CHUNKS = 200;
+/** @hime5 cc-jev-pruner.hooks-output-chunks.max-line-chars */
 const MAX_LINE_CHARS = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-chunks.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-chunks.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-chunks.output-chunk */
 export interface OutputChunk {
   readonly id: string;
   readonly text: string;
@@ -14,6 +19,7 @@ export interface OutputChunk {
   readonly chars: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-chunks.boundary */
 export interface Boundary {
   readonly first: boolean;
   readonly last: boolean;
@@ -38,11 +44,13 @@ export const splitLongLines = (output: string): readonly string[] =>
     Arr.flatMap((line) => piecesOf(line)),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-chunks.grouping */
 interface Grouping {
   readonly lineLimit: number;
   readonly charLimit: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-chunks.group */
 interface Group {
   readonly lines: readonly string[];
   readonly chars: number;

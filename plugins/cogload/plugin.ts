@@ -2,6 +2,7 @@ import { definePlugin } from "@r_masseater/agent-effect-plugins";
 
 import { relatedSkillsHook } from "./related-skills/index.ts";
 
+/** @hime5 cogload.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
   installDependencies: true,

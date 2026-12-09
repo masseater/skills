@@ -11,7 +11,9 @@ import { trimOutput } from "./output-trim.ts";
 import type { Tally } from "./request-log.ts";
 import { Effect, Option, String as Str } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-output.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-output.one */
 const ONE = 1;
 
 const trimmedBy = Effect.fn("trimmedBy")(function* trimmedBy(

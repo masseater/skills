@@ -15,10 +15,14 @@ import type {
 } from "#jevgrep/types.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-state.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-selection-state.selected-above */
 const SELECTED_ABOVE = 0.5;
+/** @hime5 cc-jev-pruner.jevgrep-selection-state.lead-above */
 const LEAD_ABOVE = 0.25;
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-state.selection */
 export interface Selection {
   readonly selected: readonly ByteSpan[];
   readonly coordinates: readonly Range[];
@@ -27,6 +31,7 @@ export interface Selection {
   readonly decisions: Readonly<Record<string, SourceDecision>>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-state.scored */
 export interface Scored {
   readonly unit: SourceUnit;
   readonly value: number;
@@ -119,6 +124,7 @@ const withChoice = (text: SourceText, selection: Selection, scored: Scored): Sel
   };
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-state.applying */
 export interface Applying {
   readonly text: SourceText;
   readonly referencing: boolean;

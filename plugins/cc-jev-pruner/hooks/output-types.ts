@@ -2,6 +2,7 @@ import type { ConversationMessage } from "./bash-history.ts";
 import { String as Str } from "./vendor/effect.js";
 import type { Option } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-types.trim-decision */
 export type TrimDecision =
   | "below_threshold"
   | "binary"
@@ -13,6 +14,7 @@ export type TrimDecision =
   | "kept_all"
   | "pruned";
 
+/** @hime5 cc-jev-pruner.hooks-output-types.trim-options */
 export interface TrimOptions {
   readonly minTokens: number;
   readonly chunkLines: number;
@@ -35,6 +37,7 @@ export const DEFAULT_TRIM_OPTIONS: TrimOptions = {
   compactMarkers: false,
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-types.trim-input */
 export interface TrimInput {
   readonly command: string;
   readonly goal: string;
@@ -43,6 +46,7 @@ export interface TrimInput {
   readonly messages: readonly ConversationMessage[];
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-types.trim-result */
 export interface TrimResult {
   readonly output: string;
   readonly trimmed: boolean;
@@ -55,6 +59,7 @@ export interface TrimResult {
   readonly scores: readonly number[];
 }
 
+/** @hime5 cc-jev-pruner.hooks-output-types.untrimmed */
 export interface Untrimmed {
   readonly output: string;
   readonly chunks: number;

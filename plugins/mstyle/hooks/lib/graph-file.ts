@@ -3,10 +3,14 @@ import { Clock, Duration, Effect, FileSystem, Option, Schedule, Schema } from "e
 import { GraphSchema } from "./task-graph.ts";
 import type { Graph } from "./task-graph.ts";
 
+/** @hime5 mstyle.hooks.lib.graph-file.lock-attempts */
 const LOCK_ATTEMPTS = 60;
+/** @hime5 mstyle.hooks.lib.graph-file.lock-retry-ms */
 const LOCK_RETRY_MS = 50;
+/** @hime5 mstyle.hooks.lib.graph-file.lock-stale-ms */
 const LOCK_STALE_MS = 10_000;
 
+/** @hime5 mstyle.hooks.lib.graph-file.graph-json */
 const GraphJson = Schema.fromJsonString(GraphSchema);
 const decodeGraph = Schema.decodeUnknownEffect(GraphJson);
 const encodeGraph = Schema.encodeEffect(GraphJson);
@@ -61,6 +65,7 @@ const taken = Effect.fn("taken")(function* taken(lock: string) {
   yield* fs.makeDirectory(lock).pipe(Effect.catch(() => busy(lock)));
 });
 
+/** @hime5 mstyle.hooks.lib.graph-file.retry-spacing */
 const retrySpacing = Schedule.spaced(Duration.millis(LOCK_RETRY_MS));
 
 const locked = (lock: string): Effect.Effect<void, LockBusy, FileSystem.FileSystem> =>

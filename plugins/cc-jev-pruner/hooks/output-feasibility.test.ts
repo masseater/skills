@@ -20,27 +20,48 @@ import type { Trimming } from "./output.test.support.ts";
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.lines */
 const LINES = 600;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.cached-words */
 const CACHED_WORDS = 16;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.every */
 const EVERY = 8;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.preview */
 const PREVIEW = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.narrow-preview */
 const NARROW_PREVIEW = 1600;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.tiny-preview */
 const TINY_PREVIEW = 1000;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.small-preview */
 const SMALL_PREVIEW = 1500;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.context-words */
 const CONTEXT_WORDS = 75;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.left-at */
 const LEFT_AT = 18;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.error-at */
 const ERROR_AT = 19;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.right-at */
 const RIGHT_AT = 20;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.nesting */
 const NESTING = 200;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.unsure */
 const UNSURE = 0.11;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.noise */
 const NOISE = 0.01;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.few-requests */
 const FEW_REQUESTS = 5;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.most-calls */
 const MOST_CALLS = 6;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.failure-at */
 const FAILURE_AT = 300;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.exit-at */
 const EXIT_AT = 599;
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.compact */
 const COMPACT = { compactMarkers: true };
 
+/** @hime5 cc-jev-pruner.hooks-output-feasibility-test.progress */
 const progress = linesOf(
   LINES,
   (index) => `progress: item ${String(index)} ${repeated("cached ", CACHED_WORDS)}`,

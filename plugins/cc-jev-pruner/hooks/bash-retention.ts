@@ -1,7 +1,9 @@
 import { Array as Arr, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-retention.information-category */
 export type InformationCategory = "reference" | "diagnostic" | "result" | "progress" | "unknown";
 
+/** @hime5 cc-jev-pruner.hooks-bash-retention.reference-pattern */
 const REFERENCE_PATTERN = new RegExp(
   pipe(
     [
@@ -23,6 +25,7 @@ const REFERENCE_PATTERN = new RegExp(
   "mu",
 );
 
+/** @hime5 cc-jev-pruner.hooks-bash-retention.diagnostic-pattern */
 const DIAGNOSTIC_PATTERN = new RegExp(
   pipe(
     [
@@ -41,15 +44,21 @@ const DIAGNOSTIC_PATTERN = new RegExp(
   ),
   "mu",
 );
+/** @hime5 cc-jev-pruner.hooks-bash-retention.result-pattern */
 const RESULT_PATTERN =
   /^\s*(?:(?:Test Suites|Tests|Snapshots|Coverage|Results?|Summary|Exit code|Exit status)\s*:|(?:Build|Compilation|Tests?)\s+(?:succeeded|completed|finished|passed|failed)\b|(?:Artifact|Output file|Report|Coverage report)(?: path)?\s*[:=]\s*\S)/imu;
+/** @hime5 cc-jev-pruner.hooks-bash-retention.pytest-result-pattern */
 const PYTEST_RESULT_PATTERN =
   /^=+ .*\b\d+ (?:passed|failed|skipped|deselected|xfailed|xpassed|errors?|warnings?)\b.*=+\s*$/imu;
+/** @hime5 cc-jev-pruner.hooks-bash-retention.test-progress-pattern */
 const TEST_PROGRESS_PATTERN = /^\S+::\S+\s+PASSED(?:\s+\[\s*\d+%\])?\s*$/iu;
+/** @hime5 cc-jev-pruner.hooks-bash-retention.progress-pattern */
 const PROGRESS_PATTERN =
   /^\s*(?:\[[^\]\n]+\]\s*)?(?:INFO\s+)?(?:progress\b|cache(?:d)?\b|download(?:ing)?\b|compil(?:ing|ed)\b)/iu;
+/** @hime5 cc-jev-pruner.hooks-bash-retention.max-disposable-keep-probability */
 const MAX_DISPOSABLE_KEEP_PROBABILITY = 0.1;
 
+/** @hime5 cc-jev-pruner.hooks-bash-retention.line-prefix */
 const LINE_PREFIX = /^(?:[^\n]*?:\d+(?::\d+)?:|\s*\d+\t)\s*/gmu;
 
 export const isProtectedLine = (text: string): boolean =>

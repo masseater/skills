@@ -11,20 +11,25 @@ import {
   linesOf,
 } from "#jevgrep/text.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.none */
 const NONE = 0;
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.sampled */
 export interface Sampled {
   readonly used: number;
   readonly parts: readonly string[];
   readonly seen: ReadonlySet<string>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.source */
 export interface Source {
   readonly lines: readonly string[];
   readonly budget: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.window */
 export interface Window {
   readonly start: number;
   readonly end: number;
@@ -33,6 +38,7 @@ export interface Window {
   readonly fromEnd: boolean;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.step */
 export interface Step {
   readonly sampled: Sampled;
   readonly added: boolean;
@@ -48,6 +54,7 @@ const clipped = (raw: Uint8Array, limit: number, fromEnd: boolean): string => {
   return decoded(raw.subarray(start, finish));
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.picked */
 interface Picked {
   readonly selected: readonly string[];
   readonly partial: boolean;
@@ -83,6 +90,7 @@ const recorded = (sampled: Sampled, identity: string, rendered: string): Sampled
 
 const FAILED = (sampled: Sampled): Step => ({ sampled, added: false });
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.lines */
 interface Lines {
   readonly start: number;
   readonly end: number;
@@ -95,6 +103,7 @@ const bounded = (source: Source, sampled: Sampled, window: Window): Lines => ({
   allowance: Math.min(window.allowance, source.budget - sampled.used),
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.placement */
 interface Placement {
   readonly window: Window;
   readonly lines: Lines;
@@ -149,6 +158,7 @@ export const addLines = (source: Source, sampled: Sampled, window: Window): Step
   });
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.inline */
 export interface Inline {
   readonly line: number;
   readonly startColumn: number;
@@ -157,6 +167,7 @@ export interface Inline {
   readonly basis: string;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-python-preview.inline-span */
 interface InlineSpan {
   readonly raw: Uint8Array;
   readonly start: number;

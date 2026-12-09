@@ -12,12 +12,18 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 oneshot-prompts.lib.prompts.suffix */
 const SUFFIX = /\.txt$/u;
+/** @hime5 oneshot-prompts.lib.prompts.level */
 const LEVEL = /^l(?<level>\d)-/u;
+/** @hime5 oneshot-prompts.lib.prompts.no-level */
 const NO_LEVEL = 0;
+/** @hime5 oneshot-prompts.lib.prompts.exit-failure */
 const EXIT_FAILURE = 1;
+/** @hime5 oneshot-prompts.lib.prompts.prompts-directory */
 const PROMPTS_DIRECTORY = "../prompts";
 
+/** @hime5 oneshot-prompts.lib.prompts.prompt */
 export interface Prompt {
   readonly id: string;
   readonly level: number;

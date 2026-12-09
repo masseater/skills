@@ -11,16 +11,25 @@ import {
 import { groupIn, groupsOf, headingOf } from "./frontmatter.ts";
 import type { Index } from "./retrieval.ts";
 
+/** @hime5 cogload.skill-reach.reach.entry-overhead */
 const ENTRY_OVERHEAD = 4;
+/** @hime5 cogload.skill-reach.reach.unknown-description-chars */
 const UNKNOWN_DESCRIPTION_CHARS = 550;
+/** @hime5 cogload.skill-reach.reach.one */
 const ONE = 1;
+/** @hime5 cogload.skill-reach.reach.none */
 const NONE = 0;
+/** @hime5 cogload.skill-reach.reach.min-chunk */
 const MIN_CHUNK = 12;
+/** @hime5 cogload.skill-reach.reach.default-budget */
 const DEFAULT_BUDGET = 30_000;
+/** @hime5 cogload.skill-reach.reach.leading-frontmatter */
 const LEADING_FRONTMATTER = /^---\n[\s\S]*?\n---\n/u;
+/** @hime5 cogload.skill-reach.reach.over-budget */
 const OVER_BUDGET =
   /Skill listing over budget: (?<count>\d+) skills, (?<chars>\d+) chars > (?<budget>\d+) budget/u;
 
+/** @hime5 cogload.skill-reach.reach.reach-case */
 export interface ReachCase {
   readonly id: string;
   readonly date: string;
@@ -30,6 +39,7 @@ export interface ReachCase {
   readonly source: string;
 }
 
+/** @hime5 cogload.skill-reach.reach.probe */
 export interface Probe {
   readonly claudeVersion: string;
   readonly cwd: string;
@@ -41,6 +51,7 @@ export interface Probe {
   readonly takenAt: string;
 }
 
+/** @hime5 cogload.skill-reach.reach.entry */
 export interface Entry {
   readonly listed: string;
   readonly base: string;
@@ -49,8 +60,10 @@ export interface Entry {
   readonly invocable: boolean;
 }
 
+/** @hime5 cogload.skill-reach.reach.channel */
 export type Channel = "inline" | "hub" | "listing";
 
+/** @hime5 cogload.skill-reach.reach.verdict */
 export interface Verdict {
   readonly id: string;
   readonly foundIn: readonly string[];
@@ -64,16 +77,19 @@ export interface Verdict {
   readonly reached: boolean;
 }
 
+/** @hime5 cogload.skill-reach.reach.chunk */
 export interface Chunk {
   readonly skill: string;
   readonly text: string;
 }
 
+/** @hime5 cogload.skill-reach.reach.skill-text */
 export interface SkillText {
   readonly base: string;
   readonly text: string;
 }
 
+/** @hime5 cogload.skill-reach.reach.context */
 export interface Context {
   readonly entries: readonly Entry[];
   readonly described: ReadonlySet<string>;
@@ -148,6 +164,7 @@ export const divergedNames = (texts: readonly SkillText[]): readonly string[] =>
     Arr.sortBy(Order.String),
   );
 
+/** @hime5 cogload.skill-reach.reach.chunk-line */
 export interface ChunkLine {
   readonly chunk: Chunk;
   readonly line: string;

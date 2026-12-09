@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { runOptions } from "./run-args.ts";
 
+/** @hime5 oneshot-prompts.run-prompt.run-args.test.isolation */
 const ISOLATION = {
   tools: ["Bash", "Write", "Edit", "Read"],
   mcpServers: {},
@@ -12,6 +13,7 @@ const ISOLATION = {
   persistSession: false,
 };
 
+/** @hime5 oneshot-prompts.run-prompt.run-args.test.id */
 const ID = "l1-hands-off/ec-site";
 
 describe("runOptions", () => {

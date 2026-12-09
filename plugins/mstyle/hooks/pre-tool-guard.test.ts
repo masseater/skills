@@ -4,9 +4,13 @@ import { Effect, FileSystem, Path, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+/** @hime5 mstyle.hooks.pre-tool-guard.test.no-verify */
 const NO_VERIFY = ["--no", "verify"].join("-");
+/** @hime5 mstyle.hooks.pre-tool-guard.test.principles-on */
 const PRINCIPLES_ON = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
+/** @hime5 mstyle.hooks.pre-tool-guard.test.deny */
 const DENY = '"permissionDecision":"deny"';
+/** @hime5 mstyle.hooks.pre-tool-guard.test.call */
 const CALL = {
   session_id: "s",
   transcript_path: "/t.jsonl",

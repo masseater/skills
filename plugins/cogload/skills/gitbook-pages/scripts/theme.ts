@@ -1,6 +1,8 @@
+/** @hime5 cogload.gitbook-pages.theme.fonts */
 export const FONTS =
   "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap";
 
+/** @hime5 cogload.gitbook-pages.theme.light */
 export const LIGHT = `
   --bg: #ffffff;
   --side: #f6f8f8;
@@ -16,6 +18,7 @@ export const LIGHT = `
   --caution: #b3242d;
   --scrim: rgb(16 24 24 / 0.32);`;
 
+/** @hime5 cogload.gitbook-pages.theme.dark */
 export const DARK = `
   --bg: #121718;
   --side: #161c1d;
@@ -32,6 +35,7 @@ export const DARK = `
   --scrim: rgb(0 0 0 / 0.5);
   color-scheme: dark;`;
 
+/** @hime5 cogload.gitbook-pages.theme.style */
 export const STYLE = `
 :root {${LIGHT}
   --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
@@ -150,6 +154,7 @@ h1 { margin: 0 0 28px; font-size: 2rem; line-height: 1.35; font-weight: 700; let
 }
 `;
 
+/** @hime5 cogload.gitbook-pages.theme.script */
 export const SCRIPT = `
 (() => {
   const root = document.documentElement;

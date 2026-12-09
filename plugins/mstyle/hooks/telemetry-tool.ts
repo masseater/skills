@@ -3,7 +3,10 @@ import { Effect, Option } from "effect";
 
 import { nowIso, quietly, append, destination, toolEvent, fieldsOf } from "./lib/index.ts";
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.telemetry-tool.telemetry-tool
+ * @internal
+ */
 export const telemetryTool = defineHook({
   entry: import.meta.url,
   on: {

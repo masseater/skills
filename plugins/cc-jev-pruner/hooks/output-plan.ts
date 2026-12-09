@@ -12,11 +12,15 @@ import type { Shrinking } from "./output-shrink.ts";
 import type { TrimInput, TrimOptions } from "./output-types.ts";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-plan.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-plan.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-plan.trim-failure */
 export type TrimFailure = JevFailed | OutputQuestionsUnfit | FragmentTooLarge;
 
+/** @hime5 cc-jev-pruner.hooks-output-plan.attempt */
 export interface Attempt {
   readonly input: TrimInput;
   readonly options: TrimOptions;
@@ -52,6 +56,7 @@ export const unscoredFits = (
   return Str.length(text) <= attempt.options.maxChars;
 };
 
+/** @hime5 cc-jev-pruner.hooks-output-plan.planned */
 export interface Planned {
   readonly histories: readonly (readonly OutputHistoryEntry[])[];
   readonly requests: readonly ScoringRequest[];

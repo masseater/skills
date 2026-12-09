@@ -4,6 +4,7 @@ import { Option, Record as Rec, String as Str, pipe } from "effect";
 import { aiJapanese } from "./japanese.ts";
 import { THRESHOLD } from "./jev.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.report-questions */
 export const reportQuestions = {
   unfinished: noul(
     "Does the report state that some work the instruction asked the assistant to carry out now is still pending, such as not done, deferred, not deployed, or not verified? Ideas or proposals the instruction asked only to suggest, not to build, do not count. Questions for the user about security policy, billing, or a product choice do not count. Merely describing such states as a topic or feature does not count.",
@@ -57,17 +58,23 @@ export const reportQuestions = {
 
 export type Question = keyof typeof reportQuestions;
 
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.hit */
 export type Hit = (key: Question) => boolean;
 
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.report-check */
 export interface ReportCheck {
   readonly key: string;
   readonly reason: string;
   readonly failed: (hit: Hit) => boolean;
 }
 
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.repeatable */
 const REPEATABLE = new Set(["english", "aiJapanese"]);
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.strict */
 const STRICT = 0.8;
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.no-answer */
 const NO_ANSWER = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-report-checks.thresholds */
 const thresholds: Readonly<Record<string, number>> = { unfinished: STRICT, symptomOnly: STRICT };
 
 const single = (key: Question, reason: string): ReportCheck => ({

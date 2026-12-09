@@ -4,6 +4,7 @@ import { Effect } from "effect";
 
 import { findings } from "./install-deps.test.support.ts";
 
+/** @hime5 mstyle.hooks.install-deps.test.none */
 const NONE = 0;
 
 layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {

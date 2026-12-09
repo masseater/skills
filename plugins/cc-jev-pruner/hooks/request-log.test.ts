@@ -12,11 +12,16 @@ import {
 } from "./request-log.ts";
 import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-request-log-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-request-log-test.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-request-log-test.old-lines */
 const OLD_LINES = 524_288;
+/** @hime5 cc-jev-pruner.hooks-request-log-test.max-chars */
 const MAX_CHARS = 1_048_580;
 
+/** @hime5 cc-jev-pruner.hooks-request-log-test.written */
 interface Written {
   readonly path: string;
   readonly text: string;

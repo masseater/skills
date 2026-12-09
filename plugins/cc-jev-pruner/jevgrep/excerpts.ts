@@ -7,17 +7,23 @@ import type { SourceText } from "#jevgrep/text.ts";
 import type { ByteSpan, EvidenceRange, Excerpt, Range } from "#jevgrep/types.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-excerpts.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-excerpts.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-excerpts.padding */
 const PADDING = 3;
+/** @hime5 cc-jev-pruner.jevgrep-excerpts.source-unit-bytes */
 export const SOURCE_UNIT_BYTES = 24_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-excerpts.excerpt-source */
 export interface ExcerptSource {
   readonly text: SourceText;
   readonly comments: readonly Range[];
   readonly chosen: readonly ByteSpan[];
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-excerpts.excerpts */
 export interface Excerpts {
   readonly rendered: readonly EvidenceRange[];
   readonly excerpts: readonly Excerpt[];

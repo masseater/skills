@@ -5,6 +5,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { documentStateOf } from "./document-state.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-state-test.files */
 const FILES = {
   "docs/guide.md": "Run ../src/app.ts first, then read README.md and util.ts.\n",
   "README.md": "# Project\n",

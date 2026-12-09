@@ -2,11 +2,16 @@ import { Clock, Duration, Effect, FileSystem, Option, Path, Schema, Stream, pipe
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
+/** @hime5 cross-similar-code.hooks-lib-runtime.cache-segments */
 export const CACHE_SEGMENTS = ["cross-similar-code"];
 
+/** @hime5 cross-similar-code.hooks-lib-runtime.lock-stale-minutes */
 const LOCK_STALE_MINUTES = 30;
+/** @hime5 cross-similar-code.hooks-lib-runtime.lock-stale */
 const LOCK_STALE = Duration.minutes(LOCK_STALE_MINUTES);
+/** @hime5 cross-similar-code.hooks-lib-runtime.model-ready */
 export const MODEL_READY = /^\s*Ready:\s*yes\s*$/mu;
+/** @hime5 cross-similar-code.hooks-lib-runtime.success */
 const SUCCESS = 0;
 
 const taggedError = Schema.TaggedError;
@@ -16,6 +21,7 @@ export class CommandFailed extends taggedError<CommandFailed, { readonly brand: 
   { command: Schema.String, code: Schema.Finite, output: Schema.String },
 ) {}
 
+/** @hime5 cross-similar-code.hooks-lib-runtime.fallow-bin */
 const FALLOW_BIN = `${import.meta.dirname}/../../node_modules/.bin/fallow`;
 
 const outputOf = Effect.fn("outputOf")(function* outputOf(

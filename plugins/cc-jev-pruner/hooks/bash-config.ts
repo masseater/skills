@@ -13,11 +13,16 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-config.goal-messages */
 const GOAL_MESSAGES = 3;
+/** @hime5 cc-jev-pruner.hooks-bash-config.goal-message-chars */
 const GOAL_MESSAGE_CHARS = 500;
+/** @hime5 cc-jev-pruner.hooks-bash-config.first */
 const FIRST = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-config.none */
 const NONE = 0;
 
+/** @hime5 cc-jev-pruner.hooks-bash-config.bash-config */
 export interface BashConfig {
   readonly chunkChars: number;
   readonly diagnostics: boolean;

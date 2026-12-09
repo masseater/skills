@@ -5,6 +5,7 @@ import { Effect, Path } from "effect";
 import { repositoryWithMod } from "./mod-fixture.test.support.ts";
 import { modDirectoriesOf, modsIn } from "./mods.ts";
 
+/** @hime5 skills.mods-test.lists-only-mods */
 const listsOnlyMods = Effect.gen(function* listsOnlyMods() {
   const path = yield* Path.Path;
   const root = yield* repositoryWithMod("export const register = () => 1;\n");

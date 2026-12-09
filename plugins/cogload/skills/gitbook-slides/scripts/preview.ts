@@ -9,12 +9,19 @@ import { readDeck } from "./deck.ts";
 import type { Deck } from "./deck.ts";
 import { render } from "./render.ts";
 
+/** @hime5 cogload.gitbook-slides.preview.version */
 const VERSION = "0.0.0";
+/** @hime5 cogload.gitbook-slides.preview.columns */
 const COLUMNS = 3;
+/** @hime5 cogload.gitbook-slides.preview.tile */
 const TILE = 480;
+/** @hime5 cogload.gitbook-slides.preview.gap */
 const GAP = 24;
+/** @hime5 cogload.gitbook-slides.preview.sheet-height */
 const SHEET_HEIGHT = 400;
+/** @hime5 cogload.gitbook-slides.preview.next */
 const NEXT = 1;
+/** @hime5 cogload.gitbook-slides.preview.sequential */
 const sequential = { concurrency: 1 } as const;
 
 const shotsOf = Effect.fn("shotsOf")(function* shotsOf(page: BrowserPage) {
@@ -54,6 +61,7 @@ const pictured = Effect.fn("pictured")(function* pictured(
   yield* browserCall(() => page.screenshot({ path: out, fullPage: true }));
 }, Effect.scoped);
 
+/** @hime5 cogload.gitbook-slides.preview.command */
 const command = Command.make(
   "preview",
   {

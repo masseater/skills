@@ -21,9 +21,12 @@ const listed = (name: string, description: string, body = ""): Listed => ({
   owner: Option.none(),
 });
 
+/** @hime5 cogload.related-skills.lib.suggest.test.description */
 const DESCRIPTION = 120;
+/** @hime5 cogload.related-skills.lib.suggest.test.long */
 const LONG = 200;
 
+/** @hime5 cogload.related-skills.lib.suggest.test.skills */
 const skills = [
   listed(
     "db",

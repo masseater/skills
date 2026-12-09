@@ -7,7 +7,9 @@ import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first.ts";
 import { Array as Arr, Effect, String as Str, pipe } from "./vendor/effect.js";
 
 const [{ skill: UI_SKILL }] = RULES;
+/** @hime5 cogload.hooks.skill-first.test.ui-write */
 const UI_WRITE = { tool: "Write", file_path: "/app/login.tsx", content: "" };
+/** @hime5 cogload.hooks.skill-first.test.page */
 const PAGE = "/tmp/page.html";
 
 const installed = (on: On, names: readonly string[]): void => {
@@ -92,11 +94,13 @@ test("a skill loaded through the Skill tool counts when skill.prompt never reach
   );
 });
 
+/** @hime5 cogload.hooks.skill-first.test.slide-skills */
 const SLIDE_SKILLS = pipe(
   COMMAND_RULES,
   Arr.map((rule) => rule.skill),
   Arr.dedupe,
 );
+/** @hime5 cogload.hooks.skill-first.test.build */
 const BUILD = "node /plugins/cogload/skills/gitbook-slides/scripts/build.ts deck out --pdf";
 
 const missingFrom = (deny: string | undefined): readonly string[] =>
@@ -146,7 +150,9 @@ test("other commands pass", (engine: TestEngine, on: On) => {
   );
 });
 
+/** @hime5 cogload.hooks.skill-first.test.labeled */
 const LABELED = '<svg viewBox="0 0 10 10"><text x="1" y="1">a</text></svg>';
+/** @hime5 cogload.hooks.skill-first.test.labeled-write */
 const LABELED_WRITE = { tool: "Write", file_path: "/app/notes.md", content: LABELED };
 
 test("a page that draws an SVG with labels is refused until the infographic skill has been loaded", (engine: TestEngine, on: On) => {
@@ -170,7 +176,9 @@ const submitting = (on: On): void => {
   on("prompt.submit", (_host, event) => ({ text: event.text, context: event.context }));
 };
 
+/** @hime5 cogload.hooks.skill-first.test.page-write */
 const PAGE_WRITE = { tool: "Write", file_path: PAGE, content: "<div></div>" };
+/** @hime5 cogload.hooks.skill-first.test.page-publish */
 const PAGE_PUBLISH = { tool: "Artifact", file_path: PAGE };
 
 test("asking for a figure refuses the page write and the publish until the infographic skill has been loaded", (engine: TestEngine, on: On) => {

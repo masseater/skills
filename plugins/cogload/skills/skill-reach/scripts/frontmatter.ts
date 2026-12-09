@@ -9,10 +9,14 @@ import {
 } from "effect";
 import { parse } from "yaml";
 
+/** @hime5 cogload.skill-reach.frontmatter.frontmatter-pattern */
 const FRONTMATTER = /^---\r?\n(?<block>[\s\S]*?)\r?\n---\r?\n?/u;
+/** @hime5 cogload.skill-reach.frontmatter.spaces */
 const SPACES = /\s+/gu;
+/** @hime5 cogload.skill-reach.frontmatter.heading */
 const HEADING = /^#{1,6}\s+(?<title>.*)$/u;
 
+/** @hime5 cogload.skill-reach.frontmatter.groups */
 export type Groups = Readonly<Record<string, string>>;
 
 const noGroups = Fn.constant<Groups>({});
@@ -32,6 +36,7 @@ export const headingOf = (line: string): Option.Option<string> =>
     Option.map((groups) => groupIn(groups, "title")),
   );
 
+/** @hime5 cogload.skill-reach.frontmatter.frontmatter */
 export interface Frontmatter {
   readonly fields: Groups;
   readonly body: string;

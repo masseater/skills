@@ -9,15 +9,20 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 cogload.related-skills.lib.transcript.session-view */
 export interface SessionView {
   readonly listed: readonly string[];
   readonly used: ReadonlySet<string>;
   readonly described: ReadonlySet<string>;
 }
 
+/** @hime5 cogload.related-skills.lib.transcript.command-name */
 const COMMAND_NAME = /<command-name>(?<name>[^<]+)<\/command-name>/gu;
+/** @hime5 cogload.related-skills.lib.transcript.described */
 const DESCRIBED = /^- (?<name>\S+?)(?: \([^)]*\))?: \S/gmu;
+/** @hime5 cogload.related-skills.lib.transcript.leading-slash */
 const LEADING_SLASH = /^\//u;
+/** @hime5 cogload.related-skills.lib.transcript.mentions */
 const MENTIONS = ["skill", "Skill", "command-name"];
 
 const strip = (name: string): string => pipe(name, Str.replace(LEADING_SLASH, ""), Str.trim);
@@ -31,11 +36,13 @@ const namedGroups = (text: string, pattern: RegExp): readonly string[] =>
     Arr.getSomes,
   );
 
+/** @hime5 cogload.related-skills.lib.transcript.skill-call */
 const SkillCall = Schema.Struct({
   type: Schema.Literal("tool_use"),
   name: Schema.Literal("Skill"),
   input: Schema.Struct({ skill: Schema.String }),
 });
+/** @hime5 cogload.related-skills.lib.transcript.text-block */
 const TextBlock = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
 const decodeCall = Schema.decodeUnknownOption(SkillCall);
 const decodeText = Schema.decodeUnknownOption(TextBlock);
@@ -66,18 +73,24 @@ const usedIn = (content: unknown): readonly string[] => {
   return [];
 };
 
+/** @hime5 cogload.related-skills.lib.transcript.list-default */
 const listDefault = Schema.Array(Schema.Unknown).pipe(
   Schema.withDecodingDefaultKey(Effect.succeed([])),
 );
+/** @hime5 cogload.related-skills.lib.transcript.unknown-default */
 const unknownDefault = Schema.Unknown.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
 
+/** @hime5 cogload.related-skills.lib.transcript.no-content */
 const noContent = Effect.succeed({ content: "" });
+/** @hime5 cogload.related-skills.lib.transcript.line-message */
 const LineMessage = Schema.Struct({ content: unknownDefault }).pipe(
   Schema.withDecodingDefaultKey(noContent),
 );
+/** @hime5 cogload.related-skills.lib.transcript.line */
 const Line = Schema.Struct({ attachment: unknownDefault, message: LineMessage }).pipe(
   Schema.fromJsonString,
 );
+/** @hime5 cogload.related-skills.lib.transcript.listing */
 const Listing = Schema.Struct({
   type: Schema.Literal("skill_listing"),
   names: listDefault,
@@ -86,6 +99,7 @@ const Listing = Schema.Struct({
 const decodeLine = Schema.decodeUnknownOption(Line);
 const decodeListing = Schema.decodeUnknownOption(Listing);
 
+/** @hime5 cogload.related-skills.lib.transcript.line-view */
 interface LineView {
   readonly listed: readonly string[];
   readonly used: readonly string[];

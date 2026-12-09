@@ -15,6 +15,7 @@ import {
   withInvokedSkills,
 } from "./lib/index.ts";
 
+/** @hime5 mstyle.hooks.session-start-style.input */
 type Input = HookInput<"SessionStart">;
 
 const calledBefore = Effect.fn("calledBefore")(function* calledBefore(input: Input, file: string) {
@@ -29,7 +30,10 @@ const calledBefore = Effect.fn("calledBefore")(function* calledBefore(input: Inp
   return Option.getOrElse(found, () => false);
 });
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.session-start-style.session-start-style
+ * @internal
+ */
 export const sessionStartStyle = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },

@@ -7,11 +7,17 @@ import type { HttpReply } from "./evaluator-attempts.ts";
 import { configFor, fakeSend, memoryCache, reply } from "./evaluator.test.support.ts";
 import { makeEvaluator } from "./evaluator.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.ok */
 const OK = 200;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.unauthorized */
 const UNAUTHORIZED = 401;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.busy */
 const BUSY = 503;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.once */
 const ONCE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.twice */
 const TWICE = 2;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.request */
 const REQUEST = { state: { query: "events" }, questions: { useful: "Is the source useful?" } };
 
 const evaluatorWith = Effect.fn("evaluatorWith")(function* evaluatorWith(

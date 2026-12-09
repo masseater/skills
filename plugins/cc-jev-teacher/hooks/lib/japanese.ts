@@ -2,6 +2,7 @@ import { noul } from "@typesafe-ai/sdk";
 
 import { checkOf } from "./jev.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-japanese.ai-japanese */
 export const aiJapanese = checkOf(
   noul(
     "Would a native Japanese speaker find the Japanese prose the assistant wrote (`written` or `report`) unnatural? Count: AI-sounding framing by negation, contrast, or cleft sentences such as 「〜は〜で、〜ではない」, 「〜ではない。〜だ。」, 「単なる〜ではない」, 「〜ないのは、意図してそう作っているからだ」; stiff, translated-sounding phrasing with inanimate subjects; chopping one causal flow into short sentences glued with 「本変更では、」「あわせて、」「これにより、」; inflating a few facts into many headings that repeat the same point; long chains of nouns joined by 「・」 or 「の」; heavy nominalization; insider jargon a person would not say out loud (such as 「ログを引く」「判断に効く」); and sentences packed with too many clauses. Code, identifiers, file paths, and quoted text do not count.",

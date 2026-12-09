@@ -18,21 +18,26 @@ import {
 import { configBackend } from "./backend.ts";
 import { logRequest } from "./request-log.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-jev.threshold */
 export const THRESHOLD = 0.7;
 
+/** @hime5 cc-jev-teacher.hooks-lib-jev.check */
 export interface Check {
   readonly question: NoulQuestion;
   readonly reason: string;
   readonly wholeFile: boolean;
 }
 
+/** @hime5 cc-jev-teacher.hooks-lib-jev.checks */
 export type Checks = Readonly<Record<string, Check>>;
 
+/** @hime5 cc-jev-teacher.hooks-lib-jev.jev */
 export interface Jev {
   readonly hook: string;
   readonly backend: JevBackend;
 }
 
+/** @hime5 cc-jev-teacher.hooks-lib-jev.noul */
 export interface Noul {
   readonly key: string;
   readonly noul: number;
@@ -45,8 +50,11 @@ export class JevFailed extends taggedError<JevFailed, { readonly brand: unique s
   { reason: Schema.String },
 ) {}
 
+/** @hime5 cc-jev-teacher.hooks-lib-jev.timeout-milliseconds */
 const TIMEOUT_MILLISECONDS = 50_000;
+/** @hime5 cc-jev-teacher.hooks-lib-jev.max-retries */
 const MAX_RETRIES = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-jev.no-answer */
 const NO_ANSWER = 0;
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 

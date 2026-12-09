@@ -2,9 +2,12 @@ import { tmpdir } from "node:os";
 
 import { Array as Arr, Config, Effect, FileSystem, Path, Schema, String as Str } from "effect";
 
+/** @hime5 cogload.related-skills.lib.state.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
+/** @hime5 cogload.related-skills.lib.state.area */
 const AREA = "related-skills";
 
+/** @hime5 cogload.related-skills.lib.state.shown-file */
 const ShownFile = Schema.Array(Schema.String).pipe(Schema.fromJsonString);
 const decodeShown = Schema.decodeUnknownEffect(ShownFile);
 const encodeShown = Schema.encodeEffect(ShownFile);

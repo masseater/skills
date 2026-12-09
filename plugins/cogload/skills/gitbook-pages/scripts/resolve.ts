@@ -4,12 +4,14 @@ import { hrefsOf } from "./hrefs.ts";
 import type { Block } from "./lines.ts";
 import { DocumentError, EXTERNAL_LINK, decodePath, resolveInside, safeLink } from "./links.ts";
 
+/** @hime5 cogload.gitbook-pages.resolve.resolved */
 export interface Resolved {
   readonly href: string;
   readonly target: string;
   readonly asset: Option.Option<readonly [string, string]>;
 }
 
+/** @hime5 cogload.gitbook-pages.resolve.place */
 export interface Place {
   readonly source: string;
   readonly here: string;
@@ -17,11 +19,17 @@ export interface Place {
   readonly bySource: ReadonlyMap<string, string>;
 }
 
+/** @hime5 cogload.gitbook-pages.resolve.local */
 const LOCAL = /^#|^\//u;
+/** @hime5 cogload.gitbook-pages.resolve.markdown */
 const MARKDOWN = /\.md$/iu;
+/** @hime5 cogload.gitbook-pages.resolve.separators */
 const SEPARATORS = /[\\/]+/gu;
+/** @hime5 cogload.gitbook-pages.resolve.leading-dots */
 const LEADING_DOTS = /^\.+-?/u;
+/** @hime5 cogload.gitbook-pages.resolve.target */
 const TARGET = 0;
+/** @hime5 cogload.gitbook-pages.resolve.hash */
 const HASH = 1;
 
 const assetLink = Effect.fn("assetLink")(function* assetLink(
@@ -78,11 +86,13 @@ export const resolveHref = Effect.fn("resolveHref")(function* resolveHref(
   return yield* pageLink(place, href, parts);
 });
 
+/** @hime5 cogload.gitbook-pages.resolve.links */
 export interface Links {
   readonly resolve: (href: string) => string;
   readonly assets: readonly (readonly [string, string])[];
 }
 
+/** @hime5 cogload.gitbook-pages.resolve.sequential */
 const sequential = { concurrency: 1 } as const;
 
 /** @internal */

@@ -3,18 +3,26 @@ import { Engine, log, now } from "./engine.ts";
 import { estimateTokens } from "./tokens.ts";
 import { DateTime, Effect, Ref, String as Str } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-request-log.request-log-dir */
 export const REQUEST_LOG_DIR = ".claude/cc-jev-teacher";
+/** @hime5 cc-jev-pruner.hooks-request-log.request-log */
 export const REQUEST_LOG = `${REQUEST_LOG_DIR}/requests.jsonl`;
+/** @hime5 cc-jev-pruner.hooks-request-log.request-log-ignore */
 export const REQUEST_LOG_IGNORE = `${REQUEST_LOG_DIR}/.gitignore`;
+/** @hime5 cc-jev-pruner.hooks-request-log.max-log-chars */
 const MAX_LOG_CHARS = 1_048_576;
+/** @hime5 cc-jev-pruner.hooks-request-log.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-request-log.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-request-log.request-tally */
 export interface RequestTally {
   readonly requests: number;
   readonly tokens: number;
 }
 
+/** @hime5 cc-jev-pruner.hooks-request-log.tally */
 export type Tally = Ref.Ref<RequestTally>;
 
 export const makeTally: Effect.Effect<Tally> = Ref.make({ requests: NONE, tokens: NONE });
@@ -25,6 +33,7 @@ export const counted = (tally: Tally, body: string): Effect.Effect<void> =>
     tokens: sent.tokens + estimateTokens(body),
   }));
 
+/** @hime5 cc-jev-pruner.hooks-request-log.request-line */
 export interface RequestLine extends RequestTally {
   readonly at: string;
   readonly hook: string;

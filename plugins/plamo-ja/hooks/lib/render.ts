@@ -4,34 +4,58 @@ export type TranslateBatch<Failure, Needs> = (
   sources: readonly string[],
 ) => Effect.Effect<readonly string[], Failure, Needs>;
 
+/** @hime5 plamo-ja.hooks.lib.render.rendered */
 export interface Rendered {
   readonly text: string;
   readonly fence: Option.Option<string>;
 }
 
+/** @hime5 plamo-ja.hooks.lib.render.fence */
 const FENCE = /^ {0,3}(?<fence>`{3,}|~{3,})/u;
+/** @hime5 plamo-ja.hooks.lib.render.block-prefix */
 const BLOCK_PREFIX =
   /^(?<prefix>\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|\s*[✓✱○]\s+|\s{0,3}#{1,6}\s+|\s*>\s?)/u;
+/** @hime5 plamo-ja.hooks.lib.render.heading */
 const HEADING = /^\s{0,3}#{1,6}\s+$/u;
+/** @hime5 plamo-ja.hooks.lib.render.label */
 const LABEL = /^\s*(?<mark>\*\*|__)[^*_]+\k<mark>:?\s*$/u;
+/** @hime5 plamo-ja.hooks.lib.render.table-row */
 const TABLE_ROW = /^\s*\|/u;
+/** @hime5 plamo-ja.hooks.lib.render.thematic-break */
 const THEMATIC_BREAK = /^\s{0,3}(?<mark>[-*_])(?:\s*\k<mark>){2,}\s*$/u;
+/** @hime5 plamo-ja.hooks.lib.render.closing-fence */
 const CLOSING_FENCE = /^(?:`{3,}|~{3,})$/u;
+/** @hime5 plamo-ja.hooks.lib.render.indent */
 const INDENT = /^(?<indent>\s*)/u;
+/** @hime5 plamo-ja.hooks.lib.render.japanese */
 const JAPANESE = /[぀-ヿ㐀-鿿ｦ-ﾟ]/gu;
+/** @hime5 plamo-ja.hooks.lib.render.latin */
 const LATIN = /[A-Za-z]/gu;
+/** @hime5 plamo-ja.hooks.lib.render.inline-code */
 const INLINE_CODE = /`[^`]*`/gu;
+/** @hime5 plamo-ja.hooks.lib.render.link-target */
 const LINK_TARGET = /\]\([^)]*\)/gu;
+/** @hime5 plamo-ja.hooks.lib.render.web-address */
 const WEB_ADDRESS = /https?:\/\/\S+/gu;
+/** @hime5 plamo-ja.hooks.lib.render.line */
 const LINE = /[^\n]*\n|[^\n]+$/gu;
+/** @hime5 plamo-ja.hooks.lib.render.newline */
 const NEWLINE = "\n";
+/** @hime5 plamo-ja.hooks.lib.render.line-end */
 const LINE_END = /\n$/u;
+/** @hime5 plamo-ja.hooks.lib.render.none */
 const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.render.mark-length */
 const MARK_LENGTH = 1;
+/** @hime5 plamo-ja.hooks.lib.render.japanese-weight */
 const JAPANESE_WEIGHT = 3;
+/** @hime5 plamo-ja.hooks.lib.render.long-latin */
 const LONG_LATIN = 40;
+/** @hime5 plamo-ja.hooks.lib.render.few-japanese */
 const FEW_JAPANESE = 5;
+/** @hime5 plamo-ja.hooks.lib.render.growth */
 const GROWTH = 3;
+/** @hime5 plamo-ja.hooks.lib.render.growth-margin */
 const GROWTH_MARGIN = 200;
 
 const count = (text: string, pattern: RegExp): number =>
@@ -79,6 +103,7 @@ export const looksBroken = (en: string, ja: string): boolean => {
   return ja.length > en.length * GROWTH + GROWTH_MARGIN;
 };
 
+/** @hime5 plamo-ja.hooks.lib.render.segment */
 type Segment =
   | { readonly kind: "text"; readonly text: string }
   | {
@@ -88,12 +113,14 @@ type Segment =
       readonly newline: boolean;
     };
 
+/** @hime5 plamo-ja.hooks.lib.render.open-unit */
 interface OpenUnit {
   readonly prefix: string;
   readonly parts: readonly string[];
   readonly newline: boolean;
 }
 
+/** @hime5 plamo-ja.hooks.lib.render.fold */
 interface Fold {
   readonly fence: Option.Option<string>;
   readonly out: readonly Segment[];

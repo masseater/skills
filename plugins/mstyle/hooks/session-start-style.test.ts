@@ -13,7 +13,9 @@ import {
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+/** @hime5 mstyle.hooks.session-start-style.test.principles-on */
 const PRINCIPLES_ON = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
+/** @hime5 mstyle.hooks.session-start-style.test.instruction */
 const INSTRUCTION = "mstyle スキルを読むこと。";
 
 const transcriptLines = (dir: string): readonly object[] => [

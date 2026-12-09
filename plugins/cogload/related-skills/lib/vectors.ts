@@ -17,13 +17,20 @@ import type { Hit } from "./bm25.ts";
 import type { Skill } from "./catalog.ts";
 import { firstOfEachName } from "./suggest.ts";
 
+/** @hime5 cogload.related-skills.lib.vectors.body-chars */
 const BODY_CHARS = 1500;
+/** @hime5 cogload.related-skills.lib.vectors.keywords-at */
 const KEYWORDS_AT = 1;
+/** @hime5 cogload.related-skills.lib.vectors.digits */
 const DIGITS = 5;
+/** @hime5 cogload.related-skills.lib.vectors.key-length */
 const KEY_LENGTH = 32;
+/** @hime5 cogload.related-skills.lib.vectors.none */
 const NONE = 0;
+/** @hime5 cogload.related-skills.lib.vectors.third */
 const THIRD = 2;
 
+/** @hime5 cogload.related-skills.lib.vectors.semantic */
 export const SEMANTIC = {
   limit: 3,
   strong: 0.72,
@@ -66,9 +73,12 @@ export const keyed = <Item extends Skill>(
     { concurrency: 1 },
   );
 
+/** @hime5 cogload.related-skills.lib.vectors.vectors */
 export type Vectors = ReadonlyMap<string, readonly number[]>;
 
+/** @hime5 cogload.related-skills.lib.vectors.vector */
 const Vector = Schema.Array(Schema.Finite);
+/** @hime5 cogload.related-skills.lib.vectors.vector-file */
 const VectorFile = Schema.Record(Schema.String, Vector).pipe(Schema.fromJsonString);
 const decodeVectors = Schema.decodeUnknownEffect(VectorFile);
 const encodeVectors = Schema.encodeEffect(VectorFile);

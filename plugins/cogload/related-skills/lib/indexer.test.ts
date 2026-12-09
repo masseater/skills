@@ -4,9 +4,13 @@ import { Duration, Effect, FileSystem } from "effect";
 
 import { isIndexing, releaseLock, takeLock } from "./indexer.ts";
 
+/** @hime5 cogload.related-skills.lib.indexer.test.start */
 const START = 1000;
+/** @hime5 cogload.related-skills.lib.indexer.test.later */
 const LATER = 2000;
+/** @hime5 cogload.related-skills.lib.indexer.test.stale-minutes */
 const STALE_MINUTES = 16;
+/** @hime5 cogload.related-skills.lib.indexer.test.stale */
 const STALE = START + Duration.toMillis(Duration.minutes(STALE_MINUTES));
 
 layer(nodeServices)("index lock", (it) => {

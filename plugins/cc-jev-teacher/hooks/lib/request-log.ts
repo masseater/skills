@@ -1,9 +1,13 @@
 import { estimateTokens } from "@r_masseater/masseater-utils/plugin-kit";
 import { DateTime, Effect, FileSystem, Option, Path, Schema } from "effect";
 
+/** @hime5 cc-jev-teacher.hooks-lib-request-log.request-log-dir */
 export const REQUEST_LOG_DIR = ".claude/cc-jev-teacher";
+/** @hime5 cc-jev-teacher.hooks-lib-request-log.request-log */
 const REQUEST_LOG = "requests.jsonl";
+/** @hime5 cc-jev-teacher.hooks-lib-request-log.ignore */
 const IGNORE = ".gitignore";
+/** @hime5 cc-jev-teacher.hooks-lib-request-log.one-request */
 const ONE_REQUEST = 1;
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 

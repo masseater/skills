@@ -13,6 +13,7 @@ const unused = (): never => {
   throw new Error("not used by gatewayFrom");
 };
 
+/** @hime5 cogload.hooks.decision.test.unused-cell */
 const UNUSED_CELL = { read: unused, update: unused };
 
 const engineWith = (env: EnvValues): EngineShape => ({
@@ -63,6 +64,7 @@ test("a result without answers is no answer", () => {
   expect(answersOf("not json")).toEqual(Option.none());
 });
 
+/** @hime5 cogload.hooks.decision.test.case */
 interface Case {
   readonly env: EnvValues;
   readonly options: Readonly<Record<string, unknown>>;

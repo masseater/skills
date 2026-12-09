@@ -5,7 +5,10 @@ import { transcriptSwitchedOn, ENTRY_COMMANDS, REASON, touchesPrinciple } from "
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
-/** @internal */
+/**
+ * @hime5 mstyle-principles.hooks.pre-tool-guard.pre-tool-guard
+ * @internal
+ */
 export const preToolGuard = defineHook({
   entry: import.meta.url,
   on: {

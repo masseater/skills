@@ -21,11 +21,17 @@ import {
 } from "./lib/index.ts";
 import type { Checks, Fields } from "./lib/index.ts";
 
+/** @hime5 cc-jev-teacher.hooks-stop-session-check.changing-tools */
 const CHANGING_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"]);
+/** @hime5 cc-jev-teacher.hooks-stop-session-check.recent */
 const RECENT = 6;
+/** @hime5 cc-jev-teacher.hooks-stop-session-check.parts */
 const PARTS = 10;
+/** @hime5 cc-jev-teacher.hooks-stop-session-check.first */
 const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-stop-session-check.options */
 const OPTIONS = { maxStateTokens: 25_000, preserveRecentMessages: RECENT, goal: "" } as const;
+/** @hime5 cc-jev-teacher.hooks-stop-session-check.context */
 const CONTEXT =
   "`history` is a whole coding-assistant session, oldest first. Tool outputs are replaced by a short note and long texts may be abridged.";
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
@@ -73,7 +79,10 @@ const changedIn = (entries: readonly Fields[]): boolean =>
     Arr.some((use) => CHANGING_TOOLS.has(stringOf(use, "name"))),
   );
 
-/** @internal */
+/**
+ * @hime5 cc-jev-teacher.hooks-stop-session-check.stop-session-check
+ * @internal
+ */
 export const stopSessionCheck = stopTeacher(
   "stop-session-check",
   import.meta.url,

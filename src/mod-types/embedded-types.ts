@@ -3,12 +3,19 @@ import { createZstdDecompress } from "node:zlib";
 
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
+/** @hime5 skills.mod-types-embedded-types.zstd-magic */
 const ZSTD_MAGIC = "KLUv/Q==";
+/** @hime5 skills.mod-types-embedded-types.frame */
 const FRAME = Buffer.from(ZSTD_MAGIC, "base64");
+/** @hime5 skills.mod-types-embedded-types.head */
 const HEAD = "// Claude Code function hooks:";
+/** @hime5 skills.mod-types-embedded-types.probe */
 const PROBE = 65_536;
+/** @hime5 skills.mod-types-embedded-types.not-found */
 const NOT_FOUND = -1;
+/** @hime5 skills.mod-types-embedded-types.next */
 const NEXT = 1;
+/** @hime5 skills.mod-types-embedded-types.start */
 const START = 0;
 
 const decompressed = (bytes: Uint8Array, enough: number): Effect.Effect<string> =>

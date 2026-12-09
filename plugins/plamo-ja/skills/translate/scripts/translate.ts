@@ -20,12 +20,18 @@ import { renderLines, splitLines } from "#/hooks/lib/render.ts";
 import { ensureServer } from "#/hooks/lib/server.ts";
 import { translateSources } from "#/hooks/lib/translator.ts";
 
+/** @hime5 plamo-ja.translate.translate.version */
 const VERSION = "0.0.0";
+/** @hime5 plamo-ja.translate.translate.server-wait-minutes */
 const SERVER_WAIT_MINUTES = 1;
+/** @hime5 plamo-ja.translate.translate.server-wait */
 const SERVER_WAIT = Duration.minutes(SERVER_WAIT_MINUTES);
+/** @hime5 plamo-ja.translate.translate.no-server */
 const NO_SERVER = 1;
+/** @hime5 plamo-ja.translate.translate.untranslated */
 const UNTRANSLATED = 3;
 
+/** @hime5 plamo-ja.translate.translate.document-context */
 const DOCUMENT_CONTEXT =
   "A technical document written by a software developer. " +
   "Keep technical terms, file paths, commands, identifiers, URLs and inline code unchanged.";
@@ -49,6 +55,7 @@ const documentSettings = (settings: Settings): Settings => ({
   form: Option.orElse(settings.form, () => Option.some("plain" as const)),
 });
 
+/** @hime5 plamo-ja.translate.translate.options */
 interface Options {
   readonly input: string;
   readonly out: Option.Option<string>;
@@ -118,6 +125,7 @@ const translateFile = Effect.fn("translateFile")(function* translateFile(options
   yield* reported(result.failures);
 });
 
+/** @hime5 plamo-ja.translate.translate.command */
 const command = Command.make(
   "translate",
   {

@@ -2,12 +2,19 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { ByteSpan, Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-text.encoder */
 const ENCODER = new TextEncoder();
+/** @hime5 cc-jev-pruner.jevgrep-text.decoder */
 const DECODER = new TextDecoder("utf-8");
+/** @hime5 cc-jev-pruner.jevgrep-text.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-text.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-text.newline */
 const NEWLINE = 10;
+/** @hime5 cc-jev-pruner.jevgrep-text.continuation-first */
 const CONTINUATION_FIRST = 128;
+/** @hime5 cc-jev-pruner.jevgrep-text.continuation-end */
 const CONTINUATION_END = 192;
 
 export const bytesOf = (text: string): Uint8Array => ENCODER.encode(text);
@@ -22,6 +29,7 @@ export const isContinuation = (byte: number): boolean =>
 export const byteAt = (bytes: Uint8Array, index: number): number =>
   Option.getOrElse(Option.fromUndefinedOr(bytes.at(index)), () => NONE);
 
+/** @hime5 cc-jev-pruner.jevgrep-text.source-text */
 export interface SourceText {
   readonly source: string;
   readonly bytes: Uint8Array;
@@ -73,6 +81,7 @@ export const linesIn = (text: SourceText, range: Range): string =>
     Arr.join("\n"),
   );
 
+/** @hime5 cc-jev-pruner.jevgrep-text.cut */
 export interface Cut {
   readonly at: number;
   readonly floor: number;

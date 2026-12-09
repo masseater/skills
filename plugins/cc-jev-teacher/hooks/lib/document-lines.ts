@@ -6,21 +6,29 @@ import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe
 import { noulsOf, questionsOf, yesKeysOf } from "./jev.ts";
 import type { Checks, Jev, Noul } from "./jev.ts";
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.review */
 export interface Review {
   readonly checks: Checks;
   readonly failed: readonly string[];
 }
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.line */
 interface Line {
   readonly number: number;
   readonly text: string;
 }
 
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.margin */
 const MARGIN = 0.1;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.max-lines */
 const MAX_LINES = 5;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.preview */
 const PREVIEW = 80;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.first */
 const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.next */
 const NEXT = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.ask */
 const ASK = "Is this line of `document` one of the lines that make the answer to `question` yes?";
 
 const linesIn = (document: string): readonly Line[] =>

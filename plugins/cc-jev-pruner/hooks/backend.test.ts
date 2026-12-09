@@ -12,7 +12,9 @@ import type { BackendEnv } from "./backend.ts";
 import { withEngine } from "./output.test.support.ts";
 import { Effect, Option, Record as Rec } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-backend-test.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-backend-test.origin */
 const ORIGIN = { project: "app", hook: "script-edit", sessionId: "s1" };
 const EMPTY: BackendEnv = {
   OPENROUTER_API_KEY: "",
@@ -22,6 +24,7 @@ const EMPTY: BackendEnv = {
   CLAUDE_CODE_REMOTE: "",
 };
 const CLOUD: BackendEnv = { ...EMPTY, CLAUDE_CODE_REMOTE: "true" };
+/** @hime5 cc-jev-pruner.hooks-backend-test.keyed */
 const KEYED = { openrouter_api_key: "or" };
 
 test("the backend sends to OpenRouter with Span-01 Lite and data collection denied", () => {
@@ -89,6 +92,7 @@ test("Respan models get the state as Markdown sections with the request's origin
   ]);
 });
 
+/** @hime5 cc-jev-pruner.hooks-backend-test.env */
 const ENV: Readonly<Record<string, string>> = {
   OPENROUTER_API_KEY: "from-env",
   GITHUB_ACTIONS: "true",

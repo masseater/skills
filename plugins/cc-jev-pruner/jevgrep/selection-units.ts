@@ -13,10 +13,15 @@ import type { Snapshot } from "#jevgrep/types.ts";
 import { splitSource } from "#jevgrep/units.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-units.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-selection-units.text-unit-bytes */
 const TEXT_UNIT_BYTES = 3000;
+/** @hime5 cc-jev-pruner.jevgrep-selection-units.block-lines */
 const BLOCK_LINES = 16;
+/** @hime5 cc-jev-pruner.jevgrep-selection-units.group-bytes */
 const GROUP_BYTES = 42_000;
+/** @hime5 cc-jev-pruner.jevgrep-selection-units.source-batch-size */
 export const SOURCE_BATCH_SIZE = 128;
 
 export const hasGiantLine = (text: SourceText): boolean =>
@@ -58,6 +63,7 @@ const blocksOf = (text: SourceText, unit: SourceUnit): readonly SourceUnit[] => 
   );
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-units.unit-source */
 export interface UnitSource {
   readonly snapshot: Snapshot;
   readonly text: SourceText;

@@ -29,17 +29,23 @@ import {
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-native-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-native-test.error-at */
 const ERROR_AT = 850;
+/** @hime5 cc-jev-pruner.hooks-output-native-test.budget */
 const BUDGET = 1900;
+/** @hime5 cc-jev-pruner.hooks-output-native-test.unsure */
 const UNSURE = 0.11;
 
+/** @hime5 cc-jev-pruner.hooks-output-native-test.native */
 const NATIVE = progressWith(
   new Map([
     [ERROR_AT, "ERROR: deployment blocked because the release directory is not writable."],
     [LAST, "Build failed. Exit status: 1"],
   ]),
 );
+/** @hime5 cc-jev-pruner.hooks-output-native-test.native-input */
 const NATIVE_INPUT = {
   command: "build",
   goal: "Report the deployment blocker and exit status.",
@@ -85,6 +91,7 @@ test("required lines are isolated from noise before a tight budget is fit", () =
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-native-test.mode */
 type Mode = "uncertain" | "missing" | "failed";
 
 const refiningAs =

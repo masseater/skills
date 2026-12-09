@@ -6,19 +6,25 @@ import { FONTS } from "#/skills/gitbook-pages/scripts/theme.ts";
 import { ICON, SCRIPT, STYLE } from "./chrome.ts";
 import type { Deck, Slide } from "./deck.ts";
 
+/** @hime5 cogload.gitbook-slides.render.numbered */
 interface Numbered {
   readonly slide: Slide;
   readonly number: number;
 }
 
+/** @hime5 cogload.gitbook-slides.render.nav-section */
 interface NavSection {
   readonly title: Option.Option<string>;
   readonly items: readonly Numbered[];
 }
 
+/** @hime5 cogload.gitbook-slides.render.next */
 const NEXT = 1;
+/** @hime5 cogload.gitbook-slides.render.paragraph-end */
 const PARAGRAPH_END = /<\/p>\s*/giu;
+/** @hime5 cogload.gitbook-slides.render.line-break */
 const LINE_BREAK = /<br\s*\/?>/giu;
+/** @hime5 cogload.gitbook-slides.render.tag */
 const TAG = /<[^>]+>/gu;
 
 const textOf = (html: string): string =>

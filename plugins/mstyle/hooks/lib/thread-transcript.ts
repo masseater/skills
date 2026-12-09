@@ -1,8 +1,11 @@
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.report-tool */
 export const REPORT_TOOL = "mcp__hearthbot__post_message";
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.wake-thread */
 const WAKE_THREAD = /thread ts=\\?"(?<id>cmsg_[A-Za-z0-9]+)/u;
+/** @hime5 mstyle.hooks.lib.thread-transcript.report-line-limit */
 const REPORT_LINE_LIMIT = 160;
 
 export const threadIdFromTranscript = (head: string): Option.Option<string> =>
@@ -12,15 +15,19 @@ export const threadIdFromTranscript = (head: string): Option.Option<string> =>
     Option.flatMap((groups) => Option.fromUndefinedOr(groups["id"])),
   );
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.report-input */
 const ReportInput = Schema.Struct({ text: Schema.String });
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.report-call */
 const ReportCall = Schema.Struct({
   type: Schema.Literal("tool_use"),
   name: Schema.Literal(REPORT_TOOL),
   input: ReportInput,
 });
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.entry-message */
 const EntryMessage = Schema.Struct({ content: Schema.Array(Schema.Unknown) });
+/** @hime5 mstyle.hooks.lib.thread-transcript.transcript-entry */
 const TranscriptEntry = Schema.Struct({ message: EntryMessage });
 
 const decodeReport = Schema.decodeUnknownOption(ReportCall);

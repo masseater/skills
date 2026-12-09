@@ -1,8 +1,12 @@
 import { Effect, FileSystem, Number as Num, Option } from "effect";
 
+/** @hime5 mstyle.hooks.lib.transcript-file.kib */
 const KIB = 1024;
+/** @hime5 mstyle.hooks.lib.transcript-file.max-mib */
 const MAX_MIB = 32;
+/** @hime5 mstyle.hooks.lib.transcript-file.max-bytes */
 const MAX_BYTES = MAX_MIB * KIB * KIB;
+/** @hime5 mstyle.hooks.lib.transcript-file.nothing */
 const NOTHING = 0;
 
 /** @internal */

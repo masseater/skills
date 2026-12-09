@@ -6,19 +6,28 @@ import { write, writeAll } from "./approvals.ts";
 import { escaped, npmCall, optionsFor, otpOf, say } from "./npm-registry.ts";
 import type { NpmFailed, Options, Session } from "./npm-registry.ts";
 
+/** @hime5 mstyle.mstyle.npm-trust.publisher */
 export interface Publisher {
   readonly repository: string;
   readonly workflow: string;
   readonly environment: string;
 }
 
+/** @hime5 mstyle.mstyle.npm-trust.first */
 const FIRST = 0;
+/** @hime5 mstyle.mstyle.npm-trust.next */
 const NEXT = 1;
+/** @hime5 mstyle.mstyle.npm-trust.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 mstyle.mstyle.npm-trust.trust-config */
 const TrustConfig = Schema.Struct({ id: Schema.String });
+/** @hime5 mstyle.mstyle.npm-trust.trust-configs */
 const TrustConfigs = Schema.Array(TrustConfig);
+/** @hime5 mstyle.mstyle.npm-trust.trust-wrapped */
 const TrustWrapped = Schema.Struct({ configs: Schema.optionalKey(TrustConfigs) });
+/** @hime5 mstyle.mstyle.npm-trust.entry */
 const Entry = Schema.Record(Schema.String, Schema.Unknown);
+/** @hime5 mstyle.mstyle.npm-trust.packument */
 const Packument = Schema.StructWithRest(
   Schema.Struct({ versions: Schema.Record(Schema.String, Entry) }),
   [Entry],

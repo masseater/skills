@@ -3,7 +3,9 @@ import type { Engine } from "./engine.ts";
 import type { Report } from "./report-state.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.surface.pane */
 export const PANE = "cogload-full";
+/** @hime5 cogload.hooks.surface.full-button */
 export const FULL_BUTTON = "full";
 
 const othersOf = (rest: readonly string[]): string =>

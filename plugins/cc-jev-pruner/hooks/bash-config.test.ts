@@ -6,14 +6,23 @@ import { looksSecret } from "./bash-secrets.ts";
 import { hooked, runPlain } from "./bash.test.support.ts";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.raised-tokens */
 const RAISED_TOKENS = 15_000;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.chunk-lines */
 const CHUNK_LINES = 20;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.few-lines */
 const FEW_LINES = 5;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.threshold */
 const THRESHOLD = 0.5;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.high-threshold */
 const HIGH_THRESHOLD = 0.8;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.state-tokens */
 const STATE_TOKENS = 25_000;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.small-state-tokens */
 const SMALL_STATE_TOKENS = 5000;
+/** @hime5 cc-jev-pruner.hooks-bash-config-test.persisted-chars */
 const PERSISTED_CHARS = 8000;
 
 test("the configuration has documented defaults", () => {

@@ -1,5 +1,6 @@
 import { DARK, LIGHT } from "#/skills/gitbook-pages/scripts/theme.ts";
 
+/** @hime5 cogload.gitbook-slides.chrome.style */
 export const STYLE = `
 :root {${LIGHT}
   --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
@@ -101,6 +102,7 @@ button { font: inherit; color: inherit; }
 }
 `;
 
+/** @hime5 cogload.gitbook-slides.chrome.script */
 export const SCRIPT = `
 (() => {
   const root = document.documentElement;
@@ -225,6 +227,7 @@ export const SCRIPT = `
 })();
 `;
 
+/** @hime5 cogload.gitbook-slides.chrome.icon */
 export const ICON = {
   grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>',

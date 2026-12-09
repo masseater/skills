@@ -18,15 +18,20 @@ import { issue, progressOf, snapshotAt, updated } from "#jevgrep/retrieval-state
 import type { Retrieval } from "#jevgrep/retrieval-state.ts";
 import { MAX_PARSE_BYTES } from "#jevgrep/source.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-discover-level.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-discover-level.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-discover-level.max-entries */
 export const MAX_ENTRIES = 100_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-discover-level.place */
 interface Place {
   readonly path: string;
   readonly depth: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-discover-level.level */
 export interface Level {
   readonly retrieval: Retrieval;
   readonly anchor: Option.Option<RelationAnchor>;
@@ -97,6 +102,7 @@ const counted = Effect.fn("counted")(function* counted(retrieval: Retrieval, ent
   return allowed;
 });
 
+/** @hime5 cc-jev-pruner.jevgrep-discover-level.listed */
 interface Listed {
   readonly items: readonly NavigationItem[];
   readonly deeper: readonly Place[];

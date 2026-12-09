@@ -8,10 +8,14 @@ import type { FilePreview, NavigationItem } from "#jevgrep/requests.ts";
 import type { SelectionResult } from "#jevgrep/selection.ts";
 import type { Candidate, Snapshot } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-retrieval-state.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-retrieval-state.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-retrieval-state.stopping */
 const STOPPING = ["authentication", "request-limit", "cancelled"];
 
+/** @hime5 cc-jev-pruner.jevgrep-retrieval-state.progress */
 export interface Progress {
   readonly issues: Readonly<Record<string, number>>;
   readonly providerFailure: Option.Option<string>;
@@ -30,6 +34,7 @@ export interface Progress {
   readonly confidentSeen: boolean;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-retrieval-state.retrieval */
 export interface Retrieval {
   readonly query: string;
   readonly reader: Reader;
@@ -63,6 +68,7 @@ export const updated = (
   change: (progress: Progress) => Progress,
 ): Effect.Effect<void> => Ref.update(retrieval.progress, change);
 
+/** @hime5 cc-jev-pruner.jevgrep-retrieval-state.noted */
 export interface Noted {
   readonly kind: string;
   readonly count: number;

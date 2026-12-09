@@ -2,6 +2,7 @@ import type { CommandInfo, HttpInit, HttpResponse, PluginState, SessionMessage }
 
 import { Array as Arr, Context, Effect, pipe } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.engine.env-values */
 export interface EnvValues {
   readonly CLOUDFLARE_ACCOUNT_ID?: string | undefined;
   readonly CF_PERSONAL_ACCOUNT_ID?: string | undefined;
@@ -19,8 +20,10 @@ export interface Cell<Value> {
   readonly update: (change: (value: Value) => Value) => Promise<Value>;
 }
 
+/** @hime5 cogload.hooks.engine.states */
 export type States = { readonly [Name in keyof CogloadState]: Cell<CogloadState[Name]> };
 
+/** @hime5 cogload.hooks.engine.engine-shape */
 export interface EngineShape {
   readonly pluginName: string;
   readonly now: () => Promise<number>;

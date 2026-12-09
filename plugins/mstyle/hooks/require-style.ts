@@ -15,6 +15,7 @@ import {
 } from "./lib/index.ts";
 import type { Reads, HookOutput } from "./lib/index.ts";
 
+/** @hime5 mstyle.hooks.require-style.input */
 type Input = HookInput<"PreToolUse">;
 
 const readsAfter = Effect.fn("readsAfter")(function* readsAfter(input: Input) {
@@ -38,7 +39,10 @@ const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
 const denied = (reason: Option.Option<string>): HookOutput =>
   Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
 
-/** @internal */
+/**
+ * @hime5 mstyle.hooks.require-style.require-style
+ * @internal
+ */
 export const requireStyle = defineHook({
   entry: import.meta.url,
   on: { PreToolUse: {} },

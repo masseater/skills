@@ -4,13 +4,20 @@ import { pluginName } from "./engine.ts";
 import { fieldsOf } from "./tool-input.ts";
 import { Effect, Predicate } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.issue-reply.body-request */
 export const BODY_REQUEST = "so that the body alone tells the current state";
 
+/** @hime5 cogload.hooks.issue-reply.comments-endpoint */
 const COMMENTS_ENDPOINT = /\brepos\/[^/\s]+\/[^/\s]+\/issues\/\d+\/comments\b/u;
+/** @hime5 cogload.hooks.issue-reply.read-method */
 const READ_METHOD = /(?:-X|--method)[\s=]+GET\b/u;
+/** @hime5 cogload.hooks.issue-reply.body-field */
 const BODY_FIELD = /(?:-[fF]|--field|--raw-field)[\s=]+body=|--input\b/u;
+/** @hime5 cogload.hooks.issue-reply.api-call */
 const API_CALL = /\bgh\s+api\b/u;
+/** @hime5 cogload.hooks.issue-reply.cli-comment */
 const CLI_COMMENT = /\bgh\s+(?:issue|pr)\s+comment\b/u;
+/** @hime5 cogload.hooks.issue-reply.mcp-comment */
 const MCP_COMMENT = /^mcp__.*github.*__add_issue_comment$/u;
 
 const isApiReply = (command: string): boolean =>

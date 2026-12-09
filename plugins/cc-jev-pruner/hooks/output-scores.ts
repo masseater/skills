@@ -4,9 +4,12 @@ import type { OutputChunk } from "./output-chunks.ts";
 import type { ScoringRequest } from "./output-requests.ts";
 import { Array as Arr, Effect, Ref, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-scores.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-scores.one */
 const ONE = 1;
 
+/** @hime5 cc-jev-pruner.hooks-output-scores.budget-exhausted */
 const BUDGET_EXHAUSTED = JevFailed.make({ reason: "Jev request budget exhausted" });
 
 const takeRequest = (remaining: number): readonly [boolean, number] => {
@@ -29,6 +32,7 @@ export const limitedAsk =
       }),
     );
 
+/** @hime5 cc-jev-pruner.hooks-output-scores.scored */
 export interface Scored {
   readonly scores: readonly number[];
   readonly omitted: ReadonlySet<number>;

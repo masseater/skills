@@ -13,11 +13,17 @@ import {
 import type { Entry } from "./reach.ts";
 import { indexOf, rankOf, scoresOf, tokensOf } from "./retrieval.ts";
 
+/** @hime5 cogload.skill-reach.reach.test.small-budget */
 const SMALL_BUDGET = 150;
+/** @hime5 cogload.skill-reach.reach.test.large-budget */
 const LARGE_BUDGET = 1000;
+/** @hime5 cogload.skill-reach.reach.test.long */
 const LONG = 100;
+/** @hime5 cogload.skill-reach.reach.test.second */
 const SECOND = 2;
+/** @hime5 cogload.skill-reach.reach.test.first */
 const FIRST = 1;
+/** @hime5 cogload.skill-reach.reach.test.no-score */
 const NO_SCORE = 0;
 
 const entry = (listed: string, description: string): Entry => ({

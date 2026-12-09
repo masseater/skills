@@ -29,6 +29,7 @@ const expectAllowed = (output: Output): void => {
   expect(Option.isNone(output)).toBe(true);
 };
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.no-verify */
 const NO_VERIFY = ["--no", "verify"].join("-");
 
 describe("hookBypassGuard: skipping hooks with git flags is denied", () => {

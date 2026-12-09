@@ -9,25 +9,33 @@ import { getNameOfDeclaration } from "typescript/ast/utils";
 import type { NamedRange } from "#jevgrep/python-units.ts";
 import type { Range } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.doc-length */
 const DOC_LENGTH = 3;
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.empty-doc-length */
 const EMPTY_DOC_LENGTH = 4;
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.checked-outside-parser */
 const CHECKED_OUTSIDE_PARSER: readonly string[] = Str.split(" ")(
   "1206 1486 8002 8003 8004 8005 8006 8008 8009 8010 8011 8012 8013 8016 8017 8037 8038",
 );
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.type-script-units */
 export interface TypeScriptUnits {
   readonly units: readonly NamedRange[];
   readonly comments: readonly Range[];
   readonly syntax: boolean;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.diagnostic */
 export interface Diagnostic {
   readonly code: number;
   readonly pos: number;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.reading */
 export interface Reading {
   readonly file: SourceFile;
   readonly source: string;
@@ -68,6 +76,7 @@ const nodeRange = (reading: Reading, node: Node): Range => {
   };
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-typescript-units.owner */
 interface Owner {
   readonly prefix: string;
   readonly headers: readonly Range[];

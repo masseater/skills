@@ -15,12 +15,14 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
+/** @hime5 cogload.hooks.decision.choice-question */
 export interface ChoiceQuestion {
   readonly type: "choice";
   readonly instructions: string;
   readonly criteria: Readonly<Record<string, string>>;
 }
 
+/** @hime5 cogload.hooks.decision.choice-answer-schema */
 const ChoiceAnswerSchema = Schema.Struct({
   choice: Schema.String,
   probabilities: Schema.optional(Schema.Record(Schema.String, Schema.Finite)),
@@ -28,22 +30,28 @@ const ChoiceAnswerSchema = Schema.Struct({
 
 export type ChoiceAnswer = typeof ChoiceAnswerSchema.Type;
 
+/** @hime5 cogload.hooks.decision.answers */
 export type Answers = Readonly<Record<string, ChoiceAnswer>>;
 
+/** @hime5 cogload.hooks.decision.decided */
 export interface Decided {
   readonly answers: Answers;
   readonly ms: number;
   readonly chars: number;
 }
 
+/** @hime5 cogload.hooks.decision.gateway */
 export interface Gateway {
   readonly account: string;
   readonly token: string;
   readonly gateway: string;
 }
 
+/** @hime5 cogload.hooks.decision.snippets */
 export type Snippets = Readonly<Record<string, string>>;
+/** @hime5 cogload.hooks.decision.questions */
 export type Questions = Readonly<Record<string, ChoiceQuestion>>;
+/** @hime5 cogload.hooks.decision.part */
 type Part = readonly (readonly [string, ChoiceQuestion])[];
 
 const taggedError = Schema.TaggedError;
@@ -53,11 +61,16 @@ class FetchFailed extends taggedError<FetchFailed, { readonly brand: unique symb
   { cause: Schema.Unknown },
 ) {}
 
+/** @hime5 cogload.hooks.decision.model */
 const MODEL = "@cf/cloudflare/clef-flash";
+/** @hime5 cogload.hooks.decision.max-questions */
 const MAX_QUESTIONS = 64;
+/** @hime5 cogload.hooks.decision.default-gateway */
 const DEFAULT_GATEWAY = "default";
 
+/** @hime5 cogload.hooks.decision.answer-record */
 const AnswerRecord = Schema.Record(Schema.String, Schema.Unknown);
+/** @hime5 cogload.hooks.decision.envelope */
 const Envelope = Schema.Struct({ result: Schema.Struct({ answers: AnswerRecord }) });
 const decodeEnvelope = Schema.decodeUnknownOption(Schema.fromJsonString(Envelope));
 const decodeAnswer = Schema.decodeUnknownOption(ChoiceAnswerSchema);
@@ -86,6 +99,7 @@ const filled = (value: unknown): Option.Option<string> =>
     Option.filter((text) => Str.isNonEmpty(text)),
   );
 
+/** @hime5 cogload.hooks.decision.asked */
 interface Asked {
   readonly answers: Answers;
   readonly chars: number;
@@ -105,6 +119,7 @@ const requestOf = Effect.fn("requestOf")(function* requestOf(gateway: Gateway, b
   } satisfies HttpInit;
 });
 
+/** @hime5 cogload.hooks.decision.open */
 interface Open {
   readonly gateway: Gateway;
   readonly snippets: Snippets;
@@ -160,6 +175,7 @@ const decideWith = Effect.fn("decideWith")(function* decideWith(open: Open, ques
   return Option.map(Option.all(parts), (all) => merged(all, endedAt - startedAt));
 });
 
+/** @hime5 cogload.hooks.decision.asking */
 export interface Asking {
   readonly snippets: Snippets;
   readonly questions: Questions;
@@ -174,6 +190,7 @@ export const decide = (
     onSome: (found) => decideWith({ gateway: found, snippets }, questions),
   });
 
+/** @hime5 cogload.hooks.decision.options */
 export type Options = Readonly<Record<string, unknown>>;
 
 const fromEnv = Effect.fn("fromEnv")(function* fromEnv(names: readonly EnvName[]) {

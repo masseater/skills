@@ -22,19 +22,33 @@ import {
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.min-tokens */
 const MIN_TOKENS = 10_000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.needle */
 const NEEDLE = "ERROR worker-4 KeyError discount order=ORD-77341";
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.short-log */
 const SHORT_LOG = 3000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.short-needle-at */
 const SHORT_NEEDLE_AT = 1700;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.long-log */
 const LONG_LOG = 40_000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.long-needle-at */
 const LONG_NEEDLE_AT = 22_800;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.needle-share */
 const NEEDLE_SHARE = 0.57;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.budget */
 const BUDGET = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.small-budget */
 const SMALL_BUDGET = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.large-budget */
 const LARGE_BUDGET = 8000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.tiny-log */
 const TINY_LOG = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.huge-log */
 const HUGE_LOG = 12_000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.log-sizes */
 const LOG_SIZES = [TINY_LOG, SHORT_LOG, HUGE_LOG] as const;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.tail */
 const TAIL = { command: "tail -n +1 big.log", goal: "g" };
 
 const withNeedle = (count: number, at: number): string =>
@@ -42,7 +56,9 @@ const withNeedle = (count: number, at: number): string =>
     linesOf(count, (index) => choose(index === at, NEEDLE, `INFO request ${String(index)} ok`)),
   );
 
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.short */
 const SHORT = withNeedle(SHORT_LOG, SHORT_NEEDLE_AT);
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.long */
 const LONG = withNeedle(LONG_LOG, LONG_NEEDLE_AT);
 
 test("output stays whole when Jev keeps more than the budget holds", () =>
@@ -146,12 +162,18 @@ test("output stays whole when failed refinement prevents a safe fit", () =>
     }),
   ));
 
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.serial-lines */
 const SERIAL_LINES = 12_000;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.serial-at */
 const SERIAL_AT = 6840;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.milliseconds */
 const MILLISECONDS = 400;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.wanted */
 const WANTED = 0.97;
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.unwanted */
 const UNWANTED = 0.02;
 
+/** @hime5 cc-jev-pruner.hooks-output-budget-test.serial-log */
 const serialLog = joined(
   linesOf(SERIAL_LINES, (index) =>
     choose(

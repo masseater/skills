@@ -15,6 +15,7 @@ import {
 } from "./lib/index.ts";
 import type { MessageState, Store } from "./lib/index.ts";
 
+/** @hime5 plamo-ja.hooks.translate-display.input */
 type Input = HookInput<"MessageDisplay">;
 
 const translated = Effect.fn("translated")(function* translated(
@@ -36,7 +37,10 @@ const translated = Effect.fn("translated")(function* translated(
   return rendered.text;
 });
 
-/** @internal */
+/**
+ * @hime5 plamo-ja.hooks.translate-display.translate-display
+ * @internal
+ */
 export const translateDisplay = defineHook({
   entry: import.meta.url,
   on: { MessageDisplay: {} },

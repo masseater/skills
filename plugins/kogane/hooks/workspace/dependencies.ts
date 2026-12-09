@@ -11,17 +11,25 @@ import {
   pipe,
 } from "effect";
 
+import { Kinds } from "#hooks/api/index.ts";
+
 import type { Workspace } from "./workspaces.ts";
 
+/** @hime5 kogane.hooks-workspace-dependencies.read-concurrency */
 const READ_CONCURRENCY = 16;
+/** @hime5 kogane.hooks-workspace-dependencies.workspace-protocol */
 const WORKSPACE_PROTOCOL = "workspace:";
+/** @hime5 kogane.hooks-workspace-dependencies.modules */
 const MODULES = "node_modules";
+/** @hime5 kogane.hooks-workspace-dependencies.manifest */
 const MANIFEST = "package.json";
 
+/** @hime5 kogane.hooks-workspace-dependencies.manifest-schema */
 const Manifest = Schema.Struct({ description: Schema.optional(Schema.String) });
 
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(Manifest));
 
+/** @hime5 kogane.hooks-workspace-dependencies.wanted */
 interface Wanted {
   readonly name: string;
   readonly from: string;
@@ -48,7 +56,7 @@ const dependencyOf = Effect.fn("dependencyOf")(function* dependencyOf(
     Option.flatMap(({ description }) => Option.fromUndefinedOr(description)),
     Option.filter((description) => Str.isNonEmpty(Str.trim(description))),
     Option.map((description): Workspace => ({
-      kind: "dependency",
+      kind: Kinds.enums.dependency,
       name,
       directory: path.relative(root, directory),
       description,

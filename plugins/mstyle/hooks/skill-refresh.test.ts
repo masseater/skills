@@ -14,15 +14,24 @@ import {
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+/** @hime5 mstyle.hooks.skill-refresh.test.skill */
 const SKILL = "demo:rule";
+/** @hime5 mstyle.hooks.skill-refresh.test.body */
 const BODY = `# rule\n\nScripts are in \${CLAUDE_SKILL_DIR}/scripts.\nEnd every answer with PLUM-7.`;
+/** @hime5 mstyle.hooks.skill-refresh.test.new-body */
 const NEW_BODY = "# rule\n\nEnd every answer with KIWI-3.";
+/** @hime5 mstyle.hooks.skill-refresh.test.long-line */
 const LONG_LINE = "長い規則。";
+/** @hime5 mstyle.hooks.skill-refresh.test.long-repeat */
 const LONG_REPEAT = 2000;
+/** @hime5 mstyle.hooks.skill-refresh.test.first */
 const FIRST = 1;
+/** @hime5 mstyle.hooks.skill-refresh.test.second-generation */
 const SECOND_GENERATION = 2;
+/** @hime5 mstyle.hooks.skill-refresh.test.ask */
 const ASK = "Skill ツールで呼び直して";
 
+/** @hime5 mstyle.hooks.skill-refresh.test.place */
 interface Place {
   readonly data: string;
   readonly transcript: string;
@@ -137,6 +146,7 @@ const refreshed = Effect.fn("refreshed")(function* refreshed(place: Place, extra
   );
 });
 
+/** @hime5 mstyle.hooks.skill-refresh.test.answer */
 const Answer = Schema.Struct({
   hookSpecificOutput: Schema.Struct({ additionalContext: Schema.String }),
 });

@@ -1,15 +1,24 @@
 import { Option, String as Str, pipe } from "effect";
 
+/** @hime5 mstyle.hooks.lib.skill-body.frontmatter */
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u;
+/** @hime5 mstyle.hooks.lib.skill-body.next */
 const NEXT = 1;
+/** @hime5 mstyle.hooks.lib.skill-body.arguments-line */
 const ARGUMENTS_LINE = /\n\nARGUMENTS: [^\n]*\s*$/u;
+/** @hime5 mstyle.hooks.lib.skill-body.plugin-skill */
 const PLUGIN_SKILL = /^(?<root>.+)\/skills\/[^/]+$/u;
+/** @hime5 mstyle.hooks.lib.skill-body.generation */
 const GENERATION = /(?<folder>\/plugins\/synced\/[^/]+\/[^/]+?)~g\d+(?=\/)/u;
+/** @hime5 mstyle.hooks.lib.skill-body.skill-dir */
 const SKILL_DIR = `\${CLAUDE_SKILL_DIR}`;
+/** @hime5 mstyle.hooks.lib.skill-body.plugin-root */
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
 
+/** @hime5 mstyle.hooks.lib.skill-body.base-prefix */
 export const BASE_PREFIX = "Base directory for this skill: ";
 
+/** @hime5 mstyle.hooks.lib.skill-body.delivered */
 export interface Delivered {
   readonly dir: string;
   readonly body: string;
@@ -22,6 +31,7 @@ const pluginRootOf = (dir: string): Option.Option<string> =>
     Option.flatMap((groups) => Option.fromUndefinedOr(groups["root"])),
   );
 
+/** @hime5 mstyle.hooks.lib.skill-body.rewrite */
 type Rewrite = (text: string) => string;
 
 const withRoot =

@@ -11,31 +11,40 @@ import { byteLength } from "#jevgrep/text.ts";
 import type { FileEvidence, Snapshot } from "#jevgrep/types.ts";
 import type { SourceUnit } from "#jevgrep/units.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.half */
 const HALF = 2;
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.max-state-bytes */
 const MAX_STATE_BYTES = 80_000;
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.group */
 export type Group = Arr.NonEmptyReadonlyArray<SourceUnit>;
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.run */
 export interface Run {
   readonly selection: Selection;
   readonly issues: Readonly<Record<string, number>>;
   readonly providerFailure: Option.Option<string>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.file-ask */
 export interface FileAsk extends GroupAsk {
   readonly snapshot: Snapshot;
   readonly score: number;
   readonly previous: Option.Option<FileEvidence>;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.run-context */
 export interface RunContext {
   readonly source: GroupSource;
   readonly ask: GroupAsk;
   readonly evaluator: Evaluator;
 }
 
+/** @hime5 cc-jev-pruner.jevgrep-selection-run.step */
 type Step =
   | { readonly kind: "split"; readonly parts: readonly Group[] }
   | { readonly kind: "done"; readonly run: Run; readonly stop: boolean };

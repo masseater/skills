@@ -1,8 +1,11 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+/** @hime5 cogload.gitbook-pages.lines.callout-kind */
 export type CalloutKind = "note" | "tip" | "important" | "warning" | "caution";
+/** @hime5 cogload.gitbook-pages.lines.align */
 export type Align = "left" | "center" | "right" | "none";
 
+/** @hime5 cogload.gitbook-pages.lines.block */
 export type Block =
   | { readonly type: "heading"; readonly level: number; readonly text: string }
   | { readonly type: "paragraph"; readonly text: string }
@@ -23,26 +26,41 @@ export type Block =
     }
   | { readonly type: "hr" };
 
+/** @hime5 cogload.gitbook-pages.lines.nested */
 export type Nested = (lines: readonly string[]) => readonly Block[];
 
+/** @hime5 cogload.gitbook-pages.lines.step */
 export interface Step {
   readonly blocks: readonly Block[];
   readonly next: number;
 }
 
+/** @hime5 cogload.gitbook-pages.lines.next */
 export const NEXT = 1;
+/** @hime5 cogload.gitbook-pages.lines.head-and-rule */
 const HEAD_AND_RULE = 2;
 
+/** @hime5 cogload.gitbook-pages.lines.fence */
 export const FENCE = /^(?<pad>\s*)(?<marker>`{3,}|~{3,})\s*(?<lang>[^\s`]*)/u;
+/** @hime5 cogload.gitbook-pages.lines.heading */
 export const HEADING = /^(?<hashes>#{1,6})\s+(?<text>.*?)\s*#*\s*$/u;
+/** @hime5 cogload.gitbook-pages.lines.hr */
 export const HR = /^\s*(?<mark>[-*_])(?:\s*\k<mark>){2,}\s*$/u;
+/** @hime5 cogload.gitbook-pages.lines.quote */
 export const QUOTE = /^\s*>\s?/u;
+/** @hime5 cogload.gitbook-pages.lines.item */
 export const ITEM = /^(?<indent>\s*)(?<marker>[-*+]|\d+[.)])\s+(?<content>.*)$/u;
+/** @hime5 cogload.gitbook-pages.lines.table-rule */
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/u;
+/** @hime5 cogload.gitbook-pages.lines.hard-break */
 const HARD_BREAK = / {2}$|\\$/u;
+/** @hime5 cogload.gitbook-pages.lines.wide-end */
 const WIDE_END = /\P{ASCII}$/u;
+/** @hime5 cogload.gitbook-pages.lines.wide-start */
 const WIDE_START = /^\P{ASCII}/u;
+/** @hime5 cogload.gitbook-pages.lines.edge-pipes */
 const EDGE_PIPES = /^\||(?<!\\)\|$/gu;
+/** @hime5 cogload.gitbook-pages.lines.cell-separator */
 const CELL_SEPARATOR = /(?<!\\)\|/u;
 
 export const lineAt = (lines: readonly string[], index: number): string =>

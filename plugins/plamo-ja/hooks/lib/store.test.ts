@@ -19,24 +19,40 @@ import {
 } from "./store.ts";
 import type { Store } from "./store.ts";
 
+/** @hime5 plamo-ja.hooks.lib.store.test.pair */
 const PAIR = { en: "Hi.", ja: "やあ。" };
+/** @hime5 plamo-ja.hooks.lib.store.test.small */
 const SMALL = { en: "aaaa", ja: "bbbb" };
+/** @hime5 plamo-ja.hooks.lib.store.test.later */
 const LATER = { en: "cccc", ja: "dddd" };
+/** @hime5 plamo-ja.hooks.lib.store.test.five */
 const FIVE = { en: "12345", ja: "12345" };
+/** @hime5 plamo-ja.hooks.lib.store.test.roomy */
 const ROOMY = 100;
+/** @hime5 plamo-ja.hooks.lib.store.test.tight */
 const TIGHT = 20;
+/** @hime5 plamo-ja.hooks.lib.store.test.sixty */
 const SIXTY = 60;
+/** @hime5 plamo-ja.hooks.lib.store.test.one */
 const ONE = 1;
+/** @hime5 plamo-ja.hooks.lib.store.test.three */
 const THREE = 3;
+/** @hime5 plamo-ja.hooks.lib.store.test.four */
 const FOUR = 4;
+/** @hime5 plamo-ja.hooks.lib.store.test.six */
 const SIX = 6;
+/** @hime5 plamo-ja.hooks.lib.store.test.old-days */
 const OLD_DAYS = 2;
+/** @hime5 plamo-ja.hooks.lib.store.test.old */
 const OLD = Duration.days(OLD_DAYS);
+/** @hime5 plamo-ja.hooks.lib.store.test.greeting */
 const GREETING = ["こんにちは"];
+/** @hime5 plamo-ja.hooks.lib.store.test.test-services */
 const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 
 type AppendFailure = Effect.Error<ReturnType<typeof appendHistory>>;
 
+/** @hime5 plamo-ja.hooks.lib.store.test.fresh-store */
 const freshStore = Effect.gen(function* freshStore() {
   const fs = yield* FileSystem.FileSystem;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "plamo-ja-" });

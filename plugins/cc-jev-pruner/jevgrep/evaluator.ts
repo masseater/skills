@@ -10,11 +10,16 @@ import { validCached } from "#jevgrep/provider-reply.ts";
 import type { EvaluationRequest } from "#jevgrep/requests.ts";
 import type { Tally } from "#jevgrep/types.ts";
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator.two */
 const TWO = 2;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator.cache-schema */
 const CACHE_SCHEMA = 1;
 
+/** @hime5 cc-jev-pruner.jevgrep-evaluator.evaluator */
 export interface Evaluator {
   readonly evaluate: (
     request: EvaluationRequest,

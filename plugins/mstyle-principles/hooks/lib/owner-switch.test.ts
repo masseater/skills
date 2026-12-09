@@ -3,12 +3,18 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ownerCommand, ownerSwitch, switchedOnIn } from "./owner-switch.ts";
 
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.test.commands */
 const COMMANDS = ["/do-principle", "/mstyle-principles:do-principle"];
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.test.enable */
 const ENABLE = "/do-principle enable";
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.test.disable */
 const DISABLE = "/do-principle disable";
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.test.quoted */
 const QUOTED = `<message from="human" trust="principal">${ENABLE}</message>`;
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.test.slash-enable */
 const SLASH_ENABLE =
   "<command-message>mstyle-principles:do-principle</command-message>\n<command-name>/mstyle-principles:do-principle</command-name>\n<command-args>enable</command-args>";
+/** @hime5 mstyle-principles.hooks.lib.owner-switch.test.slash-bare */
 const SLASH_BARE = "<command-name>/mstyle-principles:do-principle</command-name>";
 
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
