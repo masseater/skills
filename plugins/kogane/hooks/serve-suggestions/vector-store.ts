@@ -2,10 +2,10 @@ import { Array as Arr, Effect, MutableHashMap, Option, Schema, pipe } from "effe
 import { SqlClient } from "effect/sql/SqlClient";
 import type { SqlError } from "effect/sql/SqlError";
 
-import type { Embedder, Vector } from "#/hooks/embedder.ts";
-import type { EmbeddingFailed } from "#/hooks/embedding-failed.ts";
-import { VectorsUnsaved } from "#/hooks/vectors-unsaved.ts";
-import type { Kind, Workspace } from "#/hooks/workspace/index.ts";
+import type { Embedder, Vector } from "#hooks/embedder.ts";
+import type { EmbeddingFailed } from "#hooks/embedding-failed.ts";
+import { VectorsUnsaved } from "#hooks/vectors-unsaved.ts";
+import type { Kind, Workspace } from "#hooks/workspace/index.ts";
 
 import type { Candidate } from "./rank.ts";
 

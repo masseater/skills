@@ -1,6 +1,6 @@
 import { Array as Arr, pipe } from "effect";
 
-import type { Suggestion } from "#/hooks/api/index.ts";
+import type { Suggestion } from "#hooks/api/index.ts";
 
 const HEADING =
   "kogane: these existing workspaces and installed dependencies may already do what this prompt needs. Read their AGENTS.md, README or bundled skills before building something new or saying it does not exist.";

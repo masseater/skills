@@ -3,9 +3,9 @@ import { Layer } from "effect";
 import type { FileSystem, Path } from "effect";
 import type { SqlError } from "effect/sql/SqlError";
 
-import { embedderLayer } from "#/hooks/embedder.ts";
-import type { EmbeddingFailed } from "#/hooks/embedding-failed.ts";
-import type { VectorsUnsaved } from "#/hooks/vectors-unsaved.ts";
+import { embedderLayer } from "#hooks/embedder.ts";
+import type { EmbeddingFailed } from "#hooks/embedding-failed.ts";
+import type { VectorsUnsaved } from "#hooks/vectors-unsaved.ts";
 
 import { workspaceIndexLayer } from "./workspace-index.ts";
 import type { WorkspaceIndex } from "./workspace-index.ts";

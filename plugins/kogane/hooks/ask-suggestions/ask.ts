@@ -12,9 +12,9 @@ import {
   pipe,
 } from "effect";
 
-import type { Suggestion } from "#/hooks/api/index.ts";
-import { IDLE_LIMIT } from "#/hooks/config/index.ts";
-import { runDetached } from "#/hooks/detach.ts";
+import type { Suggestion } from "#hooks/api/index.ts";
+import { IDLE_LIMIT } from "#hooks/config/index.ts";
+import { runDetached } from "#hooks/detach.ts";
 
 import { KoganeClient, koganeClientLayer } from "./client.ts";
 import { suggestionsText } from "./suggestions-text.ts";
