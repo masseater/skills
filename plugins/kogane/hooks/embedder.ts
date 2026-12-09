@@ -21,6 +21,7 @@ export class Embedder extends Context.Service<
     readonly embedDocuments: (
       documents: readonly Document[],
     ) => Effect.Effect<readonly Vector[], EmbeddingFailed>;
+    readonly keyOf: (document: Document) => string;
   }
 >()("kogane/hooks/embedder") {}
 
@@ -31,6 +32,9 @@ const failed = (cause: unknown): EmbeddingFailed => EmbeddingFailed.make({ cause
 const queryPrompt = (query: string): string => `task: search result | query: ${query}`;
 
 const documentPrompt = ({ title, text }: Document): string => `title: ${title} | text: ${text}`;
+
+const keyOf = (document: Document): string =>
+  `${MODEL_ID}@${MODEL_REVISION}/${DTYPE}\n${documentPrompt(document)}`;
 
 export const embedderLayer = (cacheDirectory: string): Layer.Layer<Embedder, EmbeddingFailed> =>
   Layer.effect(
@@ -57,6 +61,7 @@ export const embedderLayer = (cacheDirectory: string): Layer.Layer<Embedder, Emb
             Effect.mapError(failed),
           ),
         embedDocuments: (documents) => embed(pipe(documents, Arr.map(documentPrompt))),
+        keyOf,
       });
     }),
   );

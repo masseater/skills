@@ -1,9 +1,11 @@
 import { Array as Arr, Context, Effect, Layer, pipe } from "effect";
 import type { FileSystem, Path } from "effect";
+import type { SqlClient } from "effect/sql/SqlClient";
 
 import type { Suggestion } from "#/hooks/api/index.ts";
 import { Embedder } from "#/hooks/embedder.ts";
 import type { EmbeddingFailed } from "#/hooks/embedding-failed.ts";
+import type { VectorsUnsaved } from "#/hooks/vectors-unsaved.ts";
 import { monorepoRoots, workspacesIn } from "#/hooks/workspace/index.ts";
 import type { WorkspaceUnreadable } from "#/hooks/workspace/index.ts";
 
@@ -20,7 +22,10 @@ export class WorkspaceIndex extends Context.Service<
     readonly suggest: (
       directory: string,
       prompt: string,
-    ) => Effect.Effect<readonly Suggestion[], EmbeddingFailed | WorkspaceUnreadable>;
+    ) => Effect.Effect<
+      readonly Suggestion[],
+      EmbeddingFailed | VectorsUnsaved | WorkspaceUnreadable
+    >;
   }
 >()("kogane/hooks/serve-suggestions/workspace-index/WorkspaceIndex") {}
 
@@ -49,14 +54,14 @@ const suggestionOf = ({ item: { root, workspace }, score }: Scored<Located>): Su
 /** @internal */
 export const workspaceIndexLayer: Layer.Layer<
   WorkspaceIndex,
-  never,
-  Embedder | FileSystem.FileSystem | Path.Path
+  VectorsUnsaved,
+  Embedder | SqlClient | FileSystem.FileSystem | Path.Path
 > = Layer.effect(
   WorkspaceIndex,
   Effect.gen(function* workspaceIndex() {
     const embedder = yield* Embedder;
     const services = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
-    const store = vectorStore(embedder);
+    const store = yield* vectorStore(embedder);
     return WorkspaceIndex.of({
       suggest: Effect.fn("suggest")(function* suggest(directory: string, prompt: string) {
         const candidates = yield* located(directory);

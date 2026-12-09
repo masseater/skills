@@ -6,11 +6,10 @@ import { RpcServer } from "effect/rpc";
 
 import { KoganeRpcs, SuggestFailed } from "#/hooks/api/index.ts";
 import { IDLE_LIMIT } from "#/hooks/config/index.ts";
-import { embedderLayer } from "#/hooks/embedder.ts";
 
-import { WorkspaceIndex, workspaceIndexLayer } from "./workspace-index.ts";
+import { indexLayerIn } from "./index-layer.ts";
+import { WorkspaceIndex } from "./workspace-index.ts";
 
-const MODEL_DIRECTORY = "models";
 const IDLE_CHECK_MINUTES = 1;
 const IDLE_CHECK = Duration.minutes(IDLE_CHECK_MINUTES);
 
@@ -70,8 +69,7 @@ export const serve = Effect.fn("serve")(function* serve(dataDirectory: string) {
   const started = yield* Clock.currentTimeMillis;
   const touched = yield* Ref.make(started);
   const endpointFile = path.join(dataDirectory, ENDPOINT_FILE);
-  const embedder = embedderLayer(path.join(dataDirectory, MODEL_DIRECTORY));
-  const indexLayer = Layer.provide(workspaceIndexLayer, embedder);
+  const indexLayer = indexLayerIn(path, dataDirectory);
   const directoryLayer = Layer.succeed(EndpointDirectory, dataDirectory);
   const transport = Layer.provide(transportLayer, directoryLayer);
   const server = RpcServer.layer(KoganeRpcs).pipe(
