@@ -16,7 +16,7 @@ const noGroups = (): Groups => ({});
 export const headingOf = (line: string): Option.Option<string> => {
   const tree = fromMarkdown(line);
   const first = tree.children[0];
-  if (first?.type === "heading") {
+  if (first !== undefined && first.type === "heading") {
     return Option.some(toString(first));
   }
   return Option.none();
@@ -73,7 +73,12 @@ export const frontmatterOf = (text: string): Frontmatter => {
     mdastExtensions: [frontmatterFromMarkdown(["yaml"])],
   });
   const first = tree.children[0];
-  if (first?.type === "yaml" && first.position?.end.offset !== undefined) {
+  if (
+    first !== undefined &&
+    first.type === "yaml" &&
+    first.position !== undefined &&
+    first.position.end.offset !== undefined
+  ) {
     return {
       fields: fieldsIn(first.value),
       body: stripLeadingNewline(Str.slice(first.position.end.offset)(text)),

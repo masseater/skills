@@ -81,10 +81,9 @@ const hasSvgFigureElement = (content: string): boolean => {
           return true;
         }
         if (
-          containsLabel(
-            child as { readonly childNodes?: readonly unknown[] },
-            insideSvg || tag === "svg",
-          )
+          "childNodes" in child &&
+          Arr.isArray(child.childNodes) &&
+          containsLabel(child, insideSvg || tag === "svg")
         ) {
           return true;
         }

@@ -42,7 +42,12 @@ const stripFrontmatter = (file: string): string => {
     mdastExtensions: [frontmatterFromMarkdown(["yaml"])],
   });
   const first = tree.children[0];
-  if (first?.type === "yaml" && first.position?.end.offset !== undefined) {
+  if (
+    first !== undefined &&
+    first.type === "yaml" &&
+    first.position !== undefined &&
+    first.position.end.offset !== undefined
+  ) {
     const rest = Str.slice(first.position.end.offset)(file);
     if (Str.startsWith("\r\n")(rest)) {
       return Str.slice(2)(rest);

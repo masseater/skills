@@ -255,23 +255,28 @@ const isLabelLine = (line: string): boolean => {
     return false;
   }
   const only = tree.children[NONE];
-  if (only?.type !== "paragraph") {
+  if (only === undefined || only.type !== "paragraph") {
     return false;
   }
-  if (only.children.length === 1 && only.children[NONE]?.type === "strong") {
+  const firstChild = only.children[NONE];
+  if (only.children.length === 1 && firstChild !== undefined && firstChild.type === "strong") {
     return true;
   }
+  const secondChild = only.children[1];
   return (
     only.children.length === 2 &&
-    only.children[NONE]?.type === "strong" &&
-    only.children[1]?.type === "text" &&
-    only.children[1].value === ":"
+    firstChild !== undefined &&
+    firstChild.type === "strong" &&
+    secondChild !== undefined &&
+    secondChild.type === "text" &&
+    secondChild.value === ":"
   );
 };
 
 const isThematicBreak = (line: string): boolean => {
   const tree = fromMarkdown(line);
-  return tree.children.length === 1 && tree.children[NONE]?.type === "thematicBreak";
+  const first = tree.children[NONE];
+  return tree.children.length === 1 && first !== undefined && first.type === "thematicBreak";
 };
 
 const isVerbatim = (line: string): boolean =>

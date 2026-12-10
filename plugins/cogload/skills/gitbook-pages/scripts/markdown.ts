@@ -44,8 +44,12 @@ const joinSoftLines = (text: string): string => {
 };
 
 const rawSlice = (source: string, node: Node): string => {
-  const start = node.position?.start.offset;
-  const end = node.position?.end.offset;
+  const { position } = node;
+  if (position === undefined) {
+    return "";
+  }
+  const start = position.start.offset;
+  const end = position.end.offset;
   if (start === undefined || end === undefined) {
     return "";
   }
@@ -55,8 +59,16 @@ const rawSlice = (source: string, node: Node): string => {
 const rawChildrenSlice = (source: string, children: readonly PhrasingContent[]): string => {
   const first = children[0];
   const last = children[children.length - 1];
-  const start = first?.position?.start.offset;
-  const end = last?.position?.end.offset;
+  if (
+    first === undefined ||
+    last === undefined ||
+    first.position === undefined ||
+    last.position === undefined
+  ) {
+    return "";
+  }
+  const start = first.position.start.offset;
+  const end = last.position.end.offset;
   if (start === undefined || end === undefined) {
     return "";
   }
@@ -85,7 +97,7 @@ const blockquoteBlockOf = (
   convert: (children: readonly RootContent[]) => readonly Block[],
 ): Block => {
   const first = node.children[0];
-  if (first?.type === "paragraph") {
+  if (first !== undefined && first.type === "paragraph") {
     const raw = rawChildrenSlice(source, first.children);
     const lines = Str.split("\n")(raw);
     const firstLine = Str.trim(lines[0] ?? "");
