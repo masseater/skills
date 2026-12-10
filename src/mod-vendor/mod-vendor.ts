@@ -1,3 +1,5 @@
+import { extname } from "node:path";
+
 import {
   Array as Arr,
   Effect,
@@ -20,10 +22,21 @@ import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
 const VENDOR = "vendor";
 /** @hime5 skills.mod-vendor-mod-vendor.node-modules */
 const NODE_MODULES = "node_modules";
-/** @hime5 skills.mod-vendor-mod-vendor.source-file */
-const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
-/** @hime5 skills.mod-vendor-mod-vendor.relative */
-const RELATIVE = /^\.\.?\//u;
+/** @hime5 skills.mod-vendor-mod-vendor.source-extensions */
+const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".js",
+  ".jsx",
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".mts",
+  ".cjs",
+  ".cts",
+]);
+/** @hime5 skills.mod-vendor-mod-vendor.current-dir */
+const CURRENT_DIR = "./";
+/** @hime5 skills.mod-vendor-mod-vendor.parent-dir */
+const PARENT_DIR = "../";
 /** @hime5 skills.mod-vendor-mod-vendor.file-limit */
 const FILE_LIMIT = 1_048_576;
 /** @hime5 skills.mod-vendor-mod-vendor.total-limit */
@@ -62,9 +75,12 @@ const isModSource = (file: string): boolean => {
   return (
     Arr.head(parts).pipe(Option.exists((first) => first !== VENDOR)) &&
     !Arr.contains(parts, NODE_MODULES) &&
-    SOURCE_FILE.test(file)
+    SOURCE_EXTENSIONS.has(extname(file))
   );
 };
+
+const isRelativeSpecifier = (specifier: string): boolean =>
+  Str.startsWith(CURRENT_DIR)(specifier) || Str.startsWith(PARENT_DIR)(specifier);
 
 const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(root: string, mod: Mod) {
   const fs = yield* FileSystem.FileSystem;
@@ -95,7 +111,7 @@ const wantedIn = Effect.fn("wantedIn")(function* wantedIn(mod: VendoredMod, file
     vendorPackageOf(mod.vendor, path.join(directory, specifier));
   return pipe(
     importedNames(source),
-    Arr.filter(({ specifier }) => RELATIVE.test(specifier)),
+    Arr.filter(({ specifier }) => isRelativeSpecifier(specifier)),
     Arr.flatMap(({ specifier, names }) =>
       pipe(
         packagesOf(specifier),

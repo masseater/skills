@@ -13,16 +13,8 @@ export const REASON_HEAD =
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.rule */
 type Rule = (call: ToolCall) => Option.Option<string>;
 
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.hook-file */
-const HOOK_FILE =
-  /(?:^|\/)(?:\.git\/hooks|\.vite-hooks|\.husky)(?:\/|$)|(?:^|\/)(?:vite-plus\/hooks-init|husky\/init)\.sh$/u;
-
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.hook-runtime-file */
-const HOOK_RUNTIME_FILE =
-  /(?:^|\/)(?:\.git\/hooks|\.vite-hooks\/_|\.husky\/_)(?:\/|$)|(?:^|\/)(?:vite-plus\/hooks-init|husky\/init)\.sh$/u;
-
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.vite-plus-skip */
-const VITE_PLUS_SKIP = /^(?:VP_GIT_HOOKS|VITE_GIT_HOOKS)=0$/u;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.vite-plus-skips */
+const VITE_PLUS_SKIPS: ReadonlySet<string> = new Set(["VP_GIT_HOOKS=0", "VITE_GIT_HOOKS=0"]);
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-mutators */
 const FILE_MUTATORS: ReadonlySet<string> = new Set([
@@ -40,12 +32,14 @@ const FILE_MUTATORS: ReadonlySet<string> = new Set([
   "perl",
 ]);
 
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-write-path */
-const GITHUB_WRITE_PATH =
-  /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/(?:git\/(?:refs|commits|trees|blobs|tags)|contents)(?:\/|$|\?)/u;
-
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.branch-ref */
-const BRANCH_REF = /(?:^|\/)repos\/[^/\s]+\/[^/\s]+\/git\/refs\/heads\//u;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-git-resources */
+const GITHUB_GIT_RESOURCES: ReadonlySet<string> = new Set([
+  "refs",
+  "commits",
+  "trees",
+  "blobs",
+  "tags",
+]);
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.gh-write-flags */
 const GH_WRITE_FLAGS: ReadonlySet<string> = new Set([
@@ -56,14 +50,10 @@ const GH_WRITE_FLAGS: ReadonlySet<string> = new Set([
   "--input",
 ]);
 
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.curl-data-flag */
-const CURL_DATA_FLAG = /^(?:-d|--data.*|--json|-T|--upload-file)$/u;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.curl-exact-data-flags */
+const CURL_EXACT_DATA_FLAGS: ReadonlySet<string> = new Set(["-d", "--json", "-T", "--upload-file"]);
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.method-flags */
 const METHOD_FLAGS: ReadonlySet<string> = new Set(["-X", "--method"]);
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.joined-method */
-const JOINED_METHOD = /^(?:-X|--method=)./u;
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.method-prefix */
-const METHOD_PREFIX = /^(?:-X|--method=)/u;
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-api-host */
 const GITHUB_API_HOST = "api.github.com";
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.get */
@@ -75,11 +65,117 @@ const POST = "POST";
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.next */
 const NEXT = 1;
 
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-mcp-write */
-const GITHUB_MCP_WRITE = /^mcp__.*github.*__(?:create_or_update_file|delete_file|push_files)$/iu;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-mcp-write-suffixes */
+const GITHUB_MCP_WRITE_SUFFIXES: readonly string[] = [
+  "__create_or_update_file",
+  "__delete_file",
+  "__push_files",
+];
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-tools */
 const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+
+const pathSegments = (file: string): readonly string[] =>
+  pipe(file, Str.replaceAll("\\", "/"), Str.split("/"), Arr.filter(Str.isNonEmpty));
+
+const hasConsecutiveSegments = (
+  segments: readonly string[],
+  first: string,
+  second: string,
+): boolean => {
+  for (let index = 0; index + 1 < segments.length; index += 1) {
+    if (segments[index] === first && segments[index + 1] === second) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const endsWithSegments = (segments: readonly string[], first: string, second: string): boolean =>
+  segments.length >= 2 &&
+  segments[segments.length - 2] === first &&
+  segments[segments.length - 1] === second;
+
+const isHookFile = (file: string): boolean => {
+  const segments = pathSegments(file);
+  return (
+    hasConsecutiveSegments(segments, ".git", "hooks") ||
+    Arr.contains(segments, ".vite-hooks") ||
+    Arr.contains(segments, ".husky") ||
+    endsWithSegments(segments, "vite-plus", "hooks-init.sh") ||
+    endsWithSegments(segments, "husky", "init.sh")
+  );
+};
+
+const isHookRuntimeFile = (file: string): boolean => {
+  const segments = pathSegments(file);
+  return (
+    hasConsecutiveSegments(segments, ".git", "hooks") ||
+    hasConsecutiveSegments(segments, ".vite-hooks", "_") ||
+    hasConsecutiveSegments(segments, ".husky", "_") ||
+    endsWithSegments(segments, "vite-plus", "hooks-init.sh") ||
+    endsWithSegments(segments, "husky", "init.sh")
+  );
+};
+
+const apiPathnameSegments = (arg: string): readonly string[] => {
+  const rawPath = URL.canParse(arg)
+    ? new URL(arg).pathname
+    : pipe(
+        Str.split("?")(arg),
+        Arr.head,
+        Option.getOrElse(() => arg),
+      );
+  return pathSegments(rawPath);
+};
+
+const isGithubWritePath = (arg: string): boolean => {
+  const segments = apiPathnameSegments(arg);
+  for (let index = 0; index + 3 < segments.length; index += 1) {
+    if (segments[index] === "repos") {
+      const resource = segments[index + 3];
+      if (resource === "contents") {
+        return true;
+      }
+      const subResource = segments[index + 4];
+      if (
+        resource === "git" &&
+        subResource !== undefined &&
+        GITHUB_GIT_RESOURCES.has(subResource)
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+};
+
+const isBranchRef = (arg: string): boolean => {
+  const segments = apiPathnameSegments(arg);
+  for (let index = 0; index + 5 < segments.length; index += 1) {
+    if (
+      segments[index] === "repos" &&
+      segments[index + 3] === "git" &&
+      segments[index + 4] === "refs" &&
+      segments[index + 5] === "heads"
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const isCurlDataFlag = (arg: string): boolean =>
+  CURL_EXACT_DATA_FLAGS.has(arg) || Str.startsWith("--data")(arg);
+
+const isGithubMcpWrite = (toolName: string): boolean => {
+  const lower = Str.toLowerCase(toolName);
+  return (
+    Str.startsWith("mcp__")(lower) &&
+    Str.includes("github")(lower) &&
+    Arr.some(GITHUB_MCP_WRITE_SUFFIXES, (suffix) => Str.endsWith(suffix)(lower))
+  );
+};
 
 const anyMatches = (values: readonly string[], test: (value: string) => boolean): boolean =>
   pipe(
@@ -88,13 +184,13 @@ const anyMatches = (values: readonly string[], test: (value: string) => boolean)
   );
 
 const setsVitePlusSkip = (simple: Simple): boolean =>
-  anyMatches(simple.words, (word) => VITE_PLUS_SKIP.test(word));
+  anyMatches(simple.words, (word) => VITE_PLUS_SKIPS.has(word));
 
 const mutatesHookFile = (program: Program): boolean =>
-  FILE_MUTATORS.has(program.name) && anyMatches(program.args, (arg) => HOOK_FILE.test(arg));
+  FILE_MUTATORS.has(program.name) && anyMatches(program.args, isHookFile);
 
 const touchesHookFile = (simple: Simple): boolean =>
-  anyMatches(simple.redirectTargets, (target) => HOOK_FILE.test(target)) ||
+  anyMatches(simple.redirectTargets, isHookFile) ||
   Option.exists(programOf(simple.words), mutatesHookFile);
 
 const separateMethod = (args: readonly string[]): Option.Option<string> =>
@@ -104,10 +200,15 @@ const separateMethod = (args: readonly string[]): Option.Option<string> =>
   );
 
 const joinedMethod = (args: readonly string[]): Option.Option<string> =>
-  pipe(
-    Arr.findFirst(args, (arg) => JOINED_METHOD.test(arg)),
-    Option.map((arg) => Str.replace(METHOD_PREFIX, "")(arg)),
-  );
+  Arr.findFirstMap(args, (arg) => {
+    if (Str.startsWith("-X")(arg) && arg.length > 2) {
+      return Option.some(Str.slice(2)(arg));
+    }
+    if (Str.startsWith("--method=")(arg) && arg.length > "--method=".length) {
+      return Option.some(Str.slice("--method=".length)(arg));
+    }
+    return Option.none();
+  });
 
 const methodOf = (args: readonly string[], sendsData: boolean): string =>
   pipe(
@@ -125,7 +226,7 @@ const methodOf = (args: readonly string[], sendsData: boolean): string =>
 const writesUnverifiedContent =
   (method: string) =>
   (arg: string): boolean =>
-    GITHUB_WRITE_PATH.test(arg) && !(method === DELETE && BRANCH_REF.test(arg));
+    isGithubWritePath(arg) && !(method === DELETE && isBranchRef(arg));
 
 const ghWrites = (args: readonly string[]): boolean => {
   const rest = Arr.drop(args, NEXT);
@@ -137,10 +238,7 @@ const ghWrites = (args: readonly string[]): boolean => {
 };
 
 const curlWrites = (args: readonly string[]): boolean => {
-  const method = methodOf(
-    args,
-    anyMatches(args, (arg) => CURL_DATA_FLAG.test(arg)),
-  );
+  const method = methodOf(args, anyMatches(args, isCurlDataFlag));
   return (
     method !== GET &&
     anyMatches(
@@ -223,15 +321,13 @@ const filePathOf = (toolInput: ToolCall["toolInput"]): Option.Option<string> =>
 const hookRuntimeWrite: Rule = ({ toolName, toolInput }) =>
   Option.liftPredicate(
     "git が実行するフックの実体（.git/hooks、.vite-hooks/_、.husky/_、hooks-init.sh）は書き換えない。Vite+ が vp config で生成する。",
-    () =>
-      FILE_TOOLS.has(toolName) &&
-      Option.exists(filePathOf(toolInput), (file) => HOOK_RUNTIME_FILE.test(file)),
+    () => FILE_TOOLS.has(toolName) && Option.exists(filePathOf(toolInput), isHookRuntimeFile),
   );
 
 const githubMcpWrite: Rule = ({ toolName }) =>
   Option.liftPredicate(
     "GitHub の MCP ツールでファイルを直接書き込むと、ローカルの pre-commit と pre-push を通らない。git でコミットして push すること。",
-    () => GITHUB_MCP_WRITE.test(toolName),
+    () => isGithubMcpWrite(toolName),
   );
 
 const RULES: readonly Rule[] = [bypassFlags, shellRules, hookRuntimeWrite, githubMcpWrite];

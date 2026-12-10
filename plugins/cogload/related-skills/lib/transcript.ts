@@ -8,6 +8,8 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { parseFragment } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 /** @hime5 cogload.related-skills.lib.transcript.session-view */
 export interface SessionView {
@@ -16,24 +18,74 @@ export interface SessionView {
   readonly described: ReadonlySet<string>;
 }
 
-/** @hime5 cogload.related-skills.lib.transcript.command-name */
-const COMMAND_NAME = /<command-name>(?<name>[^<]+)<\/command-name>/gu;
-/** @hime5 cogload.related-skills.lib.transcript.described */
-const DESCRIBED = /^- (?<name>\S+?)(?: \([^)]*\))?: \S/gmu;
-/** @hime5 cogload.related-skills.lib.transcript.leading-slash */
-const LEADING_SLASH = /^\//u;
 /** @hime5 cogload.related-skills.lib.transcript.mentions */
 const MENTIONS = ["skill", "Skill", "command-name"];
 
-const strip = (name: string): string => pipe(name, Str.replace(LEADING_SLASH, ""), Str.trim);
+const strip = (name: string): string => {
+  const withoutSlash = Str.startsWith("/")(name) ? Str.slice(1)(name) : name;
+  return Str.trim(withoutSlash);
+};
 
-const namedGroups = (text: string, pattern: RegExp): readonly string[] =>
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
+  let out = "";
+  for (const child of node.childNodes) {
+    if ("value" in child) {
+      out += child.value;
+    } else if ("childNodes" in child) {
+      out += textContentOf(child);
+    }
+  }
+  return out;
+};
+
+const commandsIn = (text: string): readonly string[] => {
+  if (!Str.includes("<command-name>")(text)) {
+    return [];
+  }
+  const fragment = parseFragment(text);
+  const found: string[] = [];
+  const visit = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+    for (const child of parent.childNodes) {
+      if ("tagName" in child && "childNodes" in child) {
+        if (child.tagName === "command-name") {
+          const name = strip(textContentOf(child));
+          if (Str.isNonEmpty(name)) {
+            found.push(name);
+          }
+        } else {
+          visit(child);
+        }
+      }
+    }
+  };
+  visit(fragment);
+  return found;
+};
+
+const describedNamesIn = (content: string): readonly string[] =>
   pipe(
-    Arr.fromIterable(Str.matchAll(pattern)(text)),
-    Arr.map((found) => Option.fromUndefinedOr(found.groups)),
-    Arr.getSomes,
-    Arr.map((groups) => Option.fromUndefinedOr(groups["name"])),
-    Arr.getSomes,
+    Str.split("\n")(content),
+    Arr.filterMap((line) => {
+      if (!Str.startsWith("- ")(line)) {
+        return Option.none();
+      }
+      const rest = Str.slice(2)(line);
+      const colon = Str.indexOf(": ")(rest);
+      if (Option.isNone(colon)) {
+        return Option.none();
+      }
+      const afterColon = Str.slice(colon.value + 2)(rest);
+      if (Str.isEmpty(Str.trim(afterColon))) {
+        return Option.none();
+      }
+      const head = Str.slice(0, colon.value)(rest);
+      const paren = Str.indexOf(" (")(head);
+      const name = Option.isSome(paren) ? Str.slice(0, paren.value)(head) : head;
+      return Option.liftPredicate(
+        name,
+        (value) => Str.isNonEmpty(value) && !Str.includes(" ")(value),
+      );
+    }),
   );
 
 /** @hime5 cogload.related-skills.lib.transcript.skill-call */
@@ -46,9 +98,6 @@ const SkillCall = Schema.Struct({
 const TextBlock = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
 const decodeCall = Schema.decodeUnknownOption(SkillCall);
 const decodeText = Schema.decodeUnknownOption(TextBlock);
-
-const commandsIn = (text: string): readonly string[] =>
-  pipe(namedGroups(text, COMMAND_NAME), Arr.map(strip));
 
 const blockUses = (block: unknown): readonly string[] => [
   ...pipe(
@@ -120,7 +169,7 @@ const lineView = (line: typeof Line.Type): LineView => {
       listing,
       Option.map((found) => found.content),
       Option.filter(Predicate.isString),
-      Option.map((content) => namedGroups(content, DESCRIBED)),
+      Option.map(describedNamesIn),
       Option.getOrElse((): readonly string[] => []),
     ),
     used: usedIn(line.message.content),

@@ -1,4 +1,8 @@
-import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+import { posix } from "node:path";
+
+import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
+import { parse } from "shell-quote";
+import type { ParseEntry } from "shell-quote";
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.entry-commands */
 export const ENTRY_COMMANDS: readonly string[] = [
@@ -18,19 +22,55 @@ export interface ToolCall {
   readonly toolInput: Readonly<Record<string, unknown>>;
 }
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.principle-path */
-const PRINCIPLE_PATH =
-  /(?:^|[\s/"'=])(?:mstyle-principles(?:\/skills)?\/?(?=$|[\s"';&|)])|skills\/principle-[a-z0-9-]+(?:\/|\b)|PRINCIPLE\.md(?=$|[\s"';&|)]))/u;
-
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.file-tools */
 const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.github-write */
-const GITHUB_WRITE = /^mcp__.*github.*__(?:create_or_update_file|delete_file|push_files)$/u;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.github-write-suffixes */
+const GITHUB_WRITE_SUFFIXES: readonly string[] = [
+  "__create_or_update_file",
+  "__delete_file",
+  "__push_files",
+];
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.shell-write */
-const SHELL_WRITE =
-  /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|ln|truncate|dd|install|unlink|python3?|node|perl|ruby|bun|deno)\s|(?:^|[\s;&|(`])sed\s+(?:[^|;&]*\s)?-[a-zA-Z]*i|\bgit\s+(?:mv|rm|checkout|restore|apply|am|cherry-pick|revert|reset|stash)\b|>/u;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.shell-mutators */
+const SHELL_MUTATORS: ReadonlySet<string> = new Set([
+  "rm",
+  "mv",
+  "cp",
+  "tee",
+  "ln",
+  "truncate",
+  "dd",
+  "install",
+  "unlink",
+  "python",
+  "python3",
+  "node",
+  "perl",
+  "ruby",
+  "bun",
+  "deno",
+]);
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.git-mutators */
+const GIT_MUTATORS: ReadonlySet<string> = new Set([
+  "mv",
+  "rm",
+  "checkout",
+  "restore",
+  "apply",
+  "am",
+  "cherry-pick",
+  "revert",
+  "reset",
+  "stash",
+]);
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.separators */
+const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.redirects */
+const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
 
 const isString = Schema.is(Schema.String);
 
@@ -65,17 +105,113 @@ const pushedPathsOf = ({ toolInput }: ToolCall): readonly string[] => [
   ),
 ];
 
-const isPrinciplePath = (path: string): boolean =>
-  Str.isNonEmpty(path) && PRINCIPLE_PATH.test(`/${path}`);
+const isGithubWrite = (toolName: string): boolean =>
+  Str.startsWith("mcp__")(toolName) &&
+  Str.includes("github")(toolName) &&
+  Arr.some(GITHUB_WRITE_SUFFIXES, (suffix) => Str.endsWith(suffix)(toolName));
 
-const shellTouches = (command: string): boolean =>
-  PRINCIPLE_PATH.test(command) && SHELL_WRITE.test(command);
+const isPrinciplePath = (path: string): boolean => {
+  if (Str.isEmpty(path)) {
+    return false;
+  }
+  const normalized = Str.replaceAll("\\", "/")(path);
+  const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  if (Arr.isReadonlyArrayEmpty(segments)) {
+    return false;
+  }
+  const last = segments[segments.length - 1];
+  if (last === PRINCIPLE_FILE) {
+    return true;
+  }
+  if (last === "mstyle-principles") {
+    return true;
+  }
+  if (
+    segments.length >= 2 &&
+    segments[segments.length - 2] === "mstyle-principles" &&
+    last === "skills"
+  ) {
+    return true;
+  }
+  for (let index = 0; index + 1 < segments.length; index += 1) {
+    if (segments[index] === "skills" && Str.startsWith("principle-")(segments[index + 1] ?? "")) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const isSedInPlace = (args: readonly string[]): boolean =>
+  Arr.some(
+    args,
+    (arg) => Str.startsWith("-")(arg) && !Str.startsWith("--")(arg) && Str.includes("i")(arg),
+  );
+
+const isMutatingCommand = (words: readonly string[]): boolean => {
+  const firstIndex = Arr.findFirstIndex(words, (word) => !Str.includes("=")(word));
+  if (Option.isNone(firstIndex)) {
+    return false;
+  }
+  const program = posix.basename(words[firstIndex.value] ?? "");
+  const args = Arr.drop(words, firstIndex.value + 1);
+  if (SHELL_MUTATORS.has(program)) {
+    return true;
+  }
+  if (program === "sed") {
+    return isSedInPlace(args);
+  }
+  if (program === "git") {
+    return Option.exists(Arr.head(args), (sub) => GIT_MUTATORS.has(sub));
+  }
+  return false;
+};
+
+const tokenTouchesPrinciple = (token: string): boolean => {
+  if (isPrinciplePath(token)) {
+    return true;
+  }
+  const eqIndex = Str.indexOf("=")(token);
+  if (Option.isSome(eqIndex)) {
+    return isPrinciplePath(Str.slice(eqIndex.value + 1)(token));
+  }
+  return false;
+};
+
+const shellTouches = (command: string): boolean => {
+  const entries: readonly ParseEntry[] = parse(command, (key) => `$${key}`);
+  let hasMutation = false;
+  let touchesPath = false;
+  let currentWords: string[] = [];
+  const flush = (): void => {
+    if (isMutatingCommand(currentWords)) {
+      hasMutation = true;
+    }
+    currentWords = [];
+  };
+  for (const entry of entries) {
+    if (Predicate.isString(entry)) {
+      currentWords.push(entry);
+      if (tokenTouchesPrinciple(entry)) {
+        touchesPath = true;
+      }
+    } else if ("op" in entry) {
+      if (REDIRECTS.has(entry.op)) {
+        hasMutation = true;
+      }
+      if (SEPARATORS.has(entry.op)) {
+        flush();
+      }
+    }
+  }
+  flush();
+  return touchesPath && hasMutation;
+};
 
 export const touchesPrinciple = (call: ToolCall): boolean => {
   if (FILE_TOOLS.has(call.toolName)) {
     return isPrinciplePath(pathOf(call));
   }
-  if (GITHUB_WRITE.test(call.toolName)) {
+  if (isGithubWrite(call.toolName)) {
     return Arr.some(pushedPathsOf(call), isPrinciplePath);
   }
   return call.toolName === "Bash" && shellTouches(commandOf(call));

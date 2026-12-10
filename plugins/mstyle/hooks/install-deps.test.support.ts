@@ -9,17 +9,16 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { parseSync } from "rolldown/utils";
 
 /** @hime5 mstyle.hooks.install-deps.test.support.launcher */
-const LAUNCHER = /^\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/install-deps\.sh$/u;
+const LAUNCHER = "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh";
 /** @hime5 mstyle.hooks.install-deps.test.support.launcher-file */
 const LAUNCHER_FILE = "hooks/install-deps.sh";
 /** @hime5 mstyle.hooks.install-deps.test.support.default-hooks */
 const DEFAULT_HOOKS = "hooks/hooks.json";
 /** @hime5 mstyle.hooks.install-deps.test.support.manifest-path */
 const MANIFEST = ".claude-plugin/plugin.json";
-/** @hime5 mstyle.hooks.install-deps.test.support.specifier */
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](?<specifier>[^"']+)["']/gu;
 /** @hime5 mstyle.hooks.install-deps.test.support.slash-subpath */
 const SLASH_SUBPATH = "#/";
 /** @hime5 mstyle.hooks.install-deps.test.support.relative */
@@ -156,7 +155,7 @@ const isLaunched = (hook: Hook): boolean =>
   hook.command.command === SHELL &&
   pipe(
     Arr.head(hook.command.args ?? []),
-    Option.exists((first) => LAUNCHER.test(first)),
+    Option.exists((first) => first === LAUNCHER),
   );
 
 const entryOf = (hook: Hook): Option.Option<string> =>
@@ -165,14 +164,21 @@ const entryOf = (hook: Hook): Option.Option<string> =>
     Option.filter((argument) => !Str.startsWith("-")(argument)),
   );
 
-const specifiersOf = (text: string): readonly string[] =>
-  pipe(
-    Arr.fromIterable(Str.matchAll(SPECIFIER)(text)),
-    Arr.map((match) =>
-      pipe(Option.fromNullishOr(match.groups), Option.flatMap(Rec.get("specifier"))),
-    ),
-    Arr.getSomes,
-  );
+const specifiersOf = (text: string): readonly string[] => {
+  const { module } = parseSync("install-deps-check.tsx", text);
+  const specifiers: string[] = [];
+  for (const item of module.staticImports) {
+    specifiers.push(item.moduleRequest.value);
+  }
+  for (const item of module.staticExports) {
+    for (const entry of item.entries) {
+      if (entry.moduleRequest !== null) {
+        specifiers.push(entry.moduleRequest.value);
+      }
+    }
+  }
+  return specifiers;
+};
 
 /** @hime5 mstyle.hooks.install-deps.test.support.walked */
 interface Walked {

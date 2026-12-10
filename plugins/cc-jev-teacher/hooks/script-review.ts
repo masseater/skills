@@ -1,3 +1,5 @@
+import { posix } from "node:path";
+
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
@@ -14,11 +16,41 @@ import {
   isScratch,
 } from "./lib/index.ts";
 
-/** @hime5 cc-jev-teacher.hooks-script-review.script-file */
-const SCRIPT_FILE =
-  /(?:^|\/)(?:package\.json|vite\.config\.[cm]?[jt]s|Makefile|justfile|mise\.toml|turbo\.json|Taskfile\.ya?ml|\.github\/workflows\/[^/]+\.ya?ml)$/u;
+/** @hime5 cc-jev-teacher.hooks-script-review.script-names */
+const SCRIPT_NAMES: ReadonlySet<string> = new Set([
+  "package.json",
+  "vite.config.js",
+  "vite.config.ts",
+  "vite.config.mjs",
+  "vite.config.mts",
+  "vite.config.cjs",
+  "vite.config.cts",
+  "Makefile",
+  "justfile",
+  "mise.toml",
+  "turbo.json",
+  "Taskfile.yml",
+  "Taskfile.yaml",
+]);
+/** @hime5 cc-jev-teacher.hooks-script-review.yaml-extensions */
+const YAML_EXTENSIONS: ReadonlySet<string> = new Set([".yml", ".yaml"]);
 /** @hime5 cc-jev-teacher.hooks-script-review.limit */
 const LIMIT = 12_000;
+
+const isScriptFile = (filePath: string): boolean => {
+  const normalized = Str.replaceAll("\\", "/")(filePath);
+  const base = posix.basename(normalized);
+  if (SCRIPT_NAMES.has(base)) {
+    return true;
+  }
+  const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  return (
+    segments.length >= 3 &&
+    segments[segments.length - 3] === ".github" &&
+    segments[segments.length - 2] === "workflows" &&
+    YAML_EXTENSIONS.has(posix.extname(base))
+  );
+};
 
 /** @hime5 cc-jev-teacher.hooks-script-review.checks */
 const checks = {
@@ -39,7 +71,7 @@ const checks = {
 const scriptsOf = (files: readonly string[]): readonly string[] =>
   pipe(
     files,
-    Arr.filter((file) => SCRIPT_FILE.test(file) && !Str.includes("node_modules/")(file)),
+    Arr.filter((file) => isScriptFile(file) && !Str.includes("node_modules/")(file)),
   );
 
 const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {

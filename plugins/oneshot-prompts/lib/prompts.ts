@@ -13,9 +13,7 @@ import {
 } from "effect";
 
 /** @hime5 oneshot-prompts.lib.prompts.suffix */
-const SUFFIX = /\.txt$/u;
-/** @hime5 oneshot-prompts.lib.prompts.level */
-const LEVEL = /^l(?<level>\d)-/u;
+const SUFFIX = ".txt";
 /** @hime5 oneshot-prompts.lib.prompts.no-level */
 const NO_LEVEL = 0;
 /** @hime5 oneshot-prompts.lib.prompts.exit-failure */
@@ -39,17 +37,20 @@ export class ScriptFailed extends taggedError<ScriptFailed, { readonly brand: un
   public override readonly [Runtime.errorExitCode]: number = EXIT_FAILURE;
 }
 
-export const levelOf = (id: string): number =>
-  pipe(
-    Str.match(LEVEL)(id),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.flatMapNullishOr((groups) => groups["level"]),
-    Option.flatMap(Num.parse),
-    Option.getOrElse(() => NO_LEVEL),
-  );
+export const levelOf = (id: string): number => {
+  if (id.length >= 3 && id[0] === "l" && id[2] === "-") {
+    const digit = id[1] ?? "";
+    if (digit >= "0" && digit <= "9") {
+      return Option.getOrElse(Num.parse(digit), () => NO_LEVEL);
+    }
+  }
+  return NO_LEVEL;
+};
 
-export const idOf = (file: string, separator: string): string =>
-  pipe(Str.split(file, separator), Arr.join("/"), Str.replace(SUFFIX, ""));
+export const idOf = (file: string, separator: string): string => {
+  const joined = pipe(Str.split(file, separator), Arr.join("/"));
+  return Str.endsWith(SUFFIX)(joined) ? Str.slice(0, -SUFFIX.length)(joined) : joined;
+};
 
 const byId = Order.mapInput(Str.Order, (prompt: Prompt) => prompt.id);
 

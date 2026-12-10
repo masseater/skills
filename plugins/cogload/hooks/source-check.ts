@@ -26,10 +26,40 @@ const REQUEST_CHARS = 1500;
 const EXCERPT_CHARS = 500;
 /** @hime5 cogload.hooks.source-check.start */
 const START = 0;
-/** @hime5 cogload.hooks.source-check.url-pattern */
-const URL_PATTERN = /https?:\/\/[^\s)\]>"'`<）」』。、]+/gu;
-/** @hime5 cogload.hooks.source-check.trailing */
-const TRAILING = /[.,;:!?。、」』）]+$/u;
+/** @hime5 cogload.hooks.source-check.url-delimiters */
+const URL_DELIMITERS: ReadonlySet<string> = new Set([
+  " ",
+  "\t",
+  "\n",
+  "\r",
+  ")",
+  "]",
+  ">",
+  '"',
+  "'",
+  "`",
+  "<",
+  "（",
+  "）",
+  "」",
+  "』",
+  "。",
+  "、",
+]);
+/** @hime5 cogload.hooks.source-check.trailing-chars */
+const TRAILING_CHARS: ReadonlySet<string> = new Set([
+  ".",
+  ",",
+  ";",
+  ":",
+  "!",
+  "?",
+  "。",
+  "、",
+  "」",
+  "』",
+  "）",
+]);
 
 /** @hime5 cogload.hooks.source-check.page */
 export interface Page {
@@ -44,12 +74,41 @@ export interface Turn {
   readonly fetched: readonly Page[];
 }
 
-export const urlsIn = (text: string): readonly string[] =>
-  pipe(
-    Str.match(text, URL_PATTERN),
-    Option.match({ onNone: (): readonly string[] => [], onSome: (found) => [...found] }),
-    Arr.map((url) => Str.replace(TRAILING, "")(url)),
-  );
+const nextUrlStart = (text: string, from: number): number => {
+  const http = text.indexOf("http://", from);
+  const https = text.indexOf("https://", from);
+  if (http === -1) {
+    return https;
+  }
+  if (https === -1) {
+    return http;
+  }
+  return Math.min(http, https);
+};
+
+export const urlsIn = (text: string): readonly string[] => {
+  const found: string[] = [];
+  let cursor = START;
+  while (cursor < text.length) {
+    const start = nextUrlStart(text, cursor);
+    if (start === -1) {
+      break;
+    }
+    let end = start;
+    while (end < text.length && !URL_DELIMITERS.has(text[end] ?? "")) {
+      end += 1;
+    }
+    let candidate = text.slice(start, end);
+    while (candidate.length > START && TRAILING_CHARS.has(candidate[candidate.length - 1] ?? "")) {
+      candidate = candidate.slice(START, -1);
+    }
+    if (URL.canParse(candidate)) {
+      found.push(candidate);
+    }
+    cursor = Math.max(end, start + 1);
+  }
+  return found;
+};
 
 const parseUrl = Option.liftThrowable((url: string) => new URL(url));
 

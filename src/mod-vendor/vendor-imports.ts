@@ -1,16 +1,12 @@
-import { Array as Arr, Option, Order, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
+import { parseSync } from "rolldown/utils";
 
-/** @hime5 skills.mod-vendor-vendor-imports.import-declaration */
-const IMPORT_DECLARATION =
-  /import\s+(?<kind>type\s+)?\{(?<names>[^}]*)\}\s*from\s*["'](?<specifier>[^"']+)["']/gu;
-/** @hime5 skills.mod-vendor-vendor-imports.type-prefix */
-const TYPE_PREFIX = /^type\s+/u;
-/** @hime5 skills.mod-vendor-vendor-imports.alias */
-const ALIAS = /\s+as\s+\S+$/u;
-/** @hime5 skills.mod-vendor-vendor-imports.vendor-file */
-const VENDOR_FILE = /^(?<name>[\w.-]+)\.js$/u;
+/** @hime5 skills.mod-vendor-vendor-imports.vendor-extension */
+const VENDOR_EXTENSION = ".js";
 /** @hime5 skills.mod-vendor-vendor-imports.separator */
 const SEPARATOR = "/";
+/** @hime5 skills.mod-vendor-vendor-imports.virtual-file */
+const VIRTUAL_FILE = "mod-vendor-input.tsx";
 
 /** @hime5 skills.mod-vendor-vendor-imports.imported-names */
 export interface ImportedNames {
@@ -18,41 +14,39 @@ export interface ImportedNames {
   readonly names: readonly string[];
 }
 
-const valueNames = (list: string): readonly string[] =>
-  pipe(
-    Str.split(list, ","),
-    Arr.map(Str.trim),
-    Arr.filter((name) => Str.isNonEmpty(name) && !TYPE_PREFIX.test(name)),
-    Arr.map(Str.replace(ALIAS, "")),
-  );
-
-const declarationOf = (match: RegExpMatchArray): Option.Option<ImportedNames> =>
-  pipe(
-    Option.fromNullishOr(match.groups),
-    Option.filter((groups) => !Predicate.isString(groups["kind"])),
-    Option.flatMap((groups) =>
-      Option.all({
-        specifier: Option.fromNullishOr(groups["specifier"]),
-        list: Option.fromNullishOr(groups["names"]),
-      }),
-    ),
-    Option.map(({ specifier, list }) => ({ specifier, names: valueNames(list) })),
-  );
-
 /** @internal */
-export const importedNames = (source: string): readonly ImportedNames[] =>
-  pipe(
-    Arr.fromIterable(Str.matchAll(IMPORT_DECLARATION)(source)),
-    Arr.map(declarationOf),
-    Arr.getSomes,
-    Arr.filter(({ names }) => Arr.isReadonlyArrayNonEmpty(names)),
-  );
+export const importedNames = (source: string): readonly ImportedNames[] => {
+  const { program } = parseSync(VIRTUAL_FILE, source);
+  const results: ImportedNames[] = [];
+  for (const statement of program.body) {
+    if (statement.type !== "ImportDeclaration" || statement.importKind === "type") {
+      continue;
+    }
+    const names: string[] = [];
+    for (const specifier of statement.specifiers) {
+      if (specifier.type === "ImportSpecifier" && specifier.importKind !== "type") {
+        names.push(
+          specifier.imported.type === "Identifier"
+            ? specifier.imported.name
+            : specifier.imported.value,
+        );
+      }
+    }
+    if (Arr.isReadonlyArrayNonEmpty(names)) {
+      results.push({ specifier: statement.source.value, names });
+    }
+  }
+  return results;
+};
 
 const nameIn = (rest: string): Option.Option<string> =>
   pipe(
-    Option.fromNullishOr(VENDOR_FILE.exec(rest)),
-    Option.flatMapNullishOr(({ groups }) => groups),
-    Option.flatMapNullishOr((groups) => groups["name"]),
+    rest,
+    Option.liftPredicate(
+      (value) => !Str.includes(SEPARATOR)(value) && Str.endsWith(VENDOR_EXTENSION)(value),
+    ),
+    Option.map(Str.slice(0, -VENDOR_EXTENSION.length)),
+    Option.filter(Str.isNonEmpty),
   );
 
 /** @internal */

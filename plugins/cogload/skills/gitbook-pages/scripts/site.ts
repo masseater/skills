@@ -1,3 +1,5 @@
+import { posix } from "node:path";
+
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
 import { renderBody } from "./content.ts";
@@ -30,14 +32,22 @@ const NEXT = 1;
 const FIRST = 0;
 /** @hime5 cogload.gitbook-pages.site.sequential */
 const sequential = { concurrency: 1 } as const;
-/** @hime5 cogload.gitbook-pages.site.md-suffix */
-const MD_SUFFIX = /\.md$/iu;
-/** @hime5 cogload.gitbook-pages.site.separators */
-const SEPARATORS = /[\\/]+/gu;
 /** @hime5 cogload.gitbook-pages.site.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
-/** @hime5 cogload.gitbook-pages.site.edge-dashes */
-const EDGE_DASHES = /^-+|-+$/gu;
+
+const stripMarkdownExtension = (source: string): string =>
+  Str.toLowerCase(posix.extname(source)) === ".md" ? Str.slice(0, -".md".length)(source) : source;
+
+const trimEdgeDashes = (value: string): string => {
+  let current = value;
+  while (Str.startsWith("-")(current)) {
+    current = Str.slice(1)(current);
+  }
+  while (Str.endsWith("-")(current)) {
+    current = Str.slice(0, -1)(current);
+  }
+  return current;
+};
 
 const uniqueName = (name: string, index: number, used: ReadonlySet<string>): string => {
   if (used.has(`${name}.html`)) {
@@ -52,10 +62,13 @@ const fileNameOf = (source: string, index: number, used: ReadonlySet<string>): s
   }
   const base = pipe(
     source,
-    Str.replace(MD_SUFFIX, ""),
-    Str.replaceAll(SEPARATORS, "-"),
+    stripMarkdownExtension,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
+    Arr.join("-"),
     Str.replaceAll(UNSAFE, ""),
-    Str.replaceAll(EDGE_DASHES, ""),
+    trimEdgeDashes,
   );
   const name = pipe(
     Option.liftPredicate(base, (value) => value !== "" && value !== "index"),

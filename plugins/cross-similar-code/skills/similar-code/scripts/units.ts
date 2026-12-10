@@ -1,7 +1,21 @@
+import { posix } from "node:path";
+
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
-/** @hime5 cross-similar-code.similar-code-units.source */
-const SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/u;
+/** @hime5 cross-similar-code.similar-code-units.source-extensions */
+const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".js",
+  ".jsx",
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".mts",
+  ".cjs",
+  ".cts",
+  ".vue",
+  ".svelte",
+  ".astro",
+]);
 /** @hime5 cross-similar-code.similar-code-units.warm-functions */
 const WARM_FUNCTIONS = 300;
 /** @hime5 cross-similar-code.similar-code-units.pair */
@@ -32,7 +46,7 @@ const EMPTY_PLAN: Plan = { roots: [], unresolved: [] };
 export const sourceFiles = (listing: string): readonly string[] =>
   pipe(
     Str.split(listing, "\0"),
-    Arr.filter((file) => SOURCE.test(file)),
+    Arr.filter((file) => SOURCE_EXTENSIONS.has(posix.extname(file))),
     Arr.sortBy(Order.String),
   );
 

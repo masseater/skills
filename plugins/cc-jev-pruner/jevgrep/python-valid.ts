@@ -62,7 +62,12 @@ const badDelete = (node: Node): boolean =>
   );
 
 const badInteger = (text: string): boolean =>
-  /L$/iu.test(text) || /^0[0-9_]*[1-9][0-9_]*$/u.test(text);
+  Str.endsWith("l")(Str.toLowerCase(text)) || /^0[0-9_]*[1-9][0-9_]*$/u.test(text);
+
+const hasInvalidStringPrefix = (text: string): boolean => {
+  const lower = Str.toLowerCase(text);
+  return Str.startsWith("ur")(lower) || Str.startsWith("ru")(lower);
+};
 
 const INVALID: Readonly<Record<string, (node: Node) => boolean>> = {
   exec_statement: () => true,
@@ -79,7 +84,7 @@ const INVALID: Readonly<Record<string, (node: Node) => boolean>> = {
       node.children,
       Arr.some((child) => child.text === "<>"),
     ),
-  string_start: (node) => /^(?:ur|ru)/iu.test(node.text),
+  string_start: (node) => hasInvalidStringPrefix(node.text),
   string: (node) => Str.startsWith("`")(node.text),
   parameters: tupleParameter,
   lambda_parameters: tupleParameter,

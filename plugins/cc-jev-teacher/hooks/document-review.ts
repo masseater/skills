@@ -5,7 +5,7 @@ import {
   SKILL,
   checksFor,
   reviewOf,
-  PROSE_FILE,
+  isProseFile,
   documentStateOf,
   existing,
   postToolTeacher,
@@ -18,7 +18,7 @@ import type { Checks } from "./lib/index.ts";
 const reviewed = Effect.fn("reviewed")(function* reviewed(file: string) {
   const present = yield* existing(file);
   const scratch = yield* isScratch(file);
-  return PROSE_FILE.test(file) && present && !scratch;
+  return isProseFile(file) && present && !scratch;
 });
 
 const detailsOf = (

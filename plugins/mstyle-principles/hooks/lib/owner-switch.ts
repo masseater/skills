@@ -8,6 +8,8 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { parseFragment } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 /** @hime5 mstyle-principles.hooks.lib.owner-switch.off */
 const OFF = "disable";
@@ -17,16 +19,6 @@ const TEXT = "text";
 const LINE = "\n";
 /** @hime5 mstyle-principles.hooks.lib.owner-switch.space */
 const SPACE = " ";
-
-/** @hime5 mstyle-principles.hooks.lib.owner-switch.owner-bodies */
-const OWNER_BODIES: readonly RegExp[] = [
-  /<message\b[^>]*\bfrom="human"[^>]*\btrust="principal"[^>]*>(?<body>[\s\S]*?)<\/message>/gu,
-  /<cited\b[^>]*\bauthor="user"[^>]*>(?<body>[\s\S]*?)<\/cited>/gu,
-];
-
-/** @hime5 mstyle-principles.hooks.lib.owner-switch.slash-command */
-const SLASH_COMMAND =
-  /<command-name>(?<name>[^<]*)<\/command-name>(?:\s*<command-args>(?<args>[^<]*)<\/command-args>)?/u;
 
 /** @hime5 mstyle-principles.hooks.lib.owner-switch.block */
 const Block = Schema.Struct({ type: Schema.String, text: Schema.optional(Schema.String) });
@@ -44,21 +36,54 @@ const PromptEntry = Schema.Struct({
 
 const decodePrompt = Schema.decodeUnknownOption(Schema.fromJsonString(PromptEntry));
 
-const groupOf =
-  (name: string) =>
-  (found: RegExpMatchArray): Option.Option<string> =>
-    pipe(
-      Option.fromUndefinedOr(found.groups),
-      Option.flatMap((groups) => Option.fromUndefinedOr(groups[name])),
-    );
+const isElement = (
+  node: DefaultTreeAdapterTypes.ChildNode,
+): node is DefaultTreeAdapterTypes.Element => "tagName" in node && "childNodes" in node;
 
-const matchesOf =
-  (text: string) =>
-  (pattern: RegExp): readonly RegExpMatchArray[] =>
-    Arr.fromIterable(Str.matchAll(pattern)(text));
+const attrEquals = (
+  element: DefaultTreeAdapterTypes.Element,
+  name: string,
+  value: string,
+): boolean => Arr.some(element.attrs, (attr) => attr.name === name && attr.value === value);
 
-const bodiesOf = (prompt: string): readonly string[] =>
-  pipe(OWNER_BODIES, Arr.flatMap(matchesOf(prompt)), Arr.map(groupOf("body")), Arr.getSomes);
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
+  let out = "";
+  for (const child of node.childNodes) {
+    if ("value" in child) {
+      out += child.value;
+    } else if ("childNodes" in child) {
+      out += textContentOf(child);
+    }
+  }
+  return out;
+};
+
+const bodiesOf = (prompt: string): readonly string[] => {
+  if (!Str.includes("<message")(prompt) && !Str.includes("<cited")(prompt)) {
+    return [];
+  }
+  const fragment = parseFragment(prompt);
+  const bodies: string[] = [];
+  const visit = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+    for (const child of parent.childNodes) {
+      if (!isElement(child)) {
+        continue;
+      }
+      if (
+        (child.tagName === "message" &&
+          attrEquals(child, "from", "human") &&
+          attrEquals(child, "trust", "principal")) ||
+        (child.tagName === "cited" && attrEquals(child, "author", "user"))
+      ) {
+        bodies.push(textContentOf(child));
+      } else {
+        visit(child);
+      }
+    }
+  };
+  visit(fragment);
+  return bodies;
+};
 
 const argumentsAfter =
   (text: string) =>
@@ -67,7 +92,7 @@ const argumentsAfter =
       Option.some(Str.trimStart(text)),
       Option.filter(Str.startsWith(command)),
       Option.map((typed) => Str.slice(command.length)(typed)),
-      Option.filter((rest) => Str.isEmpty(rest) || /^\s/u.test(rest)),
+      Option.filter((rest) => Str.isEmpty(rest) || Str.trimStart(rest) !== rest),
       Option.map(Str.trim),
     );
 
@@ -96,17 +121,37 @@ const turnsOn = (args: string): boolean =>
 export const ownerSwitch = (prompt: string, commands: readonly string[]): Option.Option<boolean> =>
   Option.map(ownerCommand(prompt, commands), turnsOn);
 
-const commandLineOf = (found: RegExpMatchArray): Option.Option<string> =>
-  Option.map(groupOf("name")(found), (name) =>
-    Arr.join([name, ...Option.toArray(groupOf("args")(found))], SPACE),
-  );
+const findElement = (
+  parent: DefaultTreeAdapterTypes.ParentNode,
+  tagName: string,
+): Option.Option<DefaultTreeAdapterTypes.Element> => {
+  for (const child of parent.childNodes) {
+    if (!isElement(child)) {
+      continue;
+    }
+    if (child.tagName === tagName) {
+      return Option.some(child);
+    }
+    const nested = findElement(child, tagName);
+    if (Option.isSome(nested)) {
+      return nested;
+    }
+  }
+  return Option.none();
+};
 
-const typedSlashCommand = (text: string): string =>
-  pipe(
-    Option.fromNullishOr(SLASH_COMMAND.exec(text)),
-    Option.flatMap(commandLineOf),
-    Option.getOrElse(() => text),
-  );
+const typedSlashCommand = (text: string): string => {
+  if (!Str.includes("<command-name>")(text)) {
+    return text;
+  }
+  const fragment = parseFragment(text);
+  const name = Option.map(findElement(fragment, "command-name"), textContentOf);
+  if (Option.isNone(name)) {
+    return text;
+  }
+  const args = Option.map(findElement(fragment, "command-args"), textContentOf);
+  return Arr.join([name.value, ...Option.toArray(args)], SPACE);
+};
 
 const isText = (block: typeof Block.Type): boolean => block.type === TEXT;
 

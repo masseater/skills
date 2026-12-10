@@ -1,3 +1,5 @@
+import { posix } from "node:path";
+
 import { Array as Arr, Effect, pipe } from "effect";
 
 import { jsonText } from "#hooks/index.ts";
@@ -92,8 +94,23 @@ const withinBudget = (preview: FilePreview, declarations: readonly Declaration[]
   };
 };
 
+const PARSEABLE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".py",
+  ".pyi",
+  ".js",
+  ".jsx",
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".mts",
+  ".cjs",
+  ".cts",
+  ".go",
+  ".rs",
+]);
+
 const indexed = Effect.fn("indexed")(function* indexed(snapshot: Snapshot, preview: FilePreview) {
-  const parseable = /\.(?:pyi?|[cm]?[jt]s|[jt]sx|go|rs)$/u.test(snapshot.path);
+  const parseable = PARSEABLE_EXTENSIONS.has(posix.extname(snapshot.path));
   if (!preview.truncated || !parseable || preview.sizeBytes > MAX_PARSE_BYTES) {
     return preview;
   }

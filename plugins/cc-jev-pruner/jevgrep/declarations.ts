@@ -36,7 +36,7 @@ const receiverOwner = (node: Node): Option.Option<string> =>
       ),
     ),
     Option.flatMap((parameter) => fieldText(parameter, "type")),
-    Option.map((text) => Str.replace(/^\*/u, "")(text)),
+    Option.map((text) => (Str.startsWith("*")(text) ? Str.slice(1)(text) : text)),
     Option.filter(Str.isNonEmpty),
   );
 

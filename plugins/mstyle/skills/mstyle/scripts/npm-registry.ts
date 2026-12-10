@@ -72,8 +72,8 @@ const StatusShape = Schema.Struct({ statusCode: Schema.Finite });
 const ApprovalShape = Schema.Struct({
   body: Schema.Struct({ authUrl: Schema.String, doneUrl: Schema.String }),
 });
-/** @hime5 mstyle.mstyle.npm-registry.token */
-const TOKEN = /_authToken=(?<token>.+)/u;
+/** @hime5 mstyle.mstyle.npm-registry.token-key */
+const TOKEN_KEY = "_authToken=";
 
 const failedOf = (failure: unknown): NpmFailed => {
   const approval = Schema.decodeUnknownOption(ApprovalShape)(failure);
@@ -182,10 +182,14 @@ export const optionsFor = Effect.fn("optionsFor")(function* optionsFor(
   }
   const text = yield* fs.readFileString(session.npmrc);
   const token = pipe(
-    Option.fromNullishOr(TOKEN.exec(text)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.flatMap((groups) => Option.fromUndefinedOr(groups["token"])),
-    Option.map(Str.trim),
+    Str.split("\n")(text),
+    Arr.findFirstMap((line) =>
+      pipe(
+        Str.indexOf(TOKEN_KEY)(line),
+        Option.map((index) => Str.trim(Str.slice(index + TOKEN_KEY.length)(line))),
+        Option.filter(Str.isNonEmpty),
+      ),
+    ),
     Option.getOrElse(() => ""),
   );
   return {

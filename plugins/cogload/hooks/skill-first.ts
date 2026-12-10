@@ -3,41 +3,115 @@ import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
 import type { Engine } from "./engine.ts";
 import { fieldsOf } from "./tool-input.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
+import { parseFragment } from "./vendor/parse5.js";
+import { extname } from "./vendor/pathe.js";
 
-/** @hime5 cogload.hooks.skill-first.figure-request */
-export const FIGURE_REQUEST =
-  /インフォグラフィック|図示|図解|図にし|図で|図を[作描書出]|構成図|概念図|フロー図|関係図|ダイアグラム|infographic|diagram|flowchart/iu;
+/** @hime5 cogload.hooks.skill-first.figure-keywords */
+const FIGURE_KEYWORDS: readonly string[] = [
+  "インフォグラフィック",
+  "図示",
+  "図解",
+  "図にし",
+  "図で",
+  "図を作",
+  "図を描",
+  "図を書",
+  "図を出",
+  "構成図",
+  "概念図",
+  "フロー図",
+  "関係図",
+  "ダイアグラム",
+  "infographic",
+  "diagram",
+  "flowchart",
+];
 
-/** @hime5 cogload.hooks.skill-first.ui-file */
-const UI_FILE = /\.(?:tsx|jsx|vue|svelte|html|css)$/u;
-/** @hime5 cogload.hooks.skill-first.svg-file */
-const SVG_FILE = /\.svg$/u;
+/** @hime5 cogload.hooks.skill-first.ui-extensions */
+const UI_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".tsx",
+  ".jsx",
+  ".vue",
+  ".svelte",
+  ".html",
+  ".css",
+]);
+/** @hime5 cogload.hooks.skill-first.svg-extensions */
+const SVG_EXTENSIONS: ReadonlySet<string> = new Set([".svg"]);
+/** @hime5 cogload.hooks.skill-first.figure-extensions */
+const FIGURE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".html",
+  ".svg",
+  ".tsx",
+  ".jsx",
+  ".vue",
+  ".svelte",
+]);
 /** @hime5 cogload.hooks.skill-first.slides-build */
-const SLIDES_BUILD = /gitbook-slides\/scripts\/build\.ts/u;
+const SLIDES_BUILD = "gitbook-slides/scripts/build.ts";
+
+const hasExtension =
+  (extensions: ReadonlySet<string>) =>
+  (filePath: string): boolean =>
+    extensions.has(extname(filePath));
+
+const isUiFile = hasExtension(UI_EXTENSIONS);
+const isSvgFile = hasExtension(SVG_EXTENSIONS);
+const isFigureFile = hasExtension(FIGURE_EXTENSIONS);
+
+const isSlidesBuildCommand = (command: string): boolean => Str.includes(SLIDES_BUILD)(command);
+
+const hasSvgFigureElement = (content: string): boolean => {
+  if (!Str.includes("<svg")(Str.toLowerCase(content))) {
+    return false;
+  }
+  const fragment = parseFragment(content);
+  const containsLabel = (
+    node: { readonly childNodes?: readonly unknown[] },
+    insideSvg: boolean,
+  ): boolean => {
+    const children = node.childNodes;
+    if (!Arr.isArray(children)) {
+      return false;
+    }
+    for (const child of children) {
+      if (typeof child === "object" && child !== null && "tagName" in child) {
+        const tag = Str.toLowerCase(String(child.tagName));
+        if (insideSvg && (tag === "text" || tag === "marker")) {
+          return true;
+        }
+        if (
+          containsLabel(
+            child as { readonly childNodes?: readonly unknown[] },
+            insideSvg || tag === "svg",
+          )
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  return containsLabel(fragment, false);
+};
 
 /** @hime5 cogload.hooks.skill-first.rules */
 export const RULES = [
-  { skill: "stop-describing-ui", path: UI_FILE },
-  { skill: "cognitive-load", path: UI_FILE },
-  { skill: "infographic", path: SVG_FILE },
-  { skill: "cognitive-load", path: SVG_FILE },
+  { skill: "stop-describing-ui", matches: isUiFile },
+  { skill: "cognitive-load", matches: isUiFile },
+  { skill: "infographic", matches: isSvgFile },
+  { skill: "cognitive-load", matches: isSvgFile },
 ] as const;
 
 /** @hime5 cogload.hooks.skill-first.figure-skill */
 export const FIGURE_SKILL = "infographic";
 
-/** @hime5 cogload.hooks.skill-first.figure-file */
-export const FIGURE_FILE = /\.(?:html|svg|tsx|jsx|vue|svelte)$/u;
-
-/** @hime5 cogload.hooks.skill-first.drawn-figure */
-export const DRAWN_FIGURE = /<svg\b[\s\S]*<(?:text|marker)\b/iu;
-
 /** @hime5 cogload.hooks.skill-first.command-rules */
 export const COMMAND_RULES = [
-  { skill: "slide-content", command: SLIDES_BUILD },
-  { skill: "infographic", command: SLIDES_BUILD },
-  { skill: "gitbook-slides", command: SLIDES_BUILD },
-  { skill: "cognitive-load", command: SLIDES_BUILD },
+  { skill: "slide-content", matches: isSlidesBuildCommand },
+  { skill: "infographic", matches: isSlidesBuildCommand },
+  { skill: "gitbook-slides", matches: isSlidesBuildCommand },
+  { skill: "cognitive-load", matches: isSlidesBuildCommand },
 ] as const;
 
 /** @hime5 cogload.hooks.skill-first.target */
@@ -48,25 +122,22 @@ interface Target {
   readonly publish?: boolean | undefined;
 }
 
-const matching = (value: string | undefined, pattern: RegExp): boolean =>
-  pipe(
-    Option.fromNullishOr(value),
-    Option.exists((text) => pattern.test(text)),
-  );
+const matching = (value: string | undefined, predicate: (text: string) => boolean): boolean =>
+  pipe(Option.fromNullishOr(value), Option.exists(predicate));
 
 const isFigureAsked = (target: Target, asked: boolean): boolean =>
-  asked && (target.publish === true || matching(target.filePath, FIGURE_FILE));
+  asked && (target.publish === true || matching(target.filePath, isFigureFile));
 
 const requiredSkills = (target: Target, asked: boolean): readonly string[] => {
   const byPath = pipe(
     RULES,
-    Arr.filter((rule) => matching(target.filePath, rule.path)),
+    Arr.filter((rule) => matching(target.filePath, rule.matches)),
   );
   const byCommand = pipe(
     COMMAND_RULES,
-    Arr.filter((rule) => matching(target.command, rule.command)),
+    Arr.filter((rule) => matching(target.command, rule.matches)),
   );
-  const isFigure = matching(target.content, DRAWN_FIGURE) || isFigureAsked(target, asked);
+  const isFigure = matching(target.content, hasSvgFigureElement) || isFigureAsked(target, asked);
   const figure = Option.toArray(Option.liftPredicate(FIGURE_SKILL, () => isFigure));
   return pipe(
     [...byPath, ...byCommand],
@@ -119,8 +190,13 @@ const denial = Effect.fn("denial")(function* denial(target: Target, action: stri
 const figureContext = (name: string): string =>
   `${name}: the person asked for a figure. Load \`${FIGURE_SKILL}\` with the Skill tool before you design or write it. Writes and publishes are refused until you have.`;
 
+const isFigureRequest = (text: string): boolean => {
+  const lower = Str.toLowerCase(text);
+  return Arr.some(FIGURE_KEYWORDS, (keyword) => Str.includes(keyword)(lower));
+};
+
 export const figurePrompt = Effect.fn("figurePrompt")(function* figurePrompt(text: string) {
-  if (!FIGURE_REQUEST.test(text)) {
+  if (!isFigureRequest(text)) {
     return Option.none<string>();
   }
   yield* updateAtom("figureAsked", () => true);

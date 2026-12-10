@@ -11,8 +11,8 @@ const SKILL_TOOL = "Skill";
 /** @hime5 mstyle.hooks.lib.require-style.reply-tools */
 const REPLY_TOOLS = "mcp__hearthbot__";
 
-/** @hime5 mstyle.hooks.lib.require-style.style-name */
-const STYLE_NAME = new RegExp(`^(?:[\\w-]+:)?${STYLE_SKILL}$`, "u");
+/** @hime5 mstyle.hooks.lib.require-style.qualified-suffix */
+const QUALIFIED_SUFFIX = `:${STYLE_SKILL}`;
 
 /** @hime5 mstyle.hooks.lib.require-style.skill-call */
 const SkillCall = Schema.Struct({
@@ -22,9 +22,22 @@ const SkillCall = Schema.Struct({
 
 const decodeCall = Schema.decodeUnknownOption(SkillCall);
 
+const isStyleSkill = (skill: string): boolean => {
+  if (skill === STYLE_SKILL) {
+    return true;
+  }
+  if (!Str.endsWith(QUALIFIED_SUFFIX)(skill)) {
+    return false;
+  }
+  const namespace = Str.slice(0, -QUALIFIED_SUFFIX.length)(skill);
+  return (
+    Str.isNonEmpty(namespace) && !Str.includes(":")(namespace) && !Str.includes(" ")(namespace)
+  );
+};
+
 export const readsStyleNow = (toolName: string, toolInput: unknown): boolean =>
   Option.exists(decodeCall({ name: toolName, input: toolInput }), (call) =>
-    STYLE_NAME.test(call.input.skill),
+    isStyleSkill(call.input.skill),
   );
 
 const passesUnread = (toolName: string): boolean =>

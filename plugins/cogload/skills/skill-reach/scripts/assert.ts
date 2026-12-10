@@ -12,6 +12,8 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { toString } from "mdast-util-to-string";
 
 import { score, stemOf } from "./live-score.ts";
 import type { Expectation, LiveCase, Score, Titles, Trace } from "./live-score.ts";
@@ -21,8 +23,6 @@ import { traceOf } from "./live-trace.ts";
 const NONE = 0;
 /** @hime5 cogload.skill-reach.assert.full */
 const FULL = 1;
-/** @hime5 cogload.skill-reach.assert.heading */
-const HEADING = /^# (?<title>.+)$/mu;
 
 /** @hime5 cogload.skill-reach.assert.denial */
 const Denial = Schema.Struct({ tool_use_id: Schema.String });
@@ -100,11 +100,10 @@ const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(session: s
 const titleOf = Effect.fn("titleOf")(function* titleOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
+  const tree = fromMarkdown(text);
   return pipe(
-    Option.fromNullishOr(HEADING.exec(text)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.flatMap((groups) => Option.fromUndefinedOr(groups["title"])),
-    Option.map((title): readonly [string, string] => [stemOf(file), title]),
+    Arr.findFirst(tree.children, (node) => node.type === "heading" && node.depth === FULL),
+    Option.map((heading): readonly [string, string] => [stemOf(file), toString(heading)]),
   );
 });
 

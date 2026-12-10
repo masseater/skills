@@ -3,17 +3,43 @@ import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 /** @hime5 mstyle.hooks.lib.thread-transcript.report-tool */
 export const REPORT_TOOL = "mcp__hearthbot__post_message";
 
-/** @hime5 mstyle.hooks.lib.thread-transcript.wake-thread */
-const WAKE_THREAD = /thread ts=\\?"(?<id>cmsg_[A-Za-z0-9]+)/u;
+/** @hime5 mstyle.hooks.lib.thread-transcript.wake-prefix */
+const WAKE_PREFIX = "thread ts=";
+/** @hime5 mstyle.hooks.lib.thread-transcript.id-prefix */
+const ID_PREFIX = "cmsg_";
 /** @hime5 mstyle.hooks.lib.thread-transcript.report-line-limit */
 const REPORT_LINE_LIMIT = 160;
 
-export const threadIdFromTranscript = (head: string): Option.Option<string> =>
-  pipe(
-    Option.fromNullishOr(WAKE_THREAD.exec(head)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.flatMap((groups) => Option.fromUndefinedOr(groups["id"])),
-  );
+const isAlphaNum = (char: string): boolean =>
+  (char >= "A" && char <= "Z") || (char >= "a" && char <= "z") || (char >= "0" && char <= "9");
+
+export const threadIdFromTranscript = (head: string): Option.Option<string> => {
+  let cursor = 0;
+  while (cursor < head.length) {
+    const found = head.indexOf(WAKE_PREFIX, cursor);
+    if (found === -1) {
+      return Option.none();
+    }
+    let pos = found + WAKE_PREFIX.length;
+    if (head[pos] === "\\") {
+      pos += 1;
+    }
+    if (head[pos] === '"') {
+      pos += 1;
+      if (head.startsWith(ID_PREFIX, pos)) {
+        let end = pos + ID_PREFIX.length;
+        while (end < head.length && isAlphaNum(head[end] ?? "")) {
+          end += 1;
+        }
+        if (end > pos + ID_PREFIX.length) {
+          return Option.some(head.slice(pos, end));
+        }
+      }
+    }
+    cursor = found + WAKE_PREFIX.length;
+  }
+  return Option.none();
+};
 
 /** @hime5 mstyle.hooks.lib.thread-transcript.report-input */
 const ReportInput = Schema.Struct({ text: Schema.String });

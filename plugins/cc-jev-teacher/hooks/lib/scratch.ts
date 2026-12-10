@@ -1,7 +1,7 @@
 import { Array as Arr, Config, Effect, Path, String as Str, pipe } from "effect";
 
-/** @hime5 cc-jev-teacher.hooks-lib-scratch.temporary */
-const TEMPORARY = /^(?:\/tmp\/|\/private\/|\/var\/folders\/)/u;
+/** @hime5 cc-jev-teacher.hooks-lib-scratch.temporary-prefixes */
+const TEMPORARY_PREFIXES: readonly string[] = ["/tmp/", "/private/", "/var/folders/"];
 /** @hime5 cc-jev-teacher.hooks-lib-scratch.scratch-directories */
 const SCRATCH_DIRECTORIES = ["projects", "jobs"];
 
@@ -22,7 +22,7 @@ export const isScratch = Effect.fn("isScratch")(function* isScratch(file: string
   const path = yield* Path.Path;
   const config = yield* configDir;
   return (
-    TEMPORARY.test(file) ||
+    Arr.some(TEMPORARY_PREFIXES, (prefix) => Str.startsWith(prefix)(file)) ||
     pipe(
       SCRATCH_DIRECTORIES,
       Arr.some((dir) => Str.startsWith(`${path.join(config, dir)}/`)(file)),

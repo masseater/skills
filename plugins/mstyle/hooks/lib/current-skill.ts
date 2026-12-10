@@ -13,12 +13,8 @@ import {
 
 import { shaOf } from "./invoked-skills.ts";
 import type { Invoked, InvokedState } from "./invoked-skills.ts";
-import { BASE_PREFIX, portable, rendered } from "./skill-body.ts";
+import { BASE_PREFIX, portable, rendered, stripGeneration } from "./skill-body.ts";
 
-/** @hime5 mstyle.hooks.lib.current-skill.synced */
-const SYNCED = /^(?<account>.+\/plugins\/synced\/[^/]+)\/(?<folder>[^/]+)\/(?<rest>.+)$/u;
-/** @hime5 mstyle.hooks.lib.current-skill.generation-suffix */
-const GENERATION_SUFFIX = /~g\d+$/u;
 /** @hime5 mstyle.hooks.lib.current-skill.first-generation */
 const FIRST_GENERATION = 1;
 /** @hime5 mstyle.hooks.lib.current-skill.next */
@@ -69,23 +65,28 @@ export const folderOf = (plugin: string, generation: number): string => {
   return plugin;
 };
 
-const syncedPath = (dir: string): Option.Option<SyncedPath> =>
-  pipe(
-    Option.fromNullishOr(SYNCED.exec(dir)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.flatMap((groups) =>
-      Option.all({
-        account: Option.fromUndefinedOr(groups["account"]),
-        folder: Option.fromUndefinedOr(groups["folder"]),
-        rest: Option.fromUndefinedOr(groups["rest"]),
-      }),
-    ),
-    Option.map(({ account, folder, rest }) => ({
-      account,
-      plugin: Str.replace(GENERATION_SUFFIX, "")(folder),
-      rest,
-    })),
-  );
+const syncedPath = (dir: string): Option.Option<SyncedPath> => {
+  const segments = Str.split("/")(dir);
+  for (let index = 1; index + 4 < segments.length; index += 1) {
+    if (segments[index] === "plugins" && segments[index + 1] === "synced") {
+      const accountSegment = segments[index + 2];
+      const folder = segments[index + 3];
+      if (
+        accountSegment !== undefined &&
+        Str.isNonEmpty(accountSegment) &&
+        folder !== undefined &&
+        Str.isNonEmpty(folder)
+      ) {
+        const account = Arr.join(segments.slice(0, index + 3), "/");
+        const rest = Arr.join(segments.slice(index + 4), "/");
+        if (Str.isNonEmpty(account) && Str.isNonEmpty(rest)) {
+          return Option.some({ account, plugin: stripGeneration(folder), rest });
+        }
+      }
+    }
+  }
+  return Option.none();
+};
 
 const generationOf = Effect.fn("generationOf")(function* generationOf(synced: SyncedPath) {
   const fs = yield* FileSystem.FileSystem;

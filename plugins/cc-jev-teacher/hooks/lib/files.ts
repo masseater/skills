@@ -47,14 +47,7 @@ export const sectionsOf = Effect.fn("sectionsOf")(function* sectionsOf(
 /** @internal */
 export const matchingSections = (
   repository: Repository,
-  pattern: RegExp,
+  matches: (file: string) => boolean,
   limit: number,
 ): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
-  sectionsOf(
-    repository,
-    pipe(
-      repository.files,
-      Arr.filter((file) => pattern.test(file)),
-    ),
-    limit,
-  );
+  sectionsOf(repository, pipe(repository.files, Arr.filter(matches)), limit);

@@ -1,4 +1,6 @@
 import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
+import { parseFragment } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 import { rank } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
@@ -26,11 +28,13 @@ const QUERY_CHARS = 4000;
 /** @hime5 cogload.related-skills.lib.suggest.none */
 const NONE = 0;
 
-/** @hime5 cogload.related-skills.lib.suggest.harness-blocks */
-const HARNESS_BLOCKS =
-  /<(?<tag>system-reminder|system-note|task-notification|local-command-stdout)\b[\s\S]*?<\/\k<tag>>|<!--[\s\S]*?-->/gu;
-/** @hime5 cogload.related-skills.lib.suggest.tag */
-const TAG = /<[^>]+>/gu;
+/** @hime5 cogload.related-skills.lib.suggest.harness-tags */
+const HARNESS_TAGS: ReadonlySet<string> = new Set([
+  "system-reminder",
+  "system-note",
+  "task-notification",
+  "local-command-stdout",
+]);
 /** @hime5 cogload.related-skills.lib.suggest.spaces */
 const SPACES = /\s+/gu;
 
@@ -54,14 +58,23 @@ export const RelatedInputSchema = Schema.Struct({
 
 export type RelatedInput = typeof RelatedInputSchema.Type;
 
-const promptWords = (prompt: string): string =>
-  pipe(
-    prompt,
-    Str.replaceAll(HARNESS_BLOCKS, " "),
-    Str.replaceAll(TAG, " "),
-    Str.replaceAll(SPACES, " "),
-    Str.trim,
-  );
+const collectVisibleText = (node: DefaultTreeAdapterTypes.ParentNode, chunks: string[]): void => {
+  for (const child of node.childNodes) {
+    if (child.nodeName === "#text" && "value" in child) {
+      chunks.push(child.value);
+    } else if ("tagName" in child && "childNodes" in child) {
+      if (!HARNESS_TAGS.has(child.tagName)) {
+        collectVisibleText(child, chunks);
+      }
+    }
+  }
+};
+
+const promptWords = (prompt: string): string => {
+  const chunks: string[] = [];
+  collectVisibleText(parseFragment(prompt), chunks);
+  return pipe(Arr.join(chunks, " "), Str.replaceAll(SPACES, " "), Str.trim);
+};
 
 /** @hime5 cogload.related-skills.lib.suggest.query */
 export interface Query {

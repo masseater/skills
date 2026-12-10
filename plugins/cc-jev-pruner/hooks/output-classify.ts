@@ -1,7 +1,9 @@
 import { jsonParsed } from "./backend.ts";
 import { classifyInformation } from "./bash-retention.ts";
 import { estimateTokens } from "./tokens.ts";
-import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
+import { basename } from "./vendor/pathe.js";
+import { parse } from "./vendor/shell-quote.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */
 export const MIN_OUTPUT_TOKENS = 10_000;
@@ -25,30 +27,87 @@ export type OutputCategory = "build" | "search" | "document" | "unknown";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.markup-heads */
 const MARKUP_HEADS = ["<?xml", "<!DOCTYPE", "---\n"] as const;
-/** @hime5 cc-jev-pruner.hooks-output-classify.markup-tag */
-const MARKUP_TAG = /^<[A-Za-z_][\w:.-]*(?:\s|\/?>)/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.diff-line */
-const DIFF_LINE = /^diff --git |^--- |^@@ /mu;
-/** @hime5 cc-jev-pruner.hooks-output-classify.document-command */
-const DOCUMENT_COMMAND = /^(?:cat|bat|jq|yq|diff|git\s+(?:diff|show)|base64|openssl)(?:\s|$)/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.piped-document-command */
-const PIPED_DOCUMENT_COMMAND =
-  /(?:^|[|;&]\s*)(?:cat|bat|jq|yq|git\s+(?:diff|show)|base64|openssl)\b/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.compound */
-const COMPOUND = /[\r\n|;&<>`$\\]/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.assignments */
-const ASSIGNMENTS = /^(?:[A-Za-z_]\w*=(?:[^\s'"]+|'[^']*'|"[^"]*")\s+)*/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.directory */
-const DIRECTORY = /^(?:\/?[\w.-]+\/)+/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.search-command */
-const SEARCH_COMMAND = /^(?:rg|grep|egrep|fgrep|find|fd|head|tail|sed|git\s+grep)(?:\s|$)/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.build-commands */
-const BUILD_COMMANDS = [
-  /^(?:make|gmake|ninja|pytest|jest|vitest|ctest|mvn|gradle|gradlew)(?:\s|$)/u,
-  /^(?:npm|pnpm|yarn|bun)\s+(?:(?:run\s+)?(?:build|test|lint|typecheck|check)(?::[\w-]+)*|install|ci|add)(?:\s|$)/u,
-  /^(?:cargo|go)\s+(?:build|test|check|clippy|install)(?:\s|$)/u,
-  /^cmake\s+--build(?:\s|$)/u,
-] as const;
+/** @hime5 cc-jev-pruner.hooks-output-classify.diff-heads */
+const DIFF_HEADS = ["diff --git ", "--- ", "@@ "] as const;
+/** @hime5 cc-jev-pruner.hooks-output-classify.compound-chars */
+const COMPOUND_CHARS: ReadonlySet<string> = new Set([
+  "\r",
+  "\n",
+  "|",
+  ";",
+  "&",
+  "<",
+  ">",
+  "`",
+  "$",
+  "\\",
+]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.separators */
+const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.document-programs */
+const DOCUMENT_PROGRAMS: ReadonlySet<string> = new Set([
+  "cat",
+  "bat",
+  "jq",
+  "yq",
+  "diff",
+  "base64",
+  "openssl",
+]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.piped-document-programs */
+const PIPED_DOCUMENT_PROGRAMS: ReadonlySet<string> = new Set([
+  "cat",
+  "bat",
+  "jq",
+  "yq",
+  "base64",
+  "openssl",
+]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.search-programs */
+const SEARCH_PROGRAMS: ReadonlySet<string> = new Set([
+  "rg",
+  "grep",
+  "egrep",
+  "fgrep",
+  "find",
+  "fd",
+  "head",
+  "tail",
+  "sed",
+]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.direct-build-programs */
+const DIRECT_BUILD_PROGRAMS: ReadonlySet<string> = new Set([
+  "make",
+  "gmake",
+  "ninja",
+  "pytest",
+  "jest",
+  "vitest",
+  "ctest",
+  "mvn",
+  "gradle",
+  "gradlew",
+]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.js-runners */
+const JS_RUNNERS: ReadonlySet<string> = new Set(["npm", "pnpm", "yarn", "bun"]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.js-build-scripts */
+const JS_BUILD_SCRIPTS: ReadonlySet<string> = new Set([
+  "build",
+  "test",
+  "lint",
+  "typecheck",
+  "check",
+]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.js-direct-subcommands */
+const JS_DIRECT_SUBCOMMANDS: ReadonlySet<string> = new Set(["install", "ci", "add"]);
+/** @hime5 cc-jev-pruner.hooks-output-classify.native-build-subcommands */
+const NATIVE_BUILD_SUBCOMMANDS: ReadonlySet<string> = new Set([
+  "build",
+  "test",
+  "check",
+  "clippy",
+  "install",
+]);
 
 export const exceedsOutputThreshold = (output: string, minTokens: number): boolean =>
   estimateTokens(output) > Math.max(MIN_OUTPUT_TOKENS, minTokens);
@@ -75,20 +134,167 @@ export const looksBinary = (output: string): boolean => {
 
 const parsesAsJson = (output: string): boolean => Option.isSome(jsonParsed(output));
 
+const isAsciiLetter = (char: string): boolean =>
+  (char >= "A" && char <= "Z") || (char >= "a" && char <= "z");
+
+const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";
+
+const isAssignmentWord = (word: string): boolean => {
+  const eq = Str.indexOf("=")(word);
+  if (Option.isNone(eq) || eq.value === FIRST) {
+    return false;
+  }
+  const name = Str.slice(FIRST, eq.value)(word);
+  const chars = Arr.fromIterable(name);
+  return (
+    Arr.head(chars).pipe(Option.exists((first) => isAsciiLetter(first) || first === "_")) &&
+    Arr.every(chars, (char) => isAsciiLetter(char) || isAsciiDigit(char) || char === "_")
+  );
+};
+
+const hasCompoundChar = (command: string): boolean =>
+  Arr.some(Arr.fromIterable(command), (char) => COMPOUND_CHARS.has(char));
+
+const commandSegments = (command: string): readonly (readonly string[])[] => {
+  const entries = parse(command, (key) => `$${key}`);
+  const segments: string[][] = [];
+  let current: string[] = [];
+  for (const entry of entries) {
+    if (Predicate.isString(entry)) {
+      current.push(entry);
+    } else if ("op" in entry && SEPARATORS.has(entry.op)) {
+      if (Arr.isReadonlyArrayNonEmpty(current)) {
+        segments.push(current);
+        current = [];
+      }
+    }
+  }
+  if (Arr.isReadonlyArrayNonEmpty(current)) {
+    segments.push(current);
+  }
+  return segments;
+};
+
+const programAndArgs = (
+  words: readonly string[],
+): Option.Option<{ readonly program: string; readonly args: readonly string[] }> =>
+  pipe(
+    Arr.findFirstIndex(words, (word) => !isAssignmentWord(word)),
+    Option.map((index) => ({
+      program: basename(words[index] ?? ""),
+      args: Arr.drop(words, index + 1),
+    })),
+  );
+
 export const simpleCommand = (command: string): string => {
-  if (COMPOUND.test(command)) {
+  if (hasCompoundChar(command)) {
     return "";
   }
-  return pipe(Str.trim(command), Str.replace(ASSIGNMENTS, ""), Str.replace(DIRECTORY, ""));
+  const segments = commandSegments(command);
+  if (segments.length !== 1) {
+    return "";
+  }
+  return pipe(
+    programAndArgs(segments[FIRST] ?? []),
+    Option.map(({ program, args }) => Arr.join([program, ...args], " ")),
+    Option.getOrElse(() => ""),
+  );
 };
+
+const looksMarkupTag = (head: string): boolean => {
+  if (!Str.startsWith("<")(head) || head.length < 3) {
+    return false;
+  }
+  const first = head[1] ?? "";
+  if (!isAsciiLetter(first) && first !== "_") {
+    return false;
+  }
+  let pos = 2;
+  while (pos < head.length) {
+    const ch = head[pos] ?? "";
+    if (
+      isAsciiLetter(ch) ||
+      isAsciiDigit(ch) ||
+      ch === "_" ||
+      ch === ":" ||
+      ch === "." ||
+      ch === "-"
+    ) {
+      pos += 1;
+      continue;
+    }
+    return (
+      ch === " " ||
+      ch === "\t" ||
+      ch === "\n" ||
+      ch === "\r" ||
+      ch === ">" ||
+      head.startsWith("/>", pos)
+    );
+  }
+  return false;
+};
+
+const hasDiffLine = (output: string): boolean =>
+  pipe(
+    Str.split("\n")(output),
+    Arr.some((line) => Arr.some(DIFF_HEADS, (prefix) => Str.startsWith(prefix)(line))),
+  );
 
 const looksMarkup = (head: string, output: string): boolean =>
   pipe(
     MARKUP_HEADS,
     Arr.some((prefix) => Str.startsWith(prefix)(head)),
   ) ||
-  MARKUP_TAG.test(head) ||
-  DIFF_LINE.test(output);
+  looksMarkupTag(head) ||
+  hasDiffLine(output);
+
+const isDocumentSegment = (words: readonly string[], allowDiff: boolean): boolean =>
+  Option.exists(programAndArgs(words), ({ program, args }) => {
+    if (allowDiff ? DOCUMENT_PROGRAMS.has(program) : PIPED_DOCUMENT_PROGRAMS.has(program)) {
+      return true;
+    }
+    if (program === "git") {
+      return Option.exists(Arr.head(args), (sub) => sub === "diff" || sub === "show");
+    }
+    return false;
+  });
+
+const isSearchSegment = (words: readonly string[]): boolean =>
+  Option.exists(programAndArgs(words), ({ program, args }) => {
+    if (SEARCH_PROGRAMS.has(program)) {
+      return true;
+    }
+    return program === "git" && Option.contains(Arr.head(args), "grep");
+  });
+
+const isJsBuildScript = (name: string): boolean => {
+  const head = pipe(
+    Str.split(":")(name),
+    Arr.head,
+    Option.getOrElse(() => name),
+  );
+  return JS_BUILD_SCRIPTS.has(head);
+};
+
+const isBuildSegment = (words: readonly string[]): boolean =>
+  Option.exists(programAndArgs(words), ({ program, args }) => {
+    if (DIRECT_BUILD_PROGRAMS.has(program)) {
+      return true;
+    }
+    if (JS_RUNNERS.has(program)) {
+      const first = args[FIRST] ?? "";
+      if (JS_DIRECT_SUBCOMMANDS.has(first)) {
+        return true;
+      }
+      const script = first === "run" ? (args[1] ?? "") : first;
+      return isJsBuildScript(script);
+    }
+    if (program === "cargo" || program === "go") {
+      return Option.exists(Arr.head(args), (sub) => NATIVE_BUILD_SUBCOMMANDS.has(sub));
+    }
+    return program === "cmake" && Option.contains(Arr.head(args), "--build");
+  });
 
 export const looksStructured = (command: string, output: string): boolean => {
   const head = Str.trimStart(output);
@@ -96,26 +302,33 @@ export const looksStructured = (command: string, output: string): boolean => {
   if (jsonHead && parsesAsJson(output)) {
     return true;
   }
-  return (
-    looksMarkup(head, output) ||
-    DOCUMENT_COMMAND.test(simpleCommand(command)) ||
-    PIPED_DOCUMENT_COMMAND.test(command)
-  );
+  if (looksMarkup(head, output)) {
+    return true;
+  }
+  const segments = commandSegments(command);
+  const isSimple = !hasCompoundChar(command) && segments.length === 1;
+  if (isSimple && isDocumentSegment(segments[FIRST] ?? [], true)) {
+    return true;
+  }
+  return Arr.some(segments, (segment) => isDocumentSegment(segment, false));
 };
 
 export const classifyOutput = (command: string, output: string): OutputCategory => {
   if (looksStructured(command, output) || classifyInformation(output) === "reference") {
     return "document";
   }
-  const simple = simpleCommand(command);
-  if (SEARCH_COMMAND.test(simple)) {
+  if (hasCompoundChar(command)) {
+    return "unknown";
+  }
+  const segments = commandSegments(command);
+  if (segments.length !== 1) {
+    return "unknown";
+  }
+  const only = segments[FIRST] ?? [];
+  if (isSearchSegment(only)) {
     return "search";
   }
-  const build = pipe(
-    BUILD_COMMANDS,
-    Arr.some((pattern) => pattern.test(simple)),
-  );
-  if (build) {
+  if (isBuildSegment(only)) {
     return "build";
   }
   return "unknown";

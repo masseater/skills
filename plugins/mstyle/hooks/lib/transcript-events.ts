@@ -3,28 +3,46 @@ import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effec
 import { textOf } from "./telemetry.ts";
 import type { Target, TelemetryEvent } from "./telemetry.ts";
 
-/** @hime5 mstyle.hooks.lib.transcript-events.suggestion */
-const SUGGESTION = /^(?<source>[a-z0-9-]+)（[^）]*）: (?<names>.+)$/u;
-/** @hime5 mstyle.hooks.lib.transcript-events.name-separator */
-const NAME_SEPARATOR = /[,、]\s*/u;
+/** @hime5 mstyle.hooks.lib.transcript-events.suggestion-open */
+const SUGGESTION_OPEN = "（";
+/** @hime5 mstyle.hooks.lib.transcript-events.suggestion-close */
+const SUGGESTION_CLOSE = "）: ";
 
-const suggestionOf = (content: string): Option.Option<TelemetryEvent> =>
-  pipe(
-    Str.split("\n")(content),
-    Arr.head,
-    Option.flatMap((first) => Option.fromNullishOr(SUGGESTION.exec(first))),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.map((groups): TelemetryEvent => ({
-      kind: "suggested",
-      source: textOf(groups["source"]),
-      names: pipe(
-        textOf(groups["names"]),
-        Str.split(NAME_SEPARATOR),
-        Arr.map(Str.trim),
-        Arr.filter(Str.isNonEmpty),
-      ),
-    })),
+const isSourceId = (text: string): boolean =>
+  Str.isNonEmpty(text) &&
+  Arr.every(
+    Arr.fromIterable(text),
+    (char) => (char >= "a" && char <= "z") || (char >= "0" && char <= "9") || char === "-",
   );
+
+const suggestionOf = (content: string): Option.Option<TelemetryEvent> => {
+  const first = Option.getOrElse(Arr.head(Str.split("\n")(content)), () => "");
+  const open = Str.indexOf(SUGGESTION_OPEN)(first);
+  if (Option.isNone(open)) {
+    return Option.none();
+  }
+  const source = Str.slice(0, open.value)(first);
+  if (!isSourceId(source)) {
+    return Option.none();
+  }
+  const rest = Str.slice(open.value + SUGGESTION_OPEN.length)(first);
+  const close = Str.indexOf(SUGGESTION_CLOSE)(rest);
+  if (Option.isNone(close)) {
+    return Option.none();
+  }
+  const rawNames = Str.slice(close.value + SUGGESTION_CLOSE.length)(rest);
+  const names = pipe(
+    rawNames,
+    Str.replaceAll("、", ","),
+    Str.split(","),
+    Arr.map(Str.trim),
+    Arr.filter(Str.isNonEmpty),
+  );
+  if (Arr.isReadonlyArrayEmpty(names)) {
+    return Option.none();
+  }
+  return Option.some<TelemetryEvent>({ kind: "suggested", source, names });
+};
 
 /** @hime5 mstyle.hooks.lib.transcript-events.unknown-list */
 const UnknownList = Schema.Array(Schema.Unknown);
@@ -129,8 +147,10 @@ const eventsOf = (
 
 /** @hime5 mstyle.hooks.lib.transcript-events.reason-chars */
 const REASON_CHARS = 100;
-/** @hime5 mstyle.hooks.lib.transcript-events.denial */
-const DENIAL = /^(?:Error: )?(?<event>[A-Za-z]+):(?<tool>\S+) hook error: (?<reason>[^\n]*)/u;
+/** @hime5 mstyle.hooks.lib.transcript-events.error-prefix */
+const ERROR_PREFIX = "Error: ";
+/** @hime5 mstyle.hooks.lib.transcript-events.hook-error-marker */
+const HOOK_ERROR_MARKER = " hook error: ";
 
 /** @hime5 mstyle.hooks.lib.transcript-events.denied-line */
 const DeniedLine = Schema.Struct({
@@ -143,17 +163,43 @@ const DeniedLine = Schema.Struct({
 
 const decodeDenied = Schema.decodeUnknownOption(DeniedLine);
 
+const isAsciiLetters = (text: string): boolean =>
+  Str.isNonEmpty(text) &&
+  Arr.every(
+    Arr.fromIterable(text),
+    (char) => (char >= "A" && char <= "Z") || (char >= "a" && char <= "z"),
+  );
+
+const parseDenial = (raw: string): Option.Option<TelemetryEvent> => {
+  const firstLine = Option.getOrElse(Arr.head(Str.split("\n")(raw)), () => "");
+  const body = Str.startsWith(ERROR_PREFIX)(firstLine)
+    ? Str.slice(ERROR_PREFIX.length)(firstLine)
+    : firstLine;
+  const marker = Str.indexOf(HOOK_ERROR_MARKER)(body);
+  if (Option.isNone(marker)) {
+    return Option.none();
+  }
+  const head = Str.slice(0, marker.value)(body);
+  const colon = Str.indexOf(":")(head);
+  if (Option.isNone(colon)) {
+    return Option.none();
+  }
+  const hookEvent = Str.slice(0, colon.value)(head);
+  const tool = Str.slice(colon.value + 1)(head);
+  if (!isAsciiLetters(hookEvent) || Str.isEmpty(tool) || Str.includes(" ")(tool)) {
+    return Option.none();
+  }
+  const reason = Str.takeLeft(
+    Str.slice(marker.value + HOOK_ERROR_MARKER.length)(body),
+    REASON_CHARS,
+  );
+  return Option.some<TelemetryEvent>({ kind: "denied", hookEvent, tool, reason });
+};
+
 const deniedOf = (line: string): Option.Option<TelemetryEvent> =>
   pipe(
     decodeDenied(line),
-    Option.flatMap((entry) => Option.fromNullishOr(DENIAL.exec(entry.toolUseResult))),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.map((groups): TelemetryEvent => ({
-      kind: "denied",
-      hookEvent: textOf(groups["event"]),
-      tool: textOf(groups["tool"]),
-      reason: Str.takeLeft(textOf(groups["reason"]), REASON_CHARS),
-    })),
+    Option.flatMap((entry) => parseDenial(entry.toolUseResult)),
   );
 
 const lineEvents = (line: string, target: (file: string) => Target): readonly TelemetryEvent[] =>

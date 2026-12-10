@@ -1,3 +1,5 @@
+import { posix } from "node:path";
+
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
@@ -17,19 +19,56 @@ import {
 } from "./lib/index.ts";
 import type { Repository, Fields } from "./lib/index.ts";
 
-/** @hime5 cc-jev-teacher.hooks-code-review.code-file */
-const CODE_FILE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|py|go|rs|rb|java|kt|swift|cs|php|scala)$/u;
-/** @hime5 cc-jev-teacher.hooks-code-review.glossary-file */
-const GLOSSARY_FILE =
-  /(?:^|\/)(?:CONTEXT|CONTEXT-MAP|UBIQUITOUS_LANGUAGE|GLOSSARY)\.md$|(?:^|\/)glossary[^/]*\.md$/iu;
-/** @hime5 cc-jev-teacher.hooks-code-review.purpose-file */
-const PURPOSE_FILE = /^(?:README|AGENTS|CLAUDE)\.md$/iu;
+/** @hime5 cc-jev-teacher.hooks-code-review.code-extensions */
+const CODE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".cts",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".py",
+  ".go",
+  ".rs",
+  ".rb",
+  ".java",
+  ".kt",
+  ".swift",
+  ".cs",
+  ".php",
+  ".scala",
+]);
+/** @hime5 cc-jev-teacher.hooks-code-review.glossary-names */
+const GLOSSARY_NAMES: ReadonlySet<string> = new Set([
+  "context.md",
+  "context-map.md",
+  "ubiquitous_language.md",
+  "glossary.md",
+]);
+/** @hime5 cc-jev-teacher.hooks-code-review.purpose-names */
+const PURPOSE_NAMES: ReadonlySet<string> = new Set(["readme.md", "agents.md", "claude.md"]);
 /** @hime5 cc-jev-teacher.hooks-code-review.limit */
 const LIMIT = 12_000;
 /** @hime5 cc-jev-teacher.hooks-code-review.short-limit */
 const SHORT_LIMIT = 2000;
 /** @hime5 cc-jev-teacher.hooks-code-review.first */
 const FIRST = 0;
+
+const isCodeFile = (filePath: string): boolean =>
+  CODE_EXTENSIONS.has(posix.extname(Str.replaceAll("\\", "/")(filePath)));
+
+const isGlossaryFile = (filePath: string): boolean => {
+  const lower = Str.toLowerCase(posix.basename(Str.replaceAll("\\", "/")(filePath)));
+  return (
+    GLOSSARY_NAMES.has(lower) || (Str.startsWith("glossary")(lower) && Str.endsWith(".md")(lower))
+  );
+};
+
+const isPurposeFile = (filePath: string): boolean =>
+  !Str.includes("/")(Str.replaceAll("\\", "/")(filePath)) &&
+  PURPOSE_NAMES.has(Str.toLowerCase(filePath));
 
 /** @hime5 cc-jev-teacher.hooks-code-review.checks */
 const checks = {
@@ -62,8 +101,8 @@ const stateOf = Effect.fn("stateOf")(function* stateOf(
   const paths = yield* Path.Path;
   const file = paths.relative(repository.root, path);
   const code = yield* readText(path);
-  const glossary = yield* matchingSections(repository, GLOSSARY_FILE, LIMIT);
-  const purpose = yield* matchingSections(repository, PURPOSE_FILE, SHORT_LIMIT);
+  const glossary = yield* matchingSections(repository, isGlossaryFile, LIMIT);
+  const purpose = yield* matchingSections(repository, isPurposeFile, SHORT_LIMIT);
   const neighbors = pipe(
     repository.files,
     Arr.filter((other) => paths.dirname(other) === paths.dirname(file)),
@@ -83,7 +122,7 @@ const stateOf = Effect.fn("stateOf")(function* stateOf(
 const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(path: string) {
   const present = yield* existing(path);
   const scratch = yield* isScratch(path);
-  if (!CODE_FILE.test(path) || !present || scratch) {
+  if (!isCodeFile(path) || !present || scratch) {
     return Option.none<Repository>();
   }
   return yield* repositoryOf(path);
