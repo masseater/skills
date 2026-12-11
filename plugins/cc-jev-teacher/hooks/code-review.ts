@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
@@ -56,11 +54,29 @@ const SHORT_LIMIT = 2000;
 /** @hime5 cc-jev-teacher.hooks-code-review.first */
 const FIRST = 0;
 
-const isCodeFile = (filePath: string): boolean =>
-  CODE_EXTENSIONS.has(posix.extname(Str.replaceAll("\\", "/")(filePath)));
+const basenameOf = (filePath: string): string =>
+  pipe(
+    filePath,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.last,
+    Option.getOrElse(() => ""),
+  );
+
+const extensionOf = (filePath: string): string => {
+  const name = basenameOf(filePath);
+  return pipe(
+    Str.lastIndexOf(".")(name),
+    Option.filter((dot) => dot > FIRST),
+    Option.map((dot) => Str.slice(dot)(name)),
+    Option.getOrElse(() => ""),
+  );
+};
+
+const isCodeFile = (filePath: string): boolean => CODE_EXTENSIONS.has(extensionOf(filePath));
 
 const isGlossaryFile = (filePath: string): boolean => {
-  const lower = Str.toLowerCase(posix.basename(Str.replaceAll("\\", "/")(filePath)));
+  const lower = Str.toLowerCase(basenameOf(filePath));
   return (
     GLOSSARY_NAMES.has(lower) || (Str.startsWith("glossary")(lower) && Str.endsWith(".md")(lower))
   );

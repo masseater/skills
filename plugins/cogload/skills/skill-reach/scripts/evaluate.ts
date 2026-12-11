@@ -1,5 +1,5 @@
 import { Array as Arr, Number as Num, Option, Order, pipe } from "effect";
-import type { Node, Parent } from "mdast";
+import type { ListItem, Node, Parent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 
@@ -37,6 +37,23 @@ const codeNamesInNode = (node: Node, known: ReadonlySet<string>): readonly strin
   return found;
 };
 
+const bulletsFromList = (
+  heading: string,
+  items: readonly ListItem[],
+  known: ReadonlySet<string>,
+): readonly Bullet[] =>
+  pipe(
+    items,
+    Arr.map((item) => {
+      const names = codeNamesInNode(item, known);
+      if (Arr.isReadonlyArrayNonEmpty(names)) {
+        return Option.some<Bullet>({ text: `${heading} ${toString(item)}`, names });
+      }
+      return Option.none<Bullet>();
+    }),
+    Arr.getSomes,
+  );
+
 const hubBullets = (hubText: string, known: ReadonlySet<string>): readonly Bullet[] => {
   const tree = fromMarkdown(hubText);
   let heading = "";
@@ -44,13 +61,8 @@ const hubBullets = (hubText: string, known: ReadonlySet<string>): readonly Bulle
   for (const node of tree.children) {
     if (node.type === "heading") {
       heading = toString(node);
-    } else if (node.type === "list" && !node.ordered) {
-      for (const item of node.children) {
-        const names = codeNamesInNode(item, known);
-        if (Arr.isReadonlyArrayNonEmpty(names)) {
-          bullets.push({ text: `${heading} ${toString(item)}`, names });
-        }
-      }
+    } else if (node.type === "list" && node.ordered !== true) {
+      bullets.push(...bulletsFromList(heading, node.children, known));
     }
   }
   return bullets;

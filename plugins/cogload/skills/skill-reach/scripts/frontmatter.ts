@@ -1,4 +1,12 @@
-import { Option, Predicate, Record as Rec, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Option,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
 import { toString } from "mdast-util-to-string";
@@ -10,17 +18,19 @@ export type Groups = Readonly<Record<string, string>>;
 
 /** @hime5 cogload.skill-reach.frontmatter.spaces */
 const SPACES = /\s+/gu;
+/** @hime5 cogload.skill-reach.frontmatter.lf-length */
+const LF_LENGTH = 1;
+/** @hime5 cogload.skill-reach.frontmatter.crlf-length */
+const CRLF_LENGTH = 2;
 
 const noGroups = (): Groups => ({});
 
-export const headingOf = (line: string): Option.Option<string> => {
-  const tree = fromMarkdown(line);
-  const first = tree.children[0];
-  if (first !== undefined && first.type === "heading") {
-    return Option.some(toString(first));
-  }
-  return Option.none();
-};
+export const headingOf = (line: string): Option.Option<string> =>
+  pipe(
+    Arr.head(fromMarkdown(line).children),
+    Option.filter((node) => node.type === "heading"),
+    Option.map((node) => toString(node)),
+  );
 
 /** @hime5 cogload.skill-reach.frontmatter.frontmatter */
 export interface Frontmatter {
@@ -59,10 +69,10 @@ const fieldsIn = (block: string): Groups =>
 
 const stripLeadingNewline = (text: string): string => {
   if (Str.startsWith("\r\n")(text)) {
-    return Str.slice(2)(text);
+    return Str.slice(CRLF_LENGTH)(text);
   }
   if (Str.startsWith("\n")(text)) {
-    return Str.slice(1)(text);
+    return Str.slice(LF_LENGTH)(text);
   }
   return text;
 };
@@ -72,17 +82,19 @@ export const frontmatterOf = (text: string): Frontmatter => {
     extensions: [frontmatter(["yaml"])],
     mdastExtensions: [frontmatterFromMarkdown(["yaml"])],
   });
-  const first = tree.children[0];
-  if (
-    first !== undefined &&
-    first.type === "yaml" &&
-    first.position !== undefined &&
-    first.position.end.offset !== undefined
-  ) {
-    return {
-      fields: fieldsIn(first.value),
-      body: stripLeadingNewline(Str.slice(first.position.end.offset)(text)),
-    };
-  }
-  return { fields: noGroups(), body: text };
+  return pipe(
+    Arr.head(tree.children),
+    Option.filter((node) => node.type === "yaml"),
+    Option.flatMap((node) =>
+      pipe(
+        Option.fromUndefinedOr(node.position),
+        Option.flatMap((position) => Option.fromUndefinedOr(position.end.offset)),
+        Option.map((endOffset): Frontmatter => ({
+          fields: fieldsIn(node.value),
+          body: stripLeadingNewline(Str.slice(endOffset)(text)),
+        })),
+      ),
+    ),
+    Option.getOrElse((): Frontmatter => ({ fields: noGroups(), body: text })),
+  );
 };

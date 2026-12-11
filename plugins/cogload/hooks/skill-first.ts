@@ -4,7 +4,6 @@ import type { Engine } from "./engine.ts";
 import { fieldsOf } from "./tool-input.ts";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 import { parseFragment } from "./vendor/parse5.js";
-import { extname } from "./vendor/pathe.js";
 
 /** @hime5 cogload.hooks.skill-first.figure-keywords */
 const FIGURE_KEYWORDS: readonly string[] = [
@@ -49,11 +48,23 @@ const FIGURE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 /** @hime5 cogload.hooks.skill-first.slides-build */
 const SLIDES_BUILD = "gitbook-slides/scripts/build.ts";
+/** @hime5 cogload.hooks.skill-first.first-index */
+const FIRST_INDEX = 0;
+
+const extensionOf = (filePath: string): string => {
+  const base = pipe(filePath, Str.replaceAll("\\", "/"), Str.split("/"), Arr.lastNonEmpty);
+  return pipe(
+    Str.lastIndexOf(".")(base),
+    Option.filter((index) => index > FIRST_INDEX),
+    Option.map((index) => Str.slice(index)(base)),
+    Option.getOrElse(() => ""),
+  );
+};
 
 const hasExtension =
   (extensions: ReadonlySet<string>) =>
   (filePath: string): boolean =>
-    extensions.has(extname(filePath));
+    extensions.has(extensionOf(filePath));
 
 const isUiFile = hasExtension(UI_EXTENSIONS);
 const isSvgFile = hasExtension(SVG_EXTENSIONS);
@@ -61,37 +72,31 @@ const isFigureFile = hasExtension(FIGURE_EXTENSIONS);
 
 const isSlidesBuildCommand = (command: string): boolean => Str.includes(SLIDES_BUILD)(command);
 
+const hasSvgLabel = (nodes: readonly unknown[], insideSvg: boolean): boolean =>
+  pipe(
+    nodes,
+    Arr.some((child) => {
+      if (typeof child !== "object" || child === null || !("tagName" in child)) {
+        return false;
+      }
+      const tag = Str.toLowerCase(String(child.tagName));
+      if (insideSvg && (tag === "text" || tag === "marker")) {
+        return true;
+      }
+      return (
+        "childNodes" in child &&
+        Arr.isArray(child.childNodes) &&
+        hasSvgLabel(child.childNodes, insideSvg || tag === "svg")
+      );
+    }),
+  );
+
 const hasSvgFigureElement = (content: string): boolean => {
   if (!Str.includes("<svg")(Str.toLowerCase(content))) {
     return false;
   }
   const fragment = parseFragment(content);
-  const containsLabel = (
-    node: { readonly childNodes?: readonly unknown[] },
-    insideSvg: boolean,
-  ): boolean => {
-    const children = node.childNodes;
-    if (!Arr.isArray(children)) {
-      return false;
-    }
-    for (const child of children) {
-      if (typeof child === "object" && child !== null && "tagName" in child) {
-        const tag = Str.toLowerCase(String(child.tagName));
-        if (insideSvg && (tag === "text" || tag === "marker")) {
-          return true;
-        }
-        if (
-          "childNodes" in child &&
-          Arr.isArray(child.childNodes) &&
-          containsLabel(child, insideSvg || tag === "svg")
-        ) {
-          return true;
-        }
-      }
-    }
-    return false;
-  };
-  return containsLabel(fragment, false);
+  return Arr.isArray(fragment.childNodes) && hasSvgLabel(fragment.childNodes, false);
 };
 
 /** @hime5 cogload.hooks.skill-first.rules */
@@ -191,7 +196,10 @@ const figureContext = (name: string): string =>
 
 const isFigureRequest = (text: string): boolean => {
   const lower = Str.toLowerCase(text);
-  return Arr.some(FIGURE_KEYWORDS, (keyword) => Str.includes(keyword)(lower));
+  return pipe(
+    FIGURE_KEYWORDS,
+    Arr.some((keyword) => Str.includes(keyword)(lower)),
+  );
 };
 
 export const figurePrompt = Effect.fn("figurePrompt")(function* figurePrompt(text: string) {

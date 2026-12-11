@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
 import { renderBody } from "./content.ts";
@@ -30,21 +28,28 @@ interface Flat {
 const NEXT = 1;
 /** @hime5 cogload.gitbook-pages.site.first */
 const FIRST = 0;
+/** @hime5 cogload.gitbook-pages.site.last-offset */
+const LAST_OFFSET = -1;
 /** @hime5 cogload.gitbook-pages.site.sequential */
 const sequential = { concurrency: 1 } as const;
 /** @hime5 cogload.gitbook-pages.site.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
-const stripMarkdownExtension = (source: string): string =>
-  Str.toLowerCase(posix.extname(source)) === ".md" ? Str.slice(0, -".md".length)(source) : source;
+const stripMarkdownExtension = (source: string): string => {
+  const lower = Str.toLowerCase(source);
+  if (Str.endsWith(".md")(lower) && lower !== ".md" && !Str.endsWith("/.md")(lower)) {
+    return Str.slice(FIRST, -".md".length)(source);
+  }
+  return source;
+};
 
 const trimEdgeDashes = (value: string): string => {
   let current = value;
   while (Str.startsWith("-")(current)) {
-    current = Str.slice(1)(current);
+    current = Str.slice(NEXT)(current);
   }
   while (Str.endsWith("-")(current)) {
-    current = Str.slice(0, -1)(current);
+    current = Str.slice(FIRST, LAST_OFFSET)(current);
   }
   return current;
 };

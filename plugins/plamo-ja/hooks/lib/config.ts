@@ -17,10 +17,12 @@ const TIMEOUT_MINUTES = 1;
 /** @hime5 plamo-ja.hooks.lib.config.cache-segments */
 const CACHE_SEGMENTS = ["plamo-ja"];
 
+const TRAILING_ONE = -1;
+
 const trimTrailingSlashes = (value: string): string => {
   let current = value;
   while (Str.endsWith("/")(current)) {
-    current = Str.slice(0, -1)(current);
+    current = Str.slice(NONE, TRAILING_ONE)(current);
   }
   return current;
 };

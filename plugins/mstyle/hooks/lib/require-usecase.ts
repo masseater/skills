@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import { allSimpleCommands } from "./shell-commands.ts";
@@ -13,6 +11,9 @@ const CHANGES = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 
 /** @hime5 mstyle.hooks.lib.require-usecase.usecase-prefix */
 const USECASE_SEGMENTS: readonly string[] = ["skills", STYLE_SKILL, "usecases"];
+
+const STEP = 1;
+const MARKDOWN_EXTENSION = ".md";
 
 /** @hime5 mstyle.hooks.lib.require-usecase.read-call */
 const ReadCall = Schema.Struct({
@@ -31,6 +32,17 @@ const BashCall = Schema.Struct({
 const decodeRead = Schema.decodeUnknownOption(ReadCall);
 const decodeBash = Schema.decodeUnknownOption(BashCall);
 
+const isMarkdownFile = (file: string): boolean =>
+  Str.endsWith(MARKDOWN_EXTENSION)(file) && file.length > MARKDOWN_EXTENSION.length;
+
+const matchesUsecaseAt = (parts: readonly string[], index: number): boolean =>
+  pipe(
+    USECASE_SEGMENTS,
+    Arr.every((segment, offset) =>
+      Option.exists(Arr.get(parts, index + offset), (part) => part === segment),
+    ),
+  ) && Option.exists(Arr.get(parts, index + USECASE_SEGMENTS.length), isMarkdownFile);
+
 const isUsecasePath = (filePath: string): boolean => {
   const parts = pipe(
     filePath,
@@ -38,16 +50,9 @@ const isUsecasePath = (filePath: string): boolean => {
     Str.split("/"),
     Arr.filter(Str.isNonEmpty),
   );
-  for (let index = 0; index + USECASE_SEGMENTS.length < parts.length; index += 1) {
-    if (
-      parts[index] === USECASE_SEGMENTS[0] &&
-      parts[index + 1] === USECASE_SEGMENTS[1] &&
-      parts[index + 2] === USECASE_SEGMENTS[2]
-    ) {
-      const file = parts[index + 3];
-      if (file !== undefined && posix.extname(file) === ".md" && file.length > ".md".length) {
-        return true;
-      }
+  for (let index = 0; index + USECASE_SEGMENTS.length < parts.length; index += STEP) {
+    if (matchesUsecaseAt(parts, index)) {
+      return true;
     }
   }
   return false;

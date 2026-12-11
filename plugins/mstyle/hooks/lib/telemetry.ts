@@ -94,10 +94,12 @@ const GIT_SUFFIX = ".git";
 /** @hime5 mstyle.hooks.lib.telemetry.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
+const START_INDEX = 0;
+
 const trimTrailingSlashes = (value: string): string => {
   let current = value;
   while (Str.endsWith("/")(current)) {
-    current = Str.slice(0, -1)(current);
+    current = Str.slice(START_INDEX, current.length - NEXT)(current);
   }
   return current;
 };
@@ -250,6 +252,16 @@ const underHome = (file: string, home: string): string => {
   return file;
 };
 
+const PLUGINS_OFFSET = 1;
+const CACHE_OFFSET = 2;
+const MARKETPLACE_OFFSET = 3;
+const PLUGIN_OFFSET = 4;
+const MIN_CACHE_TAIL = 5;
+const REST_OFFSET = 6;
+const MIN_REPO_PARTS = 2;
+const OWNER_INDEX = -2;
+const REPO_INDEX = -1;
+
 const cachedPlugin = (file: string): Option.Option<Target> => {
   const segments = pipe(
     file,
@@ -257,18 +269,18 @@ const cachedPlugin = (file: string): Option.Option<Target> => {
     Str.split("/"),
     Arr.filter(Str.isNonEmpty),
   );
-  for (let index = 0; index + 5 < segments.length; index += 1) {
+  for (let index = 0; index + MIN_CACHE_TAIL < segments.length; index += NEXT) {
     if (
       segments[index] === ".claude" &&
-      segments[index + 1] === "plugins" &&
-      segments[index + 2] === "cache"
+      segments[index + PLUGINS_OFFSET] === "plugins" &&
+      segments[index + CACHE_OFFSET] === "cache"
     ) {
-      const marketplace = segments[index + 3];
-      const plugin = segments[index + 4];
-      const rest = Arr.join(segments.slice(index + 6), "/");
-      if (marketplace !== undefined && plugin !== undefined) {
+      const marketplace = Arr.get(segments, index + MARKETPLACE_OFFSET);
+      const plugin = Arr.get(segments, index + PLUGIN_OFFSET);
+      const rest = Arr.join(segments.slice(index + REST_OFFSET), "/");
+      if (Option.isSome(marketplace) && Option.isSome(plugin)) {
         return Option.some<Target>({
-          plugin: `${plugin}@${marketplace}`,
+          plugin: `${plugin.value}@${marketplace.value}`,
           path: rest,
         });
       }
@@ -292,19 +304,35 @@ export const targetOf = (file: string, found: Option.Option<RepoRoot>, home: str
     Option.getOrElse((): Target => ({ path: underHome(file, home) })),
   );
 
+const stripGitSuffix = (remote: string): string => {
+  if (Str.endsWith(GIT_SUFFIX)(remote)) {
+    return Str.slice(START_INDEX, -GIT_SUFFIX.length)(remote);
+  }
+  return remote;
+};
+
+const pathOfRemote = (remote: string): string => {
+  if (URL.canParse(remote)) {
+    return new URL(remote).pathname;
+  }
+  return remote;
+};
+
 export const repositoryName = (remote: string): string => {
-  const withoutGit = Str.endsWith(GIT_SUFFIX)(remote)
-    ? Str.slice(0, -GIT_SUFFIX.length)(remote)
-    : remote;
-  const pathText = URL.canParse(withoutGit) ? new URL(withoutGit).pathname : withoutGit;
+  const withoutGit = stripGitSuffix(remote);
+  const pathText = pathOfRemote(withoutGit);
   const afterColon = pipe(
     Str.lastIndexOf(":")(pathText),
     Option.map((index) => Str.slice(index + NEXT)(pathText)),
     Option.getOrElse(() => pathText),
   );
   const parts = pipe(afterColon, Str.split("/"), Arr.filter(Str.isNonEmpty));
-  if (parts.length >= 2) {
-    return `${parts[parts.length - 2]}/${parts[parts.length - 1]}`;
+  if (parts.length >= MIN_REPO_PARTS) {
+    const owner = parts.at(OWNER_INDEX);
+    const repo = parts.at(REPO_INDEX);
+    if (Predicate.isString(owner) && Predicate.isString(repo)) {
+      return `${owner}/${repo}`;
+    }
   }
   return withoutGit;
 };

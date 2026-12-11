@@ -26,6 +26,13 @@ export interface Declarations {
 export const commentsOf = (root: Node): readonly Range[] =>
   pipe(walkNodes(root), Arr.filter(isComment), Arr.map(rowRange));
 
+const stripPointer = (text: string): string => {
+  if (Str.startsWith("*")(text)) {
+    return Str.slice(ONE)(text);
+  }
+  return text;
+};
+
 const receiverOwner = (node: Node): Option.Option<string> =>
   pipe(
     field(node, "receiver"),
@@ -36,7 +43,7 @@ const receiverOwner = (node: Node): Option.Option<string> =>
       ),
     ),
     Option.flatMap((parameter) => fieldText(parameter, "type")),
-    Option.map((text) => (Str.startsWith("*")(text) ? Str.slice(1)(text) : text)),
+    Option.map(stripPointer),
     Option.filter(Str.isNonEmpty),
   );
 

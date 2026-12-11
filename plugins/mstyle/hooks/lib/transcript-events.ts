@@ -15,33 +15,36 @@ const isSourceId = (text: string): boolean =>
     (char) => (char >= "a" && char <= "z") || (char >= "0" && char <= "9") || char === "-",
   );
 
-const suggestionOf = (content: string): Option.Option<TelemetryEvent> => {
-  const first = Option.getOrElse(Arr.head(Str.split("\n")(content)), () => "");
-  const open = Str.indexOf(SUGGESTION_OPEN)(first);
-  if (Option.isNone(open)) {
-    return Option.none();
-  }
-  const source = Str.slice(0, open.value)(first);
-  if (!isSourceId(source)) {
-    return Option.none();
-  }
-  const rest = Str.slice(open.value + SUGGESTION_OPEN.length)(first);
-  const close = Str.indexOf(SUGGESTION_CLOSE)(rest);
-  if (Option.isNone(close)) {
-    return Option.none();
-  }
-  const rawNames = Str.slice(close.value + SUGGESTION_CLOSE.length)(rest);
-  const names = pipe(
+const START_INDEX = 0;
+const STEP = 1;
+
+const parseSuggestionNames = (rawNames: string): readonly string[] =>
+  pipe(
     rawNames,
     Str.replaceAll("、", ","),
     Str.split(","),
     Arr.map(Str.trim),
     Arr.filter(Str.isNonEmpty),
   );
-  if (Arr.isReadonlyArrayEmpty(names)) {
-    return Option.none();
-  }
-  return Option.some<TelemetryEvent>({ kind: "suggested", source, names });
+
+const suggestionOf = (content: string): Option.Option<TelemetryEvent> => {
+  const first = Option.getOrElse(Arr.head(Str.split("\n")(content)), () => "");
+  return pipe(
+    Str.indexOf(SUGGESTION_OPEN)(first),
+    Option.flatMap((open) => {
+      const source = Str.slice(START_INDEX, open)(first);
+      const rest = Str.slice(open + SUGGESTION_OPEN.length)(first);
+      return pipe(
+        Str.indexOf(SUGGESTION_CLOSE)(rest),
+        Option.filter(() => isSourceId(source)),
+        Option.map((close) =>
+          parseSuggestionNames(Str.slice(close + SUGGESTION_CLOSE.length)(rest)),
+        ),
+        Option.filter((names) => !Arr.isReadonlyArrayEmpty(names)),
+        Option.map((names): TelemetryEvent => ({ kind: "suggested", source, names })),
+      );
+    }),
+  );
 };
 
 /** @hime5 mstyle.hooks.lib.transcript-events.unknown-list */
@@ -170,30 +173,49 @@ const isAsciiLetters = (text: string): boolean =>
     (char) => (char >= "A" && char <= "Z") || (char >= "a" && char <= "z"),
   );
 
+const stripErrorPrefix = (line: string): string => {
+  if (Str.startsWith(ERROR_PREFIX)(line)) {
+    return Str.slice(ERROR_PREFIX.length)(line);
+  }
+  return line;
+};
+
+const parseDenialHead = (
+  head: string,
+): Option.Option<Readonly<{ hookEvent: string; tool: string }>> =>
+  pipe(
+    Str.indexOf(":")(head),
+    Option.map((colon) => ({
+      hookEvent: Str.slice(START_INDEX, colon)(head),
+      tool: Str.slice(colon + STEP)(head),
+    })),
+    Option.filter(
+      ({ hookEvent, tool }) =>
+        isAsciiLetters(hookEvent) && Str.isNonEmpty(tool) && !Str.includes(" ")(tool),
+    ),
+  );
+
 const parseDenial = (raw: string): Option.Option<TelemetryEvent> => {
   const firstLine = Option.getOrElse(Arr.head(Str.split("\n")(raw)), () => "");
-  const body = Str.startsWith(ERROR_PREFIX)(firstLine)
-    ? Str.slice(ERROR_PREFIX.length)(firstLine)
-    : firstLine;
+  const body = stripErrorPrefix(firstLine);
   const marker = Str.indexOf(HOOK_ERROR_MARKER)(body);
   if (Option.isNone(marker)) {
     return Option.none();
   }
-  const head = Str.slice(0, marker.value)(body);
-  const colon = Str.indexOf(":")(head);
-  if (Option.isNone(colon)) {
-    return Option.none();
-  }
-  const hookEvent = Str.slice(0, colon.value)(head);
-  const tool = Str.slice(colon.value + 1)(head);
-  if (!isAsciiLetters(hookEvent) || Str.isEmpty(tool) || Str.includes(" ")(tool)) {
+  const head = parseDenialHead(Str.slice(START_INDEX, marker.value)(body));
+  if (Option.isNone(head)) {
     return Option.none();
   }
   const reason = Str.takeLeft(
     Str.slice(marker.value + HOOK_ERROR_MARKER.length)(body),
     REASON_CHARS,
   );
-  return Option.some<TelemetryEvent>({ kind: "denied", hookEvent, tool, reason });
+  return Option.some<TelemetryEvent>({
+    kind: "denied",
+    hookEvent: head.value.hookEvent,
+    tool: head.value.tool,
+    reason,
+  });
 };
 
 const deniedOf = (line: string): Option.Option<TelemetryEvent> =>

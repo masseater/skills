@@ -1,4 +1,4 @@
-import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.select-lines.role */
 export type Role = "start" | "done" | "ask" | "detail";
@@ -15,6 +15,8 @@ interface Scan {
   readonly isFenced: boolean;
 }
 
+/** @hime5 cogload.hooks.select-lines.min-heading-level */
+const MIN_HEADING_LEVEL = 1;
 /** @hime5 cogload.hooks.select-lines.max-heading-level */
 const MAX_HEADING_LEVEL = 6;
 /** @hime5 cogload.hooks.select-lines.line-break */
@@ -32,11 +34,11 @@ const isTableRow = (line: string): boolean => Str.startsWith("|")(Str.trimStart(
 
 const isHeading = (line: string): boolean => {
   const trimmed = Str.trimStart(line);
-  let hashes = 0;
-  while (hashes < trimmed.length && trimmed[hashes] === "#") {
-    hashes += 1;
-  }
-  if (hashes === 0 || hashes > MAX_HEADING_LEVEL) {
+  const hashes = pipe(
+    Arr.fromIterable(trimmed),
+    Arr.takeWhile((char) => char === "#"),
+  ).length;
+  if (!Num.between({ minimum: MIN_HEADING_LEVEL, maximum: MAX_HEADING_LEVEL })(hashes)) {
     return false;
   }
   const rest = Str.slice(hashes)(trimmed);

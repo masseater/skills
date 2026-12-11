@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
 import { existing, readText } from "./files.ts";
@@ -17,11 +15,26 @@ const LIMIT = 12_000;
 const FIRST = 0;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.one */
 const ONE = 1;
+const TWO = 2;
+const THREE = 3;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.sequential */
 const sequential = { concurrency: 1 } as const;
 
-export const isProseFile = (filePath: string): boolean =>
-  PROSE_EXTENSIONS.has(Str.toLowerCase(posix.extname(Str.replaceAll("\\", "/")(filePath))));
+const extensionOf = (filePath: string): string => {
+  const normalized = Str.replaceAll("\\", "/")(filePath);
+  const name = Option.getOrElse(Arr.last(Str.split("/")(normalized)), () => "");
+  return pipe(
+    Str.lastIndexOf(".")(name),
+    Option.filter((dot) => dot > FIRST),
+    Option.map((dot) => Str.slice(dot)(name)),
+    Option.getOrElse(() => ""),
+  );
+};
+
+export const isProseFile = (filePath: string): boolean => {
+  const ext = Str.toLowerCase(extensionOf(filePath));
+  return PROSE_EXTENSIONS.has(ext);
+};
 
 const clipped = (text: string): string => Str.slice(FIRST, LIMIT)(text);
 
@@ -33,12 +46,14 @@ const skillNameOf = (file: string): readonly string[] => {
     Arr.filter(Str.isNonEmpty),
   );
   if (
-    segments.length >= 3 &&
-    segments[segments.length - 3] === "skills" &&
-    segments[segments.length - 1] === "SKILL.md"
+    segments.length >= THREE &&
+    segments.at(-THREE) === "skills" &&
+    segments.at(-ONE) === "SKILL.md"
   ) {
-    const name = segments[segments.length - 2];
-    return name !== undefined && Str.isNonEmpty(name) ? [name] : [];
+    return Option.fromNullishOr(segments.at(-TWO)).pipe(
+      Option.filter(Str.isNonEmpty),
+      Option.toArray,
+    );
   }
   return [];
 };
@@ -72,8 +87,15 @@ interface Mentioning {
   readonly document: string;
 }
 
+const stripTrailingSlash = (entry: string): string => {
+  if (Str.endsWith("/")(entry)) {
+    return Str.slice(FIRST, -ONE)(entry);
+  }
+  return entry;
+};
+
 const mentionOf = (path: Path.Path, mentioning: Mentioning, entry: string): readonly string[] => {
-  const bare = Str.endsWith("/")(entry) ? Str.slice(FIRST, -ONE)(entry) : entry;
+  const bare = stripTrailingSlash(entry);
   const fromDocument = path.relative(mentioning.from, path.join(mentioning.root, bare));
   const relative =
     Str.isNonEmpty(fromDocument) &&

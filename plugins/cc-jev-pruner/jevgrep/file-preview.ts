@@ -1,6 +1,5 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Effect, pipe } from "effect";
+import { extname } from "pathe";
 
 import { jsonText } from "#hooks/index.ts";
 import { extensionOf } from "#jevgrep/paths.ts";
@@ -110,7 +109,7 @@ const PARSEABLE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 const indexed = Effect.fn("indexed")(function* indexed(snapshot: Snapshot, preview: FilePreview) {
-  const parseable = PARSEABLE_EXTENSIONS.has(posix.extname(snapshot.path));
+  const parseable = PARSEABLE_EXTENSIONS.has(extname(snapshot.path));
   if (!preview.truncated || !parseable || preview.sizeBytes > MAX_PARSE_BYTES) {
     return preview;
   }

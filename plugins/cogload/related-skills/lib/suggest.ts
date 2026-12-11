@@ -58,21 +58,20 @@ export const RelatedInputSchema = Schema.Struct({
 
 export type RelatedInput = typeof RelatedInputSchema.Type;
 
-const collectVisibleText = (node: DefaultTreeAdapterTypes.ParentNode, chunks: string[]): void => {
+const collectVisibleText = (node: DefaultTreeAdapterTypes.ParentNode): readonly string[] => {
+  const chunks: string[] = [];
   for (const child of node.childNodes) {
     if (child.nodeName === "#text" && "value" in child) {
       chunks.push(child.value);
-    } else if ("tagName" in child && "childNodes" in child) {
-      if (!HARNESS_TAGS.has(child.tagName)) {
-        collectVisibleText(child, chunks);
-      }
+    } else if ("tagName" in child && "childNodes" in child && !HARNESS_TAGS.has(child.tagName)) {
+      chunks.push(...collectVisibleText(child));
     }
   }
+  return chunks;
 };
 
 const promptWords = (prompt: string): string => {
-  const chunks: string[] = [];
-  collectVisibleText(parseFragment(prompt), chunks);
+  const chunks = collectVisibleText(parseFragment(prompt));
   return pipe(Arr.join(chunks, " "), Str.replaceAll(SPACES, " "), Str.trim);
 };
 

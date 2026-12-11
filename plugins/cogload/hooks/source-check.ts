@@ -7,6 +7,7 @@ import { record } from "./measure.ts";
 import {
   Array as Arr,
   Effect,
+  Number as Num,
   Option,
   Predicate,
   Record as Rec,
@@ -26,6 +27,10 @@ const REQUEST_CHARS = 1500;
 const EXCERPT_CHARS = 500;
 /** @hime5 cogload.hooks.source-check.start */
 const START = 0;
+/** @hime5 cogload.hooks.source-check.step */
+const STEP = 1;
+/** @hime5 cogload.hooks.source-check.last-index */
+const LAST_INDEX = -1;
 /** @hime5 cogload.hooks.source-check.url-delimiters */
 const URL_DELIMITERS: ReadonlySet<string> = new Set([
   " ",
@@ -74,38 +79,47 @@ export interface Turn {
   readonly fetched: readonly Page[];
 }
 
-const nextUrlStart = (text: string, from: number): number => {
-  const http = text.indexOf("http://", from);
-  const https = text.indexOf("https://", from);
-  if (http === -1) {
-    return https;
+const nextUrlStart = (text: string, from: number): Option.Option<number> => {
+  const rest = Str.slice(from)(text);
+  const candidates = pipe(
+    [Str.indexOf("http://")(rest), Str.indexOf("https://")(rest)],
+    Arr.getSomes,
+    Arr.map((offset) => from + offset),
+  );
+  if (Arr.isReadonlyArrayNonEmpty(candidates)) {
+    return Option.some(Arr.min(candidates, Num.Order));
   }
-  if (https === -1) {
-    return http;
+  return Option.none();
+};
+
+const hasTrailingChar = (value: string): boolean =>
+  value.length > START &&
+  Option.exists(Str.at(value.length - STEP)(value), (char) => TRAILING_CHARS.has(char));
+
+const readUrlAt = (text: string, start: number): readonly [Option.Option<string>, number] => {
+  let end = start;
+  while (end < text.length && !URL_DELIMITERS.has(text[end] ?? "")) {
+    end += STEP;
   }
-  return Math.min(http, https);
+  let candidate = Str.slice(start, end)(text);
+  while (hasTrailingChar(candidate)) {
+    candidate = Str.slice(START, LAST_INDEX)(candidate);
+  }
+  return [
+    Option.liftPredicate(candidate, (value) => URL.canParse(value)),
+    Math.max(end, start + STEP),
+  ];
 };
 
 export const urlsIn = (text: string): readonly string[] => {
   const found: string[] = [];
-  let cursor = START;
-  while (cursor < text.length) {
-    const start = nextUrlStart(text, cursor);
-    if (start === -1) {
-      break;
+  let next = nextUrlStart(text, START);
+  while (Option.isSome(next)) {
+    const [candidate, cursor] = readUrlAt(text, next.value);
+    if (Option.isSome(candidate)) {
+      found.push(candidate.value);
     }
-    let end = start;
-    while (end < text.length && !URL_DELIMITERS.has(text[end] ?? "")) {
-      end += 1;
-    }
-    let candidate = text.slice(start, end);
-    while (candidate.length > START && TRAILING_CHARS.has(candidate[candidate.length - 1] ?? "")) {
-      candidate = candidate.slice(START, -1);
-    }
-    if (URL.canParse(candidate)) {
-      found.push(candidate);
-    }
-    cursor = Math.max(end, start + 1);
+    next = nextUrlStart(text, cursor);
   }
   return found;
 };

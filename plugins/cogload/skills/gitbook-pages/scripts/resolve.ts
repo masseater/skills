@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
 import { hrefsOf } from "./hrefs.ts";
@@ -25,12 +23,11 @@ export interface Place {
 const TARGET = 0;
 /** @hime5 cogload.gitbook-pages.resolve.hash */
 const HASH = 1;
+/** @hime5 cogload.gitbook-pages.resolve.step */
+const STEP = 1;
 
 const isLocalHref = (href: string): boolean =>
   Str.startsWith("#")(href) || Str.startsWith("/")(href);
-
-const isMarkdownPath = (target: string): boolean =>
-  Str.toLowerCase(posix.extname(target)) === ".md";
 
 const sanitizeAssetName = (asset: string): string => {
   const joined = pipe(
@@ -42,10 +39,10 @@ const sanitizeAssetName = (asset: string): string => {
   );
   let trimmed = joined;
   while (Str.startsWith(".")(trimmed)) {
-    trimmed = Str.slice(1)(trimmed);
+    trimmed = Str.slice(STEP)(trimmed);
   }
   if (Str.startsWith("-")(trimmed)) {
-    trimmed = Str.slice(1)(trimmed);
+    trimmed = Str.slice(STEP)(trimmed);
   }
   return trimmed;
 };
@@ -96,9 +93,10 @@ export const resolveHref = Effect.fn("resolveHref")(function* resolveHref(
   if (isExternalLink(href) || isLocalHref(href)) {
     return { href, target: href, asset: Option.none() } satisfies Resolved;
   }
+  const path = yield* Path.Path;
   const parts = Str.split("#")(href);
   const target = Option.getOrElse(Arr.get(parts, TARGET), () => "");
-  if (!isMarkdownPath(target)) {
+  if (Str.toLowerCase(path.extname(target)) !== ".md") {
     return yield* assetLink(place, href, target);
   }
   return yield* pageLink(place, href, parts);

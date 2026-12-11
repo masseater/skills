@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 
 import {
+  Array as Arr,
   Config,
   Console,
   DateTime,
@@ -183,7 +184,7 @@ export const optionsFor = Effect.fn("optionsFor")(function* optionsFor(
   const text = yield* fs.readFileString(session.npmrc);
   const token = pipe(
     Str.split("\n")(text),
-    Arr.findFirstMap((line) =>
+    Arr.findFirst((line) =>
       pipe(
         Str.indexOf(TOKEN_KEY)(line),
         Option.map((index) => Str.trim(Str.slice(index + TOKEN_KEY.length)(line))),

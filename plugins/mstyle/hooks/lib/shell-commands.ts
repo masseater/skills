@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
@@ -40,6 +38,19 @@ interface Building {
 
 const EMPTY: Simple = { words: [], redirectTargets: [] };
 
+const posixBasename = (filePath: string): string => {
+  const parts = pipe(filePath, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  return pipe(
+    Arr.last(parts),
+    Option.getOrElse(() => {
+      if (Str.includes("/")(filePath)) {
+        return "/";
+      }
+      return "";
+    }),
+  );
+};
+
 const isAsciiLetter = (char: string): boolean =>
   (char >= "A" && char <= "Z") || (char >= "a" && char <= "z");
 
@@ -54,7 +65,10 @@ const isShellAssignment = (word: string): boolean =>
       const chars = Arr.fromIterable(name);
       return (
         Arr.head(chars).pipe(Option.exists((first) => isAsciiLetter(first) || first === "_")) &&
-        Arr.every(chars, (char) => isAsciiLetter(char) || isAsciiDigit(char) || char === "_")
+        pipe(
+          chars,
+          Arr.every((char) => isAsciiLetter(char) || isAsciiDigit(char) || char === "_"),
+        )
       );
     }),
   );
@@ -123,7 +137,7 @@ const programAt = (words: readonly string[], index: number): Option.Option<Progr
   pipe(
     Arr.get(words, index),
     Option.map((first) => ({
-      name: posix.basename(first),
+      name: posixBasename(first),
       args: Arr.drop(words, index + NEXT),
     })),
   );

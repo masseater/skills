@@ -1,5 +1,5 @@
-import { Array as Arr, pipe } from "effect";
-import type { PhrasingContent, RootContent } from "mdast";
+import { Array as Arr, Option, pipe } from "effect";
+import type { PhrasingContent, Root, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { toString } from "mdast-util-to-string";
@@ -16,58 +16,77 @@ export type Inline =
   | { readonly type: "image"; readonly src: string; readonly alt: string }
   | { readonly type: "break" };
 
-const parseGfm = (text: string) =>
+const parseGfm = (text: string): Root =>
   fromMarkdown(text, {
     extensions: [gfm()],
     mdastExtensions: [gfmFromMarkdown()],
   });
 
+const textInline = (value: string): readonly Inline[] => {
+  if (value === "") {
+    return [];
+  }
+  return [{ type: "text", text: value }];
+};
+
+const convertLeafNode = (node: PhrasingContent): Option.Option<readonly Inline[]> => {
+  if (node.type === "text" || node.type === "html") {
+    return Option.some([{ type: "text", text: node.value }]);
+  }
+  if (node.type === "inlineCode") {
+    return Option.some([{ type: "code", text: node.value }]);
+  }
+  if (node.type === "image") {
+    return Option.some([{ type: "image", src: node.url, alt: node.alt ?? "" }]);
+  }
+  if (node.type === "break") {
+    return Option.some([{ type: "break" }]);
+  }
+  return Option.none();
+};
+
+const convertContainerNode = (
+  node: PhrasingContent,
+  recurse: (nodes: readonly PhrasingContent[]) => readonly Inline[],
+): Option.Option<readonly Inline[]> => {
+  if (node.type === "strong") {
+    return Option.some([{ type: "strong", children: recurse(node.children) }]);
+  }
+  if (node.type === "emphasis") {
+    return Option.some([{ type: "em", children: recurse(node.children) }]);
+  }
+  if (node.type === "delete") {
+    return Option.some([{ type: "del", children: recurse(node.children) }]);
+  }
+  if (node.type === "link") {
+    return Option.some([{ type: "link", href: node.url, children: recurse(node.children) }]);
+  }
+  return Option.none();
+};
+
 const convertPhrasing = (nodes: readonly PhrasingContent[]): readonly Inline[] =>
-  Arr.flatMap(nodes, (node): readonly Inline[] => {
-    switch (node.type) {
-      case "text":
-        return [{ type: "text", text: node.value }];
-      case "inlineCode":
-        return [{ type: "code", text: node.value }];
-      case "strong":
-        return [{ type: "strong", children: convertPhrasing(node.children) }];
-      case "emphasis":
-        return [{ type: "em", children: convertPhrasing(node.children) }];
-      case "delete":
-        return [{ type: "del", children: convertPhrasing(node.children) }];
-      case "link":
-        return [{ type: "link", href: node.url, children: convertPhrasing(node.children) }];
-      case "image":
-        return [{ type: "image", src: node.url, alt: node.alt ?? "" }];
-      case "break":
-        return [{ type: "break" }];
-      case "html":
-        return [{ type: "text", text: node.value }];
-      default: {
-        const value = toString(node);
-        return value === "" ? [] : [{ type: "text", text: value }];
-      }
-    }
-  });
+  pipe(
+    nodes,
+    Arr.flatMap((node) =>
+      pipe(
+        convertLeafNode(node),
+        Option.orElse(() => convertContainerNode(node, convertPhrasing)),
+        Option.getOrElse(() => textInline(toString(node))),
+      ),
+    ),
+  );
 
 const fromRootContent = (node: RootContent): readonly Inline[] => {
   if (node.type === "paragraph") {
     return convertPhrasing(node.children);
   }
-  const value = toString(node);
-  return value === "" ? [] : [{ type: "text", text: value }];
+  return textInline(toString(node));
 };
 
 export const parseInline = (text: string): readonly Inline[] => {
   const tree = parseGfm(text);
-  return pipe(
-    tree.children,
-    Arr.flatMap((child, index) =>
-      index === 0
-        ? fromRootContent(child)
-        : [{ type: "break" } as const, ...fromRootContent(child)],
-    ),
-  );
+  const breakInline: readonly Inline[] = [{ type: "break" }];
+  return pipe(tree.children, Arr.map(fromRootContent), Arr.intersperse(breakInline), Arr.flatten);
 };
 
 export const plainText = (text: string): string => toString(parseGfm(text));

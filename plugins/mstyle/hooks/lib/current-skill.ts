@@ -65,24 +65,36 @@ export const folderOf = (plugin: string, generation: number): string => {
   return plugin;
 };
 
+const START_INDEX = 0;
+const STEP = 1;
+const SYNCED_OFFSET = 1;
+const ACCOUNT_OFFSET = 2;
+const FOLDER_OFFSET = 3;
+const REST_OFFSET = 4;
+
+const syncedPathAt = (segments: readonly string[], index: number): Option.Option<SyncedPath> => {
+  if (segments[index] !== "plugins" || segments[index + SYNCED_OFFSET] !== "synced") {
+    return Option.none();
+  }
+  const accountSegment = Option.filter(Arr.get(segments, index + ACCOUNT_OFFSET), Str.isNonEmpty);
+  const folder = Option.filter(Arr.get(segments, index + FOLDER_OFFSET), Str.isNonEmpty);
+  if (Option.isNone(accountSegment) || Option.isNone(folder)) {
+    return Option.none();
+  }
+  const account = Arr.join(segments.slice(START_INDEX, index + FOLDER_OFFSET), "/");
+  const rest = Arr.join(segments.slice(index + REST_OFFSET), "/");
+  return Option.liftPredicate(
+    { account, plugin: stripGeneration(folder.value), rest },
+    () => Str.isNonEmpty(account) && Str.isNonEmpty(rest),
+  );
+};
+
 const syncedPath = (dir: string): Option.Option<SyncedPath> => {
   const segments = Str.split("/")(dir);
-  for (let index = 1; index + 4 < segments.length; index += 1) {
-    if (segments[index] === "plugins" && segments[index + 1] === "synced") {
-      const accountSegment = segments[index + 2];
-      const folder = segments[index + 3];
-      if (
-        accountSegment !== undefined &&
-        Str.isNonEmpty(accountSegment) &&
-        folder !== undefined &&
-        Str.isNonEmpty(folder)
-      ) {
-        const account = Arr.join(segments.slice(0, index + 3), "/");
-        const rest = Arr.join(segments.slice(index + 4), "/");
-        if (Str.isNonEmpty(account) && Str.isNonEmpty(rest)) {
-          return Option.some({ account, plugin: stripGeneration(folder), rest });
-        }
-      }
+  for (let index = STEP; index + REST_OFFSET < segments.length; index += STEP) {
+    const matched = syncedPathAt(segments, index);
+    if (Option.isSome(matched)) {
+      return matched;
     }
   }
   return Option.none();

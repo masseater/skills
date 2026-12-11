@@ -2,6 +2,8 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import type { Node, Parent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
+import { closesFence, fenceOf, isLabelLine, isVerbatim, prefixOf } from "./render-syntax.ts";
+
 export type TranslateBatch<Failure, Needs> = (
   sources: readonly string[],
 ) => Effect.Effect<readonly string[], Failure, Needs>;
@@ -18,14 +20,7 @@ const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
 const NEWLINE = "\n";
 /** @hime5 plamo-ja.hooks.lib.render.none */
 const NONE = 0;
-/** @hime5 plamo-ja.hooks.lib.render.mark-length */
-const MARK_LENGTH = 1;
-/** @hime5 plamo-ja.hooks.lib.render.min-fence */
-const MIN_FENCE = 3;
-/** @hime5 plamo-ja.hooks.lib.render.max-fence-indent */
-const MAX_FENCE_INDENT = 3;
-/** @hime5 plamo-ja.hooks.lib.render.max-heading-level */
-const MAX_HEADING_LEVEL = 6;
+const ONE = 1;
 /** @hime5 plamo-ja.hooks.lib.render.japanese-weight */
 const JAPANESE_WEIGHT = 3;
 /** @hime5 plamo-ja.hooks.lib.render.long-latin */
@@ -36,17 +31,9 @@ const FEW_JAPANESE = 5;
 const GROWTH = 3;
 /** @hime5 plamo-ja.hooks.lib.render.growth-margin */
 const GROWTH_MARGIN = 200;
-/** @hime5 plamo-ja.hooks.lib.render.status-markers */
-const STATUS_MARKERS: ReadonlySet<string> = new Set(["✓", "✱", "○"]);
-/** @hime5 plamo-ja.hooks.lib.render.bullet-markers */
-const BULLET_MARKERS: ReadonlySet<string> = new Set(["-", "*", "+"]);
 
 const isAsciiLetter = (char: string): boolean =>
   (char >= "A" && char <= "Z") || (char >= "a" && char <= "z");
-
-const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";
-
-const isWhitespace = (char: string): boolean => Str.isEmpty(Str.trim(char));
 
 const countJapanese = (text: string): number =>
   pipe(
@@ -58,7 +45,7 @@ const countLatin = (text: string): number => {
   let total = NONE;
   for (const char of text) {
     if (isAsciiLetter(char)) {
-      total += 1;
+      total += ONE;
     }
   }
   return total;
@@ -135,152 +122,12 @@ const textOf = (raw: string): Segment => ({ kind: "text", text: raw });
 const indentOf = (line: string): string =>
   Str.slice(NONE, line.length - Str.trimStart(line).length)(line);
 
-const stripLineEnd = (raw: string): string =>
-  Str.endsWith(NEWLINE)(raw) ? Str.slice(NONE, -NEWLINE.length)(raw) : raw;
-
-const repeatedFenceRun = (text: string): Option.Option<string> => {
-  const first = text[NONE];
-  if (first !== "`" && first !== "~") {
-    return Option.none();
+const stripLineEnd = (raw: string): string => {
+  if (Str.endsWith(NEWLINE)(raw)) {
+    return Str.slice(NONE, -NEWLINE.length)(raw);
   }
-  let end = NONE;
-  while (end < text.length && text[end] === first) {
-    end += 1;
-  }
-  return end >= MIN_FENCE ? Option.some(Str.slice(NONE, end)(text)) : Option.none();
+  return raw;
 };
-
-const fenceOf = (line: string): Option.Option<string> => {
-  let spaces = NONE;
-  while (spaces < line.length && line[spaces] === " ") {
-    spaces += 1;
-  }
-  if (spaces > MAX_FENCE_INDENT) {
-    return Option.none();
-  }
-  return repeatedFenceRun(Str.slice(spaces)(line));
-};
-
-const closesFence = (line: string, fence: string): boolean => {
-  const closing = Str.trim(line);
-  return Option.exists(
-    repeatedFenceRun(closing),
-    (run) =>
-      run.length === closing.length &&
-      Str.takeLeft(closing, MARK_LENGTH) === Str.takeLeft(fence, MARK_LENGTH) &&
-      closing.length >= fence.length,
-  );
-};
-
-const skipWhitespace = (text: string, start: number): number => {
-  let pos = start;
-  while (pos < text.length && isWhitespace(text[pos] ?? "")) {
-    pos += 1;
-  }
-  return pos;
-};
-
-const skipTaskCheckbox = (line: string, start: number): number => {
-  const rest = Str.slice(start)(line);
-  if (Str.startsWith("[ ]")(rest) || Str.startsWith("[x]")(rest) || Str.startsWith("[X]")(rest)) {
-    const afterBox = start + 3;
-    const afterSpace = skipWhitespace(line, afterBox);
-    if (afterSpace > afterBox) {
-      return afterSpace;
-    }
-  }
-  return start;
-};
-
-const listPrefixEnd = (line: string, start: number): Option.Option<number> => {
-  const ch = line[start] ?? "";
-  if (BULLET_MARKERS.has(ch)) {
-    const afterSpace = skipWhitespace(line, start + 1);
-    if (afterSpace > start + 1) {
-      return Option.some(skipTaskCheckbox(line, afterSpace));
-    }
-  }
-  let digits = start;
-  while (digits < line.length && isAsciiDigit(line[digits] ?? "")) {
-    digits += 1;
-  }
-  if (digits > start && (line[digits] === "." || line[digits] === ")")) {
-    const afterSpace = skipWhitespace(line, digits + 1);
-    if (afterSpace > digits + 1) {
-      return Option.some(skipTaskCheckbox(line, afterSpace));
-    }
-  }
-  return Option.none();
-};
-
-const prefixOf = (
-  line: string,
-): Option.Option<{ readonly prefix: string; readonly isHeading: boolean }> => {
-  const start = skipWhitespace(line, NONE);
-  const first = line[start] ?? "";
-
-  if (STATUS_MARKERS.has(first)) {
-    const afterSpace = skipWhitespace(line, start + 1);
-    if (afterSpace > start + 1) {
-      return Option.some({ prefix: Str.slice(NONE, afterSpace)(line), isHeading: false });
-    }
-  }
-
-  if (start <= MAX_FENCE_INDENT && first === "#") {
-    let hashes = start;
-    while (hashes < line.length && line[hashes] === "#") {
-      hashes += 1;
-    }
-    const count = hashes - start;
-    const afterSpace = skipWhitespace(line, hashes);
-    if (count >= 1 && count <= MAX_HEADING_LEVEL && afterSpace > hashes) {
-      return Option.some({ prefix: Str.slice(NONE, afterSpace)(line), isHeading: true });
-    }
-  }
-
-  if (first === ">") {
-    const afterQuote = line[start + 1] === " " || line[start + 1] === "\t" ? start + 2 : start + 1;
-    return Option.some({ prefix: Str.slice(NONE, afterQuote)(line), isHeading: false });
-  }
-
-  return Option.map(listPrefixEnd(line, start), (end) => ({
-    prefix: Str.slice(NONE, end)(line),
-    isHeading: false,
-  }));
-};
-
-const isLabelLine = (line: string): boolean => {
-  const tree = fromMarkdown(Str.trim(line));
-  if (tree.children.length !== 1) {
-    return false;
-  }
-  const only = tree.children[NONE];
-  if (only === undefined || only.type !== "paragraph") {
-    return false;
-  }
-  const firstChild = only.children[NONE];
-  if (only.children.length === 1 && firstChild !== undefined && firstChild.type === "strong") {
-    return true;
-  }
-  const secondChild = only.children[1];
-  return (
-    only.children.length === 2 &&
-    firstChild !== undefined &&
-    firstChild.type === "strong" &&
-    secondChild !== undefined &&
-    secondChild.type === "text" &&
-    secondChild.value === ":"
-  );
-};
-
-const isThematicBreak = (line: string): boolean => {
-  const tree = fromMarkdown(line);
-  const first = tree.children[NONE];
-  return tree.children.length === 1 && first !== undefined && first.type === "thematicBreak";
-};
-
-const isVerbatim = (line: string): boolean =>
-  Str.isEmpty(Str.trim(line)) || Str.startsWith("|")(Str.trimStart(line)) || isThematicBreak(line);
 
 const ending = (newline: boolean): string => {
   if (newline) {
@@ -391,19 +238,16 @@ export const splitLines = (text: string): readonly string[] => {
     return [];
   }
   const parts = Str.split(NEWLINE)(text);
-  const out: string[] = [];
-  for (let index = NONE; index < parts.length; index += 1) {
-    const part = parts[index] ?? "";
-    const isLast = index === parts.length - 1;
-    if (isLast) {
-      if (Str.isNonEmpty(part)) {
-        out.push(part);
-      }
-    } else {
-      out.push(`${part}${NEWLINE}`);
-    }
+  const lastIndex = parts.length - ONE;
+  const lines = pipe(
+    Arr.take(parts, lastIndex),
+    Arr.map((part) => `${part}${NEWLINE}`),
+  );
+  const tail = parts[lastIndex] ?? "";
+  if (Str.isNonEmpty(tail)) {
+    return Arr.append(lines, tail);
   }
-  return out;
+  return lines;
 };
 
 export const translatableUnits = (text: string): readonly string[] =>

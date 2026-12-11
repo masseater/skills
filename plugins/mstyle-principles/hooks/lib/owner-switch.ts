@@ -44,7 +44,11 @@ const attrEquals = (
   element: DefaultTreeAdapterTypes.Element,
   name: string,
   value: string,
-): boolean => Arr.some(element.attrs, (attr) => attr.name === name && attr.value === value);
+): boolean =>
+  pipe(
+    element.attrs,
+    Arr.some((attr) => attr.name === name && attr.value === value),
+  );
 
 const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
   let out = "";
@@ -66,18 +70,17 @@ const bodiesOf = (prompt: string): readonly string[] => {
   const bodies: string[] = [];
   const visit = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
     for (const child of parent.childNodes) {
-      if (!isElement(child)) {
-        continue;
-      }
-      if (
-        (child.tagName === "message" &&
-          attrEquals(child, "from", "human") &&
-          attrEquals(child, "trust", "principal")) ||
-        (child.tagName === "cited" && attrEquals(child, "author", "user"))
-      ) {
-        bodies.push(textContentOf(child));
-      } else {
-        visit(child);
+      if (isElement(child)) {
+        if (
+          (child.tagName === "message" &&
+            attrEquals(child, "from", "human") &&
+            attrEquals(child, "trust", "principal")) ||
+          (child.tagName === "cited" && attrEquals(child, "author", "user"))
+        ) {
+          bodies.push(textContentOf(child));
+        } else {
+          visit(child);
+        }
       }
     }
   };
@@ -126,15 +129,14 @@ const findElement = (
   tagName: string,
 ): Option.Option<DefaultTreeAdapterTypes.Element> => {
   for (const child of parent.childNodes) {
-    if (!isElement(child)) {
-      continue;
-    }
-    if (child.tagName === tagName) {
-      return Option.some(child);
-    }
-    const nested = findElement(child, tagName);
-    if (Option.isSome(nested)) {
-      return nested;
+    if (isElement(child)) {
+      if (child.tagName === tagName) {
+        return Option.some(child);
+      }
+      const nested = findElement(child, tagName);
+      if (Option.isSome(nested)) {
+        return nested;
+      }
     }
   }
   return Option.none();

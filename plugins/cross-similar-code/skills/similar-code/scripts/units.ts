@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
 /** @hime5 cross-similar-code.similar-code-units.source-extensions */
@@ -26,6 +24,8 @@ const NEXT = 1;
 const START = 0;
 /** @hime5 cross-similar-code.similar-code-units.separator */
 const SEPARATOR = "/";
+const EMPTY = "";
+const EXTENSION_DOT = ".";
 
 /** @hime5 cross-similar-code.similar-code-units.unit */
 export interface Unit {
@@ -43,10 +43,20 @@ export interface Plan {
 
 const EMPTY_PLAN: Plan = { roots: [], unresolved: [] };
 
+const extensionOf = (file: string): string => {
+  const name = Option.getOrElse(Arr.last(Str.split(file, SEPARATOR)), () => EMPTY);
+  return pipe(
+    Str.lastIndexOf(EXTENSION_DOT)(name),
+    Option.filter((dot) => dot > START),
+    Option.map((dot) => Str.slice(dot)(name)),
+    Option.getOrElse(() => EMPTY),
+  );
+};
+
 export const sourceFiles = (listing: string): readonly string[] =>
   pipe(
     Str.split(listing, "\0"),
-    Arr.filter((file) => SOURCE_EXTENSIONS.has(posix.extname(file))),
+    Arr.filter((file) => SOURCE_EXTENSIONS.has(extensionOf(file))),
     Arr.sortBy(Order.String),
   );
 

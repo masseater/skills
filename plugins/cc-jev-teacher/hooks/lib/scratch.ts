@@ -22,7 +22,10 @@ export const isScratch = Effect.fn("isScratch")(function* isScratch(file: string
   const path = yield* Path.Path;
   const config = yield* configDir;
   return (
-    Arr.some(TEMPORARY_PREFIXES, (prefix) => Str.startsWith(prefix)(file)) ||
+    pipe(
+      TEMPORARY_PREFIXES,
+      Arr.some((prefix) => Str.startsWith(prefix)(file)),
+    ) ||
     pipe(
       SCRATCH_DIRECTORIES,
       Arr.some((dir) => Str.startsWith(`${path.join(config, dir)}/`)(file)),

@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 /** @hime5 cogload.skill-reach.live-score.doc-dirs */
@@ -8,23 +6,25 @@ const DOC_DIRS: ReadonlySet<string> = new Set(["usecases", "references"]);
 const SUGGESTION_OPEN = "（";
 /** @hime5 cogload.skill-reach.live-score.suggestion-close */
 const SUGGESTION_CLOSE = "）: ";
+/** @hime5 cogload.skill-reach.live-score.start */
+const START = 0;
+/** @hime5 cogload.skill-reach.live-score.last-segment */
+const LAST_SEGMENT = 1;
 
 const isDocPath = (filePath: string): boolean => {
-  if (posix.extname(filePath) !== ".md") {
+  const normalized = Str.replaceAll("\\", "/")(filePath);
+  if (
+    !Str.endsWith(".md")(normalized) ||
+    normalized === ".md" ||
+    Str.endsWith("/.md")(normalized)
+  ) {
     return false;
   }
-  const segments = pipe(
-    filePath,
-    Str.replaceAll("\\", "/"),
-    Str.split("/"),
-    Arr.filter(Str.isNonEmpty),
+  const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  return pipe(
+    Arr.dropRight(segments, LAST_SEGMENT),
+    Arr.some((segment) => DOC_DIRS.has(segment)),
   );
-  for (let index = 0; index + 1 < segments.length; index += 1) {
-    if (DOC_DIRS.has(segments[index] ?? "")) {
-      return true;
-    }
-  }
-  return false;
 };
 
 const isSourceId = (text: string): boolean =>
@@ -113,9 +113,18 @@ const countsOf = (keys: readonly string[]): Readonly<Record<string, number>> =>
 
 export const stemOf = (target: string): string => {
   const normalized = Str.replaceAll("\\", "/")(target);
-  const base = posix.basename(normalized);
-  const ext = posix.extname(base);
-  return Str.isNonEmpty(ext) ? Str.slice(0, -ext.length)(base) : base;
+  const base = pipe(
+    normalized,
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
+    Arr.last,
+    Option.getOrElse(() => ""),
+  );
+  const dot = Str.lastIndexOf(".")(base);
+  if (Option.isSome(dot) && dot.value > START) {
+    return Str.slice(START, dot.value)(base);
+  }
+  return base;
 };
 
 /** @hime5 cogload.skill-reach.live-score.titles */
@@ -163,23 +172,24 @@ const expectationOf = ({ trace, firstAction, titles }: Observed, pattern: string
   };
 };
 
-const namesIn = (line: string): readonly string[] => {
-  const open = Str.indexOf(SUGGESTION_OPEN)(line);
-  if (Option.isNone(open)) {
-    return [];
-  }
-  const source = Str.slice(0, open.value)(line);
-  if (!isSourceId(source)) {
-    return [];
-  }
-  const rest = Str.slice(open.value + SUGGESTION_OPEN.length)(line);
-  const close = Str.indexOf(SUGGESTION_CLOSE)(rest);
-  if (Option.isNone(close)) {
-    return [];
-  }
-  const rawNames = Str.slice(close.value + SUGGESTION_CLOSE.length)(rest);
-  return pipe(rawNames, Str.replaceAll("、", ","), Str.split(","), Arr.map(Str.trim));
-};
+const splitMarker = (text: string, marker: string): Option.Option<readonly [string, string]> =>
+  pipe(
+    Str.indexOf(marker)(text),
+    Option.map(
+      (index) => [Str.slice(START, index)(text), Str.slice(index + marker.length)(text)] as const,
+    ),
+  );
+
+const namesIn = (line: string): readonly string[] =>
+  pipe(
+    splitMarker(line, SUGGESTION_OPEN),
+    Option.filter(([source]) => isSourceId(source)),
+    Option.flatMap(([, rest]) => splitMarker(rest, SUGGESTION_CLOSE)),
+    Option.map(([, rawNames]) =>
+      pipe(rawNames, Str.replaceAll("、", ","), Str.split(","), Arr.map(Str.trim)),
+    ),
+    Option.getOrElse((): readonly string[] => []),
+  );
 
 const suggestionsOf = (hooks: readonly HookOutput[]): readonly string[] =>
   pipe(

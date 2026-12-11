@@ -1,5 +1,3 @@
-import { extname } from "node:path";
-
 import {
   Array as Arr,
   Effect,
@@ -70,12 +68,12 @@ interface VendoredMod {
   readonly root: string;
 }
 
-const isModSource = (file: string): boolean => {
+const isModSource = (path: Path.Path, file: string): boolean => {
   const parts = Str.split(file, SEPARATOR);
   return (
     Arr.head(parts).pipe(Option.exists((first) => first !== VENDOR)) &&
     !Arr.contains(parts, NODE_MODULES) &&
-    SOURCE_EXTENSIONS.has(extname(file))
+    SOURCE_EXTENSIONS.has(path.extname(file))
   );
 };
 
@@ -91,7 +89,7 @@ const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(root: string, mo
   const sources = pipe(
     listed,
     Arr.map((file) => Str.replaceAll(path.sep, SEPARATOR)(file)),
-    Arr.filter(isModSource),
+    Arr.filter((file) => isModSource(path, file)),
     Arr.map((file) => path.join(mod.directory, file)),
   );
   return {

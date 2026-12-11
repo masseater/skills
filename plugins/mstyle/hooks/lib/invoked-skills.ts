@@ -218,6 +218,19 @@ const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
   return out;
 };
 
+const deliveryFromRefresh = (
+  element: DefaultTreeAdapterTypes.Element,
+  uuid: string,
+): Option.Option<Delivery> => {
+  const name = attrOf(element, "name");
+  const sha = attrOf(element, "sha");
+  const delivered = deliveredOf(Str.trimStart(textContentOf(element)));
+  if (Option.isSome(name) && Option.isSome(sha) && Option.isSome(delivered)) {
+    return Option.some({ name: name.value, delivered: delivered.value, uuid });
+  }
+  return Option.none();
+};
+
 const markersIn = (text: string, uuid: string): readonly Delivery[] => {
   if (!Str.includes("<skill-refresh")(text)) {
     return [];
@@ -226,19 +239,15 @@ const markersIn = (text: string, uuid: string): readonly Delivery[] => {
   const deliveries: Delivery[] = [];
   const visit = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
     for (const child of parent.childNodes) {
-      if (!isElement(child)) {
-        continue;
-      }
-      if (child.tagName === "skill-refresh") {
-        const name = attrOf(child, "name");
-        const sha = attrOf(child, "sha");
-        const inner = Str.trimStart(textContentOf(child));
-        const delivered = deliveredOf(inner);
-        if (Option.isSome(name) && Option.isSome(sha) && Option.isSome(delivered)) {
-          deliveries.push({ name: name.value, delivered: delivered.value, uuid });
+      if (isElement(child)) {
+        if (child.tagName === "skill-refresh") {
+          const delivery = deliveryFromRefresh(child, uuid);
+          if (Option.isSome(delivery)) {
+            deliveries.push(delivery.value);
+          }
+        } else {
+          visit(child);
         }
-      } else {
-        visit(child);
       }
     }
   };
@@ -270,7 +279,10 @@ const applyLine = Effect.fn("applyLine")(function* applyLine(state: InvokedState
 });
 
 const worthDecoding = (line: string): boolean =>
-  Arr.some(WORTH_DECODING_MARKERS, (marker) => Str.includes(marker)(line));
+  pipe(
+    WORTH_DECODING_MARKERS,
+    Arr.some((marker) => Str.includes(marker)(line)),
+  );
 
 /** @internal */
 export const scanLines = Effect.fn("scanLines")(function* scanLines(

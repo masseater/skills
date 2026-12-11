@@ -13,33 +13,41 @@ const REPORT_LINE_LIMIT = 160;
 const isAlphaNum = (char: string): boolean =>
   (char >= "A" && char <= "Z") || (char >= "a" && char <= "z") || (char >= "0" && char <= "9");
 
-export const threadIdFromTranscript = (head: string): Option.Option<string> => {
-  let cursor = 0;
-  while (cursor < head.length) {
-    const found = head.indexOf(WAKE_PREFIX, cursor);
-    if (found === -1) {
-      return Option.none();
+const STEP = 1;
+const START_INDEX = 0;
+
+const stripLeading =
+  (prefix: string) =>
+  (value: string): string => {
+    if (Str.startsWith(prefix)(value)) {
+      return Str.slice(prefix.length)(value);
     }
-    let pos = found + WAKE_PREFIX.length;
-    if (head[pos] === "\\") {
-      pos += 1;
-    }
-    if (head[pos] === '"') {
-      pos += 1;
-      if (head.startsWith(ID_PREFIX, pos)) {
-        let end = pos + ID_PREFIX.length;
-        while (end < head.length && isAlphaNum(head[end] ?? "")) {
-          end += 1;
-        }
-        if (end > pos + ID_PREFIX.length) {
-          return Option.some(head.slice(pos, end));
-        }
-      }
-    }
-    cursor = found + WAKE_PREFIX.length;
+    return value;
+  };
+
+const idEnd = (quoted: string): number => {
+  let end = ID_PREFIX.length;
+  while (end < quoted.length && isAlphaNum(quoted[end] ?? "")) {
+    end += STEP;
   }
-  return Option.none();
+  return end;
 };
+
+const extractThreadId = (afterPrefix: string): Option.Option<string> => {
+  const unescaped = stripLeading("\\")(afterPrefix);
+  if (!Str.startsWith('"')(unescaped)) {
+    return Option.none();
+  }
+  const quoted = Str.slice(STEP)(unescaped);
+  if (!Str.startsWith(ID_PREFIX)(quoted)) {
+    return Option.none();
+  }
+  const end = idEnd(quoted);
+  return Option.liftPredicate(Str.slice(START_INDEX, end)(quoted), () => end > ID_PREFIX.length);
+};
+
+export const threadIdFromTranscript = (head: string): Option.Option<string> =>
+  pipe(Str.split(WAKE_PREFIX)(head), Arr.drop(STEP), Arr.findFirst(extractThreadId));
 
 /** @hime5 mstyle.hooks.lib.thread-transcript.report-input */
 const ReportInput = Schema.Struct({ text: Schema.String });

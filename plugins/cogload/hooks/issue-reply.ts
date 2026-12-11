@@ -14,25 +14,41 @@ const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&"
 const FIELD_FLAGS: ReadonlySet<string> = new Set(["-f", "-F", "--field", "--raw-field"]);
 /** @hime5 cogload.hooks.issue-reply.method-flags */
 const METHOD_FLAGS: ReadonlySet<string> = new Set(["-X", "--method"]);
+/** @hime5 cogload.hooks.issue-reply.step */
+const STEP = 1;
+/** @hime5 cogload.hooks.issue-reply.issues-offset */
+const ISSUES_OFFSET = 3;
+/** @hime5 cogload.hooks.issue-reply.number-offset */
+const NUMBER_OFFSET = 4;
+/** @hime5 cogload.hooks.issue-reply.comments-offset */
+const COMMENTS_OFFSET = 5;
 
 const isDigits = (value: string): boolean =>
   Str.isNonEmpty(value) && Arr.every(Arr.fromIterable(value), (char) => char >= "0" && char <= "9");
 
+const pathTextOf = (arg: string): string => {
+  if (URL.canParse(arg)) {
+    return new URL(arg).pathname;
+  }
+  return pipe(
+    Str.split("?")(arg),
+    Arr.head,
+    Option.getOrElse(() => arg),
+  );
+};
+
 const isCommentsEndpoint = (arg: string): boolean => {
-  const pathText = URL.canParse(arg)
-    ? new URL(arg).pathname
-    : pipe(
-        Str.split("?")(arg),
-        Arr.head,
-        Option.getOrElse(() => arg),
-      );
-  const segments = pipe(pathText, Str.split("/"), Arr.filter(Str.isNonEmpty));
-  for (let index = 0; index + 5 < segments.length; index += 1) {
+  const segments = pipe(
+    pathTextOf(arg),
+    Str.split("/"),
+    Arr.filter((segment) => Str.isNonEmpty(segment)),
+  );
+  for (let index = 0; index + COMMENTS_OFFSET < segments.length; index += STEP) {
     if (
       segments[index] === "repos" &&
-      segments[index + 3] === "issues" &&
-      isDigits(segments[index + 4] ?? "") &&
-      segments[index + 5] === "comments"
+      segments[index + ISSUES_OFFSET] === "issues" &&
+      isDigits(segments[index + NUMBER_OFFSET] ?? "") &&
+      segments[index + COMMENTS_OFFSET] === "comments"
     ) {
       return true;
     }
@@ -41,9 +57,9 @@ const isCommentsEndpoint = (arg: string): boolean => {
 };
 
 const isReadMethod = (args: readonly string[]): boolean => {
-  for (let index = 0; index < args.length; index += 1) {
+  for (let index = 0; index < args.length; index += STEP) {
     const arg = args[index] ?? "";
-    if (METHOD_FLAGS.has(arg) && args[index + 1] === "GET") {
+    if (METHOD_FLAGS.has(arg) && args[index + STEP] === "GET") {
       return true;
     }
     if (arg === "-XGET" || arg === "--method=GET") {
@@ -54,12 +70,12 @@ const isReadMethod = (args: readonly string[]): boolean => {
 };
 
 const hasBodyField = (args: readonly string[]): boolean => {
-  for (let index = 0; index < args.length; index += 1) {
+  for (let index = 0; index < args.length; index += STEP) {
     const arg = args[index] ?? "";
     if (arg === "--input" || Str.startsWith("--input=")(arg)) {
       return true;
     }
-    if (FIELD_FLAGS.has(arg) && Str.startsWith("body=")(args[index + 1] ?? "")) {
+    if (FIELD_FLAGS.has(arg) && Str.startsWith("body=")(args[index + STEP] ?? "")) {
       return true;
     }
     if (
@@ -74,18 +90,22 @@ const hasBodyField = (args: readonly string[]): boolean => {
   return false;
 };
 
+const isSeparator = (entry: unknown): boolean =>
+  typeof entry === "object" &&
+  entry !== null &&
+  "op" in entry &&
+  Predicate.isString(entry.op) &&
+  SEPARATORS.has(entry.op);
+
 const simpleCommands = (command: string): readonly (readonly string[])[] => {
-  const entries = parse(command, (key) => `$${key}`);
   const commands: string[][] = [];
   let current: string[] = [];
-  for (const entry of entries) {
+  for (const entry of parse(command, (key) => `$${key}`)) {
     if (Predicate.isString(entry)) {
       current.push(entry);
-    } else if ("op" in entry && SEPARATORS.has(entry.op)) {
-      if (Arr.isReadonlyArrayNonEmpty(current)) {
-        commands.push(current);
-        current = [];
-      }
+    } else if (isSeparator(entry) && Arr.isReadonlyArrayNonEmpty(current)) {
+      commands.push(current);
+      current = [];
     }
   }
   if (Arr.isReadonlyArrayNonEmpty(current)) {
@@ -94,29 +114,38 @@ const simpleCommands = (command: string): readonly (readonly string[])[] => {
   return commands;
 };
 
-const isGhReplyCommand = (words: readonly string[]): boolean => {
-  const firstIndex = Arr.findFirstIndex(words, (word) => !Str.includes("=")(word));
-  if (Option.isNone(firstIndex)) {
-    return false;
-  }
-  const program = pipe(
-    Str.split("/")(words[firstIndex.value] ?? ""),
+const programOf = (word: string): string =>
+  pipe(
+    Str.split("/")(word),
     Arr.last,
     Option.getOrElse(() => ""),
   );
-  if (program !== "gh") {
-    return false;
-  }
-  const args = Arr.drop(words, firstIndex.value + 1);
-  const sub = args[0];
-  if ((sub === "issue" || sub === "pr") && args[1] === "comment") {
+
+const isGhReplyArgs = (args: readonly string[]): boolean => {
+  const [sub, ...rest] = args;
+  const [second] = rest;
+  if ((sub === "issue" || sub === "pr") && second === "comment") {
     return true;
   }
   if (sub === "api") {
-    const rest = Arr.drop(args, 1);
-    return Arr.some(rest, isCommentsEndpoint) && hasBodyField(rest) && !isReadMethod(rest);
+    return (
+      pipe(
+        rest,
+        Arr.some((arg) => isCommentsEndpoint(arg)),
+      ) &&
+      hasBodyField(rest) &&
+      !isReadMethod(rest)
+    );
   }
   return false;
+};
+
+const isGhReplyCommand = (words: readonly string[]): boolean => {
+  const firstIndex = Arr.findFirstIndex(words, (word) => !Str.includes("=")(word));
+  if (Option.isNone(firstIndex) || programOf(words[firstIndex.value] ?? "") !== "gh") {
+    return false;
+  }
+  return isGhReplyArgs(Arr.drop(words, firstIndex.value + STEP));
 };
 
 const isMcpComment = (tool: string): boolean =>

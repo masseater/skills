@@ -1,8 +1,21 @@
 import { jsonParsed } from "./backend.ts";
 import { classifyInformation } from "./bash-retention.ts";
+import {
+  COMPOUND_CHARS,
+  DIFF_HEADS,
+  DIRECT_BUILD_PROGRAMS,
+  DOCUMENT_PROGRAMS,
+  JS_BUILD_SCRIPTS,
+  JS_DIRECT_SUBCOMMANDS,
+  JS_RUNNERS,
+  MARKUP_HEADS,
+  NATIVE_BUILD_SUBCOMMANDS,
+  PIPED_DOCUMENT_PROGRAMS,
+  SEARCH_PROGRAMS,
+  SEPARATORS,
+} from "./output-classify-tables.ts";
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
-import { basename } from "./vendor/pathe.js";
 import { parse } from "./vendor/shell-quote.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */
@@ -24,90 +37,6 @@ const FIRST = 0;
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.output-category */
 export type OutputCategory = "build" | "search" | "document" | "unknown";
-
-/** @hime5 cc-jev-pruner.hooks-output-classify.markup-heads */
-const MARKUP_HEADS = ["<?xml", "<!DOCTYPE", "---\n"] as const;
-/** @hime5 cc-jev-pruner.hooks-output-classify.diff-heads */
-const DIFF_HEADS = ["diff --git ", "--- ", "@@ "] as const;
-/** @hime5 cc-jev-pruner.hooks-output-classify.compound-chars */
-const COMPOUND_CHARS: ReadonlySet<string> = new Set([
-  "\r",
-  "\n",
-  "|",
-  ";",
-  "&",
-  "<",
-  ">",
-  "`",
-  "$",
-  "\\",
-]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.separators */
-const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.document-programs */
-const DOCUMENT_PROGRAMS: ReadonlySet<string> = new Set([
-  "cat",
-  "bat",
-  "jq",
-  "yq",
-  "diff",
-  "base64",
-  "openssl",
-]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.piped-document-programs */
-const PIPED_DOCUMENT_PROGRAMS: ReadonlySet<string> = new Set([
-  "cat",
-  "bat",
-  "jq",
-  "yq",
-  "base64",
-  "openssl",
-]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.search-programs */
-const SEARCH_PROGRAMS: ReadonlySet<string> = new Set([
-  "rg",
-  "grep",
-  "egrep",
-  "fgrep",
-  "find",
-  "fd",
-  "head",
-  "tail",
-  "sed",
-]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.direct-build-programs */
-const DIRECT_BUILD_PROGRAMS: ReadonlySet<string> = new Set([
-  "make",
-  "gmake",
-  "ninja",
-  "pytest",
-  "jest",
-  "vitest",
-  "ctest",
-  "mvn",
-  "gradle",
-  "gradlew",
-]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.js-runners */
-const JS_RUNNERS: ReadonlySet<string> = new Set(["npm", "pnpm", "yarn", "bun"]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.js-build-scripts */
-const JS_BUILD_SCRIPTS: ReadonlySet<string> = new Set([
-  "build",
-  "test",
-  "lint",
-  "typecheck",
-  "check",
-]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.js-direct-subcommands */
-const JS_DIRECT_SUBCOMMANDS: ReadonlySet<string> = new Set(["install", "ci", "add"]);
-/** @hime5 cc-jev-pruner.hooks-output-classify.native-build-subcommands */
-const NATIVE_BUILD_SUBCOMMANDS: ReadonlySet<string> = new Set([
-  "build",
-  "test",
-  "check",
-  "clippy",
-  "install",
-]);
 
 export const exceedsOutputThreshold = (output: string, minTokens: number): boolean =>
   estimateTokens(output) > Math.max(MIN_OUTPUT_TOKENS, minTokens);
@@ -148,31 +77,54 @@ const isAssignmentWord = (word: string): boolean => {
   const chars = Arr.fromIterable(name);
   return (
     Arr.head(chars).pipe(Option.exists((first) => isAsciiLetter(first) || first === "_")) &&
-    Arr.every(chars, (char) => isAsciiLetter(char) || isAsciiDigit(char) || char === "_")
+    pipe(
+      chars,
+      Arr.every((char) => isAsciiLetter(char) || isAsciiDigit(char) || char === "_"),
+    )
   );
 };
 
+const ONE = 1;
+const TWO = 2;
+const MIN_TAG_LENGTH = 3;
+
+const charAt = (text: string, pos: number): string => Option.getOrElse(Str.at(pos)(text), () => "");
+
+const basenameOf = (value: string): string =>
+  Option.getOrElse(Arr.last(Str.split("/")(value)), () => value);
+
 const hasCompoundChar = (command: string): boolean =>
-  Arr.some(Arr.fromIterable(command), (char) => COMPOUND_CHARS.has(char));
+  pipe(
+    Arr.fromIterable(command),
+    Arr.some((char) => COMPOUND_CHARS.has(char)),
+  );
+
+const isSeparatorEntry = (entry: ReturnType<typeof parse>[number]): boolean =>
+  !Predicate.isString(entry) && "op" in entry && SEPARATORS.has(entry.op);
+
+interface SegmentFold {
+  readonly segments: readonly (readonly string[])[];
+  readonly current: readonly string[];
+}
+
+const stepSegment = (fold: SegmentFold, entry: ReturnType<typeof parse>[number]): SegmentFold => {
+  if (Predicate.isString(entry)) {
+    return { segments: fold.segments, current: Arr.append(fold.current, entry) };
+  }
+  if (isSeparatorEntry(entry) && Arr.isReadonlyArrayNonEmpty(fold.current)) {
+    return { segments: Arr.append(fold.segments, fold.current), current: [] };
+  }
+  return fold;
+};
 
 const commandSegments = (command: string): readonly (readonly string[])[] => {
   const entries = parse(command, (key) => `$${key}`);
-  const segments: string[][] = [];
-  let current: string[] = [];
-  for (const entry of entries) {
-    if (Predicate.isString(entry)) {
-      current.push(entry);
-    } else if ("op" in entry && SEPARATORS.has(entry.op)) {
-      if (Arr.isReadonlyArrayNonEmpty(current)) {
-        segments.push(current);
-        current = [];
-      }
-    }
+  const initial: SegmentFold = { segments: [], current: [] };
+  const done = Arr.reduce(entries, initial, stepSegment);
+  if (Arr.isReadonlyArrayNonEmpty(done.current)) {
+    return Arr.append(done.segments, done.current);
   }
-  if (Arr.isReadonlyArrayNonEmpty(current)) {
-    segments.push(current);
-  }
-  return segments;
+  return done.segments;
 };
 
 const programAndArgs = (
@@ -181,8 +133,8 @@ const programAndArgs = (
   pipe(
     Arr.findFirstIndex(words, (word) => !isAssignmentWord(word)),
     Option.map((index) => ({
-      program: basename(words[index] ?? ""),
-      args: Arr.drop(words, index + 1),
+      program: basenameOf(words.at(index) ?? ""),
+      args: Arr.drop(words, index + ONE),
     })),
   );
 
@@ -191,7 +143,7 @@ export const simpleCommand = (command: string): string => {
     return "";
   }
   const segments = commandSegments(command);
-  if (segments.length !== 1) {
+  if (segments.length !== ONE) {
     return "";
   }
   return pipe(
@@ -201,44 +153,41 @@ export const simpleCommand = (command: string): string => {
   );
 };
 
+const isTagNameChar = (ch: string): boolean =>
+  isAsciiLetter(ch) || isAsciiDigit(ch) || ch === "_" || ch === ":" || ch === "." || ch === "-";
+
+const isTagEnd = (head: string, pos: number, ch: string): boolean =>
+  ch === " " ||
+  ch === "\t" ||
+  ch === "\n" ||
+  ch === "\r" ||
+  ch === ">" ||
+  Str.startsWith("/>", pos)(head);
+
 const looksMarkupTag = (head: string): boolean => {
-  if (!Str.startsWith("<")(head) || head.length < 3) {
+  if (!Str.startsWith("<")(head) || head.length < MIN_TAG_LENGTH) {
     return false;
   }
-  const first = head[1] ?? "";
+  const first = charAt(head, ONE);
   if (!isAsciiLetter(first) && first !== "_") {
     return false;
   }
-  let pos = 2;
-  while (pos < head.length) {
-    const ch = head[pos] ?? "";
-    if (
-      isAsciiLetter(ch) ||
-      isAsciiDigit(ch) ||
-      ch === "_" ||
-      ch === ":" ||
-      ch === "." ||
-      ch === "-"
-    ) {
-      pos += 1;
-      continue;
-    }
-    return (
-      ch === " " ||
-      ch === "\t" ||
-      ch === "\n" ||
-      ch === "\r" ||
-      ch === ">" ||
-      head.startsWith("/>", pos)
-    );
+  let pos = TWO;
+  while (pos < head.length && isTagNameChar(charAt(head, pos))) {
+    pos += ONE;
   }
-  return false;
+  return pos < head.length && isTagEnd(head, pos, charAt(head, pos));
 };
 
 const hasDiffLine = (output: string): boolean =>
   pipe(
     Str.split("\n")(output),
-    Arr.some((line) => Arr.some(DIFF_HEADS, (prefix) => Str.startsWith(prefix)(line))),
+    Arr.some((line) =>
+      pipe(
+        DIFF_HEADS,
+        Arr.some((prefix) => Str.startsWith(prefix)(line)),
+      ),
+    ),
   );
 
 const looksMarkup = (head: string, output: string): boolean =>
@@ -249,9 +198,16 @@ const looksMarkup = (head: string, output: string): boolean =>
   looksMarkupTag(head) ||
   hasDiffLine(output);
 
+const matchesDocumentProgram = (program: string, allowDiff: boolean): boolean => {
+  if (allowDiff) {
+    return DOCUMENT_PROGRAMS.has(program);
+  }
+  return PIPED_DOCUMENT_PROGRAMS.has(program);
+};
+
 const isDocumentSegment = (words: readonly string[], allowDiff: boolean): boolean =>
   Option.exists(programAndArgs(words), ({ program, args }) => {
-    if (allowDiff ? DOCUMENT_PROGRAMS.has(program) : PIPED_DOCUMENT_PROGRAMS.has(program)) {
+    if (matchesDocumentProgram(program, allowDiff)) {
       return true;
     }
     if (program === "git") {
@@ -277,18 +233,24 @@ const isJsBuildScript = (name: string): boolean => {
   return JS_BUILD_SCRIPTS.has(head);
 };
 
+const isJsBuildArgs = (args: readonly string[]): boolean => {
+  const first = args[FIRST] ?? "";
+  if (JS_DIRECT_SUBCOMMANDS.has(first)) {
+    return true;
+  }
+  if (first === "run") {
+    return isJsBuildScript(args.at(ONE) ?? "");
+  }
+  return isJsBuildScript(first);
+};
+
 const isBuildSegment = (words: readonly string[]): boolean =>
   Option.exists(programAndArgs(words), ({ program, args }) => {
     if (DIRECT_BUILD_PROGRAMS.has(program)) {
       return true;
     }
     if (JS_RUNNERS.has(program)) {
-      const first = args[FIRST] ?? "";
-      if (JS_DIRECT_SUBCOMMANDS.has(first)) {
-        return true;
-      }
-      const script = first === "run" ? (args[1] ?? "") : first;
-      return isJsBuildScript(script);
+      return isJsBuildArgs(args);
     }
     if (program === "cargo" || program === "go") {
       return Option.exists(Arr.head(args), (sub) => NATIVE_BUILD_SUBCOMMANDS.has(sub));
@@ -296,21 +258,35 @@ const isBuildSegment = (words: readonly string[]): boolean =>
     return program === "cmake" && Option.contains(Arr.head(args), "--build");
   });
 
+const hasDocumentCommand = (command: string): boolean => {
+  const segments = commandSegments(command);
+  const isSimple = !hasCompoundChar(command) && segments.length === ONE;
+  if (isSimple && isDocumentSegment(segments[FIRST] ?? [], true)) {
+    return true;
+  }
+  return pipe(
+    segments,
+    Arr.some((segment) => isDocumentSegment(segment, false)),
+  );
+};
+
 export const looksStructured = (command: string, output: string): boolean => {
   const head = Str.trimStart(output);
   const jsonHead = Str.startsWith("{")(head) || Str.startsWith("[")(head);
   if (jsonHead && parsesAsJson(output)) {
     return true;
   }
-  if (looksMarkup(head, output)) {
-    return true;
+  return looksMarkup(head, output) || hasDocumentCommand(command);
+};
+
+const classifySimpleSegment = (only: readonly string[]): OutputCategory => {
+  if (isSearchSegment(only)) {
+    return "search";
   }
-  const segments = commandSegments(command);
-  const isSimple = !hasCompoundChar(command) && segments.length === 1;
-  if (isSimple && isDocumentSegment(segments[FIRST] ?? [], true)) {
-    return true;
+  if (isBuildSegment(only)) {
+    return "build";
   }
-  return Arr.some(segments, (segment) => isDocumentSegment(segment, false));
+  return "unknown";
 };
 
 export const classifyOutput = (command: string, output: string): OutputCategory => {
@@ -321,15 +297,8 @@ export const classifyOutput = (command: string, output: string): OutputCategory 
     return "unknown";
   }
   const segments = commandSegments(command);
-  if (segments.length !== 1) {
+  if (segments.length !== ONE) {
     return "unknown";
   }
-  const only = segments[FIRST] ?? [];
-  if (isSearchSegment(only)) {
-    return "search";
-  }
-  if (isBuildSegment(only)) {
-    return "build";
-  }
-  return "unknown";
+  return classifySimpleSegment(segments[FIRST] ?? []);
 };

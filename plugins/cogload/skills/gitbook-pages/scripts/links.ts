@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str } from "effect";
+import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
 
 /** @hime5 cogload.gitbook-pages.links.safe-protocols */
 const SAFE_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:", "mailto:", "tel:"]);
@@ -24,7 +24,10 @@ const isSafeLink = (href: string): boolean => {
   }
   if (url.protocol === "data:") {
     const lower = Str.toLowerCase(url.pathname);
-    return Arr.some(SAFE_IMAGE_DATA_PREFIXES, (prefix) => Str.startsWith(prefix)(lower));
+    return pipe(
+      SAFE_IMAGE_DATA_PREFIXES,
+      Arr.some((prefix) => Str.startsWith(prefix)(lower)),
+    );
   }
   return false;
 };

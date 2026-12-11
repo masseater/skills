@@ -4,10 +4,12 @@ import {
   FileSystem,
   Option,
   Path,
+  Predicate,
   Record as Rec,
   String as Str,
   pipe,
 } from "effect";
+import type { PlatformError } from "effect";
 import { Base64 } from "effect/encoding";
 import { parseFragment, serialize } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
@@ -97,10 +99,17 @@ const inlinedUrl = Effect.fn("inlinedUrl")(function* inlinedUrl(asset: Asset, re
   return `data:${media.value};base64,${Base64.encode(bytes)}`;
 });
 
+/** @hime5 cogload.gitbook-slides.deck.single-node */
+const SINGLE_NODE = 1;
+
 const rewriteNodeAssets = (
   node: ChildNode,
   asset: Asset,
-): Effect.Effect<ChildNode, DocumentError, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<
+  ChildNode,
+  DocumentError | PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> =>
   Effect.gen(function* rewrite() {
     if (!isElement(node)) {
       return node;
@@ -128,45 +137,79 @@ const rewriteNodeAssets = (
     return { ...node, attrs, childNodes };
   });
 
-const extractNotes = (
-  nodes: readonly ChildNode[],
-): { readonly kept: readonly ChildNode[]; readonly notes: Option.Option<Element> } => {
-  let found: Option.Option<Element> = Option.none();
-  const kept: ChildNode[] = [];
-  for (const child of nodes) {
-    if (Option.isNone(found) && isNotesAside(child)) {
-      found = Option.some(child);
-    } else if (isElement(child)) {
-      const nested = extractNotes(child.childNodes);
-      if (Option.isNone(found) && Option.isSome(nested.notes)) {
-        found = nested.notes;
-      }
-      kept.push({ ...child, childNodes: [...nested.kept] });
-    } else {
-      kept.push(child);
-    }
+/** @hime5 cogload.gitbook-slides.deck.extracted-notes */
+interface ExtractedNotes {
+  readonly kept: readonly ChildNode[];
+  readonly notes: Option.Option<Element>;
+}
+
+const extractChildNotes = (
+  state: ExtractedNotes,
+  child: ChildNode,
+  recurse: (nodes: readonly ChildNode[]) => ExtractedNotes,
+): ExtractedNotes => {
+  if (Option.isNone(state.notes) && isNotesAside(child)) {
+    return { kept: state.kept, notes: Option.some(child) };
   }
-  return { kept, notes: found };
+  if (isElement(child)) {
+    const nested = recurse(child.childNodes);
+    const notes = Option.orElse(state.notes, () => nested.notes);
+    return { kept: [...state.kept, { ...child, childNodes: [...nested.kept] }], notes };
+  }
+  return { kept: [...state.kept, child], notes: state.notes };
 };
+
+const EMPTY_NOTES: ExtractedNotes = { kept: [], notes: Option.none() };
+
+const extractNotes = (nodes: readonly ChildNode[]): ExtractedNotes =>
+  Arr.reduce(nodes, EMPTY_NOTES, (state, child) => extractChildNotes(state, child, extractNotes));
+
+const hasOnlyClassAttr = (element: Element): boolean =>
+  pipe(
+    element.attrs,
+    Arr.every((attr) => attr.name === "class"),
+  );
 
 const parseSection = (text: string): Option.Option<Element> => {
-  const fragment = parseFragment(text);
-  const meaningful = Arr.filter(fragment.childNodes, (node) => !isWhitespaceText(node));
-  if (meaningful.length !== 1) {
+  const meaningful = pipe(
+    parseFragment(text).childNodes,
+    Arr.filter((node) => !isWhitespaceText(node)),
+  );
+  if (meaningful.length !== SINGLE_NODE) {
     return Option.none();
   }
-  const only = meaningful[0];
-  if (only === undefined || !isElement(only) || only.tagName !== "section") {
+  const [only] = meaningful;
+  if (Predicate.isUndefined(only) || !isElement(only) || only.tagName !== "section") {
     return Option.none();
   }
-  const allowedAttrs = Arr.every(only.attrs, (attr) => attr.name === "class");
-  return allowedAttrs ? Option.some(only) : Option.none();
+  return Option.liftPredicate(only, hasOnlyClassAttr);
 };
 
-const slideOf = Effect.fn("slideOf")(function* slideOf(deckDir: string, placed: Placed) {
+const buildSlide = (
+  section: Element,
+  placed: Placed,
+  rewrittenChildren: readonly ChildNode[],
+): Slide => {
+  const { kept, notes } = extractNotes(rewrittenChildren);
+  return {
+    title: placed.entry.title,
+    group: placed.group,
+    source: placed.entry.source,
+    className: Option.getOrElse(attrOf(section, "class"), () => ""),
+    body: Str.trim(serialize({ ...section, childNodes: [...kept] })),
+    notes: Option.match(notes, {
+      onNone: () => "",
+      onSome: (aside) => Str.trim(serialize(aside)),
+    }),
+  };
+};
+
+const readSection = Effect.fn("readSection")(function* readSection(
+  deckDir: string,
+  source: string,
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const { title, source } = placed.entry;
   const file = yield* requireFile(
     path.join(deckDir, source),
     `SUMMARY.md links ${source}, which does not exist`,
@@ -178,24 +221,20 @@ const slideOf = Effect.fn("slideOf")(function* slideOf(deckDir: string, placed: 
       reason: `${source} must be one <section>, optionally with a class attribute`,
     });
   }
+  return section.value;
+});
+
+const slideOf = Effect.fn("slideOf")(function* slideOf(deckDir: string, placed: Placed) {
+  const path = yield* Path.Path;
+  const { source } = placed.entry;
+  const section = yield* readSection(deckDir, source);
   const asset: Asset = { here: path.dirname(source), deckDir, source };
   const rewrittenChildren = yield* Effect.forEach(
-    section.value.childNodes,
+    section.childNodes,
     (child) => rewriteNodeAssets(child, asset),
     sequential,
   );
-  const { kept, notes } = extractNotes(rewrittenChildren);
-  return {
-    title,
-    group: placed.group,
-    source,
-    className: Option.getOrElse(attrOf(section.value, "class"), () => ""),
-    body: Str.trim(serialize({ ...section.value, childNodes: [...kept] })),
-    notes: Option.match(notes, {
-      onNone: () => "",
-      onSome: (aside) => Str.trim(serialize(aside)),
-    }),
-  } satisfies Slide;
+  return buildSlide(section, placed, rewrittenChildren);
 });
 
 const readOptional = Effect.fn("readOptional")(function* readOptional(file: string) {

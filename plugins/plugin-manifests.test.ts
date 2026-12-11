@@ -185,12 +185,14 @@ const namesIn = Effect.fn("namesIn")(function* namesIn(directory: string) {
   return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
 });
 
+const START = 0;
+
 const markdownNames = Effect.fn("markdownNames")(function* markdownNames(directory: string) {
   const names = yield* namesIn(directory);
   return pipe(
     names,
     Arr.filter((name) => Str.endsWith(MD)(name)),
-    Arr.map((name) => (Str.endsWith(MD)(name) ? Str.slice(0, -MD.length)(name) : name)),
+    Arr.map((name) => Str.slice(START, -MD.length)(name)),
   );
 });
 

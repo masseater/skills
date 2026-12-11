@@ -78,13 +78,20 @@ const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "
 const pathSegments = (file: string): readonly string[] =>
   pipe(file, Str.replaceAll("\\", "/"), Str.split("/"), Arr.filter(Str.isNonEmpty));
 
+const TAIL_SEGMENTS = 2;
+const SECOND_LAST = -2;
+const LAST = -1;
+const RESOURCE_OFFSET = 3;
+const SUB_RESOURCE_OFFSET = 4;
+const HEADS_OFFSET = 5;
+
 const hasConsecutiveSegments = (
   segments: readonly string[],
   first: string,
   second: string,
 ): boolean => {
-  for (let index = 0; index + 1 < segments.length; index += 1) {
-    if (segments[index] === first && segments[index + 1] === second) {
+  for (let index = 0; index + NEXT < segments.length; index += NEXT) {
+    if (segments[index] === first && segments[index + NEXT] === second) {
       return true;
     }
   }
@@ -92,9 +99,9 @@ const hasConsecutiveSegments = (
 };
 
 const endsWithSegments = (segments: readonly string[], first: string, second: string): boolean =>
-  segments.length >= 2 &&
-  segments[segments.length - 2] === first &&
-  segments[segments.length - 1] === second;
+  segments.length >= TAIL_SEGMENTS &&
+  segments.at(SECOND_LAST) === first &&
+  segments.at(LAST) === second;
 
 const isHookFile = (file: string): boolean => {
   const segments = pathSegments(file);
@@ -119,29 +126,31 @@ const isHookRuntimeFile = (file: string): boolean => {
 };
 
 const apiPathnameSegments = (arg: string): readonly string[] => {
-  const rawPath = URL.canParse(arg)
-    ? new URL(arg).pathname
-    : pipe(
-        Str.split("?")(arg),
-        Arr.head,
-        Option.getOrElse(() => arg),
-      );
-  return pathSegments(rawPath);
+  if (URL.canParse(arg)) {
+    return pathSegments(new URL(arg).pathname);
+  }
+  return pipe(
+    arg,
+    Str.split("?"),
+    Arr.head,
+    Option.getOrElse(() => arg),
+    pathSegments,
+  );
 };
 
 const isGithubWritePath = (arg: string): boolean => {
   const segments = apiPathnameSegments(arg);
-  for (let index = 0; index + 3 < segments.length; index += 1) {
+  for (let index = 0; index + RESOURCE_OFFSET < segments.length; index += NEXT) {
     if (segments[index] === "repos") {
-      const resource = segments[index + 3];
+      const resource = segments[index + RESOURCE_OFFSET];
       if (resource === "contents") {
         return true;
       }
-      const subResource = segments[index + 4];
       if (
         resource === "git" &&
-        subResource !== undefined &&
-        GITHUB_GIT_RESOURCES.has(subResource)
+        Option.exists(Arr.get(segments, index + SUB_RESOURCE_OFFSET), (subResource) =>
+          GITHUB_GIT_RESOURCES.has(subResource),
+        )
       ) {
         return true;
       }
@@ -152,12 +161,12 @@ const isGithubWritePath = (arg: string): boolean => {
 
 const isBranchRef = (arg: string): boolean => {
   const segments = apiPathnameSegments(arg);
-  for (let index = 0; index + 5 < segments.length; index += 1) {
+  for (let index = 0; index + HEADS_OFFSET < segments.length; index += NEXT) {
     if (
       segments[index] === "repos" &&
-      segments[index + 3] === "git" &&
-      segments[index + 4] === "refs" &&
-      segments[index + 5] === "heads"
+      segments[index + RESOURCE_OFFSET] === "git" &&
+      segments[index + SUB_RESOURCE_OFFSET] === "refs" &&
+      segments[index + HEADS_OFFSET] === "heads"
     ) {
       return true;
     }
@@ -173,15 +182,15 @@ const isGithubMcpWrite = (toolName: string): boolean => {
   return (
     Str.startsWith("mcp__")(lower) &&
     Str.includes("github")(lower) &&
-    Arr.some(GITHUB_MCP_WRITE_SUFFIXES, (suffix) => Str.endsWith(suffix)(lower))
+    pipe(
+      GITHUB_MCP_WRITE_SUFFIXES,
+      Arr.some((suffix) => Str.endsWith(suffix)(lower)),
+    )
   );
 };
 
 const anyMatches = (values: readonly string[], test: (value: string) => boolean): boolean =>
-  pipe(
-    values,
-    Arr.some((value) => test(value)),
-  );
+  pipe(values, Arr.some(test));
 
 const setsVitePlusSkip = (simple: Simple): boolean =>
   anyMatches(simple.words, (word) => VITE_PLUS_SKIPS.has(word));
@@ -200,15 +209,18 @@ const separateMethod = (args: readonly string[]): Option.Option<string> =>
   );
 
 const joinedMethod = (args: readonly string[]): Option.Option<string> =>
-  Arr.findFirstMap(args, (arg) => {
-    if (Str.startsWith("-X")(arg) && arg.length > 2) {
-      return Option.some(Str.slice(2)(arg));
-    }
-    if (Str.startsWith("--method=")(arg) && arg.length > "--method=".length) {
-      return Option.some(Str.slice("--method=".length)(arg));
-    }
-    return Option.none();
-  });
+  pipe(
+    args,
+    Arr.findFirst((arg) => {
+      if (Str.startsWith("-X")(arg) && arg.length > "-X".length) {
+        return Option.some(Str.slice("-X".length)(arg));
+      }
+      if (Str.startsWith("--method=")(arg) && arg.length > "--method=".length) {
+        return Option.some(Str.slice("--method=".length)(arg));
+      }
+      return Option.none();
+    }),
+  );
 
 const methodOf = (args: readonly string[], sendsData: boolean): string =>
   pipe(

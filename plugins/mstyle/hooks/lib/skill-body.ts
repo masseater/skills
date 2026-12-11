@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
@@ -7,6 +5,10 @@ import { frontmatter } from "micromark-extension-frontmatter";
 
 /** @hime5 mstyle.hooks.lib.skill-body.next */
 const NEXT = 1;
+const START_INDEX = 0;
+const FOLDER_OFFSET = 3;
+const CRLF = "\r\n";
+const LF = "\n";
 /** @hime5 mstyle.hooks.lib.skill-body.arguments-prefix */
 const ARGUMENTS_PREFIX = "\n\nARGUMENTS: ";
 /** @hime5 mstyle.hooks.lib.skill-body.generation-marker */
@@ -25,39 +27,82 @@ export interface Delivered {
   readonly body: string;
 }
 
+const stripTrailingSlashes = (value: string): string => {
+  let current = value;
+  while (current.length > NEXT && Str.endsWith("/")(current)) {
+    current = Str.slice(START_INDEX, current.length - NEXT)(current);
+  }
+  return current;
+};
+
+const posixDirname = (filePath: string): string => {
+  const trimmed = stripTrailingSlashes(filePath);
+  if (trimmed === "/") {
+    return "/";
+  }
+  return pipe(
+    Str.lastIndexOf("/")(trimmed),
+    Option.map((slash) => {
+      if (slash === START_INDEX) {
+        return "/";
+      }
+      return stripTrailingSlashes(Str.slice(START_INDEX, slash)(trimmed));
+    }),
+    Option.getOrElse(() => "."),
+  );
+};
+
+const posixBasename = (filePath: string): string => {
+  const parts = pipe(filePath, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  return pipe(
+    Arr.last(parts),
+    Option.getOrElse(() => {
+      if (Str.includes("/")(filePath)) {
+        return "/";
+      }
+      return "";
+    }),
+  );
+};
+
 const isDigits = (text: string): boolean =>
-  Str.isNonEmpty(text) && Arr.every(Arr.fromIterable(text), (char) => char >= "0" && char <= "9");
+  Str.isNonEmpty(text) &&
+  pipe(
+    Arr.fromIterable(text),
+    Arr.every((char) => char >= "0" && char <= "9"),
+  );
 
 export const stripGeneration = (folder: string): string =>
   pipe(
     Str.lastIndexOf(GENERATION_MARKER)(folder),
     Option.filter((index) => isDigits(Str.slice(index + GENERATION_MARKER.length)(folder))),
-    Option.map((index) => Str.slice(0, index)(folder)),
+    Option.map((index) => Str.slice(START_INDEX, index)(folder)),
     Option.getOrElse(() => folder),
   );
+
+const stripLeadingNewline = (text: string): string => {
+  if (Str.startsWith(CRLF)(text)) {
+    return Str.slice(CRLF.length)(text);
+  }
+  if (Str.startsWith(LF)(text)) {
+    return Str.slice(LF.length)(text);
+  }
+  return text;
+};
 
 const stripFrontmatter = (file: string): string => {
   const tree = fromMarkdown(file, {
     extensions: [frontmatter(["yaml"])],
     mdastExtensions: [frontmatterFromMarkdown(["yaml"])],
   });
-  const first = tree.children[0];
-  if (
-    first !== undefined &&
-    first.type === "yaml" &&
-    first.position !== undefined &&
-    first.position.end.offset !== undefined
-  ) {
-    const rest = Str.slice(first.position.end.offset)(file);
-    if (Str.startsWith("\r\n")(rest)) {
-      return Str.slice(2)(rest);
-    }
-    if (Str.startsWith("\n")(rest)) {
-      return Str.slice(1)(rest);
-    }
-    return rest;
-  }
-  return file;
+  return pipe(
+    Arr.head(tree.children),
+    Option.filter((node) => node.type === "yaml"),
+    Option.flatMap((node) => Option.fromNullishOr(node.position)),
+    Option.flatMap((position) => Option.fromNullishOr(position.end.offset)),
+    Option.map((offset) => stripLeadingNewline(Str.slice(offset)(file))),
+    Option.getOrElse(() => file),
+  );
 };
 
 const stripArgumentsLine = (body: string): string => {
@@ -67,17 +112,17 @@ const stripArgumentsLine = (body: string): string => {
     Option.filter(
       (index) => !Str.includes("\n")(Str.slice(index + ARGUMENTS_PREFIX.length)(trimmed)),
     ),
-    Option.map((index) => Str.slice(0, index)(trimmed)),
+    Option.map((index) => Str.slice(START_INDEX, index)(trimmed)),
     Option.getOrElse(() => body),
   );
 };
 
 const pluginRootOf = (dir: string): Option.Option<string> => {
-  const parent = posix.dirname(dir);
-  if (posix.basename(parent) !== "skills") {
+  const parent = posixDirname(dir);
+  if (posixBasename(parent) !== "skills") {
     return Option.none();
   }
-  const root = posix.dirname(parent);
+  const root = posixDirname(parent);
   return Option.liftPredicate(
     root,
     (value) => Str.isNonEmpty(value) && value !== "." && value !== "/",
@@ -98,15 +143,19 @@ const withRoot =
 
 export const keyOf = (dir: string): string => {
   const segments = Str.split("/")(dir);
-  for (let index = 0; index + 3 < segments.length; index += 1) {
-    if (segments[index] === "plugins" && segments[index + 1] === "synced") {
-      const folderIndex = index + 3;
-      const folder = segments[folderIndex];
-      if (folder !== undefined && folderIndex + 1 < segments.length) {
-        const stripped = stripGeneration(folder);
-        if (stripped !== folder) {
+  for (let index = 0; index + FOLDER_OFFSET < segments.length; index += NEXT) {
+    if (segments[index] === "plugins" && segments[index + NEXT] === "synced") {
+      const folderIndex = index + FOLDER_OFFSET;
+      const folder = Arr.get(segments, folderIndex);
+      if (Option.isSome(folder) && folderIndex + NEXT < segments.length) {
+        const stripped = stripGeneration(folder.value);
+        if (stripped !== folder.value) {
           return Arr.join(
-            [...segments.slice(0, folderIndex), stripped, ...segments.slice(folderIndex + 1)],
+            [
+              ...segments.slice(START_INDEX, folderIndex),
+              stripped,
+              ...segments.slice(folderIndex + NEXT),
+            ],
             "/",
           );
         }

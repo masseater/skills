@@ -41,7 +41,7 @@ const withoutScripts = (node: ChildNode): Option.Option<ChildNode> => {
     }
     return Option.some({
       ...node,
-      childNodes: Arr.getSomes(Arr.map(node.childNodes, withoutScripts)),
+      childNodes: pipe(node.childNodes, Arr.map(withoutScripts), Arr.getSomes),
     });
   }
   return Option.some(node);
@@ -60,7 +60,7 @@ const bodyOf = (document: DefaultTreeAdapterTypes.Document): string =>
     Option.map((body) =>
       serialize({
         ...body,
-        childNodes: Arr.getSomes(Arr.map(body.childNodes, withoutScripts)),
+        childNodes: pipe(body.childNodes, Arr.map(withoutScripts), Arr.getSomes),
       }),
     ),
     Option.getOrElse(() => ""),

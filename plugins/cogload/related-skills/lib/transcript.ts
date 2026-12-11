@@ -20,10 +20,18 @@ export interface SessionView {
 
 /** @hime5 cogload.related-skills.lib.transcript.mentions */
 const MENTIONS = ["skill", "Skill", "command-name"];
+/** @hime5 cogload.related-skills.lib.transcript.start */
+const START = 0;
+/** @hime5 cogload.related-skills.lib.transcript.slash-length */
+const SLASH_LENGTH = 1;
+/** @hime5 cogload.related-skills.lib.transcript.marker-length */
+const MARKER_LENGTH = 2;
 
 const strip = (name: string): string => {
-  const withoutSlash = Str.startsWith("/")(name) ? Str.slice(1)(name) : name;
-  return Str.trim(withoutSlash);
+  if (Str.startsWith("/")(name)) {
+    return Str.trim(Str.slice(SLASH_LENGTH)(name));
+  }
+  return Str.trim(name);
 };
 
 const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
@@ -62,31 +70,30 @@ const commandsIn = (text: string): readonly string[] => {
   return found;
 };
 
-const describedNamesIn = (content: string): readonly string[] =>
+const nameBeforeParen = (head: string): string =>
   pipe(
-    Str.split("\n")(content),
-    Arr.filterMap((line) => {
-      if (!Str.startsWith("- ")(line)) {
-        return Option.none();
-      }
-      const rest = Str.slice(2)(line);
-      const colon = Str.indexOf(": ")(rest);
-      if (Option.isNone(colon)) {
-        return Option.none();
-      }
-      const afterColon = Str.slice(colon.value + 2)(rest);
-      if (Str.isEmpty(Str.trim(afterColon))) {
-        return Option.none();
-      }
-      const head = Str.slice(0, colon.value)(rest);
-      const paren = Str.indexOf(" (")(head);
-      const name = Option.isSome(paren) ? Str.slice(0, paren.value)(head) : head;
-      return Option.liftPredicate(
-        name,
-        (value) => Str.isNonEmpty(value) && !Str.includes(" ")(value),
-      );
+    Str.indexOf(" (")(head),
+    Option.match({
+      onNone: () => head,
+      onSome: (index) => Str.slice(START, index)(head),
     }),
   );
+
+const describedNameOf = (line: string): Option.Option<string> => {
+  if (!Str.startsWith("- ")(line)) {
+    return Option.none();
+  }
+  const rest = Str.slice(MARKER_LENGTH)(line);
+  const colon = Str.indexOf(": ")(rest);
+  if (Option.isNone(colon) || Str.isEmpty(Str.trim(Str.slice(colon.value + MARKER_LENGTH)(rest)))) {
+    return Option.none();
+  }
+  const name = nameBeforeParen(Str.slice(START, colon.value)(rest));
+  return Option.liftPredicate(name, (value) => Str.isNonEmpty(value) && !Str.includes(" ")(value));
+};
+
+const describedNamesIn = (content: string): readonly string[] =>
+  pipe(Str.split("\n")(content), Arr.map(describedNameOf), Arr.getSomes);
 
 /** @hime5 cogload.related-skills.lib.transcript.skill-call */
 const SkillCall = Schema.Struct({

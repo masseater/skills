@@ -9,10 +9,11 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import { parseSync } from "rolldown/utils";
+import { parse } from "rolldown/utils";
 
 /** @hime5 mstyle.hooks.install-deps.test.support.launcher */
-const LAUNCHER = "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh";
+const DOLLAR = "$";
+const LAUNCHER = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`;
 /** @hime5 mstyle.hooks.install-deps.test.support.launcher-file */
 const LAUNCHER_FILE = "hooks/install-deps.sh";
 /** @hime5 mstyle.hooks.install-deps.test.support.default-hooks */
@@ -164,21 +165,24 @@ const entryOf = (hook: Hook): Option.Option<string> =>
     Option.filter((argument) => !Str.startsWith("-")(argument)),
   );
 
-const specifiersOf = (text: string): readonly string[] => {
-  const { module } = parseSync("install-deps-check.tsx", text);
-  const specifiers: string[] = [];
-  for (const item of module.staticImports) {
-    specifiers.push(item.moduleRequest.value);
-  }
-  for (const item of module.staticExports) {
-    for (const entry of item.entries) {
-      if (entry.moduleRequest !== null) {
-        specifiers.push(entry.moduleRequest.value);
+const specifiersOf = (text: string): Effect.Effect<readonly string[]> =>
+  Effect.map(
+    Effect.promise(() => parse("install-deps-check.tsx", text)),
+    ({ module }) => {
+      const specifiers: string[] = [];
+      for (const item of module.staticImports) {
+        specifiers.push(item.moduleRequest.value);
       }
-    }
-  }
-  return specifiers;
-};
+      for (const item of module.staticExports) {
+        for (const entry of item.entries) {
+          if (entry.moduleRequest !== null) {
+            specifiers.push(entry.moduleRequest.value);
+          }
+        }
+      }
+      return specifiers;
+    },
+  );
 
 /** @hime5 mstyle.hooks.install-deps.test.support.walked */
 interface Walked {
@@ -199,7 +203,7 @@ const visit = (
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
-    const specifiers = specifiersOf(text);
+    const specifiers = yield* specifiersOf(text);
     const found = pipe(
       specifiers,
       Arr.filter((specifier) => Str.startsWith(SLASH_SUBPATH)(specifier)),

@@ -22,6 +22,8 @@ const SkillCall = Schema.Struct({
 
 const decodeCall = Schema.decodeUnknownOption(SkillCall);
 
+const START_INDEX = 0;
+
 const isStyleSkill = (skill: string): boolean => {
   if (skill === STYLE_SKILL) {
     return true;
@@ -29,7 +31,7 @@ const isStyleSkill = (skill: string): boolean => {
   if (!Str.endsWith(QUALIFIED_SUFFIX)(skill)) {
     return false;
   }
-  const namespace = Str.slice(0, -QUALIFIED_SUFFIX.length)(skill);
+  const namespace = Str.slice(START_INDEX, -QUALIFIED_SUFFIX.length)(skill);
   return (
     Str.isNonEmpty(namespace) && !Str.includes(":")(namespace) && !Str.includes(" ")(namespace)
   );

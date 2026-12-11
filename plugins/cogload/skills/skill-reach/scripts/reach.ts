@@ -212,32 +212,31 @@ const parseNonNegativeInt = (text: string): Option.Option<number> => {
   return Option.some(Number(text));
 };
 
-export const budgetOf = (log: string): Pick<Probe, "listingCount" | "listingChars" | "budget"> => {
-  const fallback = { listingCount: NONE, listingChars: NONE, budget: DEFAULT_BUDGET };
-  const start = Str.indexOf(OVER_BUDGET_PREFIX)(log);
-  if (Option.isNone(start)) {
-    return fallback;
-  }
-  const rest = Str.slice(start.value + OVER_BUDGET_PREFIX.length)(log);
-  const skillsAt = Str.indexOf(OVER_BUDGET_SKILLS)(rest);
-  if (Option.isNone(skillsAt)) {
-    return fallback;
-  }
-  const afterSkills = Str.slice(skillsAt.value + OVER_BUDGET_SKILLS.length)(rest);
-  const charsAt = Str.indexOf(OVER_BUDGET_CHARS)(afterSkills);
-  if (Option.isNone(charsAt)) {
-    return fallback;
-  }
-  const afterChars = Str.slice(charsAt.value + OVER_BUDGET_CHARS.length)(afterSkills);
-  const budgetAt = Str.indexOf(OVER_BUDGET_SUFFIX)(afterChars);
-  if (Option.isNone(budgetAt)) {
-    return fallback;
-  }
-  const count = parseNonNegativeInt(Str.slice(NONE, skillsAt.value)(rest));
-  const chars = parseNonNegativeInt(Str.slice(NONE, charsAt.value)(afterSkills));
-  const budget = parseNonNegativeInt(Str.slice(NONE, budgetAt.value)(afterChars));
-  if (Option.isSome(count) && Option.isSome(chars) && Option.isSome(budget)) {
-    return { listingCount: count.value, listingChars: chars.value, budget: budget.value };
-  }
-  return fallback;
-};
+const splitAt = (text: string, marker: string): Option.Option<readonly [string, string]> =>
+  pipe(
+    Str.indexOf(marker)(text),
+    Option.map(
+      (index) => [Str.slice(NONE, index)(text), Str.slice(index + marker.length)(text)] as const,
+    ),
+  );
+
+const parseBudget = (
+  log: string,
+): Option.Option<Pick<Probe, "listingCount" | "listingChars" | "budget">> =>
+  Option.gen(function* readBudget() {
+    const [, afterPrefix] = yield* splitAt(log, OVER_BUDGET_PREFIX);
+    const [countRaw, afterSkills] = yield* splitAt(afterPrefix, OVER_BUDGET_SKILLS);
+    const [charsRaw, afterChars] = yield* splitAt(afterSkills, OVER_BUDGET_CHARS);
+    const [budgetRaw] = yield* splitAt(afterChars, OVER_BUDGET_SUFFIX);
+    const listingCount = yield* parseNonNegativeInt(countRaw);
+    const listingChars = yield* parseNonNegativeInt(charsRaw);
+    const budget = yield* parseNonNegativeInt(budgetRaw);
+    return { listingCount, listingChars, budget };
+  });
+
+export const budgetOf = (log: string): Pick<Probe, "listingCount" | "listingChars" | "budget"> =>
+  Option.getOrElse(parseBudget(log), () => ({
+    listingCount: NONE,
+    listingChars: NONE,
+    budget: DEFAULT_BUDGET,
+  }));

@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
@@ -36,19 +34,33 @@ const SCRIPT_NAMES: ReadonlySet<string> = new Set([
 const YAML_EXTENSIONS: ReadonlySet<string> = new Set([".yml", ".yaml"]);
 /** @hime5 cc-jev-teacher.hooks-script-review.limit */
 const LIMIT = 12_000;
+const FIRST = 0;
+const WORKFLOW_DEPTH = 3;
+const WORKFLOW_DIR_OFFSET = 2;
+
+const basenameOf = (filePath: string): string =>
+  Option.getOrElse(Arr.last(Str.split("/")(filePath)), () => "");
+
+const extensionOf = (name: string): string =>
+  pipe(
+    Str.lastIndexOf(".")(name),
+    Option.filter((dot) => dot > FIRST),
+    Option.map((dot) => Str.slice(dot)(name)),
+    Option.getOrElse(() => ""),
+  );
 
 const isScriptFile = (filePath: string): boolean => {
   const normalized = Str.replaceAll("\\", "/")(filePath);
-  const base = posix.basename(normalized);
+  const base = basenameOf(normalized);
   if (SCRIPT_NAMES.has(base)) {
     return true;
   }
   const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
   return (
-    segments.length >= 3 &&
-    segments[segments.length - 3] === ".github" &&
-    segments[segments.length - 2] === "workflows" &&
-    YAML_EXTENSIONS.has(posix.extname(base))
+    segments.length >= WORKFLOW_DEPTH &&
+    segments.at(-WORKFLOW_DEPTH) === ".github" &&
+    segments.at(-WORKFLOW_DIR_OFFSET) === "workflows" &&
+    YAML_EXTENSIONS.has(extensionOf(base))
   );
 };
 
@@ -77,7 +89,7 @@ const scriptsOf = (files: readonly string[]): readonly string[] =>
 const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {
   const present = yield* existing(path);
   const scratch = yield* isScratch(path);
-  if (!SCRIPT_FILE.test(path) || !present || scratch) {
+  if (!isScriptFile(path) || !present || scratch) {
     return Option.none<string>();
   }
   const repository = yield* repositoryOf(path);

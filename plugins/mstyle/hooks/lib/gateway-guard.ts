@@ -34,14 +34,19 @@ const commandOf = ({ toolName, toolInput: { command } }: ToolCall): string =>
     Option.getOrElse(() => ""),
   );
 
+const STEP = 1;
+const ACCOUNT_OFFSET = 1;
+const AI_OFFSET = 2;
+const RUN_OFFSET = 3;
+
 const hasRestEndpointPath = (pathname: string): boolean => {
   const parts = pipe(pathname, Str.split("/"), Arr.filter(Str.isNonEmpty));
-  for (let index = 0; index + 3 < parts.length; index += 1) {
+  for (let index = 0; index + RUN_OFFSET < parts.length; index += STEP) {
     if (
       parts[index] === "accounts" &&
-      Str.isNonEmpty(parts[index + 1] ?? "") &&
-      parts[index + 2] === "ai" &&
-      parts[index + 3] === "run"
+      Str.isNonEmpty(parts[index + ACCOUNT_OFFSET] ?? "") &&
+      parts[index + AI_OFFSET] === "ai" &&
+      parts[index + RUN_OFFSET] === "run"
     ) {
       return true;
     }
@@ -78,7 +83,10 @@ const hasRestEndpoint = (command: string): boolean => {
     allSimpleCommands(command),
     Arr.flatMap((simple) => simple.words),
   );
-  return Arr.some(words, (word) => pipe(word, Str.split(/\s+/u), Arr.some(tokenHasRestEndpoint)));
+  return pipe(
+    words,
+    Arr.some((word) => pipe(word, Str.split(/\s+/u), Arr.some(tokenHasRestEndpoint))),
+  );
 };
 
 const invokesShellClient = (command: string): boolean =>
@@ -98,7 +106,10 @@ const invokesShellClient = (command: string): boolean =>
   );
 
 const invokesCodeClient = (command: string): boolean =>
-  Arr.some(CODE_CLIENT_MARKERS, (marker) => Str.includes(marker)(command));
+  pipe(
+    CODE_CLIENT_MARKERS,
+    Arr.some((marker) => Str.includes(marker)(command)),
+  );
 
 const callsWithoutGateway = (call: ToolCall): boolean => {
   const command = commandOf(call);

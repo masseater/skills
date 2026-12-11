@@ -1,5 +1,3 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
@@ -105,10 +103,28 @@ const pushedPathsOf = ({ toolInput }: ToolCall): readonly string[] => [
   ),
 ];
 
+const ONE = 1;
+const TWO = 2;
+
+const basenameOf = (value: string): string =>
+  Option.getOrElse(Arr.last(Str.split("/")(value)), () => value);
+
 const isGithubWrite = (toolName: string): boolean =>
   Str.startsWith("mcp__")(toolName) &&
   Str.includes("github")(toolName) &&
-  Arr.some(GITHUB_WRITE_SUFFIXES, (suffix) => Str.endsWith(suffix)(toolName));
+  pipe(
+    GITHUB_WRITE_SUFFIXES,
+    Arr.some((suffix) => Str.endsWith(suffix)(toolName)),
+  );
+
+const hasPrincipleSkillSegment = (segments: readonly string[]): boolean =>
+  pipe(
+    segments,
+    Arr.some((segment, index) => {
+      const next = segments.at(index + ONE) ?? "";
+      return segment === "skills" && Str.startsWith("principle-")(next);
+    }),
+  );
 
 const isPrinciplePath = (path: string): boolean => {
   if (Str.isEmpty(path)) {
@@ -116,55 +132,40 @@ const isPrinciplePath = (path: string): boolean => {
   }
   const normalized = Str.replaceAll("\\", "/")(path);
   const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
-  if (Arr.isReadonlyArrayEmpty(segments)) {
-    return false;
-  }
-  const last = segments[segments.length - 1];
-  if (last === PRINCIPLE_FILE) {
+  const last = segments.at(-ONE);
+  if (last === PRINCIPLE_FILE || last === "mstyle-principles") {
     return true;
   }
-  if (last === "mstyle-principles") {
+  if (segments.length >= TWO && segments.at(-TWO) === "mstyle-principles" && last === "skills") {
     return true;
   }
-  if (
-    segments.length >= 2 &&
-    segments[segments.length - 2] === "mstyle-principles" &&
-    last === "skills"
-  ) {
-    return true;
-  }
-  for (let index = 0; index + 1 < segments.length; index += 1) {
-    if (segments[index] === "skills" && Str.startsWith("principle-")(segments[index + 1] ?? "")) {
-      return true;
-    }
-  }
-  return false;
+  return hasPrincipleSkillSegment(segments);
 };
 
 const isSedInPlace = (args: readonly string[]): boolean =>
-  Arr.some(
+  pipe(
     args,
-    (arg) => Str.startsWith("-")(arg) && !Str.startsWith("--")(arg) && Str.includes("i")(arg),
+    Arr.some(
+      (arg) => Str.startsWith("-")(arg) && !Str.startsWith("--")(arg) && Str.includes("i")(arg),
+    ),
   );
 
-const isMutatingCommand = (words: readonly string[]): boolean => {
-  const firstIndex = Arr.findFirstIndex(words, (word) => !Str.includes("=")(word));
-  if (Option.isNone(firstIndex)) {
-    return false;
-  }
-  const program = posix.basename(words[firstIndex.value] ?? "");
-  const args = Arr.drop(words, firstIndex.value + 1);
+const matchesMutator = (program: string, args: readonly string[]): boolean => {
   if (SHELL_MUTATORS.has(program)) {
     return true;
   }
   if (program === "sed") {
     return isSedInPlace(args);
   }
-  if (program === "git") {
-    return Option.exists(Arr.head(args), (sub) => GIT_MUTATORS.has(sub));
-  }
-  return false;
+  return program === "git" && Option.exists(Arr.head(args), (sub) => GIT_MUTATORS.has(sub));
 };
+
+const isMutatingCommand = (words: readonly string[]): boolean =>
+  Option.exists(
+    Arr.findFirstIndex(words, (word) => !Str.includes("=")(word)),
+    (firstIndex) =>
+      matchesMutator(basenameOf(words.at(firstIndex) ?? ""), Arr.drop(words, firstIndex + ONE)),
+  );
 
 const tokenTouchesPrinciple = (token: string): boolean => {
   if (isPrinciplePath(token)) {
@@ -172,39 +173,49 @@ const tokenTouchesPrinciple = (token: string): boolean => {
   }
   const eqIndex = Str.indexOf("=")(token);
   if (Option.isSome(eqIndex)) {
-    return isPrinciplePath(Str.slice(eqIndex.value + 1)(token));
+    return isPrinciplePath(Str.slice(eqIndex.value + ONE)(token));
   }
   return false;
 };
 
+interface ShellScan {
+  readonly hasMutation: boolean;
+  readonly touchesPath: boolean;
+  readonly currentWords: readonly string[];
+}
+
+const flushScan = (scan: ShellScan): ShellScan => ({
+  hasMutation: scan.hasMutation || isMutatingCommand(scan.currentWords),
+  touchesPath: scan.touchesPath,
+  currentWords: [],
+});
+
+const applyShellEntry = (scan: ShellScan, entry: ParseEntry): ShellScan => {
+  if (Predicate.isString(entry)) {
+    return {
+      hasMutation: scan.hasMutation,
+      touchesPath: scan.touchesPath || tokenTouchesPrinciple(entry),
+      currentWords: Arr.append(scan.currentWords, entry),
+    };
+  }
+  if ("op" in entry) {
+    const mutated: ShellScan = {
+      ...scan,
+      hasMutation: scan.hasMutation || REDIRECTS.has(entry.op),
+    };
+    if (SEPARATORS.has(entry.op)) {
+      return flushScan(mutated);
+    }
+    return mutated;
+  }
+  return scan;
+};
+
 const shellTouches = (command: string): boolean => {
   const entries: readonly ParseEntry[] = parse(command, (key) => `$${key}`);
-  let hasMutation = false;
-  let touchesPath = false;
-  let currentWords: string[] = [];
-  const flush = (): void => {
-    if (isMutatingCommand(currentWords)) {
-      hasMutation = true;
-    }
-    currentWords = [];
-  };
-  for (const entry of entries) {
-    if (Predicate.isString(entry)) {
-      currentWords.push(entry);
-      if (tokenTouchesPrinciple(entry)) {
-        touchesPath = true;
-      }
-    } else if ("op" in entry) {
-      if (REDIRECTS.has(entry.op)) {
-        hasMutation = true;
-      }
-      if (SEPARATORS.has(entry.op)) {
-        flush();
-      }
-    }
-  }
-  flush();
-  return touchesPath && hasMutation;
+  const initial: ShellScan = { hasMutation: false, touchesPath: false, currentWords: [] };
+  const finalScan = flushScan(Arr.reduce(entries, initial, applyShellEntry));
+  return finalScan.touchesPath && finalScan.hasMutation;
 };
 
 export const touchesPrinciple = (call: ToolCall): boolean => {
@@ -212,7 +223,7 @@ export const touchesPrinciple = (call: ToolCall): boolean => {
     return isPrinciplePath(pathOf(call));
   }
   if (isGithubWrite(call.toolName)) {
-    return Arr.some(pushedPathsOf(call), isPrinciplePath);
+    return pipe(pushedPathsOf(call), Arr.some(isPrinciplePath));
   }
   return call.toolName === "Bash" && shellTouches(commandOf(call));
 };

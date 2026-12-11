@@ -33,6 +33,8 @@ export interface Placed {
 
 /** @hime5 cogload.gitbook-pages.summary.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cogload.gitbook-pages.summary.title-depth */
+const TITLE_DEPTH = 1;
 /** @hime5 cogload.gitbook-pages.summary.max-group-depth */
 const MAX_GROUP_DEPTH = 3;
 
@@ -58,9 +60,9 @@ const entriesFromList = (list: List): Effect.Effect<readonly Entry[], DocumentEr
         return Option.none<Entry>();
       }
       const source = yield* decodePath(link.value.url);
-      const nestedLists = Arr.filter(
+      const nestedLists = pipe(
         item.children,
-        (child): child is List => child.type === "list",
+        Arr.filter((child): child is List => child.type === "list"),
       );
       const nestedEntries = yield* Effect.forEach(nestedLists, entriesFromList, sequential);
       return Option.some<Entry>({
@@ -72,40 +74,59 @@ const entriesFromList = (list: List): Effect.Effect<readonly Entry[], DocumentEr
     sequential,
   ).pipe(Effect.map(Arr.getSomes));
 
+const appendGroupEntries = (
+  groups: readonly Group[],
+  entries: readonly Entry[],
+): readonly Group[] => {
+  if (Arr.isReadonlyArrayEmpty(entries)) {
+    return groups;
+  }
+  const last = Arr.last(groups);
+  if (Option.isNone(last)) {
+    return [{ title: Option.none(), entries }];
+  }
+  return [
+    ...Arr.dropRight(groups, TITLE_DEPTH),
+    { title: last.value.title, entries: [...last.value.entries, ...entries] },
+  ];
+};
+
+const stepSummary = Effect.fn("stepSummary")(function* stepSummary(
+  state: Summary,
+  node: ReturnType<typeof fromMarkdown>["children"][number],
+) {
+  if (node.type === "heading" && node.depth <= MAX_GROUP_DEPTH) {
+    const headingText = Str.trim(toString(node));
+    if (node.depth === TITLE_DEPTH && Str.isEmpty(state.title)) {
+      return { ...state, title: headingText };
+    }
+    return {
+      ...state,
+      groups: [...state.groups, { title: Option.some(headingText), entries: [] }],
+    };
+  }
+  if (node.type === "list") {
+    const entries = yield* entriesFromList(node);
+    return { ...state, groups: appendGroupEntries(state.groups, entries) };
+  }
+  return state;
+});
+
 export const parseSummary = Effect.fn("parseSummary")(function* parseSummary(text: string) {
   const tree = fromMarkdown(Str.replaceAll("\r\n", "\n")(text));
-  let title = "";
-  const groups: { title: Option.Option<string>; entries: readonly Entry[] }[] = [];
-
-  for (const node of tree.children) {
-    if (node.type === "heading" && node.depth <= MAX_GROUP_DEPTH) {
-      const headingText = Str.trim(toString(node));
-      if (node.depth === 1 && Str.isEmpty(title)) {
-        title = headingText;
-      } else {
-        groups.push({ title: Option.some(headingText), entries: [] });
-      }
-    } else if (node.type === "list") {
-      const entries = yield* entriesFromList(node);
-      if (Arr.isReadonlyArrayNonEmpty(entries)) {
-        const last = groups[groups.length - 1];
-        if (last === undefined) {
-          groups.push({ title: Option.none(), entries });
-        } else {
-          last.entries = [...last.entries, ...entries];
-        }
-      }
-    }
-  }
-
+  const summary = yield* Effect.reduce(
+    tree.children,
+    (): Summary => ({ title: "", groups: [] }),
+    stepSummary,
+  );
   const empty = pipe(
-    groups,
+    summary.groups,
     Arr.every((group) => Arr.isReadonlyArrayEmpty(group.entries)),
   );
   if (empty) {
     return yield* DocumentError.make({ reason: "SUMMARY.md links no pages" });
   }
-  return { title, groups } satisfies Summary;
+  return summary;
 });
 
 const placed = (

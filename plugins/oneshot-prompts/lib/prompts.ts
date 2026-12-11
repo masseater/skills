@@ -37,9 +37,17 @@ export class ScriptFailed extends taggedError<ScriptFailed, { readonly brand: un
   public override readonly [Runtime.errorExitCode]: number = EXIT_FAILURE;
 }
 
+const LEVEL_PREFIX_LENGTH = 3;
+const LEVEL_DIGIT_INDEX = 1;
+const LEVEL_DASH_INDEX = 2;
+
 export const levelOf = (id: string): number => {
-  if (id.length >= 3 && id[0] === "l" && id[2] === "-") {
-    const digit = id[1] ?? "";
+  if (
+    id.length >= LEVEL_PREFIX_LENGTH &&
+    Str.startsWith("l")(id) &&
+    Option.contains(Str.at(LEVEL_DASH_INDEX)(id), "-")
+  ) {
+    const digit = Option.getOrElse(Str.at(LEVEL_DIGIT_INDEX)(id), () => "");
     if (digit >= "0" && digit <= "9") {
       return Option.getOrElse(Num.parse(digit), () => NO_LEVEL);
     }
@@ -49,7 +57,10 @@ export const levelOf = (id: string): number => {
 
 export const idOf = (file: string, separator: string): string => {
   const joined = pipe(Str.split(file, separator), Arr.join("/"));
-  return Str.endsWith(SUFFIX)(joined) ? Str.slice(0, -SUFFIX.length)(joined) : joined;
+  if (Str.endsWith(SUFFIX)(joined)) {
+    return Str.slice(NO_LEVEL, -SUFFIX.length)(joined);
+  }
+  return joined;
 };
 
 const byId = Order.mapInput(Str.Order, (prompt: Prompt) => prompt.id);

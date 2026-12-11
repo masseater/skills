@@ -1,6 +1,5 @@
-import { posix } from "node:path";
-
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
+import { extname } from "pathe";
 
 import { goDeclarations, rustDeclarations } from "#jevgrep/declarations.ts";
 import type { Declarations } from "#jevgrep/declarations.ts";
@@ -58,9 +57,9 @@ const SCRIPT_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 const NATIVE_EXTENSIONS: ReadonlySet<string> = new Set([".go", ".rs"]);
 
-export const isPython = (path: string): boolean => PYTHON_EXTENSIONS.has(posix.extname(path));
+export const isPython = (path: string): boolean => PYTHON_EXTENSIONS.has(extname(path));
 
-const isScript = (path: string): boolean => SCRIPT_EXTENSIONS.has(posix.extname(path));
+const isScript = (path: string): boolean => SCRIPT_EXTENSIONS.has(extname(path));
 
 const pythonComments = (snapshot: Snapshot): readonly Range[] => {
   if (!isPython(snapshot.path)) {
@@ -212,7 +211,7 @@ export const inspect = Effect.fn("inspect")(function* inspect(snapshot: Snapshot
   if (isScript(path)) {
     return yield* scriptInspection(snapshot, bounds);
   }
-  if (!isPython(path) && !NATIVE_EXTENSIONS.has(posix.extname(path))) {
+  if (!isPython(path) && !NATIVE_EXTENSIONS.has(extname(path))) {
     return fallbackOf(snapshot, bounds, "unsupported");
   }
   const parsed = yield* declarationsOf(snapshot);

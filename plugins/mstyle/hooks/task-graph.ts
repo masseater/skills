@@ -53,13 +53,13 @@ interface Context {
   readonly threadId: string;
 }
 
-const padTwo = (value: number): string => String(value).padStart(PAD_WIDTH, "0");
+const padTwo = (value: number): string => Str.padStart(PAD_WIDTH, "0")(String(value));
 
 /** @hime5 mstyle.hooks.task-graph.timestamp */
 const timestamp = DateTime.now.pipe(
   Effect.map((now) => {
-    const { year, month, day, hours, minutes, seconds } = DateTime.toPartsUtc(now);
-    return `${year}-${padTwo(month)}-${padTwo(day)}T${padTwo(hours)}:${padTwo(minutes)}:${padTwo(seconds)}Z`;
+    const { year, month, day, hour, minute, second } = DateTime.toPartsUtc(now);
+    return `${year}-${padTwo(month)}-${padTwo(day)}T${padTwo(hour)}:${padTwo(minute)}:${padTwo(second)}Z`;
   }),
 );
 
