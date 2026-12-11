@@ -11,6 +11,7 @@ import {
   styleRequirement,
   readsUsecaseNow,
   usecaseRequirement,
+  readTranscriptReads,
   denial,
 } from "./lib/index.ts";
 import type { Reads, HookOutput } from "./lib/index.ts";
@@ -18,23 +19,35 @@ import type { Reads, HookOutput } from "./lib/index.ts";
 /** @hime5 mstyle.hooks.require-style.input */
 type Input = HookInput<"PreToolUse">;
 
+const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
+  Option.orElse(styleRequirement(toolName, reads.style), () =>
+    usecaseRequirement(toolName, reads.usecase),
+  );
+
+const withTranscript = Effect.fn("withTranscript")(function* withTranscript(
+  input: Input,
+  reads: Reads,
+) {
+  if (Option.isNone(requirement(input.tool_name, reads))) {
+    return reads;
+  }
+  const found = yield* readTranscriptReads(input.transcript_path);
+  return mergeReads(reads, found);
+});
+
 const readsAfter = Effect.fn("readsAfter")(function* readsAfter(input: Input) {
   const before = yield* loadReads(input.session_id);
-  const after = mergeReads(before, {
+  const now = mergeReads(before, {
     style: readsStyleNow(input.tool_name, input.tool_input),
     usecase: readsUsecaseNow(input.tool_name, input.tool_input),
   });
+  const after = yield* withTranscript(input, now);
   yield* Effect.when(
     saveReads(input.session_id, after),
     Effect.succeed(readsChanged(before, after)),
   );
   return after;
 });
-
-const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
-  Option.orElse(styleRequirement(toolName, reads.style), () =>
-    usecaseRequirement(toolName, reads.usecase),
-  );
 
 const denied = (reason: Option.Option<string>): HookOutput =>
   Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
