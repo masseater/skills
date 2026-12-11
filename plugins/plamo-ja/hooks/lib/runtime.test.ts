@@ -17,10 +17,10 @@ const valueAfter = (args: readonly string[], flag: string): Option.Option<string
 
 describe("serverArchive", () => {
   it("pins a llama.cpp build for Linux x64 and macOS arm64", () => {
-    expect(Str.endsWith("ubuntu-x64.tar.gz")(Option.getOrThrow(nameOf("linux", "x64")))).toBe(true);
-    expect(Str.endsWith("macos-arm64.tar.gz")(Option.getOrThrow(nameOf("darwin", "arm64")))).toBe(
-      true,
-    );
+    const linux = Option.getOrThrow(nameOf("linux", "x64"));
+    const macos = Option.getOrThrow(nameOf("darwin", "arm64"));
+    expect(Str.endsWith("ubuntu-x64.tar.gz")(linux)).toBe(true);
+    expect(Str.endsWith("macos-arm64.tar.gz")(macos)).toBe(true);
   });
 
   it("has no build for other platforms", () => {
