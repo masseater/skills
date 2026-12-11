@@ -57,7 +57,7 @@ const sessionDir = Effect.fn("sessionDir")(function* sessionDir(calledStyle: boo
 const started = Effect.fn("started")(function* started(
   source: string,
   calledStyle: boolean,
-  terminalTools = THREAD_TOOLS,
+  terminalTools: string,
 ) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -88,9 +88,9 @@ const started = Effect.fn("started")(function* started(
 layer(nodeServices)("session-start-style.ts: the hook command Claude Code runs", (test) => {
   test.effect("leaves the entry skill to skill-refresh after a compaction once it was called", () =>
     Effect.gen(function* compacted() {
-      const calledThenCompacted = yield* started("compact", true);
-      const neverCalled = yield* started("compact", false);
-      const resumed = yield* started("resume", true);
+      const calledThenCompacted = yield* started("compact", true, THREAD_TOOLS);
+      const neverCalled = yield* started("compact", false, THREAD_TOOLS);
+      const resumed = yield* started("resume", true, THREAD_TOOLS);
 
       expect(
         pipe(
@@ -101,24 +101,29 @@ layer(nodeServices)("session-start-style.ts: the hook command Claude Code runs",
     }),
   );
 
-  test.effect("also asks the coordinator to read project-operations, and only the coordinator", () =>
-    Effect.gen(function* coordinating() {
-      const outputs = [
-        yield* started("startup", false, COORDINATOR_TOOLS),
-        yield* started("compact", true, COORDINATOR_TOOLS),
-        yield* started("startup", false, THREAD_TOOLS),
-      ];
+  test.effect(
+    "also asks the coordinator to read project-operations, and only the coordinator",
+    () =>
+      Effect.gen(function* coordinating() {
+        const outputs = [
+          yield* started("startup", false, COORDINATOR_TOOLS),
+          yield* started("compact", true, COORDINATOR_TOOLS),
+          yield* started("startup", false, THREAD_TOOLS),
+        ];
 
-      expect(
-        pipe(
-          outputs,
-          Arr.map((output) => [Str.includes(INSTRUCTION)(output), Str.includes(OPERATIONS)(output)]),
-        ),
-      ).toStrictEqual([
-        [true, true],
-        [false, true],
-        [true, false],
-      ]);
-    }),
+        expect(
+          pipe(
+            outputs,
+            Arr.map((output) => [
+              Str.includes(INSTRUCTION)(output),
+              Str.includes(OPERATIONS)(output),
+            ]),
+          ),
+        ).toStrictEqual([
+          [true, true],
+          [false, true],
+          [true, false],
+        ]);
+      }),
   );
 });

@@ -1,10 +1,12 @@
-import { Array as Arr } from "effect";
+import { Array as Arr, Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { readsInTranscript } from "./transcript-reads.ts";
 
+const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
+
 const assistant = (name: string, input: object): string =>
-  JSON.stringify({
+  encodeJson({
     type: "assistant",
     message: { content: [{ type: "tool_use", id: name, name, input }] },
   });

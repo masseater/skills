@@ -1,6 +1,6 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
 import type { HookInput } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Effect, Option, Path, Record as Rec } from "effect";
+import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
@@ -48,10 +48,32 @@ const calledBefore = Effect.fn("calledBefore")(function* calledBefore(input: Inp
 });
 
 const instructions = (entry: string, coordinator: boolean, called: Called): readonly string[] =>
-  Arr.appendAll(
-    called.style ? [] : [entry],
-    coordinator && !called.operations ? [OPERATIONS_INSTRUCTION] : [],
+  pipe(
+    [
+      Option.liftPredicate(entry, () => !called.style),
+      Option.liftPredicate(OPERATIONS_INSTRUCTION, () => coordinator && !called.operations),
+    ],
+    Arr.getSomes,
   );
+
+const sourceOf = (input: Input, coordinator: boolean): string =>
+  Option.match(
+    Option.liftPredicate(input.source, () => coordinator),
+    {
+      onNone: () => input.source,
+      onSome: (source) => `${source}:coordinator`,
+    },
+  );
+
+const plannedLines = Effect.fn("plannedLines")(function* plannedLines(
+  input: Input,
+  file: string,
+  entry: string,
+) {
+  const coordinator = yield* isCoordinator().pipe(Effect.orElseSucceed(() => false));
+  const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => NONE_CALLED));
+  return { coordinator, lines: instructions(entry, coordinator, called) };
+});
 
 /**
  * @hime5 mstyle.hooks.session-start-style.session-start-style
@@ -69,9 +91,7 @@ export const sessionStartStyle = defineHook({
       if (!principles) {
         return startOutput(principles, entry);
       }
-      const coordinator = yield* isCoordinator().pipe(Effect.orElseSucceed(() => false));
-      const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => NONE_CALLED));
-      const lines = instructions(entry.context, coordinator, called);
+      const { coordinator, lines } = yield* plannedLines(input, file, entry.context);
       if (Arr.isReadonlyArrayEmpty(lines)) {
         return {};
       }
@@ -79,7 +99,7 @@ export const sessionStartStyle = defineHook({
         recordInjected(input.session_id, {
           name: STYLE_SKILL,
           sha: entry.sha,
-          source: coordinator ? `${input.source}:coordinator` : input.source,
+          source: sourceOf(input, coordinator),
         }),
       );
       return startOutput(principles, { ...entry, context: Arr.join(lines, "\n") });

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, FileSystem, Option, Schema, String as Str, pipe } from "effect";
 
-import { NOTHING_READ, mergeReads } from "./reads.ts";
+import { NOTHING_READ } from "./reads.ts";
 import type { Reads } from "./reads.ts";
 import { readsStyleNow } from "./require-style.ts";
 import { readsUsecaseNow } from "./require-usecase.ts";
@@ -21,31 +21,26 @@ const AssistantLine = Schema.Struct({
 const decodeLine = Schema.decodeUnknownOption(Schema.fromJsonString(AssistantLine));
 const decodeToolUse = Schema.decodeUnknownOption(ToolUse);
 
-const readsOfLine = (raw: string): Reads =>
+const callsOf = (raw: string): readonly (typeof ToolUse.Type)[] =>
   pipe(
     decodeLine(raw),
     Option.map((line) =>
-      pipe(
-        line.message.content,
-        Arr.map((block) => decodeToolUse(block)),
-        Arr.getSomes,
-        Arr.reduce(NOTHING_READ, (before, call) =>
-          mergeReads(before, {
-            style: readsStyleNow(call.name, call.input),
-            usecase: readsUsecaseNow(call.name, call.input),
-          }),
-        ),
-      ),
+      Arr.getSomes(Arr.map(line.message.content, (block) => decodeToolUse(block))),
     ),
-    Option.getOrElse(() => NOTHING_READ),
+    Option.getOrElse((): readonly (typeof ToolUse.Type)[] => []),
   );
 
-export const readsInTranscript = (text: string): Reads =>
-  pipe(
+export const readsInTranscript = (text: string): Reads => {
+  const calls = pipe(
     Str.split("\n")(text),
     Arr.filter(Str.includes('"tool_use"')),
-    Arr.reduce(NOTHING_READ, (before, raw) => mergeReads(before, readsOfLine(raw))),
+    Arr.flatMap(callsOf),
   );
+  return {
+    style: Arr.some(calls, (call) => readsStyleNow(call.name, call.input)),
+    usecase: Arr.some(calls, (call) => readsUsecaseNow(call.name, call.input)),
+  };
+};
 
 /** @internal */
 export const readTranscriptReads = Effect.fn("readTranscriptReads")(
