@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@effect/platform-node": "4.2.1",
-    "@r_masseater/agent-effect-plugins": "0.10.0",
+    "@r_masseater/agent-effect-plugins": "0.11.0",
     "@r_masseater/masseater-utils": "0.20.1",
     "@types/mdast": "4.0.4",
     "effect": "4.2.1",
