@@ -13,7 +13,7 @@ masseater のリポジトリで、エージェントが作業の種類に応じ�
 | `/mstyle:holon`                                                | 持ち主の仕組み全体（ホロン）のどこに何を置くか、どのホロンが何を受け持つかを決めるときに読む。 |                 |
 | `/mstyle:mstyle [作業の内容]`                                  | masseater のリポジトリで作業を始めるときに最初に読む入口。                                     |                 |
 | `/mstyle:music [作りたい曲やパートの内容]`                     | 曲やパートを作る・分析する・確かめるときに読む。                                               |                 |
-| `/mstyle:project-operations [運用の種類と追加の指示]`          | claude.ai Project のスレッドと定期タスクを運用するときに読む。                                 |                 |
+| `/mstyle:project-operations [運用の種類と追加の指示]`          | claude.ai Project でコーディネーターやスレッドとして動くとき、定期タスクを運用するときに読む。 |                 |
 | `/mstyle:writing [書きたい文書の種類と主題]`                   | 人間が読む文章を書く・直すときに読む。                                                         |                 |
 
 <!-- /skills:generated -->
