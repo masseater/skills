@@ -102,10 +102,10 @@ layer(nodeServices)("build", (test) => {
       const { names, index, child } = yield* builtPages;
 
       expect(names).toStrictEqual(["index.html", "sub-child.html"]);
-      expect(index).toMatch(/^<title>Doc<\/title>/u);
+      expect(Str.startsWith("<title>Doc</title>")(index)).toBe(true);
       expect(index).toContain('href="sub-child.html#part"');
       expect(index).toContain('<a href="#part">Part</a>');
-      expect(child).toMatch(/^<!doctype html>/u);
+      expect(Str.startsWith("<!doctype html>")(child)).toBe(true);
       expect(child).toContain('<a class="pager-prev" href="index.html" rel="prev">');
       expect(child).toContain("<li>Start</li><li>");
     }),

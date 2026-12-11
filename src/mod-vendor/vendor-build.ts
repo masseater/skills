@@ -22,14 +22,16 @@ const ENTRY_PREFIX = "\0mod-vendor:";
 const NODE_MODULES = "node_modules";
 /** @hime5 skills.mod-vendor-vendor-build.package-file */
 const PACKAGE_FILE = "package.json";
-/** @hime5 skills.mod-vendor-vendor-build.error-line */
-const ERROR_LINE = /\[[A-Z_]+\]/u;
 /** @hime5 skills.mod-vendor-vendor-build.shown-errors */
 const SHOWN_ERRORS = 3;
 /** @hime5 skills.mod-vendor-vendor-build.header */
 const HEADER = "Build failed";
 /** @hime5 skills.mod-vendor-vendor-build.no-detail */
 const NO_DETAIL = "Run the bundle to see the error.";
+/** @hime5 skills.mod-vendor-vendor-build.open-bracket */
+const OPEN_BRACKET = "[";
+/** @hime5 skills.mod-vendor-vendor-build.close-bracket */
+const CLOSE_BRACKET = "]";
 
 /**
  * @hime5 skills.mod-vendor-vendor-build.vendor-request
@@ -41,6 +43,23 @@ export interface VendorRequest {
   readonly from: string;
   readonly root: string;
 }
+
+const isCodeChar = (char: string): boolean => (char >= "A" && char <= "Z") || char === "_";
+
+const isErrorLine = (line: string): boolean =>
+  pipe(
+    Str.indexOf(OPEN_BRACKET)(line),
+    Option.map((start) => Str.slice(start + OPEN_BRACKET.length)(line)),
+    Option.flatMap((rest) =>
+      pipe(
+        Str.indexOf(CLOSE_BRACKET)(rest),
+        Option.map((end) => Str.takeLeft(end)(rest)),
+      ),
+    ),
+    Option.exists(
+      (code) => Str.isNonEmpty(code) && pipe(Str.split(code, ""), Arr.every(isCodeChar)),
+    ),
+  );
 
 const linesOf = (error: unknown): readonly string[] =>
   pipe(
@@ -57,7 +76,7 @@ const bundleErrorDetail = (error: unknown): string => {
   const lines = linesOf(error);
   return pipe(
     lines,
-    Arr.filter((line) => ERROR_LINE.test(line)),
+    Arr.filter(isErrorLine),
     Arr.take(SHOWN_ERRORS),
     Arr.match({
       onEmpty: () =>

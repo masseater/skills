@@ -84,7 +84,7 @@ layer(nodeServices)("readDeck assets", (test) => {
       });
       const body = bodyAt(deck.slides, FIRST);
 
-      expect(body).toMatch(/src="data:image\/svg\+xml;base64,/u);
+      expect(body).toContain('src="data:image/svg+xml;base64,');
       expect(body).toContain('href="https://example.com/"');
     }),
   );
