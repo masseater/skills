@@ -7,6 +7,7 @@ const VENDOR_EXTENSION = ".js";
 const SEPARATOR = "/";
 /** @hime5 skills.mod-vendor-vendor-imports.virtual-file */
 const VIRTUAL_FILE = "mod-vendor-input.tsx";
+/** @hime5 skills.mod-vendor-vendor-imports.start */
 const START = 0;
 
 /** @hime5 skills.mod-vendor-vendor-imports.imported-names */

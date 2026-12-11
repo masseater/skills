@@ -44,7 +44,9 @@ export const DEFAULT_BOUNDS: Bounds = {
   maxParseBytes: MAX_PARSE_BYTES,
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-source.python-extensions */
 const PYTHON_EXTENSIONS: ReadonlySet<string> = new Set([".py", ".pyi"]);
+/** @hime5 cc-jev-pruner.jevgrep-source.script-extensions */
 const SCRIPT_EXTENSIONS: ReadonlySet<string> = new Set([
   ".js",
   ".jsx",
@@ -55,6 +57,7 @@ const SCRIPT_EXTENSIONS: ReadonlySet<string> = new Set([
   ".cjs",
   ".cts",
 ]);
+/** @hime5 cc-jev-pruner.jevgrep-source.native-extensions */
 const NATIVE_EXTENSIONS: ReadonlySet<string> = new Set([".go", ".rs"]);
 
 export const isPython = (path: string): boolean => PYTHON_EXTENSIONS.has(extname(path));

@@ -50,17 +50,16 @@ const attrEquals = (
     Arr.some((attr) => attr.name === name && attr.value === value),
   );
 
-const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
-  let out = "";
-  for (const child of node.childNodes) {
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string =>
+  Arr.reduce(node.childNodes, "", (acc, child) => {
     if ("value" in child) {
-      out += child.value;
-    } else if ("childNodes" in child) {
-      out += textContentOf(child);
+      return acc + child.value;
     }
-  }
-  return out;
-};
+    if ("childNodes" in child) {
+      return acc + textContentOf(child);
+    }
+    return acc;
+  });
 
 const bodiesOf = (prompt: string): readonly string[] => {
   if (!Str.includes("<message")(prompt) && !Str.includes("<cited")(prompt)) {

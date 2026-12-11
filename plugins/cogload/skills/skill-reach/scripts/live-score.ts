@@ -27,12 +27,11 @@ const isDocPath = (filePath: string): boolean => {
   );
 };
 
+const isSourceChar = (char: string): boolean =>
+  (char >= "a" && char <= "z") || (char >= "0" && char <= "9") || char === "-";
+
 const isSourceId = (text: string): boolean =>
-  Str.isNonEmpty(text) &&
-  Arr.every(
-    Arr.fromIterable(text),
-    (char) => (char >= "a" && char <= "z") || (char >= "0" && char <= "9") || char === "-",
-  );
+  Str.isNonEmpty(text) && Arr.every(Arr.fromIterable(text), isSourceChar);
 
 /** @hime5 cogload.skill-reach.live-score.live-case */
 export interface LiveCase {

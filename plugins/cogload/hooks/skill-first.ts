@@ -72,23 +72,32 @@ const isFigureFile = hasExtension(FIGURE_EXTENSIONS);
 
 const isSlidesBuildCommand = (command: string): boolean => Str.includes(SLIDES_BUILD)(command);
 
+const isTaggedNode = (
+  child: unknown,
+): child is { readonly tagName: unknown; readonly childNodes?: unknown } =>
+  typeof child === "object" && child !== null && "tagName" in child;
+
+const isLabelTag = (tag: string): boolean => tag === "text" || tag === "marker";
+
+const nodeHasSvgLabel = (
+  child: unknown,
+  insideSvg: boolean,
+  recurse: (nodes: readonly unknown[], inSvg: boolean) => boolean,
+): boolean => {
+  if (!isTaggedNode(child)) {
+    return false;
+  }
+  const tag = Str.toLowerCase(String(child.tagName));
+  if (insideSvg && isLabelTag(tag)) {
+    return true;
+  }
+  return Arr.isArray(child.childNodes) && recurse(child.childNodes, insideSvg || tag === "svg");
+};
+
 const hasSvgLabel = (nodes: readonly unknown[], insideSvg: boolean): boolean =>
   pipe(
     nodes,
-    Arr.some((child) => {
-      if (typeof child !== "object" || child === null || !("tagName" in child)) {
-        return false;
-      }
-      const tag = Str.toLowerCase(String(child.tagName));
-      if (insideSvg && (tag === "text" || tag === "marker")) {
-        return true;
-      }
-      return (
-        "childNodes" in child &&
-        Arr.isArray(child.childNodes) &&
-        hasSvgLabel(child.childNodes, insideSvg || tag === "svg")
-      );
-    }),
+    Arr.some((child) => nodeHasSvgLabel(child, insideSvg, hasSvgLabel)),
   );
 
 const hasSvgFigureElement = (content: string): boolean => {

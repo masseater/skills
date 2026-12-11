@@ -62,7 +62,9 @@ const MEDIA: Readonly<Record<string, string>> = {
   ".gif": "image/gif",
 };
 
+/** @hime5 cogload.gitbook-slides.deck.child-node */
 type ChildNode = DefaultTreeAdapterTypes.ChildNode;
+/** @hime5 cogload.gitbook-slides.deck.element */
 type Element = DefaultTreeAdapterTypes.Element;
 
 const isElement = (node: ChildNode): node is Element => "tagName" in node && "childNodes" in node;

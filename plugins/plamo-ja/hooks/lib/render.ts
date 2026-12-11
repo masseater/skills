@@ -20,6 +20,7 @@ const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
 const NEWLINE = "\n";
 /** @hime5 plamo-ja.hooks.lib.render.none */
 const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.render.one */
 const ONE = 1;
 /** @hime5 plamo-ja.hooks.lib.render.japanese-weight */
 const JAPANESE_WEIGHT = 3;

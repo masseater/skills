@@ -1,4 +1,4 @@
-import { __commonJSMin } from "../_virtual/_rolldown/runtime.js";
+import { __commonJSMin } from "../_virtual/shell-quote/_rolldown/runtime.js";
 import { require_quote } from "./quote.js";
 import { require_parse } from "./parse.js";
 // ../../node_modules/.pnpm/shell-quote@1.12.0/node_modules/shell-quote/index.js

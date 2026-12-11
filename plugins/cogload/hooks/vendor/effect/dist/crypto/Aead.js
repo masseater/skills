@@ -1,4 +1,4 @@
-import { __exportAll } from "../../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../../_virtual/effect/_rolldown/runtime.js";
 import { Service } from "../Context.js";
 import { gen, map, succeed, suspend, sync } from "../Effect.js";
 import { effect } from "../Layer.js";

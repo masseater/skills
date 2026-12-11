@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { String as String$1 } from "./Equivalence.js";
 import { dual } from "./Function.js";
 import { isArrayNonEmpty } from "./internal/array.js";

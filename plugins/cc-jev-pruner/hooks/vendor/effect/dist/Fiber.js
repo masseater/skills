@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { FiberTypeId, fiberAwait, fiberAwaitAll, fiberInterrupt, fiberInterruptAll, fiberInterruptAllAs, fiberInterruptAs, fiberJoin, fiberJoinAll, fiberRunIn, getCurrentFiber } from "./internal/effect.js";
 import { hasProperty } from "./Predicate.js";
 // ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Fiber.js

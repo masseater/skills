@@ -3,7 +3,9 @@ import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import {
+  basenameOf,
   existing,
+  extensionOf,
   sectionsOf,
   postToolTeacher,
   toolField,
@@ -34,35 +36,28 @@ const SCRIPT_NAMES: ReadonlySet<string> = new Set([
 const YAML_EXTENSIONS: ReadonlySet<string> = new Set([".yml", ".yaml"]);
 /** @hime5 cc-jev-teacher.hooks-script-review.limit */
 const LIMIT = 12_000;
-const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-script-review.workflow-depth */
 const WORKFLOW_DEPTH = 3;
+/** @hime5 cc-jev-teacher.hooks-script-review.workflow-dir-offset */
 const WORKFLOW_DIR_OFFSET = 2;
 
-const basenameOf = (filePath: string): string =>
-  Option.getOrElse(Arr.last(Str.split("/")(filePath)), () => "");
-
-const extensionOf = (name: string): string =>
-  pipe(
-    Str.lastIndexOf(".")(name),
-    Option.filter((dot) => dot > FIRST),
-    Option.map((dot) => Str.slice(dot)(name)),
-    Option.getOrElse(() => ""),
+const isWorkflowFile = (filePath: string): boolean => {
+  const segments = pipe(
+    filePath,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
   );
-
-const isScriptFile = (filePath: string): boolean => {
-  const normalized = Str.replaceAll("\\", "/")(filePath);
-  const base = basenameOf(normalized);
-  if (SCRIPT_NAMES.has(base)) {
-    return true;
-  }
-  const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
   return (
     segments.length >= WORKFLOW_DEPTH &&
     segments.at(-WORKFLOW_DEPTH) === ".github" &&
     segments.at(-WORKFLOW_DIR_OFFSET) === "workflows" &&
-    YAML_EXTENSIONS.has(extensionOf(base))
+    YAML_EXTENSIONS.has(extensionOf(filePath))
   );
 };
+
+const isScriptFile = (filePath: string): boolean =>
+  SCRIPT_NAMES.has(basenameOf(filePath)) || isWorkflowFile(filePath);
 
 /** @hime5 cc-jev-teacher.hooks-script-review.checks */
 const checks = {

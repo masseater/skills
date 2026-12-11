@@ -7,8 +7,11 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 /** @hime5 mstyle.build-ui.wrap-artifact.version */
 const VERSION = "0.0.0";
 
+/** @hime5 mstyle.build-ui.wrap-artifact.child-node */
 type ChildNode = DefaultTreeAdapterTypes.ChildNode;
+/** @hime5 mstyle.build-ui.wrap-artifact.element */
 type Element = DefaultTreeAdapterTypes.Element;
+/** @hime5 mstyle.build-ui.wrap-artifact.parent-node */
 type ParentNode = DefaultTreeAdapterTypes.ParentNode;
 
 const isParent = (node: ChildNode | ParentNode): node is ParentNode => "childNodes" in node;
@@ -16,23 +19,24 @@ const isParent = (node: ChildNode | ParentNode): node is ParentNode => "childNod
 const isElement = (node: ChildNode | ParentNode): node is Element =>
   "tagName" in node && "childNodes" in node;
 
-const elementsOf = (root: ParentNode, tag: string): readonly Element[] => {
-  const found: Element[] = [];
-  const visit = (node: ParentNode): void => {
-    for (const child of node.childNodes) {
-      if (isElement(child)) {
-        if (child.tagName === tag) {
-          found.push(child);
-        }
-        visit(child);
-      } else if (isParent(child)) {
-        visit(child);
-      }
-    }
-  };
-  visit(root);
-  return found;
+const matchedNode = (child: ChildNode, tag: string): readonly Element[] => {
+  if (isElement(child) && child.tagName === tag) {
+    return [child];
+  }
+  return [];
 };
+
+const elementsOf = (root: ParentNode, tag: string): readonly Element[] =>
+  pipe(
+    root.childNodes,
+    Arr.flatMap((child) => {
+      const matched = matchedNode(child, tag);
+      if (isParent(child)) {
+        return [...matched, ...elementsOf(child, tag)];
+      }
+      return matched;
+    }),
+  );
 
 const withoutScripts = (node: ChildNode): Option.Option<ChildNode> => {
   if (isElement(node)) {

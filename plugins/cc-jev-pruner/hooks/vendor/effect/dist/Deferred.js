@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { dual, identity } from "./Function.js";
 import { exitDie, exitFail, exitFailCause, exitSucceed, withFiber } from "./internal/core.js";
 import { callbackNoSignal, causeInterrupt, exit, flatMap, succeed as succeed$1, suspend, sync as sync$1, uninterruptibleMask } from "./internal/effect.js";

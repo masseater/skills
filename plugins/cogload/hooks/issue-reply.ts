@@ -69,26 +69,28 @@ const isReadMethod = (args: readonly string[]): boolean => {
   return false;
 };
 
-const hasBodyField = (args: readonly string[]): boolean => {
-  for (let index = 0; index < args.length; index += STEP) {
-    const arg = args[index] ?? "";
-    if (arg === "--input" || Str.startsWith("--input=")(arg)) {
-      return true;
-    }
-    if (FIELD_FLAGS.has(arg) && Str.startsWith("body=")(args[index + STEP] ?? "")) {
-      return true;
-    }
-    if (
-      Str.startsWith("-fbody=")(arg) ||
-      Str.startsWith("-Fbody=")(arg) ||
-      Str.startsWith("--field=body=")(arg) ||
-      Str.startsWith("--raw-field=body=")(arg)
-    ) {
-      return true;
-    }
-  }
-  return false;
-};
+/** @hime5 cogload.hooks.issue-reply.inline-body-prefixes */
+const INLINE_BODY_PREFIXES: readonly string[] = [
+  "--input=",
+  "-fbody=",
+  "-Fbody=",
+  "--field=body=",
+  "--raw-field=body=",
+];
+
+const isBodyFlag = (arg: string, next: string): boolean =>
+  arg === "--input" ||
+  (FIELD_FLAGS.has(arg) && Str.startsWith("body=")(next)) ||
+  pipe(
+    INLINE_BODY_PREFIXES,
+    Arr.some((prefix) => Str.startsWith(prefix)(arg)),
+  );
+
+const hasBodyField = (args: readonly string[]): boolean =>
+  pipe(
+    args,
+    Arr.some((arg, index) => isBodyFlag(arg, args[index + STEP] ?? "")),
+  );
 
 const isSeparator = (entry: unknown): boolean =>
   typeof entry === "object" &&

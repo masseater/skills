@@ -3,7 +3,9 @@ import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
 import {
+  basenameOf,
   existing,
+  extensionOf,
   matchingSections,
   readText,
   postToolTeacher,
@@ -53,25 +55,6 @@ const LIMIT = 12_000;
 const SHORT_LIMIT = 2000;
 /** @hime5 cc-jev-teacher.hooks-code-review.first */
 const FIRST = 0;
-
-const basenameOf = (filePath: string): string =>
-  pipe(
-    filePath,
-    Str.replaceAll("\\", "/"),
-    Str.split("/"),
-    Arr.last,
-    Option.getOrElse(() => ""),
-  );
-
-const extensionOf = (filePath: string): string => {
-  const name = basenameOf(filePath);
-  return pipe(
-    Str.lastIndexOf(".")(name),
-    Option.filter((dot) => dot > FIRST),
-    Option.map((dot) => Str.slice(dot)(name)),
-    Option.getOrElse(() => ""),
-  );
-};
 
 const isCodeFile = (filePath: string): boolean => CODE_EXTENSIONS.has(extensionOf(filePath));
 

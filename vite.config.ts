@@ -18,6 +18,7 @@ const built = await repositoryConfig({
     ignoreDependencies: [
       "claude-code",
       "fallow-similar-code",
+      "shell-quote",
       "textlint-rule-ux-writing-dead-cliche",
     ],
     ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/vendor/**"],

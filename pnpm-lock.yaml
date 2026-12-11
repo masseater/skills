@@ -420,9 +420,6 @@ importers:
       parse5:
         specifier: 8.1.1
         version: 8.1.1
-      pathe:
-        specifier: 2.0.3
-        version: 2.0.3
       playwright:
         specifier: '*'
         version: 1.65.2

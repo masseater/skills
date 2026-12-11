@@ -78,11 +78,17 @@ const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "
 const pathSegments = (file: string): readonly string[] =>
   pipe(file, Str.replaceAll("\\", "/"), Str.split("/"), Arr.filter(Str.isNonEmpty));
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.tail-segments */
 const TAIL_SEGMENTS = 2;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.second-last */
 const SECOND_LAST = -2;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.last */
 const LAST = -1;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.resource-offset */
 const RESOURCE_OFFSET = 3;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.sub-resource-offset */
 const SUB_RESOURCE_OFFSET = 4;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.heads-offset */
 const HEADS_OFFSET = 5;
 
 const hasConsecutiveSegments = (

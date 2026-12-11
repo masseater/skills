@@ -93,6 +93,7 @@ const withinBudget = (preview: FilePreview, declarations: readonly Declaration[]
   };
 };
 
+/** @hime5 cc-jev-pruner.jevgrep-file-preview.parseable-extensions */
 const PARSEABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".py",
   ".pyi",

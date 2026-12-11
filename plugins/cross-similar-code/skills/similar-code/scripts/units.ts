@@ -24,7 +24,9 @@ const NEXT = 1;
 const START = 0;
 /** @hime5 cross-similar-code.similar-code-units.separator */
 const SEPARATOR = "/";
+/** @hime5 cross-similar-code.similar-code-units.empty */
 const EMPTY = "";
+/** @hime5 cross-similar-code.similar-code-units.extension-dot */
 const EXTENSION_DOT = ".";
 
 /** @hime5 cross-similar-code.similar-code-units.unit */

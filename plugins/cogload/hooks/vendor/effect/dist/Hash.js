@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { dual } from "./Function.js";
 import { addBackEdge, backEdges, byReferenceInstances, combine as combine$1, getAllObjectKeys, hashCache, isDomReference, mix, objectKind, toBytes } from "./internal/equal.js";
 import { hasProperty } from "./internal/predicate.js";

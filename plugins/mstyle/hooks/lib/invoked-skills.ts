@@ -200,22 +200,25 @@ const isElement = (
   node: DefaultTreeAdapterTypes.ChildNode,
 ): node is DefaultTreeAdapterTypes.Element => "tagName" in node && "childNodes" in node;
 
-const attrOf = (element: DefaultTreeAdapterTypes.Element, name: string): Option.Option<string> =>
-  pipe(
-    Arr.findFirst(element.attrs, (attr) => attr.name === name),
-    Option.map((attr) => attr.value),
-  );
-
-const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
-  let out = "";
-  for (const child of node.childNodes) {
-    if ("value" in child) {
-      out += child.value;
-    } else if ("childNodes" in child) {
-      out += textContentOf(child);
+const attrOf = (element: DefaultTreeAdapterTypes.Element, name: string): Option.Option<string> => {
+  for (const attr of element.attrs) {
+    if (attr.name === name) {
+      return Option.some(attr.value);
     }
   }
-  return out;
+  return Option.none();
+};
+
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
+  const parts: string[] = [];
+  for (const child of node.childNodes) {
+    if ("value" in child) {
+      parts.push(child.value);
+    } else if ("childNodes" in child) {
+      parts.push(textContentOf(child));
+    }
+  }
+  return Arr.join(parts, "");
 };
 
 const deliveryFromRefresh = (

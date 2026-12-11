@@ -103,7 +103,9 @@ const pushedPathsOf = ({ toolInput }: ToolCall): readonly string[] => [
   ),
 ];
 
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.one */
 const ONE = 1;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.two */
 const TWO = 2;
 
 const basenameOf = (value: string): string =>
@@ -178,6 +180,7 @@ const tokenTouchesPrinciple = (token: string): boolean => {
   return false;
 };
 
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.shell-scan */
 interface ShellScan {
   readonly hasMutation: boolean;
   readonly touchesPath: boolean;

@@ -15,14 +15,24 @@ const LIMIT = 12_000;
 const FIRST = 0;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.one */
 const ONE = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.two */
 const TWO = 2;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.three */
 const THREE = 3;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.sequential */
 const sequential = { concurrency: 1 } as const;
 
-const extensionOf = (filePath: string): string => {
-  const normalized = Str.replaceAll("\\", "/")(filePath);
-  const name = Option.getOrElse(Arr.last(Str.split("/")(normalized)), () => "");
+export const basenameOf = (filePath: string): string =>
+  pipe(
+    filePath,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.last,
+    Option.getOrElse(() => ""),
+  );
+
+export const extensionOf = (filePath: string): string => {
+  const name = basenameOf(filePath);
   return pipe(
     Str.lastIndexOf(".")(name),
     Option.filter((dot) => dot > FIRST),

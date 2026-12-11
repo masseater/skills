@@ -12,7 +12,9 @@ const CHANGES = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 /** @hime5 mstyle.hooks.lib.require-usecase.usecase-prefix */
 const USECASE_SEGMENTS: readonly string[] = ["skills", STYLE_SKILL, "usecases"];
 
+/** @hime5 mstyle.hooks.lib.require-usecase.step */
 const STEP = 1;
+/** @hime5 mstyle.hooks.lib.require-usecase.markdown-extension */
 const MARKDOWN_EXTENSION = ".md";
 
 /** @hime5 mstyle.hooks.lib.require-usecase.read-call */

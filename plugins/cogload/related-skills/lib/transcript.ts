@@ -34,17 +34,20 @@ const strip = (name: string): string => {
   return Str.trim(name);
 };
 
-const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
-  let out = "";
-  for (const child of node.childNodes) {
-    if ("value" in child) {
-      out += child.value;
-    } else if ("childNodes" in child) {
-      out += textContentOf(child);
-    }
-  }
-  return out;
-};
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string =>
+  pipe(
+    node.childNodes,
+    Arr.map((child) => {
+      if ("value" in child) {
+        return child.value;
+      }
+      if ("childNodes" in child) {
+        return textContentOf(child);
+      }
+      return "";
+    }),
+    Arr.join(""),
+  );
 
 const commandsIn = (text: string): readonly string[] => {
   if (!Str.includes("<command-name>")(text)) {

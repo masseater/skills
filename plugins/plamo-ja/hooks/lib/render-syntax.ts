@@ -1,15 +1,25 @@
 import { Array as Arr, Number as Num, Option, String as Str } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
+/** @hime5 plamo-ja.hooks.lib.render-syntax.none */
 const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.one */
 const ONE = 1;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.two */
 const TWO = 2;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.checkbox-length */
 const CHECKBOX_LENGTH = 3;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.mark-length */
 const MARK_LENGTH = 1;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.min-fence */
 const MIN_FENCE = 3;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.max-fence-indent */
 const MAX_FENCE_INDENT = 3;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.max-heading-level */
 const MAX_HEADING_LEVEL = 6;
+/** @hime5 plamo-ja.hooks.lib.render-syntax.status-markers */
 const STATUS_MARKERS: ReadonlySet<string> = new Set(["✓", "✱", "○"]);
+/** @hime5 plamo-ja.hooks.lib.render-syntax.bullet-markers */
 const BULLET_MARKERS: ReadonlySet<string> = new Set(["-", "*", "+"]);
 
 const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";

@@ -34,9 +34,13 @@ const commandOf = ({ toolName, toolInput: { command } }: ToolCall): string =>
     Option.getOrElse(() => ""),
   );
 
+/** @hime5 mstyle.hooks.lib.gateway-guard.step */
 const STEP = 1;
+/** @hime5 mstyle.hooks.lib.gateway-guard.account-offset */
 const ACCOUNT_OFFSET = 1;
+/** @hime5 mstyle.hooks.lib.gateway-guard.ai-offset */
 const AI_OFFSET = 2;
+/** @hime5 mstyle.hooks.lib.gateway-guard.run-offset */
 const RUN_OFFSET = 3;
 
 const hasRestEndpointPath = (pathname: string): boolean => {

@@ -185,6 +185,7 @@ const namesIn = Effect.fn("namesIn")(function* namesIn(directory: string) {
   return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
 });
 
+/** @hime5 skills.plugin-manifests-test.start */
 const START = 0;
 
 const markdownNames = Effect.fn("markdownNames")(function* markdownNames(directory: string) {

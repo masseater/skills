@@ -177,6 +177,7 @@ export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(reques
         preserveModules: true,
         preserveModulesRoot: path.dirname(directory),
         entryFileNames: "[name].js",
+        virtualDirname: `_virtual/${request.name}`,
       }),
     catch: bundleErrorDetail,
   }).pipe(Effect.ensuring(Effect.promise(() => built.close())));

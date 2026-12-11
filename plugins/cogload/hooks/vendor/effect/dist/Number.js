@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { Number as Number$1 } from "./Equivalence.js";
 import { dual } from "./Function.js";
 import { getOrThrowWith, none, some } from "./Option.js";

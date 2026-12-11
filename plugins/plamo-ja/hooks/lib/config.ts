@@ -17,6 +17,7 @@ const TIMEOUT_MINUTES = 1;
 /** @hime5 plamo-ja.hooks.lib.config.cache-segments */
 const CACHE_SEGMENTS = ["plamo-ja"];
 
+/** @hime5 plamo-ja.hooks.lib.config.trailing-one */
 const TRAILING_ONE = -1;
 
 const trimTrailingSlashes = (value: string): string => {

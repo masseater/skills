@@ -5,9 +5,13 @@ import { frontmatter } from "micromark-extension-frontmatter";
 
 /** @hime5 mstyle.hooks.lib.skill-body.next */
 const NEXT = 1;
+/** @hime5 mstyle.hooks.lib.skill-body.start-index */
 const START_INDEX = 0;
+/** @hime5 mstyle.hooks.lib.skill-body.folder-offset */
 const FOLDER_OFFSET = 3;
+/** @hime5 mstyle.hooks.lib.skill-body.crlf */
 const CRLF = "\r\n";
+/** @hime5 mstyle.hooks.lib.skill-body.lf */
 const LF = "\n";
 /** @hime5 mstyle.hooks.lib.skill-body.arguments-prefix */
 const ARGUMENTS_PREFIX = "\n\nARGUMENTS: ";
@@ -52,7 +56,7 @@ const posixDirname = (filePath: string): string => {
   );
 };
 
-const posixBasename = (filePath: string): string => {
+export const posixBasename = (filePath: string): string => {
   const parts = pipe(filePath, Str.split("/"), Arr.filter(Str.isNonEmpty));
   return pipe(
     Arr.last(parts),
@@ -90,20 +94,25 @@ const stripLeadingNewline = (text: string): string => {
   return text;
 };
 
-const stripFrontmatter = (file: string): string => {
-  const tree = fromMarkdown(file, {
+const yamlEndOffset = (file: string): Option.Option<number> => {
+  const options = {
     extensions: [frontmatter(["yaml"])],
     mdastExtensions: [frontmatterFromMarkdown(["yaml"])],
-  });
-  return pipe(
-    Arr.head(tree.children),
-    Option.filter((node) => node.type === "yaml"),
-    Option.flatMap((node) => Option.fromNullishOr(node.position)),
+  };
+  const first = Option.fromNullishOr(fromMarkdown(file, options).children.at(START_INDEX));
+  if (Option.isNone(first) || first.value.type !== "yaml") {
+    return Option.none();
+  }
+  return Option.fromNullishOr(first.value.position).pipe(
     Option.flatMap((position) => Option.fromNullishOr(position.end.offset)),
-    Option.map((offset) => stripLeadingNewline(Str.slice(offset)(file))),
-    Option.getOrElse(() => file),
   );
 };
+
+const stripFrontmatter = (file: string): string =>
+  Option.match(yamlEndOffset(file), {
+    onNone: () => file,
+    onSome: (offset) => stripLeadingNewline(Str.slice(offset)(file)),
+  });
 
 const stripArgumentsLine = (body: string): string => {
   const trimmed = Str.trimEnd(body);

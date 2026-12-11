@@ -65,11 +65,17 @@ export const folderOf = (plugin: string, generation: number): string => {
   return plugin;
 };
 
+/** @hime5 mstyle.hooks.lib.current-skill.start-index */
 const START_INDEX = 0;
+/** @hime5 mstyle.hooks.lib.current-skill.step-value */
 const STEP = 1;
+/** @hime5 mstyle.hooks.lib.current-skill.synced-offset */
 const SYNCED_OFFSET = 1;
+/** @hime5 mstyle.hooks.lib.current-skill.account-offset */
 const ACCOUNT_OFFSET = 2;
+/** @hime5 mstyle.hooks.lib.current-skill.folder-offset */
 const FOLDER_OFFSET = 3;
+/** @hime5 mstyle.hooks.lib.current-skill.rest-offset */
 const REST_OFFSET = 4;
 
 const syncedPathAt = (segments: readonly string[], index: number): Option.Option<SyncedPath> => {

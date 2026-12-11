@@ -2,6 +2,8 @@ import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
 
+import { posixBasename } from "./skill-body.ts";
+
 /** @hime5 mstyle.hooks.lib.shell-commands.redirects */
 const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
 /** @hime5 mstyle.hooks.lib.shell-commands.separators */
@@ -37,19 +39,6 @@ interface Building {
 }
 
 const EMPTY: Simple = { words: [], redirectTargets: [] };
-
-const posixBasename = (filePath: string): string => {
-  const parts = pipe(filePath, Str.split("/"), Arr.filter(Str.isNonEmpty));
-  return pipe(
-    Arr.last(parts),
-    Option.getOrElse(() => {
-      if (Str.includes("/")(filePath)) {
-        return "/";
-      }
-      return "";
-    }),
-  );
-};
 
 const isAsciiLetter = (char: string): boolean =>
   (char >= "A" && char <= "Z") || (char >= "a" && char <= "z");

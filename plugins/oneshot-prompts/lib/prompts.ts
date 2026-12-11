@@ -37,8 +37,11 @@ export class ScriptFailed extends taggedError<ScriptFailed, { readonly brand: un
   public override readonly [Runtime.errorExitCode]: number = EXIT_FAILURE;
 }
 
+/** @hime5 oneshot-prompts.lib.prompts.level-prefix-length */
 const LEVEL_PREFIX_LENGTH = 3;
+/** @hime5 oneshot-prompts.lib.prompts.level-digit-index */
 const LEVEL_DIGIT_INDEX = 1;
+/** @hime5 oneshot-prompts.lib.prompts.level-dash-index */
 const LEVEL_DASH_INDEX = 2;
 
 export const levelOf = (id: string): number => {

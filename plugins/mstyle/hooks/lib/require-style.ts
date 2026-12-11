@@ -22,6 +22,7 @@ const SkillCall = Schema.Struct({
 
 const decodeCall = Schema.decodeUnknownOption(SkillCall);
 
+/** @hime5 mstyle.hooks.lib.require-style.start-index */
 const START_INDEX = 0;
 
 const isStyleSkill = (skill: string): boolean => {

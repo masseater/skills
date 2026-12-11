@@ -8,14 +8,15 @@ const SUGGESTION_OPEN = "（";
 /** @hime5 mstyle.hooks.lib.transcript-events.suggestion-close */
 const SUGGESTION_CLOSE = "）: ";
 
-const isSourceId = (text: string): boolean =>
-  Str.isNonEmpty(text) &&
-  Arr.every(
-    Arr.fromIterable(text),
-    (char) => (char >= "a" && char <= "z") || (char >= "0" && char <= "9") || char === "-",
-  );
+const isSourceChar = (ch: string): boolean =>
+  (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch === "-";
 
+const isSourceId = (text: string): boolean =>
+  Str.isNonEmpty(text) && pipe(text, Arr.fromIterable, Arr.every(isSourceChar));
+
+/** @hime5 mstyle.hooks.lib.transcript-events.start-index */
 const START_INDEX = 0;
+/** @hime5 mstyle.hooks.lib.transcript-events.step */
 const STEP = 1;
 
 const parseSuggestionNames = (rawNames: string): readonly string[] =>

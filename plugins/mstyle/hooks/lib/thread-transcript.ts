@@ -13,7 +13,9 @@ const REPORT_LINE_LIMIT = 160;
 const isAlphaNum = (char: string): boolean =>
   (char >= "A" && char <= "Z") || (char >= "a" && char <= "z") || (char >= "0" && char <= "9");
 
+/** @hime5 mstyle.hooks.lib.thread-transcript.step */
 const STEP = 1;
+/** @hime5 mstyle.hooks.lib.thread-transcript.start-index */
 const START_INDEX = 0;
 
 const stripLeading =

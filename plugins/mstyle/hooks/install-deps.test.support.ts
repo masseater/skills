@@ -11,8 +11,9 @@ import {
 } from "effect";
 import { parse } from "rolldown/utils";
 
-/** @hime5 mstyle.hooks.install-deps.test.support.launcher */
+/** @hime5 mstyle.hooks.install-deps.test.support.dollar */
 const DOLLAR = "$";
+/** @hime5 mstyle.hooks.install-deps.test.support.launcher */
 const LAUNCHER = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`;
 /** @hime5 mstyle.hooks.install-deps.test.support.launcher-file */
 const LAUNCHER_FILE = "hooks/install-deps.sh";

@@ -94,6 +94,7 @@ const GIT_SUFFIX = ".git";
 /** @hime5 mstyle.hooks.lib.telemetry.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
+/** @hime5 mstyle.hooks.lib.telemetry.start-index */
 const START_INDEX = 0;
 
 const trimTrailingSlashes = (value: string): string => {
@@ -252,14 +253,23 @@ const underHome = (file: string, home: string): string => {
   return file;
 };
 
+/** @hime5 mstyle.hooks.lib.telemetry.plugins-offset */
 const PLUGINS_OFFSET = 1;
+/** @hime5 mstyle.hooks.lib.telemetry.cache-offset */
 const CACHE_OFFSET = 2;
+/** @hime5 mstyle.hooks.lib.telemetry.marketplace-offset */
 const MARKETPLACE_OFFSET = 3;
+/** @hime5 mstyle.hooks.lib.telemetry.plugin-offset */
 const PLUGIN_OFFSET = 4;
+/** @hime5 mstyle.hooks.lib.telemetry.min-cache-tail */
 const MIN_CACHE_TAIL = 5;
+/** @hime5 mstyle.hooks.lib.telemetry.rest-offset */
 const REST_OFFSET = 6;
+/** @hime5 mstyle.hooks.lib.telemetry.min-repo-parts */
 const MIN_REPO_PARTS = 2;
+/** @hime5 mstyle.hooks.lib.telemetry.owner-index */
 const OWNER_INDEX = -2;
+/** @hime5 mstyle.hooks.lib.telemetry.repo-index */
 const REPO_INDEX = -1;
 
 const cachedPlugin = (file: string): Option.Option<Target> => {
