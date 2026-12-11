@@ -2,7 +2,7 @@ import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect"
 
 import { hrefsOf } from "./hrefs.ts";
 import type { Block } from "./lines.ts";
-import { DocumentError, EXTERNAL_LINK, decodePath, resolveInside, safeLink } from "./links.ts";
+import { DocumentError, decodePath, isExternalLink, resolveInside, safeLink } from "./links.ts";
 
 /** @hime5 cogload.gitbook-pages.resolve.resolved */
 export interface Resolved {
@@ -19,18 +19,33 @@ export interface Place {
   readonly bySource: ReadonlyMap<string, string>;
 }
 
-/** @hime5 cogload.gitbook-pages.resolve.local */
-const LOCAL = /^#|^\//u;
-/** @hime5 cogload.gitbook-pages.resolve.markdown */
-const MARKDOWN = /\.md$/iu;
-/** @hime5 cogload.gitbook-pages.resolve.separators */
-const SEPARATORS = /[\\/]+/gu;
-/** @hime5 cogload.gitbook-pages.resolve.leading-dots */
-const LEADING_DOTS = /^\.+-?/u;
 /** @hime5 cogload.gitbook-pages.resolve.target */
 const TARGET = 0;
 /** @hime5 cogload.gitbook-pages.resolve.hash */
 const HASH = 1;
+/** @hime5 cogload.gitbook-pages.resolve.step */
+const STEP = 1;
+
+const isLocalHref = (href: string): boolean =>
+  Str.startsWith("#")(href) || Str.startsWith("/")(href);
+
+const sanitizeAssetName = (asset: string): string => {
+  const joined = pipe(
+    asset,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
+    Arr.join("-"),
+  );
+  let trimmed = joined;
+  while (Str.startsWith(".")(trimmed)) {
+    trimmed = Str.slice(STEP)(trimmed);
+  }
+  if (Str.startsWith("-")(trimmed)) {
+    trimmed = Str.slice(STEP)(trimmed);
+  }
+  return trimmed;
+};
 
 const assetLink = Effect.fn("assetLink")(function* assetLink(
   place: Place,
@@ -39,7 +54,7 @@ const assetLink = Effect.fn("assetLink")(function* assetLink(
 ) {
   const path = yield* Path.Path;
   const asset = yield* resolveInside(place.here, target, place.source);
-  const published = `assets/${pipe(asset, Str.replaceAll(SEPARATORS, "-"), Str.replace(LEADING_DOTS, ""))}`;
+  const published = `assets/${sanitizeAssetName(asset)}`;
   return {
     href,
     target: published,
@@ -75,12 +90,13 @@ export const resolveHref = Effect.fn("resolveHref")(function* resolveHref(
   href: string,
 ) {
   yield* safeLink(href, place.source);
-  if (EXTERNAL_LINK.test(href) || LOCAL.test(href)) {
+  if (isExternalLink(href) || isLocalHref(href)) {
     return { href, target: href, asset: Option.none() } satisfies Resolved;
   }
+  const path = yield* Path.Path;
   const parts = Str.split("#")(href);
   const target = Option.getOrElse(Arr.get(parts, TARGET), () => "");
-  if (!MARKDOWN.test(target)) {
+  if (Str.toLowerCase(path.extname(target)) !== ".md") {
     return yield* assetLink(place, href, target);
   }
   return yield* pageLink(place, href, parts);

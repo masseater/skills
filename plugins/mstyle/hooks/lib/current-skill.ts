@@ -13,12 +13,8 @@ import {
 
 import { shaOf } from "./invoked-skills.ts";
 import type { Invoked, InvokedState } from "./invoked-skills.ts";
-import { BASE_PREFIX, portable, rendered } from "./skill-body.ts";
+import { BASE_PREFIX, portable, rendered, stripGeneration } from "./skill-body.ts";
 
-/** @hime5 mstyle.hooks.lib.current-skill.synced */
-const SYNCED = /^(?<account>.+\/plugins\/synced\/[^/]+)\/(?<folder>[^/]+)\/(?<rest>.+)$/u;
-/** @hime5 mstyle.hooks.lib.current-skill.generation-suffix */
-const GENERATION_SUFFIX = /~g\d+$/u;
 /** @hime5 mstyle.hooks.lib.current-skill.first-generation */
 const FIRST_GENERATION = 1;
 /** @hime5 mstyle.hooks.lib.current-skill.next */
@@ -69,23 +65,46 @@ export const folderOf = (plugin: string, generation: number): string => {
   return plugin;
 };
 
-const syncedPath = (dir: string): Option.Option<SyncedPath> =>
-  pipe(
-    Option.fromNullishOr(SYNCED.exec(dir)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.flatMap((groups) =>
-      Option.all({
-        account: Option.fromUndefinedOr(groups["account"]),
-        folder: Option.fromUndefinedOr(groups["folder"]),
-        rest: Option.fromUndefinedOr(groups["rest"]),
-      }),
-    ),
-    Option.map(({ account, folder, rest }) => ({
-      account,
-      plugin: Str.replace(GENERATION_SUFFIX, "")(folder),
-      rest,
-    })),
+/** @hime5 mstyle.hooks.lib.current-skill.start-index */
+const START_INDEX = 0;
+/** @hime5 mstyle.hooks.lib.current-skill.step-value */
+const STEP = 1;
+/** @hime5 mstyle.hooks.lib.current-skill.synced-offset */
+const SYNCED_OFFSET = 1;
+/** @hime5 mstyle.hooks.lib.current-skill.account-offset */
+const ACCOUNT_OFFSET = 2;
+/** @hime5 mstyle.hooks.lib.current-skill.folder-offset */
+const FOLDER_OFFSET = 3;
+/** @hime5 mstyle.hooks.lib.current-skill.rest-offset */
+const REST_OFFSET = 4;
+
+const syncedPathAt = (segments: readonly string[], index: number): Option.Option<SyncedPath> => {
+  if (segments[index] !== "plugins" || segments[index + SYNCED_OFFSET] !== "synced") {
+    return Option.none();
+  }
+  const accountSegment = Option.filter(Arr.get(segments, index + ACCOUNT_OFFSET), Str.isNonEmpty);
+  const folder = Option.filter(Arr.get(segments, index + FOLDER_OFFSET), Str.isNonEmpty);
+  if (Option.isNone(accountSegment) || Option.isNone(folder)) {
+    return Option.none();
+  }
+  const account = Arr.join(segments.slice(START_INDEX, index + FOLDER_OFFSET), "/");
+  const rest = Arr.join(segments.slice(index + REST_OFFSET), "/");
+  return Option.liftPredicate(
+    { account, plugin: stripGeneration(folder.value), rest },
+    () => Str.isNonEmpty(account) && Str.isNonEmpty(rest),
   );
+};
+
+const syncedPath = (dir: string): Option.Option<SyncedPath> => {
+  const segments = Str.split("/")(dir);
+  for (let index = STEP; index + REST_OFFSET < segments.length; index += STEP) {
+    const matched = syncedPathAt(segments, index);
+    if (Option.isSome(matched)) {
+      return matched;
+    }
+  }
+  return Option.none();
+};
 
 const generationOf = Effect.fn("generationOf")(function* generationOf(synced: SyncedPath) {
   const fs = yield* FileSystem.FileSystem;

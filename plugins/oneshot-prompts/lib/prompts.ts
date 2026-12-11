@@ -13,9 +13,7 @@ import {
 } from "effect";
 
 /** @hime5 oneshot-prompts.lib.prompts.suffix */
-const SUFFIX = /\.txt$/u;
-/** @hime5 oneshot-prompts.lib.prompts.level */
-const LEVEL = /^l(?<level>\d)-/u;
+const SUFFIX = ".txt";
 /** @hime5 oneshot-prompts.lib.prompts.no-level */
 const NO_LEVEL = 0;
 /** @hime5 oneshot-prompts.lib.prompts.exit-failure */
@@ -39,17 +37,34 @@ export class ScriptFailed extends taggedError<ScriptFailed, { readonly brand: un
   public override readonly [Runtime.errorExitCode]: number = EXIT_FAILURE;
 }
 
-export const levelOf = (id: string): number =>
-  pipe(
-    Str.match(LEVEL)(id),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.flatMapNullishOr((groups) => groups["level"]),
-    Option.flatMap(Num.parse),
-    Option.getOrElse(() => NO_LEVEL),
-  );
+/** @hime5 oneshot-prompts.lib.prompts.level-prefix-length */
+const LEVEL_PREFIX_LENGTH = 3;
+/** @hime5 oneshot-prompts.lib.prompts.level-digit-index */
+const LEVEL_DIGIT_INDEX = 1;
+/** @hime5 oneshot-prompts.lib.prompts.level-dash-index */
+const LEVEL_DASH_INDEX = 2;
 
-export const idOf = (file: string, separator: string): string =>
-  pipe(Str.split(file, separator), Arr.join("/"), Str.replace(SUFFIX, ""));
+export const levelOf = (id: string): number => {
+  if (
+    id.length >= LEVEL_PREFIX_LENGTH &&
+    Str.startsWith("l")(id) &&
+    Option.contains(Str.at(LEVEL_DASH_INDEX)(id), "-")
+  ) {
+    const digit = Option.getOrElse(Str.at(LEVEL_DIGIT_INDEX)(id), () => "");
+    if (digit >= "0" && digit <= "9") {
+      return Option.getOrElse(Num.parse(digit), () => NO_LEVEL);
+    }
+  }
+  return NO_LEVEL;
+};
+
+export const idOf = (file: string, separator: string): string => {
+  const joined = pipe(Str.split(file, separator), Arr.join("/"));
+  if (Str.endsWith(SUFFIX)(joined)) {
+    return Str.slice(NO_LEVEL, -SUFFIX.length)(joined);
+  }
+  return joined;
+};
 
 const byId = Order.mapInput(Str.Order, (prompt: Prompt) => prompt.id);
 

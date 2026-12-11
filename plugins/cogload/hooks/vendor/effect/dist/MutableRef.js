@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { equals } from "./Equal.js";
 import { dual } from "./Function.js";
 import { toJson } from "./Inspectable.js";

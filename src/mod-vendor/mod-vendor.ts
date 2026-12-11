@@ -20,10 +20,21 @@ import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
 const VENDOR = "vendor";
 /** @hime5 skills.mod-vendor-mod-vendor.node-modules */
 const NODE_MODULES = "node_modules";
-/** @hime5 skills.mod-vendor-mod-vendor.source-file */
-const SOURCE_FILE = /\.[cm]?[jt]sx?$/u;
-/** @hime5 skills.mod-vendor-mod-vendor.relative */
-const RELATIVE = /^\.\.?\//u;
+/** @hime5 skills.mod-vendor-mod-vendor.source-extensions */
+const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".js",
+  ".jsx",
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".mts",
+  ".cjs",
+  ".cts",
+]);
+/** @hime5 skills.mod-vendor-mod-vendor.current-dir */
+const CURRENT_DIR = "./";
+/** @hime5 skills.mod-vendor-mod-vendor.parent-dir */
+const PARENT_DIR = "../";
 /** @hime5 skills.mod-vendor-mod-vendor.file-limit */
 const FILE_LIMIT = 1_048_576;
 /** @hime5 skills.mod-vendor-mod-vendor.total-limit */
@@ -57,14 +68,17 @@ interface VendoredMod {
   readonly root: string;
 }
 
-const isModSource = (file: string): boolean => {
+const isModSource = (path: Path.Path, file: string): boolean => {
   const parts = Str.split(file, SEPARATOR);
   return (
     Arr.head(parts).pipe(Option.exists((first) => first !== VENDOR)) &&
     !Arr.contains(parts, NODE_MODULES) &&
-    SOURCE_FILE.test(file)
+    SOURCE_EXTENSIONS.has(path.extname(file))
   );
 };
+
+const isRelativeSpecifier = (specifier: string): boolean =>
+  Str.startsWith(CURRENT_DIR)(specifier) || Str.startsWith(PARENT_DIR)(specifier);
 
 const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(root: string, mod: Mod) {
   const fs = yield* FileSystem.FileSystem;
@@ -75,7 +89,7 @@ const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(root: string, mo
   const sources = pipe(
     listed,
     Arr.map((file) => Str.replaceAll(path.sep, SEPARATOR)(file)),
-    Arr.filter(isModSource),
+    Arr.filter((file) => isModSource(path, file)),
     Arr.map((file) => path.join(mod.directory, file)),
   );
   return {
@@ -95,7 +109,7 @@ const wantedIn = Effect.fn("wantedIn")(function* wantedIn(mod: VendoredMod, file
     vendorPackageOf(mod.vendor, path.join(directory, specifier));
   return pipe(
     importedNames(source),
-    Arr.filter(({ specifier }) => RELATIVE.test(specifier)),
+    Arr.filter(({ specifier }) => isRelativeSpecifier(specifier)),
     Arr.flatMap(({ specifier, names }) =>
       pipe(
         packagesOf(specifier),

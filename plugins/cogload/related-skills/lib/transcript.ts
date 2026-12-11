@@ -8,6 +8,8 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { parseFragment } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 /** @hime5 cogload.related-skills.lib.transcript.session-view */
 export interface SessionView {
@@ -16,25 +18,85 @@ export interface SessionView {
   readonly described: ReadonlySet<string>;
 }
 
-/** @hime5 cogload.related-skills.lib.transcript.command-name */
-const COMMAND_NAME = /<command-name>(?<name>[^<]+)<\/command-name>/gu;
-/** @hime5 cogload.related-skills.lib.transcript.described */
-const DESCRIBED = /^- (?<name>\S+?)(?: \([^)]*\))?: \S/gmu;
-/** @hime5 cogload.related-skills.lib.transcript.leading-slash */
-const LEADING_SLASH = /^\//u;
 /** @hime5 cogload.related-skills.lib.transcript.mentions */
 const MENTIONS = ["skill", "Skill", "command-name"];
+/** @hime5 cogload.related-skills.lib.transcript.start */
+const START = 0;
+/** @hime5 cogload.related-skills.lib.transcript.slash-length */
+const SLASH_LENGTH = 1;
+/** @hime5 cogload.related-skills.lib.transcript.marker-length */
+const MARKER_LENGTH = 2;
 
-const strip = (name: string): string => pipe(name, Str.replace(LEADING_SLASH, ""), Str.trim);
+const strip = (name: string): string => {
+  if (Str.startsWith("/")(name)) {
+    return Str.trim(Str.slice(SLASH_LENGTH)(name));
+  }
+  return Str.trim(name);
+};
 
-const namedGroups = (text: string, pattern: RegExp): readonly string[] =>
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string =>
   pipe(
-    Arr.fromIterable(Str.matchAll(pattern)(text)),
-    Arr.map((found) => Option.fromUndefinedOr(found.groups)),
-    Arr.getSomes,
-    Arr.map((groups) => Option.fromUndefinedOr(groups["name"])),
-    Arr.getSomes,
+    node.childNodes,
+    Arr.map((child) => {
+      if ("value" in child) {
+        return child.value;
+      }
+      if ("childNodes" in child) {
+        return textContentOf(child);
+      }
+      return "";
+    }),
+    Arr.join(""),
   );
+
+const commandsIn = (text: string): readonly string[] => {
+  if (!Str.includes("<command-name>")(text)) {
+    return [];
+  }
+  const fragment = parseFragment(text);
+  const found: string[] = [];
+  const visit = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+    for (const child of parent.childNodes) {
+      if ("tagName" in child && "childNodes" in child) {
+        if (child.tagName === "command-name") {
+          const name = strip(textContentOf(child));
+          if (Str.isNonEmpty(name)) {
+            found.push(name);
+          }
+        } else {
+          visit(child);
+        }
+      }
+    }
+  };
+  visit(fragment);
+  return found;
+};
+
+const nameBeforeParen = (head: string): string =>
+  pipe(
+    Str.indexOf(" (")(head),
+    Option.match({
+      onNone: () => head,
+      onSome: (index) => Str.slice(START, index)(head),
+    }),
+  );
+
+const describedNameOf = (line: string): Option.Option<string> => {
+  if (!Str.startsWith("- ")(line)) {
+    return Option.none();
+  }
+  const rest = Str.slice(MARKER_LENGTH)(line);
+  const colon = Str.indexOf(": ")(rest);
+  if (Option.isNone(colon) || Str.isEmpty(Str.trim(Str.slice(colon.value + MARKER_LENGTH)(rest)))) {
+    return Option.none();
+  }
+  const name = nameBeforeParen(Str.slice(START, colon.value)(rest));
+  return Option.liftPredicate(name, (value) => Str.isNonEmpty(value) && !Str.includes(" ")(value));
+};
+
+const describedNamesIn = (content: string): readonly string[] =>
+  pipe(Str.split("\n")(content), Arr.map(describedNameOf), Arr.getSomes);
 
 /** @hime5 cogload.related-skills.lib.transcript.skill-call */
 const SkillCall = Schema.Struct({
@@ -46,9 +108,6 @@ const SkillCall = Schema.Struct({
 const TextBlock = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
 const decodeCall = Schema.decodeUnknownOption(SkillCall);
 const decodeText = Schema.decodeUnknownOption(TextBlock);
-
-const commandsIn = (text: string): readonly string[] =>
-  pipe(namedGroups(text, COMMAND_NAME), Arr.map(strip));
 
 const blockUses = (block: unknown): readonly string[] => [
   ...pipe(
@@ -120,7 +179,7 @@ const lineView = (line: typeof Line.Type): LineView => {
       listing,
       Option.map((found) => found.content),
       Option.filter(Predicate.isString),
-      Option.map((content) => namedGroups(content, DESCRIBED)),
+      Option.map(describedNamesIn),
       Option.getOrElse((): readonly string[] => []),
     ),
     used: usedIn(line.message.content),

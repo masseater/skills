@@ -1,16 +1,14 @@
-import { Array as Arr, Number as Num, Option, Order, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Order, pipe } from "effect";
+import type { ListItem, Node, Parent } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { toString } from "mdast-util-to-string";
 
-import { groupIn, headingOf } from "./frontmatter.ts";
 import { markersMatch } from "./reach.ts";
 import type { Channel, Context, ReachCase, Verdict } from "./reach.ts";
 import { rankOf, scoresOf } from "./retrieval.ts";
 
 /** @hime5 cogload.skill-reach.evaluate.top */
 export const TOP = 3;
-/** @hime5 cogload.skill-reach.evaluate.bullet-pattern */
-const BULLET = /^\s*[-*]\s/u;
-/** @hime5 cogload.skill-reach.evaluate.code-name */
-const CODE_NAME = /`(?<name>[a-z0-9][a-z0-9-]*)`/gu;
 
 /** @hime5 cogload.skill-reach.evaluate.bullet */
 interface Bullet {
@@ -18,36 +16,56 @@ interface Bullet {
   readonly names: readonly string[];
 }
 
-const codeNamesIn = (line: string, known: ReadonlySet<string>): readonly string[] =>
+const isParent = (node: Node): node is Parent => "children" in node;
+
+const codeNamesInNode = (node: Node, known: ReadonlySet<string>): readonly string[] => {
+  const found: string[] = [];
+  const visit = (current: Node): void => {
+    if (current.type === "inlineCode" && "value" in current && typeof current.value === "string") {
+      if (known.has(current.value)) {
+        found.push(current.value);
+      }
+      return;
+    }
+    if (isParent(current)) {
+      for (const child of current.children) {
+        visit(child);
+      }
+    }
+  };
+  visit(node);
+  return found;
+};
+
+const bulletsFromList = (
+  heading: string,
+  items: readonly ListItem[],
+  known: ReadonlySet<string>,
+): readonly Bullet[] =>
   pipe(
-    Arr.fromIterable(Str.matchAll(CODE_NAME)(line)),
-    Arr.map((match) =>
-      pipe(
-        Option.fromUndefinedOr(match.groups),
-        Option.map((groups) => groupIn(groups, "name")),
-      ),
-    ),
+    items,
+    Arr.map((item) => {
+      const names = codeNamesInNode(item, known);
+      if (Arr.isReadonlyArrayNonEmpty(names)) {
+        return Option.some<Bullet>({ text: `${heading} ${toString(item)}`, names });
+      }
+      return Option.none<Bullet>();
+    }),
     Arr.getSomes,
-    Arr.filter((name) => known.has(name)),
   );
 
 const hubBullets = (hubText: string, known: ReadonlySet<string>): readonly Bullet[] => {
-  const [, found] = pipe(
-    Str.split("\n")(hubText),
-    Arr.mapAccum("", (heading, line) => {
-      const title = headingOf(line);
-      if (Option.isSome(title)) {
-        return [title.value, Option.none<Bullet>()];
-      }
-      const names = codeNamesIn(line, known);
-      const bullet = Option.liftPredicate(
-        { text: `${heading} ${line}`, names },
-        () => BULLET.test(line) && Arr.isReadonlyArrayNonEmpty(names),
-      );
-      return [heading, bullet];
-    }),
-  );
-  return Arr.getSomes(found);
+  const tree = fromMarkdown(hubText);
+  let heading = "";
+  const bullets: Bullet[] = [];
+  for (const node of tree.children) {
+    if (node.type === "heading") {
+      heading = toString(node);
+    } else if (node.type === "list" && node.ordered !== true) {
+      bullets.push(...bulletsFromList(heading, node.children, known));
+    }
+  }
+  return bullets;
 };
 
 const smallest = (values: readonly number[]): Option.Option<number> =>

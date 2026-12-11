@@ -25,8 +25,6 @@ import type { Ran } from "./claude-cli.test.support.ts";
 const PASSED = 0;
 /** @hime5 skills.plugin-manifests-test.md */
 const MD = ".md";
-/** @hime5 skills.plugin-manifests-test.md-suffix */
-const MD_SUFFIX = /\.md$/u;
 /** @hime5 skills.plugin-manifests-test.skill-file */
 const SKILL_FILE = "SKILL.md";
 /** @hime5 skills.plugin-manifests-test.no-version */
@@ -187,12 +185,15 @@ const namesIn = Effect.fn("namesIn")(function* namesIn(directory: string) {
   return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
 });
 
+/** @hime5 skills.plugin-manifests-test.start */
+const START = 0;
+
 const markdownNames = Effect.fn("markdownNames")(function* markdownNames(directory: string) {
   const names = yield* namesIn(directory);
   return pipe(
     names,
     Arr.filter((name) => Str.endsWith(MD)(name)),
-    Arr.map((name) => Str.replace(MD_SUFFIX, "")(name)),
+    Arr.map((name) => Str.slice(START, -MD.length)(name)),
   );
 });
 

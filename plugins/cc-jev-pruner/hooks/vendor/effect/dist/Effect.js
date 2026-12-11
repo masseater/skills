@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { Service, getOrUndefined } from "./Context.js";
 import { fromInputUnsafe, subtract } from "./Duration.js";
 import { isSuccess as isSuccess$1 } from "./Exit.js";

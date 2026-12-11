@@ -2,16 +2,14 @@ import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
 
+import { posixBasename } from "./skill-body.ts";
+
 /** @hime5 mstyle.hooks.lib.shell-commands.redirects */
 const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
 /** @hime5 mstyle.hooks.lib.shell-commands.separators */
 const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
 /** @hime5 mstyle.hooks.lib.shell-commands.shells */
 const SHELLS: ReadonlySet<string> = new Set(["sh", "bash", "zsh", "dash"]);
-/** @hime5 mstyle.hooks.lib.shell-commands.assignment */
-const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/u;
-/** @hime5 mstyle.hooks.lib.shell-commands.leading-path */
-const LEADING_PATH = /^.*\//u;
 /** @hime5 mstyle.hooks.lib.shell-commands.script-flag */
 const SCRIPT_FLAG = "-c";
 /** @hime5 mstyle.hooks.lib.shell-commands.max-nesting */
@@ -41,6 +39,28 @@ interface Building {
 }
 
 const EMPTY: Simple = { words: [], redirectTargets: [] };
+
+const isAsciiLetter = (char: string): boolean =>
+  (char >= "A" && char <= "Z") || (char >= "a" && char <= "z");
+
+const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";
+
+const isShellAssignment = (word: string): boolean =>
+  pipe(
+    Str.indexOf("=")(word),
+    Option.filter((equals) => equals > TOP_LEVEL),
+    Option.map((equals) => Str.slice(TOP_LEVEL, equals)(word)),
+    Option.exists((name) => {
+      const chars = Arr.fromIterable(name);
+      return (
+        Arr.head(chars).pipe(Option.exists((first) => isAsciiLetter(first) || first === "_")) &&
+        pipe(
+          chars,
+          Arr.every((char) => isAsciiLetter(char) || isAsciiDigit(char) || char === "_"),
+        )
+      );
+    }),
+  );
 
 const opOf = (entry: ParseEntry): Option.Option<string> => {
   if (!Predicate.isString(entry) && "op" in entry) {
@@ -106,14 +126,14 @@ const programAt = (words: readonly string[], index: number): Option.Option<Progr
   pipe(
     Arr.get(words, index),
     Option.map((first) => ({
-      name: Str.replace(LEADING_PATH, "")(first),
+      name: posixBasename(first),
       args: Arr.drop(words, index + NEXT),
     })),
   );
 
 export const programOf = (words: readonly string[]): Option.Option<Program> =>
   pipe(
-    Arr.findFirstIndex(words, (word) => !ASSIGNMENT.test(word)),
+    Arr.findFirstIndex(words, (word) => !isShellAssignment(word)),
     Option.flatMap((index) => programAt(words, index)),
   );
 

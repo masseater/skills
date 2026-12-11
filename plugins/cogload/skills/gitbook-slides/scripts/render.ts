@@ -1,4 +1,6 @@
 import { Array as Arr, Equal, Option, String as Str, pipe } from "effect";
+import { parseFragment } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 import { escape } from "#/skills/gitbook-pages/scripts/html.ts";
 import { FONTS } from "#/skills/gitbook-pages/scripts/theme.ts";
@@ -20,25 +22,26 @@ interface NavSection {
 
 /** @hime5 cogload.gitbook-slides.render.next */
 const NEXT = 1;
-/** @hime5 cogload.gitbook-slides.render.paragraph-end */
-const PARAGRAPH_END = /<\/p>\s*/giu;
-/** @hime5 cogload.gitbook-slides.render.line-break */
-const LINE_BREAK = /<br\s*\/?>/giu;
-/** @hime5 cogload.gitbook-slides.render.tag */
-const TAG = /<[^>]+>/gu;
 
-const textOf = (html: string): string =>
-  pipe(
-    html,
-    Str.replaceAll(PARAGRAPH_END, "\n\n"),
-    Str.replaceAll(LINE_BREAK, "\n"),
-    Str.replaceAll(TAG, ""),
-    Str.replaceAll("&lt;", "<"),
-    Str.replaceAll("&gt;", ">"),
-    Str.replaceAll("&quot;", '"'),
-    Str.replaceAll("&amp;", "&"),
-    Str.trim,
-  );
+const extractText = (node: DefaultTreeAdapterTypes.ParentNode): string => {
+  let out = "";
+  for (const child of node.childNodes) {
+    if ("value" in child) {
+      out += child.value;
+    } else if ("tagName" in child && "childNodes" in child) {
+      if (child.tagName === "br") {
+        out += "\n";
+      } else if (child.tagName === "p") {
+        out += `${Str.trim(extractText(child))}\n\n`;
+      } else {
+        out += extractText(child);
+      }
+    }
+  }
+  return out;
+};
+
+const textOf = (html: string): string => Str.trim(extractText(parseFragment(html)));
 
 export const script = (deck: Deck): string => {
   const parts = pipe(

@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { sync } from "./Effect.js";
 import { dual, identity } from "./Function.js";
 import { PipeInspectableProto } from "./internal/core.js";

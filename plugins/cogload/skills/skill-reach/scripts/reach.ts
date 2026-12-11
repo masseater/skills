@@ -8,7 +8,7 @@ import {
   pipe,
 } from "effect";
 
-import { groupIn, groupsOf, headingOf } from "./frontmatter.ts";
+import { frontmatterOf, headingOf } from "./frontmatter.ts";
 import type { Index } from "./retrieval.ts";
 
 /** @hime5 cogload.skill-reach.reach.entry-overhead */
@@ -23,11 +23,14 @@ const NONE = 0;
 const MIN_CHUNK = 12;
 /** @hime5 cogload.skill-reach.reach.default-budget */
 const DEFAULT_BUDGET = 30_000;
-/** @hime5 cogload.skill-reach.reach.leading-frontmatter */
-const LEADING_FRONTMATTER = /^---\n[\s\S]*?\n---\n/u;
-/** @hime5 cogload.skill-reach.reach.over-budget */
-const OVER_BUDGET =
-  /Skill listing over budget: (?<count>\d+) skills, (?<chars>\d+) chars > (?<budget>\d+) budget/u;
+/** @hime5 cogload.skill-reach.reach.over-budget-prefix */
+const OVER_BUDGET_PREFIX = "Skill listing over budget: ";
+/** @hime5 cogload.skill-reach.reach.over-budget-skills */
+const OVER_BUDGET_SKILLS = " skills, ";
+/** @hime5 cogload.skill-reach.reach.over-budget-chars */
+const OVER_BUDGET_CHARS = " chars > ";
+/** @hime5 cogload.skill-reach.reach.over-budget-suffix */
+const OVER_BUDGET_SUFFIX = " budget";
 
 /** @hime5 cogload.skill-reach.reach.reach-case */
 export interface ReachCase {
@@ -171,7 +174,7 @@ export interface ChunkLine {
 }
 
 export const chunkLinesOf = (base: string, markdown: string): readonly ChunkLine[] => {
-  const body = Str.replace(LEADING_FRONTMATTER, "")(markdown);
+  const { body } = frontmatterOf(markdown);
   const [, found] = pipe(
     Str.split("\n")(body),
     Arr.mapAccum("", (heading, raw) => {
@@ -199,12 +202,41 @@ export const uniqueChunks = (lines: readonly ChunkLine[]): readonly Chunk[] =>
     Arr.map((line) => line.chunk),
   );
 
-export const budgetOf = (log: string): Pick<Probe, "listingCount" | "listingChars" | "budget"> =>
-  Option.match(groupsOf(OVER_BUDGET, log), {
-    onNone: () => ({ listingCount: NONE, listingChars: NONE, budget: DEFAULT_BUDGET }),
-    onSome: (groups) => ({
-      listingCount: Number(groupIn(groups, "count")),
-      listingChars: Number(groupIn(groups, "chars")),
-      budget: Number(groupIn(groups, "budget")),
-    }),
+const parseNonNegativeInt = (text: string): Option.Option<number> => {
+  if (
+    Str.isEmpty(text) ||
+    !Arr.every(Arr.fromIterable(text), (char) => char >= "0" && char <= "9")
+  ) {
+    return Option.none();
+  }
+  return Option.some(Number(text));
+};
+
+const splitAt = (text: string, marker: string): Option.Option<readonly [string, string]> =>
+  pipe(
+    Str.indexOf(marker)(text),
+    Option.map(
+      (index) => [Str.slice(NONE, index)(text), Str.slice(index + marker.length)(text)] as const,
+    ),
+  );
+
+const parseBudget = (
+  log: string,
+): Option.Option<Pick<Probe, "listingCount" | "listingChars" | "budget">> =>
+  Option.gen(function* readBudget() {
+    const [, afterPrefix] = yield* splitAt(log, OVER_BUDGET_PREFIX);
+    const [countRaw, afterSkills] = yield* splitAt(afterPrefix, OVER_BUDGET_SKILLS);
+    const [charsRaw, afterChars] = yield* splitAt(afterSkills, OVER_BUDGET_CHARS);
+    const [budgetRaw] = yield* splitAt(afterChars, OVER_BUDGET_SUFFIX);
+    const listingCount = yield* parseNonNegativeInt(countRaw);
+    const listingChars = yield* parseNonNegativeInt(charsRaw);
+    const budget = yield* parseNonNegativeInt(budgetRaw);
+    return { listingCount, listingChars, budget };
   });
+
+export const budgetOf = (log: string): Pick<Probe, "listingCount" | "listingChars" | "budget"> =>
+  Option.getOrElse(parseBudget(log), () => ({
+    listingCount: NONE,
+    listingChars: NONE,
+    budget: DEFAULT_BUDGET,
+  }));

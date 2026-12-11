@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { make } from "./Equivalence.js";
 import { constNull, constUndefined, dual, identity } from "./Function.js";
 import { bind as bind$1, bindTo as bindTo$1, let_ as let_$1 } from "./internal/doNotation.js";

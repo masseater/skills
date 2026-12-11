@@ -7,6 +7,7 @@ import { record } from "./measure.ts";
 import {
   Array as Arr,
   Effect,
+  Number as Num,
   Option,
   Predicate,
   Record as Rec,
@@ -26,10 +27,44 @@ const REQUEST_CHARS = 1500;
 const EXCERPT_CHARS = 500;
 /** @hime5 cogload.hooks.source-check.start */
 const START = 0;
-/** @hime5 cogload.hooks.source-check.url-pattern */
-const URL_PATTERN = /https?:\/\/[^\s)\]>"'`<）」』。、]+/gu;
-/** @hime5 cogload.hooks.source-check.trailing */
-const TRAILING = /[.,;:!?。、」』）]+$/u;
+/** @hime5 cogload.hooks.source-check.step */
+const STEP = 1;
+/** @hime5 cogload.hooks.source-check.last-index */
+const LAST_INDEX = -1;
+/** @hime5 cogload.hooks.source-check.url-delimiters */
+const URL_DELIMITERS: ReadonlySet<string> = new Set([
+  " ",
+  "\t",
+  "\n",
+  "\r",
+  ")",
+  "]",
+  ">",
+  '"',
+  "'",
+  "`",
+  "<",
+  "（",
+  "）",
+  "」",
+  "』",
+  "。",
+  "、",
+]);
+/** @hime5 cogload.hooks.source-check.trailing-chars */
+const TRAILING_CHARS: ReadonlySet<string> = new Set([
+  ".",
+  ",",
+  ";",
+  ":",
+  "!",
+  "?",
+  "。",
+  "、",
+  "」",
+  "』",
+  "）",
+]);
 
 /** @hime5 cogload.hooks.source-check.page */
 export interface Page {
@@ -44,12 +79,50 @@ export interface Turn {
   readonly fetched: readonly Page[];
 }
 
-export const urlsIn = (text: string): readonly string[] =>
-  pipe(
-    Str.match(text, URL_PATTERN),
-    Option.match({ onNone: (): readonly string[] => [], onSome: (found) => [...found] }),
-    Arr.map((url) => Str.replace(TRAILING, "")(url)),
+const nextUrlStart = (text: string, from: number): Option.Option<number> => {
+  const rest = Str.slice(from)(text);
+  const candidates = pipe(
+    [Str.indexOf("http://")(rest), Str.indexOf("https://")(rest)],
+    Arr.getSomes,
+    Arr.map((offset) => from + offset),
   );
+  if (Arr.isReadonlyArrayNonEmpty(candidates)) {
+    return Option.some(Arr.min(candidates, Num.Order));
+  }
+  return Option.none();
+};
+
+const hasTrailingChar = (value: string): boolean =>
+  value.length > START &&
+  Option.exists(Str.at(value.length - STEP)(value), (char) => TRAILING_CHARS.has(char));
+
+const readUrlAt = (text: string, start: number): readonly [Option.Option<string>, number] => {
+  let end = start;
+  while (end < text.length && !URL_DELIMITERS.has(text[end] ?? "")) {
+    end += STEP;
+  }
+  let candidate = Str.slice(start, end)(text);
+  while (hasTrailingChar(candidate)) {
+    candidate = Str.slice(START, LAST_INDEX)(candidate);
+  }
+  return [
+    Option.liftPredicate(candidate, (value) => URL.canParse(value)),
+    Math.max(end, start + STEP),
+  ];
+};
+
+export const urlsIn = (text: string): readonly string[] => {
+  const found: string[] = [];
+  let next = nextUrlStart(text, START);
+  while (Option.isSome(next)) {
+    const [candidate, cursor] = readUrlAt(text, next.value);
+    if (Option.isSome(candidate)) {
+      found.push(candidate.value);
+    }
+    next = nextUrlStart(text, cursor);
+  }
+  return found;
+};
 
 const parseUrl = Option.liftThrowable((url: string) => new URL(url));
 

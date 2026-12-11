@@ -1,5 +1,5 @@
 import {
-  Function as Fn,
+  Array as Arr,
   Option,
   Predicate,
   Record as Rec,
@@ -7,33 +7,29 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
+import { toString } from "mdast-util-to-string";
+import { frontmatter } from "micromark-extension-frontmatter";
 import { parse } from "yaml";
-
-/** @hime5 cogload.skill-reach.frontmatter.frontmatter-pattern */
-const FRONTMATTER = /^---\r?\n(?<block>[\s\S]*?)\r?\n---\r?\n?/u;
-/** @hime5 cogload.skill-reach.frontmatter.spaces */
-const SPACES = /\s+/gu;
-/** @hime5 cogload.skill-reach.frontmatter.heading */
-const HEADING = /^#{1,6}\s+(?<title>.*)$/u;
 
 /** @hime5 cogload.skill-reach.frontmatter.groups */
 export type Groups = Readonly<Record<string, string>>;
 
-const noGroups = Fn.constant<Groups>({});
+/** @hime5 cogload.skill-reach.frontmatter.spaces */
+const SPACES = /\s+/gu;
+/** @hime5 cogload.skill-reach.frontmatter.lf-length */
+const LF_LENGTH = 1;
+/** @hime5 cogload.skill-reach.frontmatter.crlf-length */
+const CRLF_LENGTH = 2;
 
-export const groupsOf = (pattern: RegExp, text: string): Option.Option<Groups> =>
-  pipe(
-    Option.fromNullishOr(pattern.exec(text)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-  );
-
-export const groupIn = (groups: Groups, name: string): string =>
-  Option.getOrElse(Rec.get(groups, name), () => "");
+const noGroups = (): Groups => ({});
 
 export const headingOf = (line: string): Option.Option<string> =>
   pipe(
-    groupsOf(HEADING, line),
-    Option.map((groups) => groupIn(groups, "title")),
+    Arr.head(fromMarkdown(line).children),
+    Option.filter((node) => node.type === "heading"),
+    Option.map((node) => toString(node)),
   );
 
 /** @hime5 cogload.skill-reach.frontmatter.frontmatter */
@@ -71,15 +67,34 @@ const fieldsIn = (block: string): Groups =>
     Option.getOrElse(noGroups),
   );
 
-export const frontmatterOf = (text: string): Frontmatter =>
-  Option.match(Option.fromNullishOr(FRONTMATTER.exec(text)), {
-    onNone: (): Frontmatter => ({ fields: noGroups(), body: text }),
-    onSome: ([whole]): Frontmatter => ({
-      fields: pipe(
-        groupsOf(FRONTMATTER, whole),
-        Option.map((groups) => fieldsIn(groupIn(groups, "block"))),
-        Option.getOrElse(noGroups),
-      ),
-      body: Str.slice(whole.length)(text),
-    }),
+const stripLeadingNewline = (text: string): string => {
+  if (Str.startsWith("\r\n")(text)) {
+    return Str.slice(CRLF_LENGTH)(text);
+  }
+  if (Str.startsWith("\n")(text)) {
+    return Str.slice(LF_LENGTH)(text);
+  }
+  return text;
+};
+
+export const frontmatterOf = (text: string): Frontmatter => {
+  const tree = fromMarkdown(text, {
+    extensions: [frontmatter(["yaml"])],
+    mdastExtensions: [frontmatterFromMarkdown(["yaml"])],
   });
+  return pipe(
+    Arr.head(tree.children),
+    Option.filter((node) => node.type === "yaml"),
+    Option.flatMap((node) =>
+      pipe(
+        Option.fromUndefinedOr(node.position),
+        Option.flatMap((position) => Option.fromUndefinedOr(position.end.offset)),
+        Option.map((endOffset): Frontmatter => ({
+          fields: fieldsIn(node.value),
+          body: stripLeadingNewline(Str.slice(endOffset)(text)),
+        })),
+      ),
+    ),
+    Option.getOrElse((): Frontmatter => ({ fields: noGroups(), body: text })),
+  );
+};

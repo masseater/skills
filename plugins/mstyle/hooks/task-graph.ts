@@ -35,8 +35,8 @@ import type { Graph } from "./lib/index.ts";
 const TRANSCRIPT_HEAD_BYTES = 262_144;
 /** @hime5 mstyle.hooks.task-graph.verify-after-seconds */
 const VERIFY_AFTER_SECONDS = 10;
-/** @hime5 mstyle.hooks.task-graph.fraction */
-const FRACTION = /\.\d+Z$/u;
+/** @hime5 mstyle.hooks.task-graph.pad-width */
+const PAD_WIDTH = 2;
 
 /** @hime5 mstyle.hooks.task-graph.input */
 type Input = Readonly<{
@@ -53,9 +53,14 @@ interface Context {
   readonly threadId: string;
 }
 
+const padTwo = (value: number): string => Str.padStart(PAD_WIDTH, "0")(String(value));
+
 /** @hime5 mstyle.hooks.task-graph.timestamp */
 const timestamp = DateTime.now.pipe(
-  Effect.map((now) => now.pipe(DateTime.formatIso, Str.replace(FRACTION, "Z"))),
+  Effect.map((now) => {
+    const { year, month, day, hour, minute, second } = DateTime.toPartsUtc(now);
+    return `${year}-${padTwo(month)}-${padTwo(day)}T${padTwo(hour)}:${padTwo(minute)}:${padTwo(second)}Z`;
+  }),
 );
 
 const readHead = Effect.fn("readHead")(

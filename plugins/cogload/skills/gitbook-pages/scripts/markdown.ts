@@ -1,146 +1,220 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
+import type { Blockquote, Node, PhrasingContent, RootContent, Table, TableCell } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmFromMarkdown } from "mdast-util-gfm";
+import { gfm } from "micromark-extension-gfm";
 
-import { field, groupsOf, plainText } from "./inline.ts";
-import {
-  FENCE,
-  HEADING,
-  HR,
-  ITEM,
-  NEXT,
-  QUOTE,
-  indentOf,
-  isBlank,
-  joinLines,
-  lineAt,
-  startsBlock,
-  tableAt,
-} from "./lines.ts";
-import type { Block, CalloutKind, Nested, Step } from "./lines.ts";
-import { listAt } from "./list.ts";
+import { plainText } from "./inline.ts";
+import type { Align, Block, CalloutKind } from "./lines.ts";
+import { listBlockOf } from "./list.ts";
 
 export type { Align, Block, CalloutKind } from "./lines.ts";
 
-/** @hime5 cogload.gitbook-pages.markdown.start */
-const START = 0;
-/** @hime5 cogload.gitbook-pages.markdown.alert */
-const ALERT = /^\[!(?<kind>NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/iu;
-/** @hime5 cogload.gitbook-pages.markdown.kinds */
-const KINDS: ReadonlySet<string> = new Set(["note", "tip", "important", "warning", "caution"]);
+/** @hime5 cogload.gitbook-pages.markdown.first */
+const FIRST = 0;
+/** @hime5 cogload.gitbook-pages.markdown.next */
+const NEXT = 1;
+/** @hime5 cogload.gitbook-pages.markdown.ascii-max */
+const ASCII_MAX = 127;
+/** @hime5 cogload.gitbook-pages.markdown.alert-kinds */
+const ALERT_KINDS: ReadonlyMap<string, CalloutKind> = new Map([
+  ["[!NOTE]", "note"],
+  ["[!TIP]", "tip"],
+  ["[!IMPORTANT]", "important"],
+  ["[!WARNING]", "warning"],
+  ["[!CAUTION]", "caution"],
+]);
 
-/** @hime5 cogload.gitbook-pages.markdown.reader */
-type Reader = (lines: readonly string[], index: number, nested: Nested) => Option.Option<Step>;
-
-const blank: Reader = (lines, index) =>
-  Option.liftPredicate({ blocks: [], next: index + NEXT }, () => isBlank(lineAt(lines, index)));
-
-const fenceEnd = (lines: readonly string[], from: number, marker: string): number =>
+const isWideChar = (char: Option.Option<string>): boolean =>
   pipe(
-    Arr.findFirstIndex(Arr.drop(lines, from), (line) => Str.startsWith(marker)(Str.trim(line))),
-    Option.map((offset) => from + offset),
-    Option.getOrElse(() => lines.length),
+    char,
+    Option.flatMap(Str.codePointAt(FIRST)),
+    Option.exists((code) => code > ASCII_MAX),
   );
 
-const fence: Reader = (lines, index) =>
-  pipe(
-    groupsOf(FENCE, lineAt(lines, index)),
-    Option.map((groups) => {
-      const pad = Str.length(field(groups, "pad"));
-      const end = fenceEnd(lines, index + NEXT, field(groups, "marker"));
-      const body = pipe(
-        Arr.take(Arr.drop(lines, index + NEXT), end - index - NEXT),
-        Arr.map((line) => Str.slice(Math.min(pad, indentOf(line)))(line)),
-      );
-      const code: Block = { type: "code", lang: field(groups, "lang"), text: Arr.join(body, "\n") };
-      return { blocks: [code], next: end + NEXT };
-    }),
-  );
-
-const heading: Reader = (lines, index) =>
-  pipe(
-    groupsOf(HEADING, lineAt(lines, index)),
-    Option.map((groups) => ({
-      blocks: [
-        {
-          type: "heading",
-          level: Str.length(field(groups, "hashes")),
-          text: field(groups, "text"),
-        },
-      ],
-      next: index + NEXT,
-    })),
-  );
-
-const rule: Reader = (lines, index) => {
-  const line = lineAt(lines, index);
-  const block: Block = { type: "hr" };
-  return Option.liftPredicate(
-    { blocks: [block], next: index + NEXT },
-    () => HR.test(line) && !ITEM.test(line),
-  );
+const joinSoftLines = (text: string): string => {
+  const lines = Str.split("\n")(text);
+  return Arr.reduce(lines, "", (acc, line) => {
+    const trimmed = Str.trim(line);
+    if (Str.isEmpty(acc)) {
+      return trimmed;
+    }
+    if (Str.isEmpty(trimmed)) {
+      return acc;
+    }
+    const lastChar = Str.at(acc.length - NEXT)(acc);
+    const firstChar = Str.at(FIRST)(trimmed);
+    if (isWideChar(lastChar) || isWideChar(firstChar)) {
+      return `${acc}${trimmed}`;
+    }
+    return `${acc} ${trimmed}`;
+  });
 };
 
-const kindOf = (text: string): Option.Option<CalloutKind> =>
+const startOffsetOf = (node: Node): Option.Option<number> =>
   pipe(
-    groupsOf(ALERT, Str.trim(text)),
-    Option.map((groups) => Str.toLowerCase(field(groups, "kind"))),
-    Option.filter((kind): kind is CalloutKind => KINDS.has(kind)),
+    Option.fromUndefinedOr(node.position),
+    Option.flatMap((position) => Option.fromUndefinedOr(position.start.offset)),
   );
 
-const quoteBlock = (body: readonly string[], nested: Nested): Block =>
+const endOffsetOf = (node: Node): Option.Option<number> =>
   pipe(
-    kindOf(lineAt(body, START)),
+    Option.fromUndefinedOr(node.position),
+    Option.flatMap((position) => Option.fromUndefinedOr(position.end.offset)),
+  );
+
+const rawSlice = (source: string, node: Node): string =>
+  pipe(
+    Option.all([startOffsetOf(node), endOffsetOf(node)]),
     Option.match({
-      onNone: (): Block => ({ type: "quote", children: nested(body) }),
-      onSome: (kind): Block => ({ type: "callout", kind, children: nested(Arr.drop(body, NEXT)) }),
+      onNone: () => "",
+      onSome: ([start, end]) => Str.slice(start, end)(source),
     }),
   );
 
-const quote: Reader = (lines, index, nested) => {
-  const body = pipe(
-    Arr.drop(lines, index),
-    Arr.takeWhile((line) => QUOTE.test(line)),
-    Arr.map(Str.replace(QUOTE, "")),
-  );
-  return Option.liftPredicate(
-    { blocks: [quoteBlock(body, nested)], next: index + body.length },
-    () => Arr.isReadonlyArrayNonEmpty(body),
-  );
-};
-
-const paragraph: Reader = (lines, index) => {
-  const rest = pipe(
-    Arr.drop(lines, index + NEXT),
-    Arr.takeWhile((line, offset) => !isBlank(line) && !startsBlock(lines, index + NEXT + offset)),
-  );
-  const text = joinLines([lineAt(lines, index), ...rest]);
-  return Option.some({ blocks: [{ type: "paragraph", text }], next: index + NEXT + rest.length });
-};
-
-const READERS: readonly Reader[] = [blank, fence, heading, rule, quote, listAt, tableAt, paragraph];
-
-const blocksFrom = (lines: readonly string[], index: number, nested: Nested): readonly Block[] => {
-  if (index >= lines.length) {
-    return [];
-  }
-  const step = pipe(
-    READERS,
-    Arr.findFirst((reader) => reader(lines, index, nested)),
-    Option.getOrElse((): Step => ({ blocks: [], next: index + NEXT })),
-  );
-  return [...step.blocks, ...blocksFrom(lines, step.next, nested)];
-};
-
-export const parseBlocks = (lines: readonly string[]): readonly Block[] =>
-  blocksFrom(lines, START, parseBlocks);
-
-export const parseMarkdown = (source: string): readonly Block[] =>
+const rawChildrenSlice = (source: string, children: readonly PhrasingContent[]): string =>
   pipe(
-    source,
-    Str.replaceAll("\r\n", "\n"),
-    Str.replaceAll("\t", "    "),
-    Str.split("\n"),
-    parseBlocks,
+    Option.all([Arr.head(children), Arr.last(children)]),
+    Option.flatMap(([first, last]) => Option.all([startOffsetOf(first), endOffsetOf(last)])),
+    Option.match({
+      onNone: () => "",
+      onSome: ([start, end]) => Str.slice(start, end)(source),
+    }),
   );
+
+const rawCellText = (source: string, cell: TableCell): string =>
+  pipe(rawChildrenSlice(source, cell.children), Str.replaceAll(String.raw`\|`, "|"), Str.trim);
+
+const alignOf = (value: "left" | "right" | "center" | null | undefined): Align => value ?? "none";
+
+const rowCells = (source: string, cells: readonly TableCell[]): readonly string[] =>
+  pipe(
+    cells,
+    Arr.map((cell) => rawCellText(source, cell)),
+  );
+
+const tableBlockOf = (source: string, node: Table): Block => {
+  const align = pipe(
+    node.align ?? [],
+    Arr.map((value) => alignOf(value)),
+  );
+  const [headRow, ...bodyRows] = node.children;
+  const head = pipe(
+    Option.fromUndefinedOr(headRow),
+    Option.match({
+      onNone: (): readonly string[] => [],
+      onSome: (row) => rowCells(source, row.children),
+    }),
+  );
+  const rows = pipe(
+    bodyRows,
+    Arr.map((row) => rowCells(source, row.children)),
+  );
+  return { type: "table", align, head, rows };
+};
+
+const stripQuotePrefix = (line: string): string => {
+  const trimmed = Str.trimStart(line);
+  if (Str.startsWith(">")(trimmed)) {
+    return Str.trimStart(Str.slice(NEXT)(trimmed));
+  }
+  return line;
+};
+
+const calloutRestParagraph = (remainingLines: readonly string[]): readonly Block[] => {
+  if (Arr.isReadonlyArrayNonEmpty(remainingLines)) {
+    const stripped = pipe(remainingLines, Arr.map(stripQuotePrefix), Arr.join("\n"));
+    return [{ type: "paragraph", text: joinSoftLines(stripped) }];
+  }
+  return [];
+};
+
+const blockquoteBlockOf = (
+  source: string,
+  node: Blockquote,
+  convert: (children: readonly RootContent[]) => readonly Block[],
+): Block => {
+  const [first, ...tailNodes] = node.children;
+  const firstParagraph = pipe(
+    Option.fromUndefinedOr(first),
+    Option.filter((child) => child.type === "paragraph"),
+  );
+  if (Option.isSome(firstParagraph)) {
+    const [firstLineRaw, ...remainingLines] = Str.split("\n")(
+      rawChildrenSlice(source, firstParagraph.value.children),
+    );
+    const marker = Str.toUpperCase(Str.trim(firstLineRaw));
+    const kind = Option.fromUndefinedOr(ALERT_KINDS.get(marker));
+    if (Option.isSome(kind)) {
+      return {
+        type: "callout",
+        kind: kind.value,
+        children: [...calloutRestParagraph(remainingLines), ...convert(tailNodes)],
+      };
+    }
+  }
+  return { type: "quote", children: convert(node.children) };
+};
+
+const convertLeafBlock = (source: string, node: RootContent): readonly Block[] => {
+  if (node.type === "heading") {
+    return [
+      {
+        type: "heading",
+        level: node.depth,
+        text: Str.trim(rawChildrenSlice(source, node.children)),
+      },
+    ];
+  }
+  if (node.type === "paragraph") {
+    return [{ type: "paragraph", text: joinSoftLines(rawChildrenSlice(source, node.children)) }];
+  }
+  if (node.type === "code") {
+    return [{ type: "code", lang: node.lang ?? "", text: node.value }];
+  }
+  if (node.type === "html") {
+    return [{ type: "paragraph", text: Str.trim(rawSlice(source, node)) }];
+  }
+  return [];
+};
+
+const convertNode = (
+  source: string,
+  node: RootContent,
+  convert: (children: readonly RootContent[]) => readonly Block[],
+): readonly Block[] => {
+  if (node.type === "list") {
+    return [listBlockOf(node, convert)];
+  }
+  if (node.type === "blockquote") {
+    return [blockquoteBlockOf(source, node, convert)];
+  }
+  if (node.type === "table") {
+    return [tableBlockOf(source, node)];
+  }
+  if (node.type === "thematicBreak") {
+    return [{ type: "hr" }];
+  }
+  return convertLeafBlock(source, node);
+};
+
+const convertNodes = (source: string, nodes: readonly RootContent[]): readonly Block[] => {
+  const convert = (children: readonly RootContent[]): readonly Block[] =>
+    convertNodes(source, children);
+  return pipe(
+    nodes,
+    Arr.flatMap((node) => convertNode(source, node, convert)),
+  );
+};
+
+export const parseMarkdown = (source: string): readonly Block[] => {
+  const normalized = Str.replaceAll("\r\n", "\n")(source);
+  const tree = fromMarkdown(normalized, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown()],
+  });
+  return convertNodes(normalized, tree.children);
+};
 
 const topHeading = (block: Block): Option.Option<string> => {
   if (block.type === "heading" && block.level === NEXT) {

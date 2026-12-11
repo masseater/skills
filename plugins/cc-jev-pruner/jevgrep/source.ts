@@ -1,4 +1,5 @@
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
+import { extname } from "pathe";
 
 import { goDeclarations, rustDeclarations } from "#jevgrep/declarations.ts";
 import type { Declarations } from "#jevgrep/declarations.ts";
@@ -43,9 +44,25 @@ export const DEFAULT_BOUNDS: Bounds = {
   maxParseBytes: MAX_PARSE_BYTES,
 };
 
-export const isPython = (path: string): boolean => /\.pyi?$/u.test(path);
+/** @hime5 cc-jev-pruner.jevgrep-source.python-extensions */
+const PYTHON_EXTENSIONS: ReadonlySet<string> = new Set([".py", ".pyi"]);
+/** @hime5 cc-jev-pruner.jevgrep-source.script-extensions */
+const SCRIPT_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".js",
+  ".jsx",
+  ".ts",
+  ".tsx",
+  ".mjs",
+  ".mts",
+  ".cjs",
+  ".cts",
+]);
+/** @hime5 cc-jev-pruner.jevgrep-source.native-extensions */
+const NATIVE_EXTENSIONS: ReadonlySet<string> = new Set([".go", ".rs"]);
 
-const isScript = (path: string): boolean => /\.(?:[cm]?[jt]s|[jt]sx)$/u.test(path);
+export const isPython = (path: string): boolean => PYTHON_EXTENSIONS.has(extname(path));
+
+const isScript = (path: string): boolean => SCRIPT_EXTENSIONS.has(extname(path));
 
 const pythonComments = (snapshot: Snapshot): readonly Range[] => {
   if (!isPython(snapshot.path)) {
@@ -54,7 +71,7 @@ const pythonComments = (snapshot: Snapshot): readonly Range[] => {
   return pipe(
     linesOf(snapshot.source),
     Arr.flatMap((line, index) => {
-      if (!/^\s*#/u.test(line)) {
+      if (!Str.startsWith("#")(Str.trimStart(line))) {
         return [];
       }
       return [{ startLine: index + ONE, endLine: index + ONE }];
@@ -197,7 +214,7 @@ export const inspect = Effect.fn("inspect")(function* inspect(snapshot: Snapshot
   if (isScript(path)) {
     return yield* scriptInspection(snapshot, bounds);
   }
-  if (!isPython(path) && !/\.(?:go|rs)$/u.test(path)) {
+  if (!isPython(path) && !NATIVE_EXTENSIONS.has(extname(path))) {
     return fallbackOf(snapshot, bounds, "unsupported");
   }
   const parsed = yield* declarationsOf(snapshot);

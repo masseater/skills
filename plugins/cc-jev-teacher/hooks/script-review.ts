@@ -3,7 +3,9 @@ import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import {
+  basenameOf,
   existing,
+  extensionOf,
   sectionsOf,
   postToolTeacher,
   toolField,
@@ -14,11 +16,48 @@ import {
   isScratch,
 } from "./lib/index.ts";
 
-/** @hime5 cc-jev-teacher.hooks-script-review.script-file */
-const SCRIPT_FILE =
-  /(?:^|\/)(?:package\.json|vite\.config\.[cm]?[jt]s|Makefile|justfile|mise\.toml|turbo\.json|Taskfile\.ya?ml|\.github\/workflows\/[^/]+\.ya?ml)$/u;
+/** @hime5 cc-jev-teacher.hooks-script-review.script-names */
+const SCRIPT_NAMES: ReadonlySet<string> = new Set([
+  "package.json",
+  "vite.config.js",
+  "vite.config.ts",
+  "vite.config.mjs",
+  "vite.config.mts",
+  "vite.config.cjs",
+  "vite.config.cts",
+  "Makefile",
+  "justfile",
+  "mise.toml",
+  "turbo.json",
+  "Taskfile.yml",
+  "Taskfile.yaml",
+]);
+/** @hime5 cc-jev-teacher.hooks-script-review.yaml-extensions */
+const YAML_EXTENSIONS: ReadonlySet<string> = new Set([".yml", ".yaml"]);
 /** @hime5 cc-jev-teacher.hooks-script-review.limit */
 const LIMIT = 12_000;
+/** @hime5 cc-jev-teacher.hooks-script-review.workflow-depth */
+const WORKFLOW_DEPTH = 3;
+/** @hime5 cc-jev-teacher.hooks-script-review.workflow-dir-offset */
+const WORKFLOW_DIR_OFFSET = 2;
+
+const isWorkflowFile = (filePath: string): boolean => {
+  const segments = pipe(
+    filePath,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
+  );
+  return (
+    segments.length >= WORKFLOW_DEPTH &&
+    segments.at(-WORKFLOW_DEPTH) === ".github" &&
+    segments.at(-WORKFLOW_DIR_OFFSET) === "workflows" &&
+    YAML_EXTENSIONS.has(extensionOf(filePath))
+  );
+};
+
+const isScriptFile = (filePath: string): boolean =>
+  SCRIPT_NAMES.has(basenameOf(filePath)) || isWorkflowFile(filePath);
 
 /** @hime5 cc-jev-teacher.hooks-script-review.checks */
 const checks = {
@@ -39,13 +78,13 @@ const checks = {
 const scriptsOf = (files: readonly string[]): readonly string[] =>
   pipe(
     files,
-    Arr.filter((file) => SCRIPT_FILE.test(file) && !Str.includes("node_modules/")(file)),
+    Arr.filter((file) => isScriptFile(file) && !Str.includes("node_modules/")(file)),
   );
 
 const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {
   const present = yield* existing(path);
   const scratch = yield* isScratch(path);
-  if (!SCRIPT_FILE.test(path) || !present || scratch) {
+  if (!isScriptFile(path) || !present || scratch) {
     return Option.none<string>();
   }
   const repository = yield* repositoryOf(path);

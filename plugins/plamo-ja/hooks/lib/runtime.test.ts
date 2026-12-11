@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { isLocalUrl, serverArchive, serverArgs } from "./runtime.ts";
 
@@ -17,8 +17,11 @@ const valueAfter = (args: readonly string[], flag: string): Option.Option<string
 
 describe("serverArchive", () => {
   it("pins a llama.cpp build for Linux x64 and macOS arm64", () => {
-    expect(Option.getOrThrow(nameOf("linux", "x64"))).toMatch(/ubuntu-x64\.tar\.gz$/u);
-    expect(Option.getOrThrow(nameOf("darwin", "arm64"))).toMatch(/macos-arm64\.tar\.gz$/u);
+    const linux = Option.getOrThrow(nameOf("linux", "x64"));
+    const macos = Option.getOrThrow(nameOf("darwin", "arm64"));
+
+    expect(Str.endsWith("ubuntu-x64.tar.gz")(linux)).toBe(true);
+    expect(Str.endsWith("macos-arm64.tar.gz")(macos)).toBe(true);
   });
 
   it("has no build for other platforms", () => {

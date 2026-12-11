@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { dedupe, fromIterable, isArrayNonEmpty } from "./Array.js";
 import { Order, format, fromString, isBigDecimal } from "./BigDecimal.js";
 import { bytes, isByteSize, toBigInt } from "./ByteSize.js";

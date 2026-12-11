@@ -9,6 +9,8 @@ import {
   pipe,
 } from "effect";
 import { Digest } from "effect/crypto";
+import { parseFragment } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 import { deliveredOf, keyOf, portable } from "./skill-body.ts";
 import type { Delivered } from "./skill-body.ts";
@@ -26,9 +28,14 @@ import type {
 const SHA_LENGTH = 12;
 /** @hime5 mstyle.hooks.lib.invoked-skills.next */
 const NEXT = 1;
-/** @hime5 mstyle.hooks.lib.invoked-skills.marker */
-const MARKER =
-  /<skill-refresh name="(?<name>[^"]+)" sha="[0-9a-f]+">\nBase directory for this skill: (?<dir>[^\n]+)\n\n(?<body>[\s\S]*?)\n<\/skill-refresh>/gu;
+/** @hime5 mstyle.hooks.lib.invoked-skills.worth-decoding-markers */
+const WORTH_DECODING_MARKERS: readonly string[] = [
+  '"Skill"',
+  '"sourceToolUseID"',
+  '"compact_boundary"',
+  '"invoked_skills"',
+  "<skill-refresh ",
+];
 
 /** @hime5 mstyle.hooks.lib.invoked-skills.invoked-skill */
 const InvokedSkill = Schema.Struct({
@@ -53,10 +60,6 @@ export const InvokedSkills = Schema.Struct({
 export type InvokedState = typeof InvokedSkills.Type;
 
 export const NO_SKILLS: InvokedState = { offset: 0, order: 0, pending: {}, skills: {} };
-
-/** @hime5 mstyle.hooks.lib.invoked-skills.worth-decoding */
-const WORTH_DECODING =
-  /"name":\s*"Skill"|"sourceToolUseID"|"compact_boundary"|"invoked_skills"|<skill-refresh /u;
 
 /** @internal */
 export const shaOf = Effect.fn("shaOf")(function* shaOf(text: string) {
@@ -193,19 +196,67 @@ const reattachedDeliveries = (uuid: string, attachment: ReattachedSkills): reado
     ),
   );
 
-const markerDelivery = (found: RegExpMatchArray, uuid: string): readonly Delivery[] => {
-  const { name, dir, body } = found.groups ?? {};
-  if (Predicate.isUndefined(name) || Predicate.isUndefined(dir) || Predicate.isUndefined(body)) {
-    return [];
+const isElement = (
+  node: DefaultTreeAdapterTypes.ChildNode,
+): node is DefaultTreeAdapterTypes.Element => "tagName" in node && "childNodes" in node;
+
+const attrOf = (element: DefaultTreeAdapterTypes.Element, name: string): Option.Option<string> => {
+  for (const attr of element.attrs) {
+    if (attr.name === name) {
+      return Option.some(attr.value);
+    }
   }
-  return [{ name, delivered: { dir, body: Str.trim(body) }, uuid }];
+  return Option.none();
 };
 
-const markersIn = (text: string, uuid: string): readonly Delivery[] =>
-  pipe(
-    Arr.fromIterable(Str.matchAll(MARKER)(text)),
-    Arr.flatMap((found) => markerDelivery(found, uuid)),
-  );
+const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
+  const parts: string[] = [];
+  for (const child of node.childNodes) {
+    if ("value" in child) {
+      parts.push(child.value);
+    } else if ("childNodes" in child) {
+      parts.push(textContentOf(child));
+    }
+  }
+  return Arr.join(parts, "");
+};
+
+const deliveryFromRefresh = (
+  element: DefaultTreeAdapterTypes.Element,
+  uuid: string,
+): Option.Option<Delivery> => {
+  const name = attrOf(element, "name");
+  const sha = attrOf(element, "sha");
+  const delivered = deliveredOf(Str.trimStart(textContentOf(element)));
+  if (Option.isSome(name) && Option.isSome(sha) && Option.isSome(delivered)) {
+    return Option.some({ name: name.value, delivered: delivered.value, uuid });
+  }
+  return Option.none();
+};
+
+const markersIn = (text: string, uuid: string): readonly Delivery[] => {
+  if (!Str.includes("<skill-refresh")(text)) {
+    return [];
+  }
+  const fragment = parseFragment(text);
+  const deliveries: Delivery[] = [];
+  const visit = (parent: DefaultTreeAdapterTypes.ParentNode): void => {
+    for (const child of parent.childNodes) {
+      if (isElement(child)) {
+        if (child.tagName === "skill-refresh") {
+          const delivery = deliveryFromRefresh(child, uuid);
+          if (Option.isSome(delivery)) {
+            deliveries.push(delivery.value);
+          }
+        } else {
+          visit(child);
+        }
+      }
+    }
+  };
+  visit(fragment);
+  return deliveries;
+};
 
 const markerDeliveries = (uuid: string, attachment: HookContext): readonly Delivery[] =>
   pipe(
@@ -230,15 +281,18 @@ const applyLine = Effect.fn("applyLine")(function* applyLine(state: InvokedState
   return yield* deliverAll(state, markerDeliveries(line.uuid, attachment));
 });
 
+const worthDecoding = (line: string): boolean =>
+  pipe(
+    WORTH_DECODING_MARKERS,
+    Arr.some((marker) => Str.includes(marker)(line)),
+  );
+
 /** @internal */
 export const scanLines = Effect.fn("scanLines")(function* scanLines(
   state: InvokedState,
   text: string,
 ) {
-  const lines = pipe(
-    Str.split("\n")(text),
-    Arr.filter((line) => WORTH_DECODING.test(line)),
-  );
+  const lines = pipe(Str.split("\n")(text), Arr.filter(worthDecoding));
   return yield* Effect.reduce(
     lines,
     () => state,

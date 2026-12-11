@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { asEquivalence } from "./Equal.js";
 import { dual, identity } from "./Function.js";
 import { assignProperty as assignProperty$1 } from "./internal/record.js";

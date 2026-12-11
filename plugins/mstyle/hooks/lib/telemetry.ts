@@ -10,6 +10,8 @@ import {
   pipe,
 } from "effect";
 
+import { allSimpleCommands } from "./shell-commands.ts";
+
 /** @hime5 mstyle.hooks.lib.telemetry.target */
 export type Target =
   | { readonly repo: string; readonly path: string }
@@ -87,21 +89,21 @@ const NEXT = 1;
 const MAX_COMMAND_PATHS = 20;
 /** @hime5 mstyle.hooks.lib.telemetry.max-session-length */
 const MAX_SESSION_LENGTH = 100;
-/** @hime5 mstyle.hooks.lib.telemetry.plugin-cache */
-const PLUGIN_CACHE =
-  /\/\.claude\/plugins\/cache\/(?<marketplace>[^/]+)\/(?<plugin>[^/]+)\/[^/]+\/(?<rest>.*)$/u;
-/** @hime5 mstyle.hooks.lib.telemetry.shell-word */
-const SHELL_WORD = /[^\s'"`;|&<>()$]+/gu;
-/** @hime5 mstyle.hooks.lib.telemetry.path-like */
-const PATH_LIKE = /[/.]/u;
-/** @hime5 mstyle.hooks.lib.telemetry.trailing-slashes */
-const TRAILING_SLASHES = /\/+$/u;
 /** @hime5 mstyle.hooks.lib.telemetry.git-suffix */
-const GIT_SUFFIX = /\.git$/u;
-/** @hime5 mstyle.hooks.lib.telemetry.owner-and-name */
-const OWNER_AND_NAME = /^.*[/:](?<name>[^/:]+\/[^/]+)$/u;
+const GIT_SUFFIX = ".git";
 /** @hime5 mstyle.hooks.lib.telemetry.unsafe */
 const UNSAFE = /[^A-Za-z0-9_-]/gu;
+
+/** @hime5 mstyle.hooks.lib.telemetry.start-index */
+const START_INDEX = 0;
+
+const trimTrailingSlashes = (value: string): string => {
+  let current = value;
+  while (Str.endsWith("/")(current)) {
+    current = Str.slice(START_INDEX, current.length - NEXT)(current);
+  }
+  return current;
+};
 
 export const textOf = (value: unknown): string =>
   pipe(
@@ -123,7 +125,7 @@ export const destination = Effect.fn("destination")(function* destination() {
   return pipe(
     Option.orElse(pluginUrl, () => agentUrl),
     Option.map((url): Destination => ({
-      url: Str.replace(TRAILING_SLASHES, "")(url),
+      url: trimTrailingSlashes(url),
       key: Option.orElse(pluginKey, () => agentKey),
     })),
   );
@@ -149,7 +151,8 @@ const isFile = Effect.fn("isFile")(function* isFile(file: string) {
   );
 });
 
-const looksLikePath = (word: string): boolean => !Str.startsWith("-")(word) && PATH_LIKE.test(word);
+const looksLikePath = (word: string): boolean =>
+  !Str.startsWith("-")(word) && (Str.includes("/")(word) || Str.includes(".")(word));
 
 /** @internal */
 export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
@@ -158,9 +161,8 @@ export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
 ) {
   const path = yield* Path.Path;
   const candidates = pipe(
-    Str.match(SHELL_WORD)(command),
-    Option.map((words) => Arr.fromIterable(words)),
-    Option.getOrElse((): readonly string[] => []),
+    allSimpleCommands(command),
+    Arr.flatMap((simple) => [...simple.words, ...simple.redirectTargets]),
     Arr.filter(looksLikePath),
     Arr.map((word) => path.resolve(cwd, word)),
   );
@@ -251,15 +253,51 @@ const underHome = (file: string, home: string): string => {
   return file;
 };
 
-const cachedPlugin = (file: string): Option.Option<Target> =>
-  pipe(
-    Option.fromNullishOr(PLUGIN_CACHE.exec(file)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.map((groups): Target => ({
-      plugin: `${textOf(groups["plugin"])}@${textOf(groups["marketplace"])}`,
-      path: textOf(groups["rest"]),
-    })),
+/** @hime5 mstyle.hooks.lib.telemetry.plugins-offset */
+const PLUGINS_OFFSET = 1;
+/** @hime5 mstyle.hooks.lib.telemetry.cache-offset */
+const CACHE_OFFSET = 2;
+/** @hime5 mstyle.hooks.lib.telemetry.marketplace-offset */
+const MARKETPLACE_OFFSET = 3;
+/** @hime5 mstyle.hooks.lib.telemetry.plugin-offset */
+const PLUGIN_OFFSET = 4;
+/** @hime5 mstyle.hooks.lib.telemetry.min-cache-tail */
+const MIN_CACHE_TAIL = 5;
+/** @hime5 mstyle.hooks.lib.telemetry.rest-offset */
+const REST_OFFSET = 6;
+/** @hime5 mstyle.hooks.lib.telemetry.min-repo-parts */
+const MIN_REPO_PARTS = 2;
+/** @hime5 mstyle.hooks.lib.telemetry.owner-index */
+const OWNER_INDEX = -2;
+/** @hime5 mstyle.hooks.lib.telemetry.repo-index */
+const REPO_INDEX = -1;
+
+const cachedPlugin = (file: string): Option.Option<Target> => {
+  const segments = pipe(
+    file,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
   );
+  for (let index = 0; index + MIN_CACHE_TAIL < segments.length; index += NEXT) {
+    if (
+      segments[index] === ".claude" &&
+      segments[index + PLUGINS_OFFSET] === "plugins" &&
+      segments[index + CACHE_OFFSET] === "cache"
+    ) {
+      const marketplace = Arr.get(segments, index + MARKETPLACE_OFFSET);
+      const plugin = Arr.get(segments, index + PLUGIN_OFFSET);
+      const rest = Arr.join(segments.slice(index + REST_OFFSET), "/");
+      if (Option.isSome(marketplace) && Option.isSome(plugin)) {
+        return Option.some<Target>({
+          plugin: `${plugin.value}@${marketplace.value}`,
+          path: rest,
+        });
+      }
+    }
+  }
+  return Option.none();
+};
 
 export const targetOf = (file: string, found: Option.Option<RepoRoot>, home: string): Target =>
   pipe(
@@ -276,8 +314,38 @@ export const targetOf = (file: string, found: Option.Option<RepoRoot>, home: str
     Option.getOrElse((): Target => ({ path: underHome(file, home) })),
   );
 
-export const repositoryName = (remote: string): string =>
-  pipe(remote, Str.replace(GIT_SUFFIX, ""), Str.replace(OWNER_AND_NAME, "$<name>"));
+const stripGitSuffix = (remote: string): string => {
+  if (Str.endsWith(GIT_SUFFIX)(remote)) {
+    return Str.slice(START_INDEX, -GIT_SUFFIX.length)(remote);
+  }
+  return remote;
+};
+
+const pathOfRemote = (remote: string): string => {
+  if (URL.canParse(remote)) {
+    return new URL(remote).pathname;
+  }
+  return remote;
+};
+
+export const repositoryName = (remote: string): string => {
+  const withoutGit = stripGitSuffix(remote);
+  const pathText = pathOfRemote(withoutGit);
+  const afterColon = pipe(
+    Str.lastIndexOf(":")(pathText),
+    Option.map((index) => Str.slice(index + NEXT)(pathText)),
+    Option.getOrElse(() => pathText),
+  );
+  const parts = pipe(afterColon, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  if (parts.length >= MIN_REPO_PARTS) {
+    const owner = parts.at(OWNER_INDEX);
+    const repo = parts.at(REPO_INDEX);
+    if (Predicate.isString(owner) && Predicate.isString(repo)) {
+      return `${owner}/${repo}`;
+    }
+  }
+  return withoutGit;
+};
 
 export const batchUrl = (to: Destination, session: string, sequence: number): string => {
   const safe = pipe(session, Str.replaceAll(UNSAFE, "_"), Str.takeLeft(MAX_SESSION_LENGTH));

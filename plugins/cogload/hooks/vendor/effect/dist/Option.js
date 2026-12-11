@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { make } from "./Combiner.js";
 import { asEquivalence } from "./Equal.js";
 import { make as make$1 } from "./Equivalence.js";

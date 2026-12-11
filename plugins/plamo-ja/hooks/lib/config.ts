@@ -14,10 +14,19 @@ const DEFAULT_HISTORY_BUDGET = 8000;
 const NONE = 0;
 /** @hime5 plamo-ja.hooks.lib.config.timeout-minutes */
 const TIMEOUT_MINUTES = 1;
-/** @hime5 plamo-ja.hooks.lib.config.trailing-slashes */
-const TRAILING_SLASHES = /\/+$/u;
 /** @hime5 plamo-ja.hooks.lib.config.cache-segments */
 const CACHE_SEGMENTS = ["plamo-ja"];
+
+/** @hime5 plamo-ja.hooks.lib.config.trailing-one */
+const TRAILING_ONE = -1;
+
+const trimTrailingSlashes = (value: string): string => {
+  let current = value;
+  while (Str.endsWith("/")(current)) {
+    current = Str.slice(NONE, TRAILING_ONE)(current);
+  }
+  return current;
+};
 
 /** @hime5 plamo-ja.hooks.lib.config.settings */
 export interface Settings extends PlamoOptions {
@@ -35,7 +44,7 @@ export const serverCommand = Config.option(Config.NonEmptyString("PLAMO_JA_SERVE
 
 /** @hime5 plamo-ja.hooks.lib.config.url */
 const url = Config.NonEmptyString("PLAMO_JA_URL").pipe(
-  Config.map(Str.replace(TRAILING_SLASHES, "")),
+  Config.map(trimTrailingSlashes),
   Config.orElse(() => Config.succeed(DEFAULT_URL)),
 );
 

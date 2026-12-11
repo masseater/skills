@@ -1,4 +1,4 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { dual } from "./Function.js";
 import { hasProperty as hasProperty$1 } from "./internal/predicate.js";
 import { ownEnumerableKeys } from "./internal/record.js";

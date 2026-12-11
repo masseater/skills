@@ -1,7 +1,19 @@
 import { jsonParsed } from "./backend.ts";
 import { classifyInformation } from "./bash-retention.ts";
+import {
+  commandSegments,
+  hasCompoundChar,
+  hasDocumentCommand,
+  isBuildSegment,
+  isIdentChar,
+  isIdentStart,
+  isSearchSegment,
+} from "./output-classify-command.ts";
+import { DIFF_HEADS, MARKUP_HEADS } from "./output-classify-tables.ts";
 import { estimateTokens } from "./tokens.ts";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
+
+export { simpleCommand } from "./output-classify-command.ts";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */
 export const MIN_OUTPUT_TOKENS = 10_000;
@@ -19,36 +31,15 @@ const SPACE = 32;
 const DELETE = 127;
 /** @hime5 cc-jev-pruner.hooks-output-classify.first */
 const FIRST = 0;
+/** @hime5 cc-jev-pruner.hooks-output-classify.one */
+const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-classify.two */
+const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-output-classify.min-tag-length */
+const MIN_TAG_LENGTH = 3;
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.output-category */
 export type OutputCategory = "build" | "search" | "document" | "unknown";
-
-/** @hime5 cc-jev-pruner.hooks-output-classify.markup-heads */
-const MARKUP_HEADS = ["<?xml", "<!DOCTYPE", "---\n"] as const;
-/** @hime5 cc-jev-pruner.hooks-output-classify.markup-tag */
-const MARKUP_TAG = /^<[A-Za-z_][\w:.-]*(?:\s|\/?>)/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.diff-line */
-const DIFF_LINE = /^diff --git |^--- |^@@ /mu;
-/** @hime5 cc-jev-pruner.hooks-output-classify.document-command */
-const DOCUMENT_COMMAND = /^(?:cat|bat|jq|yq|diff|git\s+(?:diff|show)|base64|openssl)(?:\s|$)/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.piped-document-command */
-const PIPED_DOCUMENT_COMMAND =
-  /(?:^|[|;&]\s*)(?:cat|bat|jq|yq|git\s+(?:diff|show)|base64|openssl)\b/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.compound */
-const COMPOUND = /[\r\n|;&<>`$\\]/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.assignments */
-const ASSIGNMENTS = /^(?:[A-Za-z_]\w*=(?:[^\s'"]+|'[^']*'|"[^"]*")\s+)*/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.directory */
-const DIRECTORY = /^(?:\/?[\w.-]+\/)+/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.search-command */
-const SEARCH_COMMAND = /^(?:rg|grep|egrep|fgrep|find|fd|head|tail|sed|git\s+grep)(?:\s|$)/u;
-/** @hime5 cc-jev-pruner.hooks-output-classify.build-commands */
-const BUILD_COMMANDS = [
-  /^(?:make|gmake|ninja|pytest|jest|vitest|ctest|mvn|gradle|gradlew)(?:\s|$)/u,
-  /^(?:npm|pnpm|yarn|bun)\s+(?:(?:run\s+)?(?:build|test|lint|typecheck|check)(?::[\w-]+)*|install|ci|add)(?:\s|$)/u,
-  /^(?:cargo|go)\s+(?:build|test|check|clippy|install)(?:\s|$)/u,
-  /^cmake\s+--build(?:\s|$)/u,
-] as const;
 
 export const exceedsOutputThreshold = (output: string, minTokens: number): boolean =>
   estimateTokens(output) > Math.max(MIN_OUTPUT_TOKENS, minTokens);
@@ -75,20 +66,51 @@ export const looksBinary = (output: string): boolean => {
 
 const parsesAsJson = (output: string): boolean => Option.isSome(jsonParsed(output));
 
-export const simpleCommand = (command: string): string => {
-  if (COMPOUND.test(command)) {
-    return "";
+const charAt = (text: string, pos: number): string => Option.getOrElse(Str.at(pos)(text), () => "");
+
+const isTagNameChar = (ch: string): boolean =>
+  isIdentChar(ch) || ch === ":" || ch === "." || ch === "-";
+
+const isTagEnd = (head: string, pos: number, ch: string): boolean =>
+  ch === " " ||
+  ch === "\t" ||
+  ch === "\n" ||
+  ch === "\r" ||
+  ch === ">" ||
+  Str.startsWith("/>", pos)(head);
+
+const looksMarkupTag = (head: string): boolean => {
+  if (!Str.startsWith("<")(head) || head.length < MIN_TAG_LENGTH) {
+    return false;
   }
-  return pipe(Str.trim(command), Str.replace(ASSIGNMENTS, ""), Str.replace(DIRECTORY, ""));
+  if (!isIdentStart(charAt(head, ONE))) {
+    return false;
+  }
+  let pos = TWO;
+  while (pos < head.length && isTagNameChar(charAt(head, pos))) {
+    pos += ONE;
+  }
+  return pos < head.length && isTagEnd(head, pos, charAt(head, pos));
 };
+
+const hasDiffLine = (output: string): boolean =>
+  pipe(
+    Str.split("\n")(output),
+    Arr.some((line) =>
+      pipe(
+        DIFF_HEADS,
+        Arr.some((prefix) => Str.startsWith(prefix)(line)),
+      ),
+    ),
+  );
 
 const looksMarkup = (head: string, output: string): boolean =>
   pipe(
     MARKUP_HEADS,
     Arr.some((prefix) => Str.startsWith(prefix)(head)),
   ) ||
-  MARKUP_TAG.test(head) ||
-  DIFF_LINE.test(output);
+  looksMarkupTag(head) ||
+  hasDiffLine(output);
 
 export const looksStructured = (command: string, output: string): boolean => {
   const head = Str.trimStart(output);
@@ -96,27 +118,29 @@ export const looksStructured = (command: string, output: string): boolean => {
   if (jsonHead && parsesAsJson(output)) {
     return true;
   }
-  return (
-    looksMarkup(head, output) ||
-    DOCUMENT_COMMAND.test(simpleCommand(command)) ||
-    PIPED_DOCUMENT_COMMAND.test(command)
-  );
+  return looksMarkup(head, output) || hasDocumentCommand(command);
+};
+
+const classifySimpleSegment = (only: readonly string[]): OutputCategory => {
+  if (isSearchSegment(only)) {
+    return "search";
+  }
+  if (isBuildSegment(only)) {
+    return "build";
+  }
+  return "unknown";
 };
 
 export const classifyOutput = (command: string, output: string): OutputCategory => {
   if (looksStructured(command, output) || classifyInformation(output) === "reference") {
     return "document";
   }
-  const simple = simpleCommand(command);
-  if (SEARCH_COMMAND.test(simple)) {
-    return "search";
+  if (hasCompoundChar(command)) {
+    return "unknown";
   }
-  const build = pipe(
-    BUILD_COMMANDS,
-    Arr.some((pattern) => pattern.test(simple)),
-  );
-  if (build) {
-    return "build";
+  const segments = commandSegments(command);
+  if (segments.length !== ONE) {
+    return "unknown";
   }
-  return "unknown";
+  return classifySimpleSegment(segments[FIRST] ?? []);
 };

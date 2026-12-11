@@ -1,9 +1,36 @@
-import { Effect, FileSystem, Path, Schema, String as Str } from "effect";
+import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
 
-/** @hime5 cogload.gitbook-pages.links.external-link */
-export const EXTERNAL_LINK = /^[a-z][a-z0-9+.-]*:/iu;
-/** @hime5 cogload.gitbook-pages.links.safe-link */
-const SAFE_LINK = /^(?:https?:|mailto:|tel:|data:image\/(?:png|jpe?g|gif|webp|svg\+xml);)/iu;
+/** @hime5 cogload.gitbook-pages.links.safe-protocols */
+const SAFE_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:", "mailto:", "tel:"]);
+/** @hime5 cogload.gitbook-pages.links.safe-image-data-prefixes */
+const SAFE_IMAGE_DATA_PREFIXES: readonly string[] = [
+  "image/png;",
+  "image/jpeg;",
+  "image/jpg;",
+  "image/gif;",
+  "image/webp;",
+  "image/svg+xml;",
+];
+
+export const isExternalLink = (href: string): boolean => URL.canParse(href);
+
+const isSafeLink = (href: string): boolean => {
+  if (!URL.canParse(href)) {
+    return true;
+  }
+  const url = new URL(href);
+  if (SAFE_PROTOCOLS.has(url.protocol)) {
+    return true;
+  }
+  if (url.protocol === "data:") {
+    const lower = Str.toLowerCase(url.pathname);
+    return pipe(
+      SAFE_IMAGE_DATA_PREFIXES,
+      Arr.some((prefix) => Str.startsWith(prefix)(lower)),
+    );
+  }
+  return false;
+};
 
 const taggedError = Schema.TaggedError;
 
@@ -26,7 +53,7 @@ export const requireFile = Effect.fn("requireFile")(function* requireFile(
 });
 
 export const safeLink = Effect.fn("safeLink")(function* safeLink(href: string, source: string) {
-  if (EXTERNAL_LINK.test(href) && !SAFE_LINK.test(href)) {
+  if (isExternalLink(href) && !isSafeLink(href)) {
     return yield* DocumentError.make({
       reason: `${source} links ${href}; only http, https, mailto, tel and image data links are allowed`,
     });

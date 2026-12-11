@@ -1,6 +1,8 @@
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
+import type { Link, List, ListItem } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { toString } from "mdast-util-to-string";
 
-import { field, groupsOf, plainText } from "./inline.ts";
 import { DocumentError, decodePath } from "./links.ts";
 
 /** @hime5 cogload.gitbook-pages.summary.entry */
@@ -29,117 +31,102 @@ export interface Placed {
   readonly trail: readonly string[];
 }
 
-/** @hime5 cogload.gitbook-pages.summary.item */
-interface Item {
-  readonly indent: number;
-  readonly title: string;
-  readonly source: string;
-}
-
-/** @hime5 cogload.gitbook-pages.summary.draft */
-interface Draft {
-  readonly title: string;
-  readonly groups: readonly {
-    readonly title: Option.Option<string>;
-    readonly items: readonly Item[];
-  }[];
-}
-
-/** @hime5 cogload.gitbook-pages.summary.heading */
-const HEADING = /^(?<hashes>#{1,3})\s+(?<text>.+?)\s*$/u;
-/** @hime5 cogload.gitbook-pages.summary.link-item */
-const LINK_ITEM = /^(?<indent>\s*)[-*+]\s+\[(?<title>[^\]]+)\]\((?<source>[^)\s]+)\)\s*$/u;
 /** @hime5 cogload.gitbook-pages.summary.sequential */
 const sequential = { concurrency: 1 } as const;
+/** @hime5 cogload.gitbook-pages.summary.title-depth */
+const TITLE_DEPTH = 1;
+/** @hime5 cogload.gitbook-pages.summary.max-group-depth */
+const MAX_GROUP_DEPTH = 3;
 
-const headed = (draft: Draft, hashes: string, text: string): Draft => {
-  if (hashes === "#" && Str.isEmpty(draft.title)) {
-    return { ...draft, title: text };
+const firstLinkOf = (item: ListItem): Option.Option<Link> => {
+  for (const child of item.children) {
+    if (child.type === "paragraph") {
+      for (const phrasing of child.children) {
+        if (phrasing.type === "link") {
+          return Option.some(phrasing);
+        }
+      }
+    }
   }
-  return { ...draft, groups: [...draft.groups, { title: Option.some(text), items: [] }] };
+  return Option.none();
 };
 
-const listed = (draft: Draft, item: Item): Draft => {
-  const groups = Arr.match(draft.groups, {
-    onEmpty: () => [{ title: Option.none<string>(), items: [item] }],
-    onNonEmpty: (some) =>
-      Arr.modifyLastNonEmpty(some, (group) => ({ ...group, items: [...group.items, item] })),
-  });
-  return { ...draft, groups };
-};
-
-const itemOf = Effect.fn("itemOf")(function* itemOf(groups: Readonly<Record<string, string>>) {
-  const source = yield* decodePath(field(groups, "source"));
-  return {
-    indent: Str.length(field(groups, "indent")),
-    title: plainText(field(groups, "title")),
-    source,
-  } satisfies Item;
-});
-
-/** @hime5 cogload.gitbook-pages.summary.token */
-type Token =
-  | { readonly kind: "heading"; readonly hashes: string; readonly text: string }
-  | { readonly kind: "item"; readonly item: Item }
-  | { readonly kind: "other" };
-
-const tokenOf = Effect.fn("tokenOf")(function* tokenOf(line: string) {
-  const heading = groupsOf(HEADING, line);
-  if (Option.isSome(heading)) {
-    const { hashes, text } = {
-      hashes: field(heading.value, "hashes"),
-      text: field(heading.value, "text"),
-    };
-    return { kind: "heading", hashes, text } satisfies Token;
-  }
-  const link = groupsOf(LINK_ITEM, line);
-  if (Option.isNone(link)) {
-    return { kind: "other" } satisfies Token;
-  }
-  const item = yield* itemOf(link.value);
-  return { kind: "item", item } satisfies Token;
-});
-
-const stepped = (draft: Draft, token: Token): Draft => {
-  if (token.kind === "heading") {
-    return headed(draft, token.hashes, token.text);
-  }
-  if (token.kind === "item") {
-    return listed(draft, token.item);
-  }
-  return draft;
-};
-
-const treeOf = (items: readonly Item[]): readonly Entry[] =>
-  Arr.match(items, {
-    onEmpty: (): readonly Entry[] => [],
-    onNonEmpty: ([first, ...rest]) => {
-      const nested = pipe(
-        rest,
-        Arr.takeWhile((item) => item.indent > first.indent),
+const entriesFromList = (list: List): Effect.Effect<readonly Entry[], DocumentError> =>
+  Effect.forEach(
+    list.children,
+    Effect.fn("entryFromListItem")(function* entryFromListItem(item: ListItem) {
+      const link = firstLinkOf(item);
+      if (Option.isNone(link)) {
+        return Option.none<Entry>();
+      }
+      const source = yield* decodePath(link.value.url);
+      const nestedLists = pipe(
+        item.children,
+        Arr.filter((child): child is List => child.type === "list"),
       );
-      const entry = { title: first.title, source: first.source, children: treeOf(nested) };
-      return [entry, ...treeOf(Arr.drop(rest, nested.length))];
-    },
-  });
+      const nestedEntries = yield* Effect.forEach(nestedLists, entriesFromList, sequential);
+      return Option.some<Entry>({
+        title: toString(link.value),
+        source,
+        children: Arr.flatten(nestedEntries),
+      });
+    }),
+    sequential,
+  ).pipe(Effect.map(Arr.getSomes));
+
+const appendGroupEntries = (
+  groups: readonly Group[],
+  entries: readonly Entry[],
+): readonly Group[] => {
+  if (Arr.isReadonlyArrayEmpty(entries)) {
+    return groups;
+  }
+  const last = Arr.last(groups);
+  if (Option.isNone(last)) {
+    return [{ title: Option.none(), entries }];
+  }
+  return [
+    ...Arr.dropRight(groups, TITLE_DEPTH),
+    { title: last.value.title, entries: [...last.value.entries, ...entries] },
+  ];
+};
+
+const stepSummary = Effect.fn("stepSummary")(function* stepSummary(
+  state: Summary,
+  node: ReturnType<typeof fromMarkdown>["children"][number],
+) {
+  if (node.type === "heading" && node.depth <= MAX_GROUP_DEPTH) {
+    const headingText = Str.trim(toString(node));
+    if (node.depth === TITLE_DEPTH && Str.isEmpty(state.title)) {
+      return { ...state, title: headingText };
+    }
+    return {
+      ...state,
+      groups: [...state.groups, { title: Option.some(headingText), entries: [] }],
+    };
+  }
+  if (node.type === "list") {
+    const entries = yield* entriesFromList(node);
+    return { ...state, groups: appendGroupEntries(state.groups, entries) };
+  }
+  return state;
+});
 
 export const parseSummary = Effect.fn("parseSummary")(function* parseSummary(text: string) {
-  const lines = pipe(text, Str.replaceAll("\r\n", "\n"), Str.split("\n"));
-  const start: Draft = { title: "", groups: [] };
-  const tokens: readonly Token[] = yield* Effect.forEach(lines, tokenOf, sequential);
-  const [draft] = Arr.mapAccum(tokens, start, (state, token) => [stepped(state, token), token]);
-  const groups = pipe(
-    draft.groups,
-    Arr.map((group) => ({ title: group.title, entries: treeOf(group.items) })),
+  const tree = fromMarkdown(Str.replaceAll("\r\n", "\n")(text));
+  const summary = yield* Effect.reduce(
+    tree.children,
+    (): Summary => ({ title: "", groups: [] }),
+    stepSummary,
   );
   const empty = pipe(
-    groups,
+    summary.groups,
     Arr.every((group) => Arr.isReadonlyArrayEmpty(group.entries)),
   );
   if (empty) {
     return yield* DocumentError.make({ reason: "SUMMARY.md links no pages" });
   }
-  return { title: draft.title, groups } satisfies Summary;
+  return summary;
 });
 
 const placed = (

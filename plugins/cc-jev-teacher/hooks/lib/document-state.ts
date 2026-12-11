@@ -5,12 +5,8 @@ import { repositoryOf } from "./repository.ts";
 import type { Repository } from "./repository.ts";
 import { configDir } from "./scratch.ts";
 
-/** @hime5 cc-jev-teacher.hooks-lib-document-state.prose-file */
-export const PROSE_FILE = /\.(?:md|mdx|markdown|txt)$/iu;
-/** @hime5 cc-jev-teacher.hooks-lib-document-state.skill-file */
-const SKILL_FILE = /(?:^|\/)skills\/(?<name>[^/]+)\/SKILL\.md$/u;
-/** @hime5 cc-jev-teacher.hooks-lib-document-state.trailing-slash */
-const TRAILING_SLASH = /\/$/u;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.prose-extensions */
+const PROSE_EXTENSIONS: ReadonlySet<string> = new Set([".md", ".mdx", ".markdown", ".txt"]);
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.installed */
 const INSTALLED = ["skills/*/SKILL.md", "plugins/cache/*/*/*/skills/*/SKILL.md"];
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.limit */
@@ -19,18 +15,58 @@ const LIMIT = 12_000;
 const FIRST = 0;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.one */
 const ONE = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.two */
+const TWO = 2;
+/** @hime5 cc-jev-teacher.hooks-lib-document-state.three */
+const THREE = 3;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.sequential */
 const sequential = { concurrency: 1 } as const;
 
+export const basenameOf = (filePath: string): string =>
+  pipe(
+    filePath,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.last,
+    Option.getOrElse(() => ""),
+  );
+
+export const extensionOf = (filePath: string): string => {
+  const name = basenameOf(filePath);
+  return pipe(
+    Str.lastIndexOf(".")(name),
+    Option.filter((dot) => dot > FIRST),
+    Option.map((dot) => Str.slice(dot)(name)),
+    Option.getOrElse(() => ""),
+  );
+};
+
+export const isProseFile = (filePath: string): boolean => {
+  const ext = Str.toLowerCase(extensionOf(filePath));
+  return PROSE_EXTENSIONS.has(ext);
+};
+
 const clipped = (text: string): string => Str.slice(FIRST, LIMIT)(text);
 
-const skillNameOf = (file: string): readonly string[] =>
-  pipe(
-    Option.fromNullishOr(SKILL_FILE.exec(file)),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.flatMap((groups) => Option.fromUndefinedOr(groups["name"])),
-    Option.toArray,
+const skillNameOf = (file: string): readonly string[] => {
+  const segments = pipe(
+    file,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
   );
+  if (
+    segments.length >= THREE &&
+    segments.at(-THREE) === "skills" &&
+    segments.at(-ONE) === "SKILL.md"
+  ) {
+    return Option.fromNullishOr(segments.at(-TWO)).pipe(
+      Option.filter(Str.isNonEmpty),
+      Option.toArray,
+    );
+  }
+  return [];
+};
 
 const skillsOf = Effect.fn("skillsOf")(function* skillsOf(repositoryFiles: readonly string[]) {
   const fs = yield* FileSystem.FileSystem;
@@ -61,8 +97,15 @@ interface Mentioning {
   readonly document: string;
 }
 
+const stripTrailingSlash = (entry: string): string => {
+  if (Str.endsWith("/")(entry)) {
+    return Str.slice(FIRST, -ONE)(entry);
+  }
+  return entry;
+};
+
 const mentionOf = (path: Path.Path, mentioning: Mentioning, entry: string): readonly string[] => {
-  const bare = Str.replace(TRAILING_SLASH, "")(entry);
+  const bare = stripTrailingSlash(entry);
   const fromDocument = path.relative(mentioning.from, path.join(mentioning.root, bare));
   const relative =
     Str.isNonEmpty(fromDocument) &&
@@ -128,7 +171,7 @@ const otherSection = Effect.fn("otherSection")(function* otherSection(
   const path = yield* Path.Path;
   const absolute = path.join(repository.root, file);
   const present = yield* existing(absolute);
-  if (!PROSE_FILE.test(absolute) || !present) {
+  if (!isProseFile(absolute) || !present) {
     return [];
   }
   const resolved = yield* realOf(absolute);

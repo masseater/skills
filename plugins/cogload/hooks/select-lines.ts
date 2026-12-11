@@ -1,4 +1,4 @@
-import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.select-lines.role */
 export type Role = "start" | "done" | "ask" | "detail";
@@ -15,17 +15,35 @@ interface Scan {
   readonly isFenced: boolean;
 }
 
-/** @hime5 cogload.hooks.select-lines.fence */
-const FENCE = /^\s*(?:```|~~~)/u;
-/** @hime5 cogload.hooks.select-lines.table */
-const TABLE = /^\s*\|/u;
-/** @hime5 cogload.hooks.select-lines.heading */
-const HEADING = /^\s*#{1,6}\s/u;
+/** @hime5 cogload.hooks.select-lines.min-heading-level */
+const MIN_HEADING_LEVEL = 1;
+/** @hime5 cogload.hooks.select-lines.max-heading-level */
+const MAX_HEADING_LEVEL = 6;
 /** @hime5 cogload.hooks.select-lines.line-break */
 const LINE_BREAK = "\n";
 /** @hime5 cogload.hooks.select-lines.paragraph-break */
 const PARAGRAPH_BREAK = "\n\n";
 const OPEN: Scan = { block: Option.none(), isFenced: false };
+
+const isFence = (line: string): boolean => {
+  const trimmed = Str.trimStart(line);
+  return Str.startsWith("```")(trimmed) || Str.startsWith("~~~")(trimmed);
+};
+
+const isTableRow = (line: string): boolean => Str.startsWith("|")(Str.trimStart(line));
+
+const isHeading = (line: string): boolean => {
+  const trimmed = Str.trimStart(line);
+  const hashes = pipe(
+    Arr.fromIterable(trimmed),
+    Arr.takeWhile((char) => char === "#"),
+  ).length;
+  if (!Num.between({ minimum: MIN_HEADING_LEVEL, maximum: MAX_HEADING_LEVEL })(hashes)) {
+    return false;
+  }
+  const rest = Str.slice(hashes)(trimmed);
+  return Str.isNonEmpty(rest) && Str.trimStart(rest) !== rest;
+};
 
 const closed = (block: Option.Option<readonly string[]>): readonly Unit[] =>
   pipe(
@@ -37,7 +55,7 @@ const closed = (block: Option.Option<readonly string[]>): readonly Unit[] =>
 const plainUnit = (line: string): readonly Unit[] =>
   pipe(
     Option.liftPredicate(line, (text) => Str.isNonEmpty(Str.trim(text))),
-    Option.map((text) => ({ text, isJudged: !HEADING.test(text) })),
+    Option.map((text) => ({ text, isJudged: !isHeading(text) })),
     Option.toArray,
   );
 
@@ -46,7 +64,7 @@ const fencedStep = (scan: Scan, line: string): readonly [Scan, readonly Unit[]] 
     scan.block,
     Option.map((lines) => Arr.append(lines, line)),
   );
-  if (FENCE.test(line)) {
+  if (isFence(line)) {
     return [OPEN, closed(block)];
   }
   return [{ block, isFenced: true }, []];
@@ -56,10 +74,10 @@ const step = (scan: Scan, line: string): readonly [Scan, readonly Unit[]] => {
   if (scan.isFenced) {
     return fencedStep(scan, line);
   }
-  if (FENCE.test(line)) {
+  if (isFence(line)) {
     return [{ block: Option.some([line]), isFenced: true }, closed(scan.block)];
   }
-  if (TABLE.test(line)) {
+  if (isTableRow(line)) {
     const lines = Option.getOrElse(scan.block, (): readonly string[] => []);
     return [{ block: Option.some(Arr.append(lines, line)), isFenced: false }, []];
   }

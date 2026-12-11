@@ -1,6 +1,7 @@
 import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
 
 import type { HookOutput, Step, Trace } from "./live-score.ts";
+import { markdownPathsInCommand, readsOnly } from "./live-trace-shell.ts";
 
 /** @hime5 cogload.skill-reach.live-trace.none */
 const NONE = 0;
@@ -8,17 +9,6 @@ const NONE = 0;
 const TARGET_LENGTH = 1000;
 /** @hime5 cogload.skill-reach.live-trace.mutating */
 const MUTATING: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
-/** @hime5 cogload.skill-reach.live-trace.read-only-command */
-const READ_ONLY_COMMAND =
-  /^(?:ls|cat|head|tail|grep|rg|find|wc|pwd|tree|jq|echo|cd|sort|uniq|cut|basename|dirname|test|true|sed\s+-n|git\s+(?:log|status|diff|show|ls-files|grep|rev-parse|branch|remote))\b/u;
-/** @hime5 cogload.skill-reach.live-trace.segment-separator */
-const SEGMENT_SEPARATOR = /\s*(?:;|&&|\|\||\||\n)\s*/u;
-/** @hime5 cogload.skill-reach.live-trace.assignments */
-const ASSIGNMENTS = /^(?:\w+=(?:"[^"]*"|'[^']*'|\S*)\s*)+/u;
-/** @hime5 cogload.skill-reach.live-trace.discarded-output */
-const DISCARDED_OUTPUT = /\d?>\s*\/dev\/null/gu;
-/** @hime5 cogload.skill-reach.live-trace.markdown-path */
-const MARKDOWN_PATH = /[^\s"'`;|&<>()]+\.md\b/gu;
 /** @hime5 cogload.skill-reach.live-trace.unknowns */
 const Unknowns = Schema.Array(Schema.Unknown);
 /** @hime5 cogload.skill-reach.live-trace.assistant-message */
@@ -113,19 +103,6 @@ const targetOf = (block: ToolUseBlock): string =>
     Str.takeLeft(TARGET_LENGTH),
   );
 
-const readsOnly = (command: string): boolean => {
-  const kept = Str.replaceAll(DISCARDED_OUTPUT, "")(command);
-  if (Str.includes(">")(kept)) {
-    return false;
-  }
-  return pipe(
-    Str.split(SEGMENT_SEPARATOR)(kept),
-    Arr.map((segment) => pipe(segment, Str.trim, Str.replace(ASSIGNMENTS, ""))),
-    Arr.filter(Str.isNonEmpty),
-    Arr.every((segment) => READ_ONLY_COMMAND.test(segment)),
-  );
-};
-
 /** @internal */
 export const mutates = (tool: string, input: Readonly<Record<string, unknown>>): boolean => {
   if (MUTATING.has(tool)) {
@@ -150,8 +127,7 @@ export const readsOf = (
   }
   return pipe(
     stringIn(input, "command"),
-    Option.map((command) => Arr.fromIterable(Str.matchAll(MARKDOWN_PATH)(command))),
-    Option.map(Arr.map(([path]) => path)),
+    Option.map(markdownPathsInCommand),
     Option.getOrElse((): readonly string[] => []),
   );
 };

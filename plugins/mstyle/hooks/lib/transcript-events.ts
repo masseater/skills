@@ -3,28 +3,50 @@ import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effec
 import { textOf } from "./telemetry.ts";
 import type { Target, TelemetryEvent } from "./telemetry.ts";
 
-/** @hime5 mstyle.hooks.lib.transcript-events.suggestion */
-const SUGGESTION = /^(?<source>[a-z0-9-]+)（[^）]*）: (?<names>.+)$/u;
-/** @hime5 mstyle.hooks.lib.transcript-events.name-separator */
-const NAME_SEPARATOR = /[,、]\s*/u;
+/** @hime5 mstyle.hooks.lib.transcript-events.suggestion-open */
+const SUGGESTION_OPEN = "（";
+/** @hime5 mstyle.hooks.lib.transcript-events.suggestion-close */
+const SUGGESTION_CLOSE = "）: ";
 
-const suggestionOf = (content: string): Option.Option<TelemetryEvent> =>
+const isSourceChar = (ch: string): boolean =>
+  (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch === "-";
+
+const isSourceId = (text: string): boolean =>
+  Str.isNonEmpty(text) && pipe(text, Arr.fromIterable, Arr.every(isSourceChar));
+
+/** @hime5 mstyle.hooks.lib.transcript-events.start-index */
+const START_INDEX = 0;
+/** @hime5 mstyle.hooks.lib.transcript-events.step */
+const STEP = 1;
+
+const parseSuggestionNames = (rawNames: string): readonly string[] =>
   pipe(
-    Str.split("\n")(content),
-    Arr.head,
-    Option.flatMap((first) => Option.fromNullishOr(SUGGESTION.exec(first))),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.map((groups): TelemetryEvent => ({
-      kind: "suggested",
-      source: textOf(groups["source"]),
-      names: pipe(
-        textOf(groups["names"]),
-        Str.split(NAME_SEPARATOR),
-        Arr.map(Str.trim),
-        Arr.filter(Str.isNonEmpty),
-      ),
-    })),
+    rawNames,
+    Str.replaceAll("、", ","),
+    Str.split(","),
+    Arr.map(Str.trim),
+    Arr.filter(Str.isNonEmpty),
   );
+
+const suggestionOf = (content: string): Option.Option<TelemetryEvent> => {
+  const first = Option.getOrElse(Arr.head(Str.split("\n")(content)), () => "");
+  return pipe(
+    Str.indexOf(SUGGESTION_OPEN)(first),
+    Option.flatMap((open) => {
+      const source = Str.slice(START_INDEX, open)(first);
+      const rest = Str.slice(open + SUGGESTION_OPEN.length)(first);
+      return pipe(
+        Str.indexOf(SUGGESTION_CLOSE)(rest),
+        Option.filter(() => isSourceId(source)),
+        Option.map((close) =>
+          parseSuggestionNames(Str.slice(close + SUGGESTION_CLOSE.length)(rest)),
+        ),
+        Option.filter((names) => !Arr.isReadonlyArrayEmpty(names)),
+        Option.map((names): TelemetryEvent => ({ kind: "suggested", source, names })),
+      );
+    }),
+  );
+};
 
 /** @hime5 mstyle.hooks.lib.transcript-events.unknown-list */
 const UnknownList = Schema.Array(Schema.Unknown);
@@ -129,8 +151,10 @@ const eventsOf = (
 
 /** @hime5 mstyle.hooks.lib.transcript-events.reason-chars */
 const REASON_CHARS = 100;
-/** @hime5 mstyle.hooks.lib.transcript-events.denial */
-const DENIAL = /^(?:Error: )?(?<event>[A-Za-z]+):(?<tool>\S+) hook error: (?<reason>[^\n]*)/u;
+/** @hime5 mstyle.hooks.lib.transcript-events.error-prefix */
+const ERROR_PREFIX = "Error: ";
+/** @hime5 mstyle.hooks.lib.transcript-events.hook-error-marker */
+const HOOK_ERROR_MARKER = " hook error: ";
 
 /** @hime5 mstyle.hooks.lib.transcript-events.denied-line */
 const DeniedLine = Schema.Struct({
@@ -143,17 +167,62 @@ const DeniedLine = Schema.Struct({
 
 const decodeDenied = Schema.decodeUnknownOption(DeniedLine);
 
+const isAsciiLetters = (text: string): boolean =>
+  Str.isNonEmpty(text) &&
+  Arr.every(
+    Arr.fromIterable(text),
+    (char) => (char >= "A" && char <= "Z") || (char >= "a" && char <= "z"),
+  );
+
+const stripErrorPrefix = (line: string): string => {
+  if (Str.startsWith(ERROR_PREFIX)(line)) {
+    return Str.slice(ERROR_PREFIX.length)(line);
+  }
+  return line;
+};
+
+const parseDenialHead = (
+  head: string,
+): Option.Option<Readonly<{ hookEvent: string; tool: string }>> =>
+  pipe(
+    Str.indexOf(":")(head),
+    Option.map((colon) => ({
+      hookEvent: Str.slice(START_INDEX, colon)(head),
+      tool: Str.slice(colon + STEP)(head),
+    })),
+    Option.filter(
+      ({ hookEvent, tool }) =>
+        isAsciiLetters(hookEvent) && Str.isNonEmpty(tool) && !Str.includes(" ")(tool),
+    ),
+  );
+
+const parseDenial = (raw: string): Option.Option<TelemetryEvent> => {
+  const firstLine = Option.getOrElse(Arr.head(Str.split("\n")(raw)), () => "");
+  const body = stripErrorPrefix(firstLine);
+  const marker = Str.indexOf(HOOK_ERROR_MARKER)(body);
+  if (Option.isNone(marker)) {
+    return Option.none();
+  }
+  const head = parseDenialHead(Str.slice(START_INDEX, marker.value)(body));
+  if (Option.isNone(head)) {
+    return Option.none();
+  }
+  const reason = Str.takeLeft(
+    Str.slice(marker.value + HOOK_ERROR_MARKER.length)(body),
+    REASON_CHARS,
+  );
+  return Option.some<TelemetryEvent>({
+    kind: "denied",
+    hookEvent: head.value.hookEvent,
+    tool: head.value.tool,
+    reason,
+  });
+};
+
 const deniedOf = (line: string): Option.Option<TelemetryEvent> =>
   pipe(
     decodeDenied(line),
-    Option.flatMap((entry) => Option.fromNullishOr(DENIAL.exec(entry.toolUseResult))),
-    Option.flatMap((found) => Option.fromUndefinedOr(found.groups)),
-    Option.map((groups): TelemetryEvent => ({
-      kind: "denied",
-      hookEvent: textOf(groups["event"]),
-      tool: textOf(groups["tool"]),
-      reason: Str.takeLeft(textOf(groups["reason"]), REASON_CHARS),
-    })),
+    Option.flatMap((entry) => parseDenial(entry.toolUseResult)),
   );
 
 const lineEvents = (line: string, target: (file: string) => Target): readonly TelemetryEvent[] =>
