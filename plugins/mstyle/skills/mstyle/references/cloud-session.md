@@ -65,7 +65,7 @@ routine は `POST https://api.anthropic.com/v1/claude_code/routines/{trigger}/fi
 
 セッションを読む公開 API は無いが、クラウドセッション内の `claude-code-remote` MCP を使えばほかのセッションを一覧して読める。
 
-プロジェクトのスレッドで作った routine はそのプロジェクトに属し、発火するたびに新しいスレッドとして動く。公開の fire API はプロジェクト所属の routine を `403 this project is paused` で弾き、有効化も Web 画面からしか操作できない。そのため外部 API から指示文つきでプロジェクトのスレッドを直接立てる手段は無い。外部から動かすにはプロジェクト外の routine を Worker から発火し、立ち上がった受付セッションからプロジェクトのチャットへ 1 行投稿して、コーディネーターに `list_events` で原文を読ませる。
+プロジェクトのスレッドで作った routine はそのプロジェクトに属し、発火するたびに新しいスレッドとして動く。公開の fire API はプロジェクト所属の routine を `403 this project is paused` で弾き、有効化も Web 画面からしか操作できない。そのため外部 API から指示文つきでプロジェクトのスレッドを直接立てる手段は無い。外部から依頼を渡すときは holon の `send_to_claude` でキューに積み、プロジェクトの常設の受付スレッドに取り出させる（<skill:mstyle#project-operations> の `take-external-requests`）。
 
 ### `github:` 依存を足さない
 
