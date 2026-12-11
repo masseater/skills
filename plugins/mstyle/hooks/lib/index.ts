@@ -1,6 +1,7 @@
 export { batchEvents } from "./batch-events.ts";
 export { CONTEXT_LIMIT, afterSteps, contextOf, planSteps, staleSkills } from "./current-skill.ts";
 export type { Step } from "./current-skill.ts";
+export { OPERATIONS_INSTRUCTION, OPERATIONS_SKILL, isCoordinator } from "./coordinator.ts";
 export { gatewayGuard } from "./gateway-guard.ts";
 export { readGraph, updateGraph } from "./graph-file.ts";
 export { hookBypassGuard } from "./hook-bypass-guard.ts";
@@ -32,6 +33,7 @@ export { batchUrl, completeLines, destination, toolEvent } from "./telemetry.ts"
 export type { Cursor, Destination, TelemetryEvent } from "./telemetry.ts";
 export { keyOf } from "./skill-body.ts";
 export { lastReportLine, threadIdFromTranscript } from "./thread-transcript.ts";
+export { readTranscriptReads } from "./transcript-reads.ts";
 export { readFrom } from "./transcript-file.ts";
 export { denial, fieldsOf, toolCallOf } from "./tool-call.ts";
 export type { HookOutput, ToolCall } from "./tool-call.ts";

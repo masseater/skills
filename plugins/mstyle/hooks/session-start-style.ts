@@ -1,9 +1,12 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
 import type { HookInput } from "@r_masseater/agent-effect-plugins";
-import { Effect, Option, Path, Record as Rec } from "effect";
+import { Array as Arr, Effect, Option, Path, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
+  OPERATIONS_INSTRUCTION,
+  OPERATIONS_SKILL,
+  isCoordinator,
   quietly,
   principlesPresent,
   entrySkillFile,
@@ -18,17 +21,37 @@ import {
 /** @hime5 mstyle.hooks.session-start-style.input */
 type Input = HookInput<"SessionStart">;
 
+/** @hime5 mstyle.hooks.session-start-style.called */
+interface Called {
+  readonly style: boolean;
+  readonly operations: boolean;
+}
+
+/** @hime5 mstyle.hooks.session-start-style.none-called */
+const NONE_CALLED: Called = { style: false, operations: false };
+
 const calledBefore = Effect.fn("calledBefore")(function* calledBefore(input: Input, file: string) {
   if (input.source !== "compact") {
-    return false;
+    return NONE_CALLED;
   }
   const path = yield* Path.Path;
-  const key = keyOf(path.dirname(file));
+  const skills = path.dirname(path.dirname(file));
+  const styleKey = keyOf(path.join(skills, STYLE_SKILL));
+  const operationsKey = keyOf(path.join(skills, OPERATIONS_SKILL));
   const found = yield* withInvokedSkills(input.session_id, input.transcript_path, (state) =>
-    Effect.succeed([Rec.has(state.skills, key), state] as const),
+    Effect.succeed([
+      { style: Rec.has(state.skills, styleKey), operations: Rec.has(state.skills, operationsKey) },
+      state,
+    ] as const),
   );
-  return Option.getOrElse(found, () => false);
+  return Option.getOrElse(found, () => NONE_CALLED);
 });
+
+const instructions = (entry: string, coordinator: boolean, called: Called): readonly string[] =>
+  Arr.appendAll(
+    called.style ? [] : [entry],
+    coordinator && !called.operations ? [OPERATIONS_INSTRUCTION] : [],
+  );
 
 /**
  * @hime5 mstyle.hooks.session-start-style.session-start-style
@@ -46,18 +69,20 @@ export const sessionStartStyle = defineHook({
       if (!principles) {
         return startOutput(principles, entry);
       }
-      const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => false));
-      if (called) {
+      const coordinator = yield* isCoordinator().pipe(Effect.orElseSucceed(() => false));
+      const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => NONE_CALLED));
+      const lines = instructions(entry.context, coordinator, called);
+      if (Arr.isReadonlyArrayEmpty(lines)) {
         return {};
       }
       yield* quietly(
         recordInjected(input.session_id, {
           name: STYLE_SKILL,
           sha: entry.sha,
-          source: input.source,
+          source: coordinator ? `${input.source}:coordinator` : input.source,
         }),
       );
-      return startOutput(principles, entry);
+      return startOutput(principles, { ...entry, context: Arr.join(lines, "\n") });
     }),
 });
 
