@@ -25,7 +25,11 @@ const callsOf = (raw: string): readonly (typeof ToolUse.Type)[] =>
   pipe(
     decodeLine(raw),
     Option.map((line) =>
-      Arr.getSomes(Arr.map(line.message.content, (block) => decodeToolUse(block))),
+      pipe(
+        line.message.content,
+        Arr.map((block) => decodeToolUse(block)),
+        Arr.getSomes,
+      ),
     ),
     Option.getOrElse((): readonly (typeof ToolUse.Type)[] => []),
   );
@@ -37,8 +41,14 @@ export const readsInTranscript = (text: string): Reads => {
     Arr.flatMap(callsOf),
   );
   return {
-    style: Arr.some(calls, (call) => readsStyleNow(call.name, call.input)),
-    usecase: Arr.some(calls, (call) => readsUsecaseNow(call.name, call.input)),
+    style: pipe(
+      calls,
+      Arr.some((call) => readsStyleNow(call.name, call.input)),
+    ),
+    usecase: pipe(
+      calls,
+      Arr.some((call) => readsUsecaseNow(call.name, call.input)),
+    ),
   };
 };
 

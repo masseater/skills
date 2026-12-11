@@ -1,23 +1,21 @@
-import { Array as Arr, Schema } from "effect";
+import { Array as Arr } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { readsInTranscript } from "./transcript-reads.ts";
 
-const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
+const skillCall = (skill: string): string =>
+  `{"type":"assistant","message":{"content":[{"type":"tool_use","id":"s","name":"Skill","input":{"skill":"${skill}"}}]}}`;
 
-const assistant = (name: string, input: object): string =>
-  encodeJson({
-    type: "assistant",
-    message: { content: [{ type: "tool_use", id: name, name, input }] },
-  });
+const readCall = (file: string): string =>
+  `{"type":"assistant","message":{"content":[{"type":"tool_use","id":"r","name":"Read","input":{"file_path":"${file}"}}]}}`;
 
 const transcriptOf = (lines: readonly string[]): string => `${Arr.join(lines, "\n")}\n`;
 
 describe("readsInTranscript", () => {
   it("finds the entry skill call and a use case read in the transcript", () => {
     const text = transcriptOf([
-      assistant("Skill", { skill: "mstyle:mstyle" }),
-      assistant("Read", { file_path: "/x/skills/mstyle/usecases/fix-bug.md" }),
+      skillCall("mstyle:mstyle"),
+      readCall("/x/skills/mstyle/usecases/fix-bug.md"),
     ]);
 
     expect(readsInTranscript(text)).toStrictEqual({ style: true, usecase: true });
@@ -25,8 +23,8 @@ describe("readsInTranscript", () => {
 
   it("does not count another skill of the plugin as the entry skill", () => {
     const text = transcriptOf([
-      assistant("Skill", { skill: "mstyle:project-operations" }),
-      assistant("Read", { file_path: "/x/skills/mstyle/SKILL.md" }),
+      skillCall("mstyle:project-operations"),
+      readCall("/x/skills/mstyle/SKILL.md"),
     ]);
 
     expect(readsInTranscript(text)).toStrictEqual({ style: false, usecase: false });
