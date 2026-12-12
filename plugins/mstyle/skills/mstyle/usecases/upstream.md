@@ -13,8 +13,6 @@ metadata:
 
 ## 手順
 
-そのままタスクの一覧に写す。
-
 1. 上流リポジトリの issue と変更履歴を調べ、既知の問題かを確かめる。
 2. 一時的にパッチや override を当てる場合は、ルートの `pnpm-workspace.yaml` か `Cargo.toml` に集約し、行末に撤退条件 `# exit: <条件>` を書く。
 3. 上流に報告するなら、[上流への issue](../references/file-upstream-issue.md) に従って下書きを作り、持ち主に渡す。

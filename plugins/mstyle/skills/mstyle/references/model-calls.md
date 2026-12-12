@@ -8,7 +8,7 @@ description: AI モデルの呼び出し方とゲートウェイ経由の規則�
 
 API キーが要るモデル呼び出しはすべて Cloudflare AI Gateway を通す。Worker の外からは `Workers AI Read` 権限付きの Cloudflare API トークンで REST API を呼び、`cf-aig-gateway-id` ヘッダーでゲートウェイを指定する。Worker の中からは `gateway` オプションを付けて AI バインディングを使う。
 
-ゲートウェイに一本化すればログ・キャッシュ・レート制限と課金を 1 か所で管理でき、CI にもクレデンシャルブローカーから Cloudflare トークンが渡る。リポジトリ内で OpenRouter や個別プロバイダーの API キーは直接使わないこと。
+リポジトリ内で OpenRouter や個別プロバイダーの API キーは直接使わない（CI にもクレデンシャルブローカーから Cloudflare トークンが渡る）。
 
 モデルはアカウントの Workers AI 利用分として請求される Workers AI モデル（`@cf/...`）を優先する。サードパーティ製モデルには Unified Billing のクレジットが要るため、持ち主の承認があるときだけクレジットを購入する。
 

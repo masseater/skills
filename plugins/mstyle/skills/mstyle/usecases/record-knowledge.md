@@ -13,8 +13,6 @@ metadata:
 
 ## 手順
 
-そのままタスクの一覧に写す。
-
 1. タスクの完了を待たず、学んだその場で [置き場所の決め方](../references/decide-placement.md) に従って置き場所を決めて書き込む。メモリに残すときは [メモリエントリの形](../references/memory-entry.md) に従う。
 2. 機械で判定できる事柄は文章で残さず、[仕組みにする](mechanize.md) に従って検査やフックにする。
 3. 作業中につまずいた環境やツールの挙動は、<skill:lessons#record-lesson> に従って記録し main へ入れる。

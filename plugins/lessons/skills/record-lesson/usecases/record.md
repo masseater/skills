@@ -4,23 +4,19 @@ description: 経験した失敗事例や経緯を lessons スキルに書き足�
 
 # record
 
-経験した失敗事例や経緯を lessons スキルに書き足し、main へ入れる。
-
 ## 手順
 
 masseater/skills のクローンを用意する。作業中のセッションにリポジトリがなければ追加して取得し、どうしても取得できない環境なら使用中ツールのメモリに保留エントリとして控えて次に取得できたセッションで移す。最新の main から新しいブランチを切る。
 
-`plugins/lessons/skills/` から、触っていたツールやサービスの領域に合う `lessons-<領域>` を探す。同じ事例がすでに載っていれば新しい根拠を追記し、2 回目であることを記してチェックやフックへの昇格を検討する。合う領域がなければ `plugins/lessons/skills/lessons-<領域>/SKILL.md` を新規に作る。`name` はディレクトリ名と揃え、`description` にはその領域の作業を始める場面と読むタイミングを書く。
+`plugins/lessons/skills/` から、触っていたツールやサービスの領域に合う `lessons-<領域>` を探す。同じ事例がすでに載っていれば新しい根拠を追記し、チェックかフックへ昇格させる。合う領域がなければ `plugins/lessons/skills/lessons-<領域>/SKILL.md` を新規に作る。`name` はディレクトリ名と揃える。
 
 ```markdown
 ---
 name: lessons-<領域>
-description: <領域>で AI が経験した失敗事例と経緯をまとめ、<作業の場面>するときや<別の場面>するときに読む。
+description: <作業の場面>するときや<別の場面>するときに読む。
 ---
 
 # lessons-<領域>
-
-<領域>で AI が経験した失敗事例とその経緯をまとめる。
 
 ## <何をすると何が起きるか>
 
@@ -36,4 +32,4 @@ description: <領域>で AI が経験した失敗事例と経緯をまとめ、<
 
 `skills-ref validate` で frontmatter と構成を確かめ、`vp exec msch` を通す。msch が README の `## スキル` 表を書き換えたら、その差分も一緒にコミットする。
 
-`docs(lessons): <事例の要旨>` でコミットし、push して PR を ready で開く。マージキューが main へ入れる。持ち主にレビューは頼まない。
+`docs(lessons): <事例の要旨>` でコミットし、push して PR を ready で開く。マージキューが main へ入れる。

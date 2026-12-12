@@ -13,8 +13,6 @@ metadata:
 
 ## 手順
 
-そのままタスクの一覧に写す。
-
 1. `vp test run --since-last-run` で変更に関わるテストを回す。
 2. 手元で `vp run verify` を 1 回通し、落ちたらフックを迂回せず原因を直す。`vp` の運用規則は [`vite-plus`](../references/vite-plus.md)、クラウドセッションでの実行手順は [`cloud-session`](../references/cloud-session.md) を読む。
 3. コミットメッセージに変更の理由と、根拠にした測定条件・測定結果を書く。

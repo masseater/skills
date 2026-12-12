@@ -12,14 +12,14 @@ description: デスクトップアプリの品質を設計する、レビュー�
 
 ### 基準と技術背景の参照
 
-設計や開発、レビューのときは、次の表から作業に関わる章を読み、該当する項目をすべて満たす。OS の直近の変更や法規制、検証手段に加え、ネイティブ実装なしの Tauri では埋まらない穴をまとめた [`background`](../references/desktop-background.md) もあわせて読む。
+設計や開発、レビューのときは、次の表から作業に関わる章を読み、該当する項目をすべて満たす。OS の直近の変更、法規制、検証手段、未確認事項をまとめた [`background`](../references/desktop-background.md) もあわせて読む。
 
 | 章                                                                                        | 読む場面                                                                                             |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [1. アプリの入手とインストール](../references/desktop-criteria/install.md)                | 署名、公証、インストーラー、配布先を決める、出荷する                                                 |
 | [2. アプリを開く](../references/desktop-criteria/launch.md)                               | 起動画面、起動時のちらつき、中断した状態からの再開、初回の案内、アカウント要求、オフライン起動を作る |
-| [3. タイピングと入力](../references/desktop-criteria/input.md)                            | 日本語入力、キーボード、マウスと選択を作る                                                           |
-| [4. ブラウザの痕跡を消す](../references/desktop-criteria/browser-traces.md)               | WebView のリロード、右クリックメニュー、選択やドラッグを整える                                       |
+| [3. タイピングと入力](../references/desktop-criteria/input.md)                            | 日本語入力、キーボード、ドラッグ＆ドロップを作る                                                     |
+| [4. ブラウザの痕跡を消す](../references/desktop-criteria/browser-traces.md)               | WebView のリロード、スクロール、カーソル、文字選択、右クリックメニューを整える                       |
 | [5. ウィンドウと画面](../references/desktop-criteria/window.md)                           | ウィンドウの位置、サイズ、複数画面、DPI、全画面を扱う                                                |
 | [6. 作業を失わない](../references/desktop-criteria/keep-work.md)                          | 保存、自動保存、復元、元に戻す、異常終了を扱う                                                       |
 | [7. 速さと軽さ](../references/desktop-criteria/performance.md)                            | 起動時間、応答、メモリ、省電力を測る、直す                                                           |

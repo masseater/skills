@@ -10,7 +10,7 @@ description: スナップショット・ビジュアルテスト・E2E の使い
 
 ## ビジュアルテスト（Vitest Browser Mode）
 
-画面・生成画像・文書など描画結果の退行は `toMatchScreenshot`（内部は `pixelmatch` と許容不一致ピクセル比率）で検査する。フォントやアンチエイリアスの環境差で結果が割れるのを防ぐため、フォント・ビューポート・許容比率を揃えた `masseater.dev` の共有ブラウザテストワークスペースを使い、2 つ目のワークスペースを作らない。
+画面・生成画像・文書など描画結果の退行は `toMatchScreenshot`（内部は `pixelmatch` と許容不一致ピクセル比率）で検査する。フォントやアンチエイリアスの環境差で結果が割れないよう、`@r_masseater/react-ui/browser-test/vite` の `browserTest()` を設定に展開し、独自のブラウザテスト設定を作らない。`browserTest()` がフォント・ビューポート・許容比率を揃える。
 
 ### 待機と非同期アサート
 

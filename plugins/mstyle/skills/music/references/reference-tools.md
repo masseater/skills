@@ -17,12 +17,8 @@ description: リファレンス曲の分析に使うモデルと実行環境を�
 | 歌の音符の区切り       | GAME の ONNX（[`aaatmy/game-large-onnx`](https://web.archive.org/web/20261207002528/https://huggingface.co/aaatmy/game-large-onnx)）                                                                        | CC BY-NC-SA 4.0                              | onnxruntime-node                                                 |
 | 音色の埋め込み         | [LAION-CLAP](https://web.archive.org/web/20261016132100/https://huggingface.co/lukewys/laion_clap) の `music_audioset_epoch_15_esc_90.14.pt`                                                                | CC0 1.0                                      | PC の Python（`laion-clap`）                                     |
 
-MuScriptor と GAME の重みは非商用限定のためリファレンス分析にのみ使い、商用公開する曲そのものの制作工程（自分の演奏録音を MIDI 化して曲に入れるなど）には使わないこと。
-
 MuScriptor のモデルサイズは PC の GPU 有無で決める。`nvidia-smi` で GPU が見つかれば large（約 1.3B）、見つからなければ CPU で medium（約 300M）を選ぶ。
 
 MuScriptor はフルミックスから楽器別の MIDI を出せるものの、密なミックスや珍しい音色、強い加工音では誤りやすい。フルミックスとステムのどちらに掛けるかはパートごとに校正して決める。
 
 埋め込みの類似度は細かな楽器差に弱いため、特徴量の差と組み合わせて音色の順位をつける。
-
-リファレンス音源、ステム、MIDI は著作物由来のデータにあたるため、どのリポジトリにも入れない。
