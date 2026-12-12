@@ -134,14 +134,51 @@ const questionTokens = (chunk: OutputChunk): number => tokensOf(questionFor(chun
 const chunkTokens = (chunk: OutputChunk): number =>
   tokensOf({ id: chunk.id, text: chunk.text }) + ONE;
 
+/** @hime5 cc-jev-pruner.hooks-output-requests.chunk-cost */
+interface ChunkCost {
+  readonly state: number;
+  readonly question: number;
+}
+
+/** @hime5 cc-jev-pruner.hooks-output-requests.counters */
+const COUNTERS: Readonly<Record<keyof ChunkCost, (chunk: OutputChunk) => number>> = {
+  state: chunkTokens,
+  question: questionTokens,
+};
+
+/** @hime5 cc-jev-pruner.hooks-output-requests.costs */
+type Costs = Readonly<Record<string, ChunkCost>>;
+
+const costsOf = (chunks: readonly OutputChunk[]): Costs =>
+  Rec.fromEntries(
+    pipe(
+      chunks,
+      Arr.map(
+        (chunk) =>
+          [chunk.id, { state: COUNTERS.state(chunk), question: COUNTERS.question(chunk) }] as const,
+      ),
+    ),
+  );
+
+const costOf =
+  (costs: Costs, kind: keyof ChunkCost) =>
+  (chunk: OutputChunk): number =>
+    pipe(
+      Rec.get(costs, chunk.id),
+      Option.map((cost) => cost[kind]),
+      Option.getOrElse(() => COUNTERS[kind](chunk)),
+    );
+
 const batches = (
   chunks: readonly OutputChunk[],
   stateTokens: number,
+  costs: Costs,
 ): Effect.Effect<readonly (readonly OutputChunk[])[], OutputQuestionsUnfit> => {
   const limit = MAX_REQUEST_TOKENS - stateTokens;
+  const questionCost = costOf(costs, "question");
   const unfit = pipe(
     chunks,
-    Arr.some((chunk) => questionTokens(chunk) > limit),
+    Arr.some((chunk) => questionCost(chunk) > limit),
   );
   if (unfit) {
     return Effect.fail(
@@ -150,7 +187,7 @@ const batches = (
       }),
     );
   }
-  return Effect.succeed(packed(chunks, { limit, base: NONE, cost: questionTokens }));
+  return Effect.succeed(packed(chunks, { limit, base: NONE, cost: questionCost }));
 };
 
 /** @hime5 cc-jev-pruner.hooks-output-requests.history-scoring */
@@ -163,18 +200,20 @@ export interface HistoryScoring {
 const requestsFor = Effect.fn("requestsFor")(function* requestsFor(
   scoring: HistoryScoring,
   history: readonly OutputHistoryEntry[],
+  costs: Costs,
 ) {
+  const stateCost = costOf(costs, "state");
   const base = tokensOf(stateFor(scoring.scoring, [], history));
   const fitting = pipe(
     scoring.chunks,
-    Arr.filter((chunk) => base + chunkTokens(chunk) <= scoring.maxStateTokens),
+    Arr.filter((chunk) => base + stateCost(chunk) <= scoring.maxStateTokens),
   );
-  const groups = packed(fitting, { limit: scoring.maxStateTokens, base, cost: chunkTokens });
+  const groups = packed(fitting, { limit: scoring.maxStateTokens, base, cost: stateCost });
   const pending = pipe(
     groups,
     Arr.map((group) => {
       const state = stateFor(scoring.scoring, group, history);
-      return Effect.map(batches(group, tokensOf(state)), (found) =>
+      return Effect.map(batches(group, tokensOf(state), costs), (found) =>
         pipe(
           found,
           Arr.map((batch): ScoringRequest => ({ state, batch })),
@@ -214,9 +253,10 @@ export const scoringRequests = Effect.fn("scoringRequests")(function* scoringReq
   scoring: HistoryScoring,
   histories: readonly (readonly OutputHistoryEntry[])[],
 ) {
+  const costs = costsOf(scoring.chunks);
   const pending = pipe(
     histories,
-    Arr.map((history) => requestsFor(scoring, history)),
+    Arr.map((history) => requestsFor(scoring, history, costs)),
   );
   const byHistory = yield* Effect.all(pending, { concurrency: 1 });
   return interleaved(byHistory);
