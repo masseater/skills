@@ -28,7 +28,7 @@ const checkLength = (length, what) => (bytes) => bytes.length === length ? void 
 */
 const checkSeedLength = (name, role) => (bytes) => {
 	if (bytes.length === seedLength) return void 0;
-	if (role === "private" && bytes.length === 64) return `Expected the 32-byte ${name} seed, not the 64-byte seed‖public key form: pass its first 32 bytes`;
+	if (role === "private" && bytes.length === 64) return `Expected the 32-byte ${name} seed, not the 64-byte seed\u2016public key form: pass its first 32 bytes`;
 	return `Expected a ${seedLength}-byte ${name} ${role} key, not ${bytes.length} bytes`;
 };
 /**

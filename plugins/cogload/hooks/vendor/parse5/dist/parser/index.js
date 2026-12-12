@@ -2479,7 +2479,7 @@ function startTagAfterAfterFrameset(p, token) {
 	}
 }
 function nullCharacterInForeignContent(p, token) {
-	token.chars = "�";
+	token.chars = "\uFFFD";
 	p._insertCharacters(token);
 }
 function characterInForeignContent(p, token) {

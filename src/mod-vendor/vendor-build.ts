@@ -12,7 +12,7 @@ import {
   pipe,
 } from "effect";
 import { rolldown } from "rolldown";
-import type { OutputAsset, OutputChunk } from "rolldown";
+import type { OutputAsset, OutputChunk, PreRenderedChunk } from "rolldown";
 
 import { entrySource } from "./vendor-imports.ts";
 
@@ -20,6 +20,10 @@ import { entrySource } from "./vendor-imports.ts";
 const ENTRY_PREFIX = "\0mod-vendor:";
 /** @hime5 skills.mod-vendor-vendor-build.node-modules */
 const NODE_MODULES = "node_modules";
+/** @hime5 skills.mod-vendor-vendor-build.separator */
+const SEPARATOR = "/";
+/** @hime5 skills.mod-vendor-vendor-build.extension */
+const EXTENSION = ".js";
 /** @hime5 skills.mod-vendor-vendor-build.package-file */
 const PACKAGE_FILE = "package.json";
 /** @hime5 skills.mod-vendor-vendor-build.shown-errors */
@@ -129,6 +133,16 @@ const packageDirectory = Effect.fn("packageDirectory")(function* packageDirector
   });
 });
 
+const fileNameOf = ({ name }: PreRenderedChunk): string =>
+  pipe(
+    Str.split(name, SEPARATOR),
+    Arr.reverse,
+    Arr.takeWhile((part) => part !== NODE_MODULES),
+    Arr.reverse,
+    Arr.join(SEPARATOR),
+    (file) => `${file}${EXTENSION}`,
+  );
+
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";
 
@@ -176,7 +190,8 @@ export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(reques
         format: "esm",
         preserveModules: true,
         preserveModulesRoot: path.dirname(directory),
-        entryFileNames: "[name].js",
+        entryFileNames: fileNameOf,
+        charset: "ascii",
         virtualDirname: `_virtual/${request.name}`,
       }),
     catch: bundleErrorDetail,
