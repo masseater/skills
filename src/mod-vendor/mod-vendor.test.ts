@@ -62,6 +62,18 @@ const vendoredText = Effect.fn("vendoredText")(function* vendoredText(root: stri
   return yield* fs.readFileString(path.join(root, VENDOR, name));
 });
 
+const vendoredEffect = Effect.fn("vendoredEffect")(function* vendoredEffect(root: string) {
+  const entry = yield* vendoredText(root, "effect.js");
+  const types = yield* vendoredText(root, "effect.d.ts");
+  const option = yield* vendoredText(root, "effect/dist/Option.d.ts");
+  return {
+    entry: Str.includes("Option")(entry),
+    types,
+    comments: Str.includes("/**")(option),
+    none: Str.includes("export declare const none")(option),
+  };
+});
+
 /** @hime5 skills.mod-vendor-mod-vendor-test.bundles-once */
 const bundlesOnce = Effect.gen(function* bundlesOnce() {
   const root = yield* withEffect(REGISTER);
@@ -70,11 +82,14 @@ const bundlesOnce = Effect.gen(function* bundlesOnce() {
   expect(first).toHaveLength(ONE);
   expect(firstMessage(first)).toContain("rewrote the vendor directory");
 
-  const entry = yield* vendoredText(root, "effect.js");
-  const types = yield* vendoredText(root, "effect.d.ts");
+  const vendored = yield* vendoredEffect(root);
 
-  expect(entry).toContain("Option");
-  expect(types).toBe('export * from "effect";\n');
+  expect(vendored).toStrictEqual({
+    entry: true,
+    types: 'export * as Option from "./effect/dist/Option.js";\n',
+    comments: false,
+    none: true,
+  });
 
   const second = yield* checkModVendor(root);
 
@@ -103,11 +118,14 @@ const removesStale = Effect.gen(function* removesStale() {
 /** @hime5 skills.mod-vendor-mod-vendor-test.store-files */
 const STORE_FILES: Readonly<Record<string, string>> = {
   "node_modules/.store/outer@1.0.0/node_modules/outer/package.json":
-    '{ "name": "outer", "type": "module", "exports": "./index.js" }\n',
+    '{ "name": "outer", "type": "module", "types": "./index.d.ts", "exports": "./index.js" }\n',
+  "node_modules/.store/outer@1.0.0/node_modules/outer/index.d.ts":
+    'import type { Inner } from "inner";\n/** Calls inner. */\nexport declare const outer: () => Inner;\n',
   "node_modules/.store/outer@1.0.0/node_modules/outer/index.js":
     'import { inner } from "inner";\nexport const outer = () => inner();\n',
   "node_modules/.store/inner@1.0.0/node_modules/inner/package.json":
-    '{ "name": "inner", "type": "module", "exports": "./index.js" }\n',
+    '{ "name": "inner", "type": "module", "types": "./index.d.ts", "exports": "./index.js" }\n',
+  "node_modules/.store/inner@1.0.0/node_modules/inner/index.d.ts": "export type Inner = string;\n",
   "node_modules/.store/inner@1.0.0/node_modules/inner/index.js":
     'export const inner = () => "\u200B";\n',
 };
@@ -146,11 +164,19 @@ const namesByPackage = Effect.gen(function* namesByPackage() {
   const files = yield* vendoredFiles(root);
 
   expect(Arr.sort(files, Str.Order)).toStrictEqual([
+    "inner/index.d.ts",
     "inner/index.js",
     "outer.d.ts",
     "outer.js",
+    "outer/index.d.ts",
     "outer/index.js",
   ]);
+
+  const declaration = yield* vendoredText(root, "outer/index.d.ts");
+
+  expect(declaration).toBe(
+    'import type { Inner } from "../inner/index.js";\n\nexport declare const outer: () => Inner;\n',
+  );
 
   const outer = yield* vendoredText(root, "outer/index.js");
 

@@ -1,5 +1,5 @@
-import { jsonText } from "./backend.ts";
-import type { HistoryToolCall, Role } from "./compaction-types.ts";
+import { jsonText } from "./backend.js";
+import type { HistoryToolCall, Role } from "./compaction-types.js";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-history.conversation-message */

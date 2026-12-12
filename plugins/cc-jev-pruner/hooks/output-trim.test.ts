@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { JevFailed } from "./jev.ts";
-import type { Ask } from "./jev.ts";
+import { JevFailed } from "./jev.js";
+import type { Ask } from "./jev.js";
 import {
   answersFor,
   contains,
@@ -21,7 +21,7 @@ import {
   scoringAll,
   stateTokensOf,
   trim,
-} from "./output.test.support.ts";
+} from "./output.test.support.js";
 import {
   Array as Arr,
   Effect,

@@ -1,11 +1,11 @@
-import { choiceOf, decide, gatewayFrom } from "./decision.ts";
-import type { Answers, ChoiceAnswer, ChoiceQuestion, Decided, Gateway } from "./decision.ts";
-import { now, readAtom, updateAtom } from "./engine.ts";
-import type { Engine } from "./engine.ts";
-import { record } from "./measure.ts";
-import { EMPTY_REPORT } from "./report-state.ts";
-import { compose, splitUnits } from "./select-lines.ts";
-import type { Role, Unit } from "./select-lines.ts";
+import { choiceOf, decide, gatewayFrom } from "./decision.js";
+import type { Answers, ChoiceAnswer, ChoiceQuestion, Decided, Gateway } from "./decision.js";
+import { now, readAtom, updateAtom } from "./engine.js";
+import type { Engine } from "./engine.js";
+import { record } from "./measure.js";
+import { EMPTY_REPORT } from "./report-state.js";
+import { compose, splitUnits } from "./select-lines.js";
+import type { Role, Unit } from "./select-lines.js";
 import {
   Array as Arr,
   Effect,

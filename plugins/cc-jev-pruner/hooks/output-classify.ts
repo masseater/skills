@@ -1,5 +1,5 @@
-import { jsonParsed } from "./backend.ts";
-import { classifyInformation } from "./bash-retention.ts";
+import { jsonParsed } from "./backend.js";
+import { classifyInformation } from "./bash-retention.js";
 import {
   commandSegments,
   hasCompoundChar,
@@ -8,12 +8,12 @@ import {
   isIdentChar,
   isIdentStart,
   isSearchSegment,
-} from "./output-classify-command.ts";
-import { DIFF_HEADS, MARKUP_HEADS } from "./output-classify-tables.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./output-classify-command.js";
+import { DIFF_HEADS, MARKUP_HEADS } from "./output-classify-tables.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
-export { simpleCommand } from "./output-classify-command.ts";
+export { simpleCommand } from "./output-classify-command.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */
 export const MIN_OUTPUT_TOKENS = 10_000;

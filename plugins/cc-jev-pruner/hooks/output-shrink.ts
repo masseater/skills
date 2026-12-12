@@ -1,14 +1,14 @@
-import type { OutputHistoryEntry } from "./bash-history.ts";
-import { keepScore } from "./bash-retention.ts";
-import { choose, onlyIf } from "./choose.ts";
-import type { Engine } from "./engine.ts";
-import { noulOf } from "./jev.ts";
-import type { Ask } from "./jev.ts";
-import { chunkOf, linesOf, protectedLines } from "./output-chunks.ts";
-import type { Boundary, OutputChunk } from "./output-chunks.ts";
-import type { RefinedChunk } from "./output-render.ts";
-import { questionsOf, scoringRequests } from "./output-requests.ts";
-import type { Scoring, ScoringRequest } from "./output-requests.ts";
+import type { OutputHistoryEntry } from "./bash-history.js";
+import { keepScore } from "./bash-retention.js";
+import { choose, onlyIf } from "./choose.js";
+import type { Engine } from "./engine.js";
+import { noulOf } from "./jev.js";
+import type { Ask } from "./jev.js";
+import { chunkOf, linesOf, protectedLines } from "./output-chunks.js";
+import type { Boundary, OutputChunk } from "./output-chunks.js";
+import type { RefinedChunk } from "./output-render.js";
+import { questionsOf, scoringRequests } from "./output-requests.js";
+import type { Scoring, ScoringRequest } from "./output-requests.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-shrink.refine-group-lines */

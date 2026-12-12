@@ -1,13 +1,13 @@
 import type { SessionMessage, ToolResultSummary, ToolUseSummary } from "claude-code";
 
-import { reductionRatio } from "./compaction-apply.ts";
-import type { HookConfig } from "./compaction-config.ts";
-import { decisionLogLines, percent, summarize } from "./compaction-report.ts";
-import { resultsOf } from "./compaction-types.ts";
-import type { Message, ToolResult, ToolUse } from "./compaction-types.ts";
-import type { CompactResult } from "./compaction.ts";
-import { log, notify } from "./engine.ts";
-import type { Engine } from "./engine.ts";
+import { reductionRatio } from "./compaction-apply.js";
+import type { HookConfig } from "./compaction-config.js";
+import { decisionLogLines, percent, summarize } from "./compaction-report.js";
+import { resultsOf } from "./compaction-types.js";
+import type { Message, ToolResult, ToolUse } from "./compaction-types.js";
+import type { CompactResult } from "./compaction.js";
+import { log, notify } from "./engine.js";
+import type { Engine } from "./engine.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-session.toast-ms */

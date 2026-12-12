@@ -1,11 +1,11 @@
 import type { EngineInterface, On, Register } from "claude-code";
 
-import { resolveBashConfig } from "./bash-config.ts";
-import { bashOutput } from "./bash-hook.ts";
-import { resolveHookConfig } from "./compaction-config.ts";
-import { compactSession, shouldCompact } from "./compaction-hook.ts";
-import { Engine, log } from "./engine.ts";
-import type { EngineShape } from "./engine.ts";
+import { resolveBashConfig } from "./bash-config.js";
+import { bashOutput } from "./bash-hook.js";
+import { resolveHookConfig } from "./compaction-config.js";
+import { compactSession, shouldCompact } from "./compaction-hook.js";
+import { Engine, log } from "./engine.js";
+import type { EngineShape } from "./engine.js";
 import { Effect, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-register.env-read */

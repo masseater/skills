@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import type { Engine } from "./engine.ts";
-import type { TrimFailure } from "./output-trim.ts";
+import type { Engine } from "./engine.js";
+import type { TrimFailure } from "./output-trim.js";
 import {
   BARELY,
   contains,
@@ -15,8 +15,8 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./output.test.support.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-errors-test.min-tokens */

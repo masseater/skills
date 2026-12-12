@@ -1,7 +1,7 @@
 import type { ToolCallInput, ToolCallResult } from "claude-code";
 
-import { pluginName } from "./engine.ts";
-import { fieldsOf } from "./tool-input.ts";
+import { pluginName } from "./engine.js";
+import { fieldsOf } from "./tool-input.js";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 import { parse } from "./vendor/shell-quote.js";
 

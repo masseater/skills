@@ -1,7 +1,7 @@
 import type { HttpInit } from "claude-code";
 
-import { Engine, now } from "./engine.ts";
-import type { EnvName } from "./engine.ts";
+import { Engine, now } from "./engine.js";
+import type { EnvName } from "./engine.js";
 import {
   Array as Arr,
   Effect,

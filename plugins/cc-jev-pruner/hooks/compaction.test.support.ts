@@ -1,6 +1,6 @@
-import type { Message } from "./compaction-types.ts";
-import type { Ask } from "./jev.ts";
-import { answersFor } from "./output.test.support.ts";
+import type { Message } from "./compaction-types.js";
+import type { Ask } from "./jev.js";
+import { answersFor } from "./output.test.support.js";
 import { Effect, Record as Rec, Ref, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-test-support.file-lines */

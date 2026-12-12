@@ -4,9 +4,9 @@ import {
   historyEntries,
   jsonOf,
   truncate,
-} from "./compaction-calls.ts";
-import { fits, fitted, fittingOf, kept, pinnedEntry, staged } from "./compaction-fitting.ts";
-import type { Change, Fitting, Plan } from "./compaction-fitting.ts";
+} from "./compaction-calls.js";
+import { fits, fitted, fittingOf, kept, pinnedEntry, staged } from "./compaction-fitting.js";
+import type { Change, Fitting, Plan } from "./compaction-fitting.js";
 import type {
   CompactionState,
   FitOptions,
@@ -15,9 +15,9 @@ import type {
   HistoryToolCall,
   Message,
   ToolCall,
-} from "./compaction-types.ts";
-import { resultsOf } from "./compaction-types.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./compaction-types.js";
+import { resultsOf } from "./compaction-types.js";
+import { estimateTokens } from "./tokens.js";
 import {
   Array as Arr,
   Effect,

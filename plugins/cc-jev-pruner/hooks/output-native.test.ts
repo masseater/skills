@@ -1,10 +1,10 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./choose.ts";
-import type { Engine } from "./engine.ts";
-import { JevFailed } from "./jev.ts";
-import type { Ask } from "./jev.ts";
-import type { TrimFailure } from "./output-trim.ts";
+import { choose } from "./choose.js";
+import type { Engine } from "./engine.js";
+import { JevFailed } from "./jev.js";
+import type { Ask } from "./jev.js";
+import type { TrimFailure } from "./output-trim.js";
 import {
   answersFor,
   chunkTextsOf,
@@ -16,7 +16,7 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.ts";
+} from "./output.test.support.js";
 import {
   allKept,
   around,
@@ -25,8 +25,8 @@ import {
   KEEP,
   LAST,
   progressWith,
-} from "./progress.test.support.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./progress.test.support.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-native-test.min-tokens */

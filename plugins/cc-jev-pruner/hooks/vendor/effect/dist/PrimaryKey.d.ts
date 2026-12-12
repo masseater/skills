@@ -1,0 +1,11 @@
+
+
+export declare const symbol = "~effect/PrimaryKey";
+
+export interface PrimaryKey {
+    [symbol](): string;
+}
+
+export declare const isPrimaryKey: (u: unknown) => u is PrimaryKey;
+
+export declare const value: (self: PrimaryKey) => string;

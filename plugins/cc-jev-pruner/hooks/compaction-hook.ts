@@ -1,14 +1,14 @@
 import type { SessionMessage } from "claude-code";
 
-import { backendOf } from "./backend.ts";
-import type { HookConfig } from "./compaction-config.ts";
-import { FALLBACK, TOAST_MS, logDecisions, outcomeOf } from "./compaction-session.ts";
-import type { CompactOutcome } from "./compaction-session.ts";
-import { compact } from "./compaction.ts";
-import { Engine, notify } from "./engine.ts";
-import { askerOf } from "./jev.ts";
-import type { Options } from "./options.ts";
-import { makeTally, writeRequestLog } from "./request-log.ts";
+import { backendOf } from "./backend.js";
+import type { HookConfig } from "./compaction-config.js";
+import { FALLBACK, TOAST_MS, logDecisions, outcomeOf } from "./compaction-session.js";
+import type { CompactOutcome } from "./compaction-session.js";
+import { compact } from "./compaction.js";
+import { Engine, notify } from "./engine.js";
+import { askerOf } from "./jev.js";
+import type { Options } from "./options.js";
+import { makeTally, writeRequestLog } from "./request-log.js";
 import { Cause, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-hook.hook */

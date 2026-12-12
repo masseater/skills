@@ -1,6 +1,6 @@
 import { expect, test } from "claude-code/testing";
 
-import { compose, splitUnits } from "./select-lines.ts";
+import { compose, splitUnits } from "./select-lines.js";
 import { Array as Arr, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.select-lines.test.fenced */

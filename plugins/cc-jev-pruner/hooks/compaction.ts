@@ -1,18 +1,18 @@
-import { applyDecisions, messageChars } from "./compaction-apply.ts";
-import { collectToolCalls } from "./compaction-calls.ts";
-import { batchCalls, decideCall, questionsFor, resolveOptions } from "./compaction-options.ts";
+import { applyDecisions, messageChars } from "./compaction-apply.js";
+import { collectToolCalls } from "./compaction-calls.js";
+import { batchCalls, decideCall, questionsFor, resolveOptions } from "./compaction-options.js";
 import type {
   CallAnswer,
   CallDecision,
   CallReason,
   CompactOptions,
   ResolvedCompactOptions,
-} from "./compaction-options.ts";
-import { fitState } from "./compaction-state.ts";
-import type { CompactionState, Message, ToolCall } from "./compaction-types.ts";
-import { now } from "./engine.ts";
-import { noulOf } from "./jev.ts";
-import type { Answers, Ask, JevFailed, Questions } from "./jev.ts";
+} from "./compaction-options.js";
+import { fitState } from "./compaction-state.js";
+import type { CompactionState, Message, ToolCall } from "./compaction-types.js";
+import { now } from "./engine.js";
+import { noulOf } from "./jev.js";
+import type { Answers, Ask, JevFailed, Questions } from "./jev.js";
 import {
   Array as Arr,
   Effect,

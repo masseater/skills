@@ -1,15 +1,15 @@
-import { splitHistory } from "./bash-history-split.ts";
-import type { FragmentTooLarge } from "./bash-history-split.ts";
-import type { OutputHistoryEntry } from "./bash-history.ts";
-import type { Engine } from "./engine.ts";
-import type { Answers, Ask, JevFailed } from "./jev.ts";
-import { historyTokens } from "./output-prepare.ts";
-import type { Prepared } from "./output-prepare.ts";
-import { renderOutput } from "./output-render.ts";
-import { questionsOf, scoringRequests } from "./output-requests.ts";
-import type { OutputQuestionsUnfit, ScoringRequest } from "./output-requests.ts";
-import type { Shrinking } from "./output-shrink.ts";
-import type { TrimInput, TrimOptions } from "./output-types.ts";
+import { splitHistory } from "./bash-history-split.js";
+import type { FragmentTooLarge } from "./bash-history-split.js";
+import type { OutputHistoryEntry } from "./bash-history.js";
+import type { Engine } from "./engine.js";
+import type { Answers, Ask, JevFailed } from "./jev.js";
+import { historyTokens } from "./output-prepare.js";
+import type { Prepared } from "./output-prepare.js";
+import { renderOutput } from "./output-render.js";
+import { questionsOf, scoringRequests } from "./output-requests.js";
+import type { OutputQuestionsUnfit, ScoringRequest } from "./output-requests.js";
+import type { Shrinking } from "./output-shrink.js";
+import type { TrimInput, TrimOptions } from "./output-types.js";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-plan.none */

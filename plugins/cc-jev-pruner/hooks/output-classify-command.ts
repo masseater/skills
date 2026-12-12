@@ -9,7 +9,7 @@ import {
   PIPED_DOCUMENT_PROGRAMS,
   SEARCH_PROGRAMS,
   SEPARATORS,
-} from "./output-classify-tables.ts";
+} from "./output-classify-tables.js";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 import { parse } from "./vendor/shell-quote.js";
 

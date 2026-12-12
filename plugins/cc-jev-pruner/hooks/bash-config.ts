@@ -1,9 +1,9 @@
 import type { SessionMessage } from "claude-code";
 
-import { resultsOf } from "./compaction-types.ts";
-import { numberOption } from "./options.ts";
-import type { Options } from "./options.ts";
-import { MIN_OUTPUT_TOKENS } from "./output-classify.ts";
+import { resultsOf } from "./compaction-types.js";
+import { numberOption } from "./options.js";
+import type { Options } from "./options.js";
+import { MIN_OUTPUT_TOKENS } from "./output-classify.js";
 import {
   Array as Arr,
   Option,

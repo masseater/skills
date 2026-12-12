@@ -1,14 +1,14 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.ts";
-import { reductionRatio } from "./compaction-apply.ts";
-import { collectToolCalls } from "./compaction-calls.ts";
-import { fitState } from "./compaction-state.ts";
-import { FIT, fakeJev, message, transcript } from "./compaction.test.support.ts";
-import type { Seen } from "./compaction.test.support.ts";
-import { compact } from "./compaction.ts";
-import { answersOf } from "./jev.ts";
-import { runTest } from "./output.test.support.ts";
+import { jsonText } from "./backend.js";
+import { reductionRatio } from "./compaction-apply.js";
+import { collectToolCalls } from "./compaction-calls.js";
+import { fitState } from "./compaction-state.js";
+import { compact } from "./compaction.js";
+import { FIT, fakeJev, message, transcript } from "./compaction.test.support.js";
+import type { Seen } from "./compaction.test.support.js";
+import { answersOf } from "./jev.js";
+import { runTest } from "./output.test.support.js";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.none */

@@ -1,0 +1,4 @@
+
+export declare const getCurrentVersion: () => string;
+
+export declare const setCurrentVersion: (version: string) => void;

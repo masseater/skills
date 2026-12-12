@@ -1,14 +1,14 @@
 import type { ToolCallResult } from "claude-code";
 
-import { askFor } from "./bash-archive.ts";
-import type { Scoring } from "./bash-archive.ts";
-import { planned } from "./bash-plan.ts";
-import { publishedRecord } from "./bash-record.ts";
-import { answeredRecord, screenedOutput, sourceOutput } from "./bash-steps.ts";
-import type { Step } from "./bash-steps.ts";
-import { pruningOf, report, skipWhen, traced } from "./bash-trace.ts";
-import { trimOutput } from "./output-trim.ts";
-import type { Tally } from "./request-log.ts";
+import { askFor } from "./bash-archive.js";
+import type { Scoring } from "./bash-archive.js";
+import { planned } from "./bash-plan.js";
+import { publishedRecord } from "./bash-record.js";
+import { answeredRecord, screenedOutput, sourceOutput } from "./bash-steps.js";
+import type { Step } from "./bash-steps.js";
+import { pruningOf, report, skipWhen, traced } from "./bash-trace.js";
+import { trimOutput } from "./output-trim.js";
+import type { Tally } from "./request-log.js";
 import { Effect, Option, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-output.none */

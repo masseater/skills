@@ -1,13 +1,13 @@
-import type { Engine } from "./engine.ts";
-import type { Ask, JevFailed } from "./jev.ts";
-import { assemble } from "./output-assemble.ts";
-import { answeredBy, planned, shrinkingOf, unscoredFits } from "./output-plan.ts";
-import type { Attempt, Planned, TrimFailure } from "./output-plan.ts";
-import { prepare } from "./output-prepare.ts";
-import type { Prepared } from "./output-prepare.ts";
-import { limitedAsk, scoredOf } from "./output-scores.ts";
-import { untrimmed } from "./output-types.ts";
-import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
+import type { Engine } from "./engine.js";
+import type { Ask, JevFailed } from "./jev.js";
+import { assemble } from "./output-assemble.js";
+import { answeredBy, planned, shrinkingOf, unscoredFits } from "./output-plan.js";
+import type { Attempt, Planned, TrimFailure } from "./output-plan.js";
+import { prepare } from "./output-prepare.js";
+import type { Prepared } from "./output-prepare.js";
+import { limitedAsk, scoredOf } from "./output-scores.js";
+import { untrimmed } from "./output-types.js";
+import type { TrimInput, TrimOptions, TrimResult } from "./output-types.js";
 import { Array as Arr, Effect, Ref, Result, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-trim.min-retry-state-tokens */
@@ -21,7 +21,7 @@ const NONE = 0;
 /** @hime5 cc-jev-pruner.hooks-output-trim.one */
 const ONE = 1;
 
-export type { TrimFailure } from "./output-plan.ts";
+export type { TrimFailure } from "./output-plan.js";
 
 const assembled = Effect.fn("assembled")(function* assembled(
   attempt: Attempt,

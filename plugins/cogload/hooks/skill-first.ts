@@ -1,7 +1,7 @@
-import { isPagePublish } from "./artifact-publish.ts";
-import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
-import type { Engine } from "./engine.ts";
-import { fieldsOf } from "./tool-input.ts";
+import { isPagePublish } from "./artifact-publish.js";
+import { commandNames, pluginName, readAtom, updateAtom } from "./engine.js";
+import type { Engine } from "./engine.js";
+import { fieldsOf } from "./tool-input.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 import { parseFragment } from "./vendor/parse5.js";
 
