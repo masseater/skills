@@ -44,6 +44,8 @@ permissions:
     skills: false
   "@r_masseater/msch":
     skills: false
+  drizzle-kit:
+    skills: false
   fallow:
     skills: false
 skills:
