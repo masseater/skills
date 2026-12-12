@@ -4,7 +4,7 @@ packages:
 catalog:
   "@anthropic-ai/claude-code": 2.1.346
   "@commitlint/config-conventional": 21.3.0
-  "@r_masseater/msch": 0.167.0
+  "@r_masseater/msch": 0.170.2
   "@r_masseater/node-repo": 0.8.0
   fallow: 3.54.0
   skills-ref: 0.1.5
