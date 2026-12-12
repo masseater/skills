@@ -1,8 +1,8 @@
-import { jsonOf } from "./compaction-calls.ts";
-import type { ToolCall } from "./compaction-types.ts";
-import { foldLeft } from "./fold.ts";
-import type { Questions } from "./jev.ts";
-import { estimateTokens } from "./tokens.ts";
+import { jsonOf } from "./compaction-calls.js";
+import type { ToolCall } from "./compaction-types.js";
+import { foldLeft } from "./fold.js";
+import type { Questions } from "./jev.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-options.compact-options */

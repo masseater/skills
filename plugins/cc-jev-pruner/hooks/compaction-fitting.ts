@@ -1,4 +1,4 @@
-import { isPinned, jsonOf } from "./compaction-calls.ts";
+import { isPinned, jsonOf } from "./compaction-calls.js";
 import type {
   CompactionState,
   FitOptions,
@@ -6,8 +6,8 @@ import type {
   HistoryEntry,
   Message,
   ToolCall,
-} from "./compaction-types.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./compaction-types.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Number as Num, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-fitting.one */

@@ -1,12 +1,12 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.ts";
-import { collectToolCalls } from "./compaction-calls.ts";
-import { fitState } from "./compaction-state.ts";
-import type { HistoryTooLarge } from "./compaction-state.ts";
-import type { FittedState, HistoryEntry, Message } from "./compaction-types.ts";
-import { call, FIT, message, result } from "./compaction.test.support.ts";
-import { estimateTokens } from "./tokens.ts";
+import { jsonText } from "./backend.js";
+import { collectToolCalls } from "./compaction-calls.js";
+import { fitState } from "./compaction-state.js";
+import type { HistoryTooLarge } from "./compaction-state.js";
+import type { FittedState, HistoryEntry, Message } from "./compaction-types.js";
+import { call, FIT, message, result } from "./compaction.test.support.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-stages-test.none */

@@ -1,4 +1,4 @@
-import { Engine } from "./engine.ts";
+import { Engine } from "./engine.js";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.measure.measure */

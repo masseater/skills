@@ -1,10 +1,11 @@
 import type { SessionMessage } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
-import { applyDecisions } from "./compaction-apply.ts";
-import { collectToolCalls } from "./compaction-calls.ts";
-import { decideCall } from "./compaction-options.ts";
-import { decisionLog, decisionLogLines, summarize } from "./compaction-report.ts";
+import { applyDecisions } from "./compaction-apply.js";
+import { collectToolCalls } from "./compaction-calls.js";
+import { decideCall } from "./compaction-options.js";
+import { decisionLog, decisionLogLines, summarize } from "./compaction-report.js";
+import { toSessionMessages } from "./compaction-session.js";
 import {
   DECIDED,
   HIGH,
@@ -15,9 +16,8 @@ import {
   result,
   scoredBy,
   secondKept,
-} from "./compaction-session.test.support.ts";
-import { toSessionMessages } from "./compaction-session.ts";
-import { runTest } from "./output.test.support.ts";
+} from "./compaction-session.test.support.js";
+import { runTest } from "./output.test.support.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-report-test.none */

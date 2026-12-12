@@ -1,17 +1,17 @@
 import { atom, read, update } from "claude-code";
 import type { EngineInterface, MatchedHook, Register } from "claude-code";
 
-import { Engine } from "./engine.ts";
-import type { EngineShape, EnvValues, States } from "./engine.ts";
-import { withBodyRequest } from "./issue-reply.ts";
-import { EMPTY_REPORT } from "./report-state.ts";
-import { makeSeen, shortTextOf, shortenAnswer } from "./short-report.ts";
-import type { Seen } from "./short-report.ts";
-import { figurePrompt, recordSkill, toolDenial } from "./skill-first.ts";
-import { stopBlock } from "./stop.ts";
-import type { StopEvent } from "./stop.ts";
-import { FULL_BUTTON, PANE, currentReport, lineOf } from "./surface.ts";
-import { afterToolCall } from "./tool-calls.ts";
+import { Engine } from "./engine.js";
+import type { EngineShape, EnvValues, States } from "./engine.js";
+import { withBodyRequest } from "./issue-reply.js";
+import { EMPTY_REPORT } from "./report-state.js";
+import { makeSeen, shortTextOf, shortenAnswer } from "./short-report.js";
+import type { Seen } from "./short-report.js";
+import { figurePrompt, recordSkill, toolDenial } from "./skill-first.js";
+import { stopBlock } from "./stop.js";
+import type { StopEvent } from "./stop.js";
+import { FULL_BUTTON, PANE, currentReport, lineOf } from "./surface.js";
+import { afterToolCall } from "./tool-calls.js";
 import { Effect, Function as Fn, Option, Predicate } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.register.report */

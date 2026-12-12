@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonParsed } from "./backend.ts";
-import { withEngine } from "./output.test.support.ts";
+import { jsonParsed } from "./backend.js";
+import { withEngine } from "./output.test.support.js";
 import {
   REQUEST_LOG,
   REQUEST_LOG_IGNORE,
@@ -9,7 +9,7 @@ import {
   counted,
   makeTally,
   writeRequestLog,
-} from "./request-log.ts";
+} from "./request-log.js";
 import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-request-log-test.none */

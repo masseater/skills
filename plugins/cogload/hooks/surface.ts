@@ -1,6 +1,6 @@
-import { readAtom } from "./engine.ts";
-import type { Engine } from "./engine.ts";
-import type { Report } from "./report-state.ts";
+import { readAtom } from "./engine.js";
+import type { Engine } from "./engine.js";
+import type { Report } from "./report-state.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.surface.pane */

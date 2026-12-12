@@ -1,8 +1,8 @@
-import { systemOneRequest } from "./backend.ts";
-import type { JevBackend } from "./backend.ts";
-import { Engine } from "./engine.ts";
-import { counted } from "./request-log.ts";
-import type { Tally } from "./request-log.ts";
+import { systemOneRequest } from "./backend.js";
+import type { JevBackend } from "./backend.js";
+import { Engine } from "./engine.js";
+import { counted } from "./request-log.js";
+import type { Tally } from "./request-log.js";
 import {
   Effect,
   Option,

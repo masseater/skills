@@ -1,6 +1,6 @@
-import { jsonText } from "./backend.ts";
-import { Engine, log, now } from "./engine.ts";
-import { estimateTokens } from "./tokens.ts";
+import { jsonText } from "./backend.js";
+import { Engine, log, now } from "./engine.js";
+import { estimateTokens } from "./tokens.js";
 import { DateTime, Effect, Ref, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-request-log.request-log-dir */

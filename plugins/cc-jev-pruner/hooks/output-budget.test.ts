@@ -1,9 +1,9 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./choose.ts";
-import type { Engine } from "./engine.ts";
-import type { Ask } from "./jev.ts";
-import type { TrimFailure } from "./output-trim.ts";
+import { choose } from "./choose.js";
+import type { Engine } from "./engine.js";
+import type { Ask } from "./jev.js";
+import type { TrimFailure } from "./output-trim.js";
 import {
   BARELY,
   contains,
@@ -18,8 +18,8 @@ import {
   scoring,
   scoringAll,
   trim,
-} from "./output.test.support.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./output.test.support.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-budget-test.min-tokens */

@@ -1,5 +1,5 @@
-import { jsonText } from "./backend.ts";
-import type { ConversationMessage, OutputHistoryCall, OutputHistoryEntry } from "./bash-history.ts";
+import { jsonText } from "./backend.js";
+import type { ConversationMessage, OutputHistoryCall, OutputHistoryEntry } from "./bash-history.js";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-history-test-support.none */

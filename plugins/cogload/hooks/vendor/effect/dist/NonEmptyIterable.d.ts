@@ -1,0 +1,9 @@
+
+
+export declare const nonEmpty: unique symbol;
+
+export interface NonEmptyIterable<out A> extends Iterable<A> {
+    readonly [nonEmpty]: A;
+}
+
+export declare const unprepend: <A>(self: NonEmptyIterable<A>) => [firstElement: A, remainingElements: Iterator<A>];

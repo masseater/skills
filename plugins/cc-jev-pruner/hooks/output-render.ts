@@ -1,6 +1,6 @@
-import { choose, onlyIf } from "./choose.ts";
-import { chunkBoundary, linesOf, protectedLines } from "./output-chunks.ts";
-import type { OutputChunk } from "./output-chunks.ts";
+import { choose, onlyIf } from "./choose.js";
+import { chunkBoundary, linesOf, protectedLines } from "./output-chunks.js";
+import type { OutputChunk } from "./output-chunks.js";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-render.compact-header */

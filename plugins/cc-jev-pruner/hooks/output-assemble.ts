@@ -1,14 +1,14 @@
-import { isProtectedLine, keepScore } from "./bash-retention.ts";
-import { choose, onlyIf } from "./choose.ts";
-import type { Engine } from "./engine.ts";
-import { chunkBoundary, linesOf } from "./output-chunks.ts";
-import type { OutputChunk } from "./output-chunks.ts";
-import { minimumRetainedChars, renderOutput } from "./output-render.ts";
-import type { RefinedChunk } from "./output-render.ts";
-import { shrinkChunk } from "./output-shrink.ts";
-import type { Shrinking } from "./output-shrink.ts";
-import { untrimmed } from "./output-types.ts";
-import type { TrimDecision, TrimInput, TrimResult } from "./output-types.ts";
+import { isProtectedLine, keepScore } from "./bash-retention.js";
+import { choose, onlyIf } from "./choose.js";
+import type { Engine } from "./engine.js";
+import { chunkBoundary, linesOf } from "./output-chunks.js";
+import type { OutputChunk } from "./output-chunks.js";
+import { minimumRetainedChars, renderOutput } from "./output-render.js";
+import type { RefinedChunk } from "./output-render.js";
+import { shrinkChunk } from "./output-shrink.js";
+import type { Shrinking } from "./output-shrink.js";
+import { untrimmed } from "./output-types.js";
+import type { TrimDecision, TrimInput, TrimResult } from "./output-types.js";
 import {
   Array as Arr,
   Effect,

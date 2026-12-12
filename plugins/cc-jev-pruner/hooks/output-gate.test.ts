@@ -1,11 +1,11 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.ts";
-import { archiveWrites, hooked, runPlain } from "./bash.test.support.ts";
-import type { Engine } from "./engine.ts";
-import type { Ask } from "./jev.ts";
-import type { TrimFailure } from "./output-trim.ts";
-import type { TrimOptions, TrimResult } from "./output-types.ts";
+import { jsonText } from "./backend.js";
+import { archiveWrites, hooked, runPlain } from "./bash.test.support.js";
+import type { Engine } from "./engine.js";
+import type { Ask } from "./jev.js";
+import type { TrimFailure } from "./output-trim.js";
+import type { TrimOptions, TrimResult } from "./output-types.js";
 import {
   answersFor,
   contains,
@@ -17,8 +17,8 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.ts";
-import { estimateTokens } from "./tokens.ts";
+} from "./output.test.support.js";
+import { estimateTokens } from "./tokens.js";
 import {
   Array as Arr,
   Effect,

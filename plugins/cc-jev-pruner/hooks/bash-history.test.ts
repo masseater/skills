@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonParsed, jsonText } from "./backend.ts";
-import { splitHistory } from "./bash-history-split.ts";
-import type { ConversationMessage, OutputHistoryEntry } from "./bash-history.ts";
+import { jsonParsed, jsonText } from "./backend.js";
+import { splitHistory } from "./bash-history-split.js";
+import type { ConversationMessage, OutputHistoryEntry } from "./bash-history.js";
 import {
   callOf,
   callResult,
@@ -14,8 +14,8 @@ import {
   run,
   THREE,
   TWO,
-} from "./history.test.support.ts";
-import { estimateStateTokens } from "./tokens.ts";
+} from "./history.test.support.js";
+import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-history-test.wide */

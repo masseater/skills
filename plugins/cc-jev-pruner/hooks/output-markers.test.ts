@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
-import { classifyInformation, isProtectedLine } from "./bash-retention.ts";
-import { choose } from "./choose.ts";
-import type { Ask } from "./jev.ts";
+import { classifyInformation, isProtectedLine } from "./bash-retention.js";
+import { choose } from "./choose.js";
+import type { Ask } from "./jev.js";
 import {
   answersFor,
   contains,
@@ -14,7 +14,7 @@ import {
   repeated,
   runTest,
   trim,
-} from "./output.test.support.ts";
+} from "./output.test.support.js";
 import {
   Array as Arr,
   Effect,

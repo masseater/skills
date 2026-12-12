@@ -1,12 +1,12 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.ts";
-import type { ConversationMessage } from "./bash-history.ts";
-import { choose } from "./choose.ts";
-import type { Engine } from "./engine.ts";
-import type { Ask, Questions } from "./jev.ts";
-import type { TrimFailure } from "./output-trim.ts";
-import type { TrimOptions, TrimResult } from "./output-types.ts";
+import { jsonText } from "./backend.js";
+import type { ConversationMessage } from "./bash-history.js";
+import { choose } from "./choose.js";
+import type { Engine } from "./engine.js";
+import type { Ask, Questions } from "./jev.js";
+import type { TrimFailure } from "./output-trim.js";
+import type { TrimOptions, TrimResult } from "./output-types.js";
 import {
   answersFor,
   contains,
@@ -20,7 +20,7 @@ import {
   splitLines,
   stateTokensOf,
   trim,
-} from "./output.test.support.ts";
+} from "./output.test.support.js";
 import {
   Array as Arr,
   Effect,

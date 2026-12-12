@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./choose.ts";
-import { JevFailed } from "./jev.ts";
-import type { Ask } from "./jev.ts";
+import { choose } from "./choose.js";
+import { JevFailed } from "./jev.js";
+import type { Ask } from "./jev.js";
 import {
   contains,
   counted,
@@ -16,8 +16,8 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.ts";
-import { allKept, around, importantAsk, LAST, progressWith } from "./progress.test.support.ts";
+} from "./output.test.support.js";
+import { allKept, around, importantAsk, LAST, progressWith } from "./progress.test.support.js";
 import { Array as Arr, Effect, Option, Ref, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-refining-test.error-at */

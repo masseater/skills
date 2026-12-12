@@ -1,7 +1,7 @@
-import { jsonOf } from "./compaction-calls.ts";
-import type { CallAction, CallDecision } from "./compaction-options.ts";
-import { resultsOf } from "./compaction-types.ts";
-import type { Message, ToolCall, ToolResult, ToolUse } from "./compaction-types.ts";
+import { jsonOf } from "./compaction-calls.js";
+import type { CallAction, CallDecision } from "./compaction-options.js";
+import { resultsOf } from "./compaction-types.js";
+import type { Message, ToolCall, ToolResult, ToolUse } from "./compaction-types.js";
 import {
   Array as Arr,
   Number as Num,

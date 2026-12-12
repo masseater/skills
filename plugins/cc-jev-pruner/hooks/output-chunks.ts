@@ -1,5 +1,5 @@
-import { isProtectedLine } from "./bash-retention.ts";
-import { choose, onlyIf } from "./choose.ts";
+import { isProtectedLine } from "./bash-retention.js";
+import { choose, onlyIf } from "./choose.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-chunks.max-chunks */

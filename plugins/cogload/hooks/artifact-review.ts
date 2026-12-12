@@ -1,4 +1,4 @@
-import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
+import { commandNames, pluginName, readAtom, updateAtom } from "./engine.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.artifact-review.review-skill */

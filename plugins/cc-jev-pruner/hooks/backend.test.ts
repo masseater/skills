@@ -7,9 +7,9 @@ import {
   placeOf,
   stateFor,
   systemOneRequest,
-} from "./backend.ts";
-import type { BackendEnv } from "./backend.ts";
-import { withEngine } from "./output.test.support.ts";
+} from "./backend.js";
+import type { BackendEnv } from "./backend.js";
+import { withEngine } from "./output.test.support.js";
 import { Effect, Option, Record as Rec } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-backend-test.one */

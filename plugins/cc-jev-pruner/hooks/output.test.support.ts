@@ -1,13 +1,13 @@
-import { jsonText } from "./backend.ts";
-import { Engine } from "./engine.ts";
-import type { EngineShape } from "./engine.ts";
-import { JevFailed } from "./jev.ts";
-import type { Answers, Ask, Questions } from "./jev.ts";
-import { trimOutput } from "./output-trim.ts";
-import type { TrimFailure } from "./output-trim.ts";
-import { DEFAULT_TRIM_OPTIONS } from "./output-types.ts";
-import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
-import { estimateStateTokens } from "./tokens.ts";
+import { jsonText } from "./backend.js";
+import { Engine } from "./engine.js";
+import type { EngineShape } from "./engine.js";
+import { JevFailed } from "./jev.js";
+import type { Answers, Ask, Questions } from "./jev.js";
+import { trimOutput } from "./output-trim.js";
+import type { TrimFailure } from "./output-trim.js";
+import { DEFAULT_TRIM_OPTIONS } from "./output-types.js";
+import type { TrimInput, TrimOptions, TrimResult } from "./output-types.js";
+import { estimateStateTokens } from "./tokens.js";
 import {
   Array as Arr,
   Effect,

@@ -1,0 +1,16 @@
+import * as Effect from "../Effect.js";
+import type { HttpServerResponse } from "./HttpServerResponse.js";
+
+export declare const symbol = "~effect/http/HttpServerRespondable";
+
+export interface Respondable {
+    [symbol](): Effect.Effect<HttpServerResponse, unknown>;
+}
+
+export declare const isRespondable: (u: unknown) => u is Respondable;
+
+export declare const toResponse: (self: Respondable) => Effect.Effect<HttpServerResponse>;
+
+export declare const toResponseOrElse: (u: unknown, orElse: HttpServerResponse) => Effect.Effect<HttpServerResponse>;
+
+export declare const toResponseOrElseDefect: (u: unknown, orElse: HttpServerResponse) => Effect.Effect<HttpServerResponse>;

@@ -1,6 +1,6 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonParsed } from "./backend.ts";
+import { jsonParsed } from "./backend.js";
 import {
   answering,
   archiveWrites,
@@ -8,7 +8,7 @@ import {
   MESSAGES,
   resultOf,
   runPlain,
-} from "./bash.test.support.ts";
+} from "./bash.test.support.js";
 import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-state-test.none */
