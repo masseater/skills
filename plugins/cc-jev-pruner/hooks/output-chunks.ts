@@ -50,41 +50,38 @@ interface Grouping {
   readonly charLimit: number;
 }
 
-/** @hime5 cc-jev-pruner.hooks-output-chunks.group */
-interface Group {
-  readonly lines: readonly string[];
-  readonly chars: number;
+class Group {
+  public readonly lines: string[] = [];
+  #chars = NONE;
+
+  public admits(grouping: Grouping, line: string): boolean {
+    if (Arr.isReadonlyArrayEmpty(this.lines)) {
+      return true;
+    }
+    if (grouping.charLimit > NONE) {
+      return this.#chars + ONE + Str.length(line) <= grouping.charLimit;
+    }
+    return this.lines.length < grouping.lineLimit;
+  }
+
+  public add(line: string): void {
+    this.#chars += Str.length(line) + Number(Arr.isReadonlyArrayNonEmpty(this.lines));
+    this.lines.push(line);
+  }
 }
-
-const EMPTY_GROUP: Group = { lines: [], chars: NONE };
-
-const startsNewGroup = (grouping: Grouping, current: Group, line: string): boolean => {
-  if (Arr.isReadonlyArrayEmpty(current.lines)) {
-    return false;
-  }
-  if (grouping.charLimit > NONE) {
-    return current.chars + ONE + Str.length(line) > grouping.charLimit;
-  }
-  return current.lines.length >= grouping.lineLimit;
-};
-
-const grown = (current: Group, line: string): Group => ({
-  lines: [...current.lines, line],
-  chars: current.chars + Str.length(line) + Number(Arr.isReadonlyArrayNonEmpty(current.lines)),
-});
 
 const groupLines = (
   lines: readonly string[],
   grouping: Grouping,
 ): readonly (readonly string[])[] => {
   const groups: (readonly string[])[] = [];
-  let current = EMPTY_GROUP;
+  let current = new Group();
   for (const line of lines) {
-    if (startsNewGroup(grouping, current, line)) {
+    if (!current.admits(grouping, line)) {
       groups.push(current.lines);
-      current = EMPTY_GROUP;
+      current = new Group();
     }
-    current = grown(current, line);
+    current.add(line);
   }
   return [...groups, ...onlyIf(Arr.isReadonlyArrayNonEmpty(current.lines), current.lines)];
 };

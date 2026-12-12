@@ -1,5 +1,5 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { Option } from "effect";
+import { Array as Arr, Option, Predicate, Record as Rec } from "effect";
 import { defineConfig } from "vite-plus";
 
 /** @hime5 skills.vite-config.built */
@@ -50,8 +50,33 @@ const builtProjects = Option.fromNullishOr(built.test).pipe(
   Option.getOrElse(() => []),
 );
 
+type Tasks = NonNullable<NonNullable<typeof built.run>["tasks"]>;
+
+/** @hime5 skills.vite-config.built-tasks */
+const builtTasks = Option.fromNullishOr(built.run).pipe(
+  Option.flatMap((run) => Option.fromNullishOr(run.tasks)),
+  Option.getOrElse((): Tasks => ({})),
+);
+
+type BuiltTask = Tasks[string];
+type Task = Exclude<BuiltTask, string | readonly string[]>;
+
+const isTask = (task: BuiltTask): task is Task => !Predicate.isString(task) && !Arr.isArray(task);
+
+/** @hime5 skills.vite-config.tests-after-checks */
+const testsAfterChecks = Rec.get(builtTasks, "test").pipe(
+  Option.filter(isTask),
+  Option.map((task) => ({
+    ...task,
+    dependsOn: [...Option.getOrElse(Option.fromNullishOr(task.dependsOn), () => []), "msch"],
+  })),
+  Option.map((test) => ({ test })),
+  Option.getOrElse(() => ({})),
+);
+
 export default defineConfig({
   ...built,
+  run: { ...built.run, tasks: { ...builtTasks, ...testsAfterChecks } },
   test: {
     ...built.test,
     projects: [

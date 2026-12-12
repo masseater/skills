@@ -166,8 +166,8 @@ const closureOf = Effect.fn("closureOf")(function* closureOf(start: readonly str
   return Arr.fromIterable(seen.values());
 });
 
-/** @hime5 skills.mod-vendor-vendor-types.by-start-descending */
-const BY_START_DESCENDING = Order.flip(Order.mapInput(Order.Number, ({ start }: Edit) => start));
+/** @hime5 skills.mod-vendor-vendor-types.by-start */
+const BY_START = Order.mapInput(Order.Number, ({ start }: Edit) => start);
 
 const specifierEdit = (from: string, { literal, target }: Reference): Edit => ({
   start: literal.start + QUOTE,
@@ -181,15 +181,16 @@ const rewritten = (declaration: DeclarationFile): string => {
     declaration.references,
     Arr.map((reference) => specifierEdit(from, reference)),
   );
-  const ordered: readonly Edit[] = Arr.sortBy(BY_START_DESCENDING)([
-    ...specifiers,
-    ...declaration.comments,
-  ]);
-  let { text } = declaration;
-  for (const edit of ordered) {
-    text = `${Str.slice(START, edit.start)(text)}${edit.text}${Str.slice(edit.end)(text)}`;
-  }
-  return text;
+  const ordered: readonly Edit[] = Arr.sortBy(BY_START)([...specifiers, ...declaration.comments]);
+  const { text } = declaration;
+  const [rest, pieces] = pipe(
+    ordered,
+    Arr.mapAccum(START, (kept, edit) => [
+      edit.end,
+      `${Str.slice(kept, edit.start)(text)}${edit.text}`,
+    ]),
+  );
+  return `${Arr.join(pieces, "")}${Str.slice(rest)(text)}`;
 };
 
 const nameOf = (exported: ExportName): string => {
