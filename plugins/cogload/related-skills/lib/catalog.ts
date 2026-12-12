@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 
-import { installedPlugins } from "@r_masseater/masseater-utils/plugin-kit";
+import { installedPlugins } from "@r_masseater/node-repo/plugin-kit";
 import {
   Array as Arr,
   Effect,

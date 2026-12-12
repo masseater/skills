@@ -9,7 +9,7 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.337",
     "@effect/platform-node": "4.2.1",
-    "@r_masseater/masseater-utils": "0.20.1",
+    "@r_masseater/node-repo": "0.8.0",
     "effect": "4.2.1"
   },
   "devDependencies": {

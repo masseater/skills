@@ -1,4 +1,4 @@
-import { isRecord } from "@r_masseater/masseater-utils/plugin-kit";
+import { isRecord } from "@r_masseater/node-repo/plugin-kit";
 import { Array as Arr, Effect, Predicate, String as Str, pipe } from "effect";
 
 /** @hime5 plamo-ja.hooks.lib.tool-input.translated-fields */

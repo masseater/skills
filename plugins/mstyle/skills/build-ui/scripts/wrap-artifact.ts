@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Effect, FileSystem, Option, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 import { parse, serialize, serializeOuter } from "parse5";

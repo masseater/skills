@@ -1,4 +1,4 @@
-import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
 import { Effect, Option, Path } from "effect";
 
 import { jsonText } from "#hooks/index.ts";

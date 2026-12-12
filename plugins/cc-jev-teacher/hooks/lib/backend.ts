@@ -1,5 +1,5 @@
-import { jevBackend, placeOf } from "@r_masseater/masseater-utils/plugin-kit";
-import type { Origin } from "@r_masseater/masseater-utils/plugin-kit";
+import { jevBackend, placeOf } from "@r_masseater/node-repo/plugin-kit";
+import type { Origin } from "@r_masseater/node-repo/plugin-kit";
 import { Array as Arr, Config, Effect, Option, String as Str } from "effect";
 
 /** @hime5 cc-jev-teacher.hooks-lib-backend.attribution-headers */

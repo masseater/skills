@@ -64,7 +64,7 @@ const semantic = Effect.fn("semantic")(function* semantic(search: Search) {
   if (!readyFor(search, vectors)) {
     return Option.none<readonly Hit<Listed>[]>();
   }
-  const server = yield* fromServer(() => import("@r_masseater/masseater-utils/model-server"));
+  const server = yield* fromServer(() => import("@r_masseater/node-repo/model-server"));
   const state = yield* fromServer(() => server.status({}));
   if (!state.running) {
     return Option.none<readonly Hit<Listed>[]>();

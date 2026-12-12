@@ -1,5 +1,5 @@
 import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
-import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
 import { Effect, FileSystem, Path } from "effect";
 import { ChildProcess } from "effect/process";
 

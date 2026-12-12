@@ -1,5 +1,5 @@
-import { stateFor } from "@r_masseater/masseater-utils/plugin-kit";
-import type { JevBackend, JevState } from "@r_masseater/masseater-utils/plugin-kit";
+import { stateFor } from "@r_masseater/node-repo/plugin-kit";
+import type { JevBackend, JevState } from "@r_masseater/node-repo/plugin-kit";
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import type { NoulQuestion, Questions, SystemOneResult } from "@typesafe-ai/sdk";
 import type { FileSystem } from "effect";

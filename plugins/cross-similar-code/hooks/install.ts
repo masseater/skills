@@ -1,4 +1,4 @@
-import { cacheRootEffect, runHook } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootEffect, runHook } from "@r_masseater/node-repo/plugin-kit";
 import { Cause, Effect, FileSystem, Path } from "effect";
 
 import { CACHE_SEGMENTS, ensureRuntime, withInstallLock } from "./lib/index.ts";
