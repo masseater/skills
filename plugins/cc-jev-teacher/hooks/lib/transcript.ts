@@ -1,4 +1,4 @@
-import type { Message, ToolResult, ToolUse } from "@r_masseater/masseater-utils/plugin-kit";
+import type { Message, ToolResult, ToolUse } from "@r_masseater/node-repo/plugin-kit";
 import { Array as Arr, Effect, FileSystem, Option, Schema, String as Str, pipe } from "effect";
 
 import {

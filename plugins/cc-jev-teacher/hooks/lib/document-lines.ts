@@ -1,4 +1,4 @@
-import type { JevState } from "@r_masseater/masseater-utils/plugin-kit";
+import type { JevState } from "@r_masseater/node-repo/plugin-kit";
 import { noul } from "@typesafe-ai/sdk";
 import type { NoulQuestion } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";

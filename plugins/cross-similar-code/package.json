@@ -9,7 +9,7 @@
   "dependencies": {
     "@effect/platform-node": "4.2.1",
     "@r_masseater/agent-effect-plugins": "0.11.0",
-    "@r_masseater/masseater-utils": "0.20.1",
+    "@r_masseater/node-repo": "0.8.0",
     "effect": "4.2.1",
     "fallow": "3.54.0",
     "fallow-similar-code": "3.54.0"

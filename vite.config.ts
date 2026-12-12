@@ -41,6 +41,9 @@ const built = await repositoryConfig({
   },
 });
 
+/** @hime5 skills.vite-config.cli-tests */
+const CLI_TESTS = "src/**/*.cli.test.ts";
+
 /** @hime5 skills.vite-config.built-projects */
 const builtProjects = Option.fromNullishOr(built.test).pipe(
   Option.flatMap((test) => Option.fromNullishOr(test.projects)),
@@ -51,6 +54,17 @@ export default defineConfig({
   ...built,
   test: {
     ...built.test,
-    projects: [...builtProjects, { test: { name: "mods", include: ["src/**/*.test.ts"] } }],
+    projects: [
+      ...builtProjects,
+      { test: { name: "mods", include: ["src/**/*.test.ts"], exclude: [CLI_TESTS] } },
+      {
+        test: {
+          name: "claude-cli",
+          include: [CLI_TESTS],
+          fileParallelism: false,
+          sequence: { groupOrder: 1 },
+        },
+      },
+    ],
   },
 });

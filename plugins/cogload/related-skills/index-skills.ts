@@ -1,5 +1,5 @@
-import { asDocument, embed } from "@r_masseater/masseater-utils/model-server";
-import { runMainWith } from "@r_masseater/masseater-utils/node-main";
+import { asDocument, embed } from "@r_masseater/node-repo/model-server";
+import { runMainWith } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Clock, Console, Duration, Effect, Ref, Schema, pipe } from "effect";
 import { Command, Argument } from "effect/cli";
 import { Digest } from "effect/crypto";

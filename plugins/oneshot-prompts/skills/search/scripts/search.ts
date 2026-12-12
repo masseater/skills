@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import type { Option } from "effect";
 import { Array as Arr, Console, Effect, Stdio, Stream } from "effect";
 import { Argument, Command, Flag } from "effect/cli";

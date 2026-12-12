@@ -1,5 +1,5 @@
-import { runMain } from "@r_masseater/masseater-utils/node-main";
-import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
+import { runMain } from "@r_masseater/node-repo/node-main";
+import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
 import {
   Array as Arr,
   Clock,

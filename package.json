@@ -13,7 +13,7 @@
     "prepare": "vp config --no-agent && effect-tsgo patch --no-typescript --oxlint --tsrs && msch --prepare && vp run mod-types"
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "catalog:",
+    "@r_masseater/node-repo": "catalog:",
     "effect": "catalog:",
     "oxc-resolver": "catalog:",
     "pathe": "catalog:",

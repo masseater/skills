@@ -1,26 +1,31 @@
-import { n as CacheRootError, r as cacheRootEffect, t as CACHE_DIRECTORY_NAME } from "./cache-B_fAwTnH.mjs";
-import { a as readHookInput, i as blockHook, n as runHookWith, o as writeHookOutput, r as HookBlocked, s as Platform, t as runHook } from "./index-CgNig8WC.mjs";
+import { CACHE_DIRECTORY_NAME, CacheRootError, cacheRootEffect } from "./cache.mjs";
+import { a as readHookInput, i as blockHook, n as runHookWith, o as writeHookOutput, r as HookBlocked, s as Platform, t as runHook } from "./index-0kHuoLwz.mjs";
 import { Effect, FileSystem, Path, Schema } from "../../../effect/dist/index.js";
 export declare const isRecord: <I>(input: I) => input is I & {
   readonly [x: string]: unknown;
 };
+
 type Role = "user" | "assistant";
+
 interface ToolUse {
   readonly tool_use_id: string;
   readonly tool: string;
   readonly input: Readonly<Record<string, unknown>>;
 }
+
 interface ToolResult {
   readonly tool_use_id: string;
   readonly text: string;
   readonly isError: boolean;
 }
+
 interface Message {
   readonly role: Role;
   readonly text: string;
   readonly toolUses: readonly ToolUse[];
   readonly toolResults: readonly ToolResult[];
 }
+
 interface ToolCall {
   readonly id: string;
   readonly tool_use_id: string;
@@ -32,28 +37,33 @@ interface ToolCall {
   readonly isError: boolean;
   readonly pinned: boolean;
 }
+
 interface HistoryToolCall {
   readonly id: string;
   readonly tool: string;
   readonly input: string;
   readonly result: string;
 }
+
 interface HistoryEntry {
   readonly index: number;
   readonly role: Role;
   readonly text: string;
   readonly tool_calls?: readonly HistoryToolCall[] | readonly string[];
 }
+
 interface CompactionState {
   readonly context: string;
   readonly goal: string;
   readonly history: readonly HistoryEntry[];
 }
+
 interface FittedState {
   readonly state: CompactionState;
   readonly tokens: number;
   readonly stage: string;
 }
+
 interface FitOptions {
   readonly maxStateTokens: number;
   readonly preserveRecentMessages: number;
@@ -67,6 +77,7 @@ declare const HistoryTooLarge_base: Schema.Class<HistoryTooLarge, Schema.TaggedS
 }>;
 export declare class HistoryTooLarge extends HistoryTooLarge_base {}
 export declare const fitState: (messages: readonly Message[], calls: readonly ToolCall[], options: FitOptions) => Effect.Effect<FittedState, HistoryTooLarge>;
+
 interface InstalledPlugin {
   readonly id: string;
   readonly installPath: string;
@@ -75,19 +86,23 @@ interface InstalledPlugin {
 }
 
 export declare const installedPlugins: (home: string) => Effect.Effect<readonly InstalledPlugin[], never, FileSystem.FileSystem | Path.Path>;
+
 type Place = "ci" | "cloud" | "local";
+
 interface Origin {
   readonly place: Place;
   readonly project: string;
   readonly hook: string;
   readonly sessionId: string;
 }
+
 interface JevSettings {
   readonly openRouterKey: string;
   readonly openRouterModel: string;
   readonly allowTraining: boolean;
   readonly attribution: Readonly<Record<string, string>>;
 }
+
 interface JevBackend {
   readonly apiKey: string;
   readonly baseURL: string;
@@ -96,10 +111,12 @@ interface JevBackend {
   readonly headers: Readonly<Record<string, string>>;
   readonly textState: boolean;
 }
+
 interface PlaceEnv {
   readonly githubActions: string;
   readonly remote: string;
 }
+
 type JevState = Readonly<Record<string, string>>;
 export declare const placeOf: (env: PlaceEnv) => Place;
 export declare const jevBackend: (settings: JevSettings, origin: Origin) => JevBackend;

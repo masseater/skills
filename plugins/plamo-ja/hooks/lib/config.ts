@@ -1,4 +1,4 @@
-import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
 import { Config, Duration, Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
 
 import { DEFAULT_CONTEXT } from "./plamo.ts";

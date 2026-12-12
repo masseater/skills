@@ -44,12 +44,7 @@ type Kind = "alpha" | "digits" | "space" | "other";
 interface Count {
   readonly tokens: number;
   readonly digits: number;
-  readonly run: Kind;
-  readonly length: number;
 }
-
-/** @hime5 cc-jev-pruner.hooks-tokens.start */
-const START: Count = { tokens: NONE, digits: NONE, run: "space", length: NONE };
 
 const kindOf = (char: string): Kind => {
   if ((char >= "A" && char <= "Z") || (char >= "a" && char <= "z")) {
@@ -83,22 +78,36 @@ const symbolTokens = (kind: Kind): number => {
   return NONE;
 };
 
-const advance = (count: Count, char: string): Count => {
-  const kind = kindOf(char);
-  const digits = count.digits + Number(kind === "digits");
-  if (kind === count.run && isRun(kind)) {
-    return { ...count, digits, length: count.length + ONE };
+class Scan {
+  #tokens = NONE;
+  #digits = NONE;
+  #run: Kind = "space";
+  #length = NONE;
+
+  public add(char: string): void {
+    const kind = kindOf(char);
+    this.#digits += Number(kind === "digits");
+    if (kind === this.#run && isRun(kind)) {
+      this.#length += ONE;
+      return;
+    }
+    this.#tokens += runTokens(this.#run, this.#length);
+    this.#tokens += symbolTokens(kind);
+    this.#run = kind;
+    this.#length = ONE;
   }
-  const tokens = count.tokens + runTokens(count.run, count.length) + symbolTokens(kind);
-  return { tokens, digits, run: kind, length: ONE };
-};
+
+  public count(): Count {
+    return { tokens: this.#tokens + runTokens(this.#run, this.#length), digits: this.#digits };
+  }
+}
 
 const countOf = (text: string): Count => {
-  let count = START;
+  const scan = new Scan();
   for (const char of text) {
-    count = advance(count, char);
+    scan.add(char);
   }
-  return { ...count, tokens: count.tokens + runTokens(count.run, count.length) };
+  return scan.count();
 };
 
 export const estimateTokens = (text: string): number => Math.ceil(countOf(text).tokens);

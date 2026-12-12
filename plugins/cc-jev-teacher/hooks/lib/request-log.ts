@@ -1,4 +1,4 @@
-import { estimateTokens } from "@r_masseater/masseater-utils/plugin-kit";
+import { estimateTokens } from "@r_masseater/node-repo/plugin-kit";
 import { DateTime, Effect, FileSystem, Option, Path, Schema } from "effect";
 
 /** @hime5 cc-jev-teacher.hooks-lib-request-log.request-log-dir */

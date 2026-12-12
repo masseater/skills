@@ -1,4 +1,4 @@
-import { cacheRootEffect } from "@r_masseater/masseater-utils/plugin-kit";
+import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
 import { Effect, FileSystem, Option, Path, Record as Rec, Schema, Stream } from "effect";
 import { Digest } from "effect/crypto";
 import { ChildProcess } from "effect/process";
