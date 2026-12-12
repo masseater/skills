@@ -35,7 +35,7 @@ claude plugin install kogane@masseater
 
 The first prompt starts the background server and gets no suggestion.
 The server downloads the model (about 200 MB) once and keeps it loaded, using about 1 GB of memory, until 30 minutes pass without prompts.
-It saves the vectors of descriptions in `${CLAUDE_PLUGIN_DATA}/vectors.sqlite`, so a restarted server embeds only new or changed descriptions.
+It saves the vectors of descriptions in `${CLAUDE_PLUGIN_DATA}/vector-cache.sqlite`, so a restarted server embeds only new or changed descriptions.
 
 ## Troubleshoot
 

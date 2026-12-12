@@ -1,6 +1,7 @@
+import type { SqliteClient } from "@effect/sql-sqlite-node";
+import type { EffectLogger } from "drizzle-orm/effect-core";
 import { Array as Arr, Context, Effect, Layer, pipe } from "effect";
 import type { FileSystem, Path } from "effect";
-import type { SqlClient } from "effect/sql/SqlClient";
 
 import type { Suggestion } from "#hooks/api/index.ts";
 import { Embedder } from "#hooks/embedder.ts";
@@ -75,7 +76,7 @@ const suggestionOf = ({ item: { root, workspace }, score }: Scored<Located>): Su
 export const workspaceIndexLayer: Layer.Layer<
   WorkspaceIndex,
   VectorsUnsaved,
-  Embedder | SqlClient | FileSystem.FileSystem | Path.Path
+  Embedder | SqliteClient.SqliteClient | EffectLogger | FileSystem.FileSystem | Path.Path
 > = Layer.effect(
   WorkspaceIndex,
   Effect.gen(function* workspaceIndex() {

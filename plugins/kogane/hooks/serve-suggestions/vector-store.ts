@@ -1,6 +1,7 @@
-import { Array as Arr, Effect, MutableHashMap, Option, Schema, pipe } from "effect";
-import { SqlClient } from "effect/sql/SqlClient";
-import type { SqlError } from "effect/sql/SqlError";
+import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
+import { make } from "drizzle-orm/effect-sqlite-node";
+import { migrate } from "drizzle-orm/effect-sqlite-node/migrator";
+import { Array as Arr, Effect, MutableHashMap, Option, pipe } from "effect";
 
 import type { Embedder, Vector } from "#hooks/embedder.ts";
 import type { EmbeddingFailed } from "#hooks/embedding-failed.ts";
@@ -8,6 +9,7 @@ import { VectorsUnsaved } from "#hooks/vectors-unsaved.ts";
 import type { Kind, Workspace } from "#hooks/workspace/index.ts";
 
 import type { Candidate } from "./rank.ts";
+import { vectors as vectorTable } from "./vector-table.ts";
 
 /** @hime5 kogane.hooks-serve-suggestions-vector-store.located */
 export interface Located {
@@ -26,12 +28,10 @@ export interface VectorStore {
 /** @hime5 kogane.hooks-serve-suggestions-vector-store.batch */
 const BATCH = 8;
 
-/** @hime5 kogane.hooks-serve-suggestions-vector-store.row */
-const Row = Schema.Struct({ key: Schema.String, vector: Schema.Uint8Array });
+/** @hime5 kogane.hooks-serve-suggestions-vector-store.migrations-folder */
+const MIGRATIONS_FOLDER = new URL("../../drizzle", import.meta.url).pathname;
 
-const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
-
-const bytesOf = (vector: Vector): Uint8Array => new Uint8Array(Float64Array.from(vector).buffer);
+const bytesOf = (vector: Vector): Buffer => Buffer.from(Float64Array.from(vector).buffer);
 
 const vectorFrom = (bytes: Uint8Array): Vector => [
   ...new Float64Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)),
@@ -50,28 +50,31 @@ const documentOf = ({ workspace }: Located): Readonly<{ title: string; text: str
 });
 
 const opened = Effect.fn("opened")(function* opened() {
-  const sql = yield* SqlClient;
-  yield* sql`CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector BLOB NOT NULL) STRICT`;
-  const rows = yield* sql`SELECT key, vector FROM vectors`.pipe(Effect.flatMap(decodeRows));
+  const db = yield* make({});
+  yield* migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  const rows = yield* db.select().from(vectorTable);
   const saved = pipe(
     rows,
     Arr.map(({ key, vector }) => [key, vectorFrom(vector)] as const),
   );
-  return { sql, vectors: MutableHashMap.fromIterable(saved) };
+  return { db, vectors: MutableHashMap.fromIterable(saved) };
 }, Effect.mapError(unsaved));
 
 /** @internal */
 export const vectorStore = Effect.fn("vectorStore")(function* vectorStore(
   embedder: Embedder["Service"],
 ) {
-  const { sql, vectors } = yield* opened();
+  const { db, vectors } = yield* opened();
   const keyOf = (candidate: Located): string => embedder.keyOf(documentOf(candidate));
   const isMissing = (candidate: Located): boolean => !MutableHashMap.has(vectors, keyOf(candidate));
   const save = ([candidate, vector]: readonly [Located, Vector]): Effect.Effect<
     unknown,
-    SqlError
+    EffectDrizzleQueryError
   > =>
-    sql`INSERT OR REPLACE INTO vectors (key, vector) VALUES (${keyOf(candidate)}, ${bytesOf(vector)})`;
+    db
+      .insert(vectorTable)
+      .values({ key: keyOf(candidate), vector: bytesOf(vector) })
+      .onConflictDoUpdate({ target: vectorTable.key, set: { vector: bytesOf(vector) } });
   const embedMissing = Effect.fn("embedMissing")(function* embedMissing(
     candidates: readonly Located[],
   ) {
@@ -84,7 +87,7 @@ export const vectorStore = Effect.fn("vectorStore")(function* vectorStore(
       const embedded = yield* embedder.embedDocuments(pipe(batch, Arr.map(documentOf)));
       const pairs = Arr.zip(batch, embedded);
       const saveAll = Effect.forEach(pairs, save, { concurrency: 1 });
-      yield* sql.withTransaction(saveAll).pipe(Effect.mapError(unsaved));
+      yield* db.transaction(() => saveAll).pipe(Effect.mapError(unsaved));
       for (const [candidate, vector] of pairs) {
         MutableHashMap.set(vectors, keyOf(candidate), vector);
       }

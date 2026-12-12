@@ -1,6 +1,7 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { SqliteClient } from "@effect/sql-sqlite-node";
 import { expect, layer } from "@effect/vitest";
+import { DefaultServices } from "drizzle-orm/effect-sqlite-node";
 import { Array as Arr, Effect, FileSystem, Layer, Path, Ref, pipe } from "effect";
 
 import { Embedder } from "#hooks/embedder.ts";
@@ -45,7 +46,10 @@ const embedWith = Effect.fn("embedWith")(function* embedWith(
   calls: Ref.Ref<number>,
   model: string,
 ) {
-  const database = yield* Layer.build(SqliteClient.layer({ filename }));
+  const database = yield* SqliteClient.layer({ filename }).pipe(
+    Layer.merge(DefaultServices),
+    Layer.build,
+  );
   const store = yield* vectorStore(fakeEmbedder(calls, model)).pipe(
     Effect.provideContext(database),
   );
@@ -57,7 +61,7 @@ const twice = Effect.fn("twice")(function* twice(model: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = yield* fs.makeTempDirectoryScoped({ prefix: "kogane-" });
-  const filename = path.join(directory, "vectors.sqlite");
+  const filename = path.join(directory, "vector-cache.sqlite");
   const calls = yield* Ref.make(NONE);
   const first = yield* embedWith(filename, calls, "m1");
   const second = yield* embedWith(filename, calls, model);
