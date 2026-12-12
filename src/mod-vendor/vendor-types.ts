@@ -12,7 +12,7 @@ import {
 import { dirname } from "pathe";
 import { parseSync as parseAst } from "rolldown/utils";
 
-import { relativeSpecifier, resolvedFrom, vendoredName } from "./vendor-paths.ts";
+import { relativeSpecifier, resolvedFrom, vendorPathOf, vendoredName } from "./vendor-paths.ts";
 
 /** @hime5 skills.mod-vendor-vendor-types.declaration */
 const DECLARATION = ".d.ts";
@@ -31,13 +31,6 @@ const SOURCED: ReadonlySet<string> = new Set([
 ]);
 /** @hime5 skills.mod-vendor-vendor-types.external-reference */
 const EXTERNAL_REFERENCE = "TSExternalModuleReference";
-
-/** @hime5 skills.mod-vendor-vendor-types.literal */
-interface Literal {
-  readonly value: string;
-  readonly start: number;
-  readonly end: number;
-}
 
 /** @hime5 skills.mod-vendor-vendor-types.reference */
 interface Reference {
@@ -68,6 +61,8 @@ interface EntryExport {
 }
 
 type AstStatement = ReturnType<typeof parseAst>["program"]["body"][number];
+type AstImport = Extract<AstStatement, { readonly type: "ImportDeclaration" }>;
+type Literal = Pick<AstImport["source"], "value" | "start" | "end">;
 
 /** @hime5 skills.mod-vendor-vendor-types.export-name */
 type ExportName =
@@ -307,7 +302,7 @@ export const declarationFiles = Effect.fn("declarationFiles")(function* declarat
     return [];
   }
   const declaration = yield* readDeclaration(found.value);
-  const entry: Entry = { declaration, name: `${name}${DECLARATION}` };
+  const entry: Entry = { declaration, name: `${vendorPathOf(name)}${DECLARATION}` };
   const narrowed = narrowedEntry(entry, names);
   const starts = Option.match(narrowed, {
     onNone: () => [declaration.file],

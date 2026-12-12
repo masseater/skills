@@ -7,6 +7,8 @@ const VENDOR_EXTENSION = ".js";
 const SEPARATOR = "/";
 /** @hime5 skills.mod-vendor-vendor-imports.scope */
 const SCOPE = "@";
+/** @hime5 skills.mod-vendor-vendor-imports.scope-directory */
+const SCOPE_DIRECTORY = "_";
 /** @hime5 skills.mod-vendor-vendor-imports.virtual-file */
 const VIRTUAL_FILE = "mod-vendor-input.tsx";
 /** @hime5 skills.mod-vendor-vendor-imports.start */
@@ -101,7 +103,14 @@ export const importedNames = (source: string): readonly ImportedNames[] => {
 };
 
 const isPackagePath = (rest: string): boolean =>
-  Str.startsWith(SCOPE)(rest) || !Str.includes(SEPARATOR)(rest);
+  Str.startsWith(SCOPE_DIRECTORY)(rest) || !Str.includes(SEPARATOR)(rest);
+
+const packageOf = (path: string): string => {
+  if (Str.startsWith(SCOPE_DIRECTORY)(path)) {
+    return `${SCOPE}${Str.slice(SCOPE_DIRECTORY.length)(path)}`;
+  }
+  return path;
+};
 
 const nameIn = (rest: string): Option.Option<string> =>
   pipe(
@@ -109,6 +118,7 @@ const nameIn = (rest: string): Option.Option<string> =>
     Option.liftPredicate((value) => isPackagePath(value) && Str.endsWith(VENDOR_EXTENSION)(value)),
     Option.map(Str.slice(START, -VENDOR_EXTENSION.length)),
     Option.filter(Str.isNonEmpty),
+    Option.map(packageOf),
   );
 
 /** @internal */

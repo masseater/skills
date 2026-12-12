@@ -12,7 +12,7 @@ describe("importedNames", () => {
         "import {",
         "  Array,",
         '} from "../vendor/effect.js";',
-        'export type { Kit } from "./vendor/@scope/kit/sub.js";',
+        'export type { Kit } from "./vendor/_scope/kit/sub.js";',
       ],
       "\n",
     );
@@ -21,7 +21,7 @@ describe("importedNames", () => {
       { specifier: "claude-code", names: [], types: ["Register"] },
       { specifier: "./vendor/effect.js", names: ["Effect", "Option"], types: ["Schema"] },
       { specifier: "../vendor/effect.js", names: ["Array"], types: [] },
-      { specifier: "./vendor/@scope/kit/sub.js", names: [], types: ["Kit"] },
+      { specifier: "./vendor/_scope/kit/sub.js", names: [], types: ["Kit"] },
     ]);
   });
 });
@@ -35,7 +35,7 @@ describe("vendorPackageOf", () => {
     expect(
       vendorPackageOf("/p/hooks/vendor", "/p/hooks/vendor/effect/dist/Array.js"),
     ).toStrictEqual([]);
-    expect(vendorPackageOf("/p/hooks/vendor", "/p/hooks/vendor/@scope/kit/sub.js")).toStrictEqual([
+    expect(vendorPackageOf("/p/hooks/vendor", "/p/hooks/vendor/_scope/kit/sub.js")).toStrictEqual([
       "@scope/kit/sub",
     ]);
   });

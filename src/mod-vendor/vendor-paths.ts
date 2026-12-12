@@ -14,6 +14,10 @@ const CURRENT_DIR = "./";
 const PARENT_DIR = "../";
 /** @hime5 skills.mod-vendor-vendor-paths.start */
 const START = 0;
+/** @hime5 skills.mod-vendor-vendor-paths.scope */
+const SCOPE = "@";
+/** @hime5 skills.mod-vendor-vendor-paths.scope-directory */
+const SCOPE_DIRECTORY = "_";
 
 /** @hime5 skills.mod-vendor-vendor-paths.declaration-pair */
 interface DeclarationPair {
@@ -70,6 +74,14 @@ export const resolvedFrom = (directory: string, specifier: string): Option.Optio
   );
 
 /** @internal */
+export const vendorPathOf = (name: string): string => {
+  if (Str.startsWith(SCOPE)(name)) {
+    return `${SCOPE_DIRECTORY}${Str.slice(SCOPE.length)(name)}`;
+  }
+  return name;
+};
+
+/** @internal */
 export const vendoredName = (file: string): string =>
   pipe(
     Str.split(file, SEPARATOR),
@@ -77,6 +89,7 @@ export const vendoredName = (file: string): string =>
     Arr.takeWhile((part) => part !== NODE_MODULES),
     Arr.reverse,
     Arr.join(SEPARATOR),
+    vendorPathOf,
   );
 
 const runtimeName = (name: string): string =>

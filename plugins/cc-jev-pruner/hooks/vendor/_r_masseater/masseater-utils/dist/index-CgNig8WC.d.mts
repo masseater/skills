@@ -1,4 +1,4 @@
-import { NodeServices } from "../../../@effect/platform-node/dist/NodeServices.js";
+import { NodeServices } from "../../../_effect/platform-node/dist/NodeServices.js";
 import { Effect, Layer, Runtime, Schema, Stdio } from "../../../effect/dist/index.js";
 import { HttpClient } from "../../../effect/dist/http/index.js";
 

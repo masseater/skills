@@ -15,6 +15,7 @@ import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk, PreRenderedChunk } from "rolldown";
 
 import { entrySource } from "./vendor-imports.ts";
+import { vendorPathOf, vendoredName } from "./vendor-paths.ts";
 import { declarationFiles } from "./vendor-types.ts";
 
 /** @hime5 skills.mod-vendor-vendor-build.entry-prefix */
@@ -149,15 +150,7 @@ const packageDirectory = Effect.fn("packageDirectory")(function* packageDirector
   });
 });
 
-const fileNameOf = ({ name }: PreRenderedChunk): string =>
-  pipe(
-    Str.split(name, SEPARATOR),
-    Arr.reverse,
-    Arr.takeWhile((part) => part !== NODE_MODULES),
-    Arr.reverse,
-    Arr.join(SEPARATOR),
-    (file) => `${file}${EXTENSION}`,
-  );
+const fileNameOf = ({ name }: PreRenderedChunk): string => `${vendoredName(name)}${EXTENSION}`;
 
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";
@@ -207,7 +200,7 @@ const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(request: V
         preserveModulesRoot: path.dirname(directory),
         entryFileNames: fileNameOf,
         charset: "ascii",
-        virtualDirname: `_virtual/${request.name}`,
+        virtualDirname: `_virtual/${vendorPathOf(request.name)}`,
       }),
     catch: bundleErrorDetail,
   }).pipe(Effect.ensuring(Effect.promise(() => built.close())));

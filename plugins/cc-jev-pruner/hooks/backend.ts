@@ -3,7 +3,7 @@ import type {
   JevBackend,
   Origin,
   Place,
-} from "./vendor/@r_masseater/masseater-utils/plugin-kit.js";
+} from "./vendor/_r_masseater/masseater-utils/plugin-kit.js";
 import {
   Array as Arr,
   Effect,
@@ -19,7 +19,7 @@ export type {
   JevBackend,
   Origin,
   Place,
-} from "./vendor/@r_masseater/masseater-utils/plugin-kit.js";
+} from "./vendor/_r_masseater/masseater-utils/plugin-kit.js";
 
 /** @hime5 cc-jev-pruner.hooks-backend.backend-env */
 export interface BackendEnv {
