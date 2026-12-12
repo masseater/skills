@@ -12,3 +12,7 @@ description: スキルを新規作成するときの判断基準と手順を確�
 4. `vp exec skills-ref validate <dir>` と `vp exec msch` を通す。参照先ファイルの実在と、自動更新されたプラグイン `README.md` のスキル一覧を確かめてコミットに含め、リポジトリの手順で PR を出す。
 
 持ち主への返答にはスキルの要約、主な設計判断、検証結果の 3 点を書く。
+
+## 出典
+
+- [cursor/plugins](https://github.com/cursor/plugins/blob/bebaffe14f8f442b98e9c409e960aedad59b5fc8/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md)

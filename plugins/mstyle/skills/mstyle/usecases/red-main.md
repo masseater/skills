@@ -13,8 +13,6 @@ metadata:
 
 ## 手順
 
-そのままタスクの一覧に写す。
-
 1. [赤い main の直し方](../references/fix-red-main.md) を読む。ワークフローが原因なら [`github-actions`](../references/github-actions.md)、audit の失敗なら [`vulnerabilities`](../references/vulnerabilities.md) も読む。
 2. オープン中の `red-main/` ブランチの PR を探し、あればその head からブランチを切って上に積む。
 3. 失敗したジョブのログから、失敗 1 件ごとに原因を特定する。

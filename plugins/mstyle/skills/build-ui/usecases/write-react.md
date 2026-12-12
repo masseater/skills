@@ -6,7 +6,7 @@ description: React のコンポーネント、ローダー、サーバー処理�
 
 React では同じ画面を `useState` や `useEffect`、タイマーデバウンスや直列の `await` など何通りにも書けるため、データが少なく回線の速いうちはどれでも動くように見える。しかしデータ量の増加に通信の遅れや連続操作が重なると、ウォーターフォール待ちや入力の詰まり、状態の巻き戻りが表面化して全面的な書き換えを迫られる。
 
-masseater の画面は Effect UI と `plover` で作る。React で書く画面も React 19.3、Effect Atom（`@effect/atom-react`）、`module-tree` で揃え、あらゆる状態の置き場所を 1 つに定める。非同期処理や重い描画が走っても、利用者の操作と外枠の表示を止めない。原典が使う Next.js や SWR、Redux、TanStack Query、`better-all`、`useActionState` のキューや自作デバウンスは採用せず、食い違う箇所はこのスキルの規則を優先する。API の仕様は `react.dev` で確かめる。
+masseater の画面は Effect UI と `plover` で作る。React で書く画面も React 19.3、Effect Atom（`@effect/atom-react`）、`module-tree` で揃え、あらゆる状態の置き場所を 1 つに定める。非同期処理や重い描画が走っても、利用者の操作と外枠の表示を止めない。出典の記事と食い違う箇所はこのスキルの規則を優先し、API の仕様は `react.dev` で確かめる。
 
 ## 状態の置き場所と派生計算
 
@@ -45,8 +45,8 @@ props の設計と合成パターンは [`component-apis`](../references/compone
 
 ### props と ref
 
-`ref` は通常の prop として受け取り、`forwardRef` や文字列 ref は使わない。基礎部品は対応する HTML 要素の属性（`ComponentPropsWithoutRef<"button">` など）をそのまま受け渡す。モードの切り替えには真偽値フラグを掛け合わせず、判別共用体にするか別コンポーネントに分ける。
+`ref` は通常の prop として受け取り、`forwardRef` や文字列 ref は使わない。基礎部品は対応する HTML 要素の属性（`ComponentPropsWithoutRef<"button">` など）をそのまま受け渡す。
 
 ### 命名とファイル配置
 
-コンポーネントは PascalCase、フックは `use` 始まりとし、イベント prop は `on*`、内部ハンドラーは `handle*` に揃える。1 コンポーネント 1 ファイルを原則とし、同一ファイル内の補助部品が増えたら分割する（レンダー関数の中で別コンポーネントを定義しない）。
+内部ハンドラーは `handle*` に揃える。1 コンポーネント 1 ファイルを原則とし、同一ファイル内の補助部品が増えたら分割する（レンダー関数の中で別コンポーネントを定義しない）。

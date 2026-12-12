@@ -14,7 +14,7 @@ description: 依存更新 PR や放置 PR を引き取ってリリースまで�
 
 ### 全オープン PR の処理とリリース確認
 
-持ち主の非アーカイブ・非フォーク全リポジトリをその場で列挙し、ボットの依存更新 PR と誰も作業していない PR をすべて拾う。更新で壊れた箇所は生成物の再生成などでその場で原因から直し、放置や監視タスクの追加はしない。公開パッケージを含む PR はバージョンを上げてリリース完了まで見届け、マージ時点では完了とみなさない。
+持ち主の非アーカイブ・非フォーク全リポジトリをその場で列挙し、ボットの依存更新 PR と誰も作業していない PR をすべて拾う。更新で壊れた箇所は生成物の再生成などでその場で原因から直し、放置や監視タスクの追加はしない。公開パッケージを含む PR は、マージ後に `msch publish propose` のリリース PR を入れて公開まで見届け、マージ時点では完了とみなさない。
 
 ### リリースノートの精読
 
@@ -34,11 +34,7 @@ description: 依存更新 PR や放置 PR を引き取ってリリースまで�
 
 ### Renovate の PR
 
-Renovate の PR は `verify` なしでマージし、壊れたら main で直す。
-
-### Renovate の PR は 1 日 1 本
-
-Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめる。設定は `masseater/ecosystems` の `libs/msch/renovate.json` のプリセットで定めており、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけが別の PR になる。merge queue のあるリポジトリでは Renovate 自身は自動マージせず、queue が入れる。赤い main の原因がこの PR なら、バージョンを戻さずに main で直す。
+Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめ、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけを別の PR にする。設定は `masseater/ecosystems` の `libs/msch/renovate.json` のプリセットにある。Renovate 自身は自動マージせず、手元の `verify` も回さず、`verify-renovate` を通ったものをキューが入れる。壊れたら、バージョンを戻さずに main で直す。
 
 ### バージョンを下げない
 

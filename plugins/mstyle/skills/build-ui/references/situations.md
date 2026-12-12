@@ -4,7 +4,7 @@ description: 画面の場面ごとに適切な UI 部品を選ぶときに読む
 
 # 場面と部品
 
-Effect UI 用の共有部品は masseater.dev の [libs/effect-ui](github:masseater/masseater.dev/libs/effect-ui) に、React 用の共有部品は ecosystems の [react-ui](github:masseater/ecosystems/libs/react-ui)（`@r_masseater/react-ui`）に、デスクトップアプリ用の部品は ecosystems の [desktop-shell](github:masseater/ecosystems/libs/desktop-shell) の [media-notes](github:masseater/ecosystems/libs/desktop-shell/src/media-notes) に置く。react-ui の各部品がどう描画されるかは ecosystems の [libs/ui-gallery](github:masseater/ecosystems/libs/ui-gallery) のスクリーンショットで確かめられる。ecosystems の `ci` がスクリーンショットと実際の描画を照合するため、画像は常に最新の見た目と一致する（バッジだけはアプリごとにスタイルを定義するため、サンプル定義で描画している）。
+Effect UI 用の共有部品は masseater.dev の [libs/effect-ui](github:masseater/masseater.dev/libs/effect-ui) に、React 用の共有部品は ecosystems の [react-ui](github:masseater/ecosystems/libs/react-ui)（`@r_masseater/react-ui`）に、デスクトップアプリ用の部品は ecosystems の [desktop-shell](github:masseater/ecosystems/libs/desktop-shell) の [media-notes](github:masseater/ecosystems/libs/desktop-shell/src/media-notes) に置く。各部品の描画結果は ecosystems の [libs/ui-gallery](github:masseater/ecosystems/libs/ui-gallery) のスクリーンショットで確かめる。`ci` が実際の描画と照合しているので、画像は最新の見た目と一致する。
 
 ## 操作
 

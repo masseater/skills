@@ -18,8 +18,6 @@ metadata:
 
 ## 手順
 
-そのままタスクの一覧に写す。
-
 1. `gh api -X GET search/issues -f q='repo:masseater/masseater.dev <キーワード> is:issue'` で重複を探す。あれば新しく立てず、その issue の body を書き直す。
 2. タイトルに完成状態を 1 文で書く。
 3. body には `## 目的` と `## 完成状態` の 2 節だけを書き、経緯や現状の説明は入れない。
