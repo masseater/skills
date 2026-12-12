@@ -7,10 +7,20 @@ const WORKSPACE_FILE = "pnpm-workspace.yaml";
 /** @hime5 kogane.hooks-workspace-monorepo-roots.read-concurrency */
 const READ_CONCURRENCY = 16;
 
+const notRoot = (): Effect.Effect<boolean> => Effect.succeed(false);
+
 const isRoot = Effect.fn("isRoot")(function* isRoot(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  return yield* fs.exists(path.join(directory, WORKSPACE_FILE));
+  return yield* fs
+    .exists(path.join(directory, WORKSPACE_FILE))
+    .pipe(
+      Effect.catchReasons(
+        "PlatformError",
+        { BadResource: notRoot, PermissionDenied: notRoot },
+        (_reason, error) => Effect.fail(error),
+      ),
+    );
 });
 
 const ancestorsOf = (path: Path.Path, directory: string): readonly string[] =>

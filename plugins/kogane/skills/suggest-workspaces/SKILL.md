@@ -35,11 +35,11 @@ claude plugin install kogane@masseater
 
 The first prompt starts the background server and gets no suggestion.
 The server downloads the model (about 200 MB) once and keeps it loaded, using about 1 GB of memory, until 30 minutes pass without prompts.
-It saves the vectors of descriptions in `$CLAUDE_PLUGIN_DATA/vectors.sqlite`, so a restarted server embeds only new or changed descriptions.
+It saves the vectors of descriptions in `${CLAUDE_PLUGIN_DATA}/vectors.sqlite`, so a restarted server embeds only new or changed descriptions.
 
 ## Troubleshoot
 
-- No suggestion ever appears: check that `$CLAUDE_PLUGIN_DATA/endpoint.json` exists after the first prompt. `CLAUDE_PLUGIN_DATA=<dir> node hooks/serve.ts` run by hand in the plugin directory shows why the server stops.
+- No suggestion ever appears: check that `${CLAUDE_PLUGIN_DATA}/endpoint.json` exists after the first prompt. `CLAUDE_PLUGIN_DATA=<dir> node hooks/serve.ts` run by hand in the plugin directory shows why the server stops.
 - A workspace is never suggested: check that its `package.json` has a `description`.
 
 This skill describes [`hooks`](../../hooks), [`plugin.ts`](../../plugin.ts) and [`README.md`](../../README.md).
