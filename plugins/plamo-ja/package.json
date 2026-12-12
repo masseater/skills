@@ -12,6 +12,8 @@
     "@r_masseater/masseater-utils": "0.20.1",
     "@types/mdast": "4.0.4",
     "effect": "4.2.1",
-    "mdast-util-from-markdown": "2.1.0"
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-autolink-literal": "2.1.2",
+    "micromark-extension-gfm-autolink-literal": "2.1.0"
   }
 }

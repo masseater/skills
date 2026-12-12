@@ -90,6 +90,16 @@ describe("translatableUnits", () => {
     expect(translatableUnits("Merged.\n\nテストは通った\n")).toStrictEqual(["Merged."]);
     expect(looksBroken(link, link)).toBe(false);
   });
+
+  it("括弧や日本語に接した URL も英字に数えない", () => {
+    expect(translatableUnits("詳細は (https://example.com/abc) を見る\n")).toStrictEqual([]);
+    expect(translatableUnits("詳細はhttps://example.com/abcを見る\n")).toStrictEqual([]);
+    expect(translatableUnits("詳細は www.example.com/abc を見る\n")).toStrictEqual([]);
+  });
+
+  it("URL に見えるだけの語は英字に数える", () => {
+    expect(translatableUnits("Fix: the build.\n")).toStrictEqual(["Fix: the build."]);
+  });
 });
 
 describe("looksBroken", () => {
