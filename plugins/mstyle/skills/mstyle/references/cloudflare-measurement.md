@@ -8,9 +8,9 @@ description: Cloudflare Workers でトレースや Issues の測定を設定す�
 
 `observability.issues.enabled` で [Workers Issues](https://web.archive.org/web/20261116063517/https://developers.cloudflare.com/workers/observability/issues/) を有効にする。未捕捉の例外、5xx レスポンス、エラーログが issue 単位にまとまり、誰かが報告する前に本番障害を記録できる。既定では無効で有効化後のトラフィックしか残らないため、最初から有効にしておくこと。捕捉済みのエラーも issue に載せたいときは `console.error()` で出す。
 
-Effect・TanStack Start・Elysia を使うアプリには [`@r_masseater/workers-otel`](github:masseater/ecosystems/libs/workers-otel) を入れる。Effect のスパン、リクエスト、サーバー関数、Elysia のルートがプラットフォーム標準のスパンと 1 本のトレースにまとまるため、リポジトリごとに Effect トレーサーやスパン用ミドルウェアを自作しないこと。
+Effect のアプリには [`@r_masseater/workers-otel`](github:masseater/ecosystems/libs/workers-otel) を入れる（`plover` アプリは `plover` が組み込む）。Effect のスパンとリクエストがプラットフォーム標準のスパンと 1 本のトレースにまとまるため、リポジトリごとに Effect トレーサーやスパン用ミドルウェアを自作しないこと。
 
-Alchemy スタックではプロバイダーへ `withWorkersTracing` を渡すだけで、`observability.issues.enabled: true` と構造化ログが有効になる。`observability.logs.invocationLogs` は既定 `false` になり、不要な二重保存を避けられる。自前の `trace-sink` Worker や `masseater-dev-traces` への OTLP destination 付与は廃止済みである。各 Worker に個別の `observability` や互換性日付を書かなければ、後から足した Worker も設定漏れなく自動でトレースされる。`telemetry-sink` のような受信 Worker は自己ループを避けるため `traces.enabled` と `invocationLogs` を `false` にし、`issues.enabled: true` のみ残す。Effect はすべて付属の `run` か `runner` で実行し、`Elysia` もそこから import する。
+Alchemy スタックではプロバイダーへ `withWorkersTracing` を渡すだけで、`observability.issues.enabled: true` と構造化ログが有効になる。`observability.logs.invocationLogs` は既定 `false` になり、不要な二重保存を避けられる。自前の `trace-sink` Worker や `masseater-dev-traces` への OTLP destination 付与は廃止済みである。各 Worker に個別の `observability` や互換性日付を書かなければ、後から足した Worker も設定漏れなく自動でトレースされる。`telemetry-sink` のような受信 Worker は自己ループを避けるため `traces.enabled` と `invocationLogs` を `false` にし、`issues.enabled: true` のみ残す。Effect はすべて付属の `run` か `runner` で実行する。
 
 ## In-Isolate Tail Sampling
 
