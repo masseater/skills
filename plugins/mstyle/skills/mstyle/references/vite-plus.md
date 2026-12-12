@@ -28,7 +28,7 @@ Vitest や `fallow` はルートで 1 回だけ動かし、各パッケージに
 
 ### `verify` と `fallow` の接続
 
-新しい検査はルートの `vite.config.ts` のタスクとして書き、`verify` の `dependsOn` に入れる。`run` の設定を別ファイルへ切り出すと `fallow` がバイナリの使用箇所を拾えなくなるので、切り出さない。タスクからしか呼ばれないファイルは `.fallowrc.jsonc` の `entry` に足す。
+新しい検査はルートの `vite.config.ts` のタスクとして書き、`verify` の `dependsOn` に入れる。`run` の設定を別ファイルへ切り出すと `fallow` がバイナリの使用箇所を拾えなくなるので、切り出さない。タスクからしか呼ばれないファイルは、そのワークスペースの `vite.config.ts` の `msch.fallow.entry` に glob で足す。
 
 ## タスクキャッシュの境界
 
@@ -41,4 +41,4 @@ Vite Task は読んだファイルを入力・書いたファイルを出力と�
 
 ### `dependsOn` と devDependencies
 
-`dependsOn` の `{ task, from: "dependencies" }` は devDependencies のワークスペースをたどらず、待たずにタスクが始まる。`"@r_masseater/h56m#native"` のように、パッケージ名つきでタスクを書く。
+`dependsOn` の `{ task, from: "dependencies" }` は devDependencies のワークスペースをたどらず、待たずにタスクが始まる。`"<パッケージ名>#<タスク名>"` のように、パッケージ名つきでタスクを書く。
