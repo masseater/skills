@@ -30,6 +30,8 @@ const LONG_LATIN = 40;
 const FEW_JAPANESE = 5;
 /** @hime5 plamo-ja.hooks.lib.render.growth */
 const GROWTH = 3;
+/** @hime5 plamo-ja.hooks.lib.render.web-protocols */
+const WEB_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:"]);
 /** @hime5 plamo-ja.hooks.lib.render.growth-margin */
 const GROWTH_MARGIN = 200;
 
@@ -52,6 +54,9 @@ const countLatin = (text: string): number => {
   return total;
 };
 
+const isWebAddress = (word: string): boolean =>
+  URL.canParse(word) && WEB_PROTOCOLS.has(new URL(word).protocol);
+
 const isParent = (node: Node): node is Parent => "children" in node;
 
 const visibleProse = (text: string): string => {
@@ -64,7 +69,7 @@ const visibleProse = (text: string): string => {
     if (node.type === "text" && "value" in node && typeof node.value === "string") {
       const words = pipe(
         Str.split(/\s+/u)(node.value),
-        Arr.filter((word) => !URL.canParse(word)),
+        Arr.filter((word) => !isWebAddress(word)),
       );
       parts.push(Arr.join(words, " "));
       return;
