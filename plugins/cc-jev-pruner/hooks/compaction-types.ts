@@ -1,5 +1,4 @@
-import type { Role, ToolResult } from "@r_masseater/masseater-utils/plugin-kit";
-
+import type { Role, ToolResult } from "./vendor/@r_masseater/masseater-utils/plugin-kit.js";
 import { Option } from "./vendor/effect.js";
 
 export type {
@@ -11,7 +10,7 @@ export type {
   Role,
   ToolCall,
   ToolResult,
-} from "@r_masseater/masseater-utils/plugin-kit";
+} from "./vendor/@r_masseater/masseater-utils/plugin-kit.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-types.tool-use */
 export interface ToolUse {

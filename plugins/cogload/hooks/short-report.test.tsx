@@ -10,8 +10,8 @@ import {
   nothing,
   runTest,
   withoutHost,
-} from "./kit.test.support.ts";
-import { CONFIDENT } from "./short-report.ts";
+} from "./kit.test.support.js";
+import { CONFIDENT } from "./short-report.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.short-report.test.start */

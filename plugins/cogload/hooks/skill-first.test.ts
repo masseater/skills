@@ -2,13 +2,13 @@ import type { On } from "claude-code";
 import { expect, test } from "claude-code/testing";
 import type { Engine as TestEngine } from "claude-code/testing";
 
-import { awaited, commandOf, runTest } from "./kit.test.support.ts";
-import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first.ts";
+import { awaited, commandOf, runTest } from "./kit.test.support.js";
+import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first.js";
 import { Array as Arr, Effect, String as Str, pipe } from "./vendor/effect.js";
 
 const [{ skill: UI_SKILL }] = RULES;
 /** @hime5 cogload.hooks.skill-first.test.ui-write */
-const UI_WRITE = { tool: "Write", file_path: "/app/login.tsx", content: "" };
+const UI_WRITE = { tool: "Write", file_path: "/app/login.tsx", content: "" } as const;
 /** @hime5 cogload.hooks.skill-first.test.page */
 const PAGE = "/tmp/page.html";
 
@@ -153,7 +153,7 @@ test("other commands pass", (engine: TestEngine, on: On) => {
 /** @hime5 cogload.hooks.skill-first.test.labeled */
 const LABELED = '<svg viewBox="0 0 10 10"><text x="1" y="1">a</text></svg>';
 /** @hime5 cogload.hooks.skill-first.test.labeled-write */
-const LABELED_WRITE = { tool: "Write", file_path: "/app/notes.md", content: LABELED };
+const LABELED_WRITE = { tool: "Write", file_path: "/app/notes.md", content: LABELED } as const;
 
 test("a page that draws an SVG with labels is refused until the infographic skill has been loaded", (engine: TestEngine, on: On) => {
   installed(on, [`cogload:${FIGURE_SKILL}`]);
@@ -177,9 +177,9 @@ const submitting = (on: On): void => {
 };
 
 /** @hime5 cogload.hooks.skill-first.test.page-write */
-const PAGE_WRITE = { tool: "Write", file_path: PAGE, content: "<div></div>" };
+const PAGE_WRITE = { tool: "Write", file_path: PAGE, content: "<div></div>" } as const;
 /** @hime5 cogload.hooks.skill-first.test.page-publish */
-const PAGE_PUBLISH = { tool: "Artifact", file_path: PAGE };
+const PAGE_PUBLISH = { tool: "Artifact", file_path: PAGE } as const;
 
 test("asking for a figure refuses the page write and the publish until the infographic skill has been loaded", (engine: TestEngine, on: On) => {
   installed(on, [`cogload:${FIGURE_SKILL}`]);

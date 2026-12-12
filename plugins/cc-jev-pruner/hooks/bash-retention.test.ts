@@ -1,6 +1,6 @@
 import { expect, test } from "claude-code/testing";
 
-import { classifyInformation } from "./bash-retention.ts";
+import { classifyInformation } from "./bash-retention.js";
 import { Array as Arr, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-retention-test.cases */

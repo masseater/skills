@@ -1,7 +1,7 @@
-import { JevFailed, noulOf } from "./jev.ts";
-import type { Answers, Ask } from "./jev.ts";
-import type { OutputChunk } from "./output-chunks.ts";
-import type { ScoringRequest } from "./output-requests.ts";
+import { JevFailed, noulOf } from "./jev.js";
+import type { Answers, Ask } from "./jev.js";
+import type { OutputChunk } from "./output-chunks.js";
+import type { ScoringRequest } from "./output-requests.js";
 import { Array as Arr, Effect, Ref, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-scores.none */

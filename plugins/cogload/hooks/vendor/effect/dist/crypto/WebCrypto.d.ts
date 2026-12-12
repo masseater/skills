@@ -1,0 +1,18 @@
+
+import * as Context from "../Context.js";
+import * as Layer from "../Layer.js";
+type Crypto = typeof globalThis.crypto;
+
+export declare const WebCrypto: Context.Reference<Crypto>;
+
+export declare const layer: (crypto: Crypto) => Layer.Layer<never>;
+
+export interface CryptoKey {
+    readonly algorithm: {
+        readonly name: string;
+    };
+    readonly extractable: boolean;
+    readonly type: "private" | "public" | "secret";
+    readonly usages: ReadonlyArray<string>;
+}
+export {};

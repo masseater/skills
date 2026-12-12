@@ -1,5 +1,5 @@
-import { resultsOf } from "./compaction-types.ts";
-import type { HistoryEntry, HistoryToolCall, Message, ToolCall } from "./compaction-types.ts";
+import { resultsOf } from "./compaction-types.js";
+import type { HistoryEntry, HistoryToolCall, Message, ToolCall } from "./compaction-types.js";
 import {
   Array as Arr,
   Option,

@@ -1,6 +1,6 @@
-import type { CompactOptions } from "./compaction-options.ts";
-import { numberOption } from "./options.ts";
-import type { Options } from "./options.ts";
+import type { CompactOptions } from "./compaction-options.js";
+import { numberOption } from "./options.js";
+import type { Options } from "./options.js";
 import {
   Array as Arr,
   Option,

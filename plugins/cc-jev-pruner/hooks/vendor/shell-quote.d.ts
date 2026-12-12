@@ -1,1 +1,1 @@
-export * from "shell-quote";
+export * from "./shell-quote/index.js";

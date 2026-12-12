@@ -1,6 +1,9 @@
-import type { JevBackend, Origin, Place } from "@r_masseater/masseater-utils/plugin-kit";
-
-import { Engine } from "./engine.ts";
+import { Engine } from "./engine.js";
+import type {
+  JevBackend,
+  Origin,
+  Place,
+} from "./vendor/@r_masseater/masseater-utils/plugin-kit.js";
 import {
   Array as Arr,
   Effect,
@@ -12,7 +15,11 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-export type { JevBackend, Origin, Place } from "@r_masseater/masseater-utils/plugin-kit";
+export type {
+  JevBackend,
+  Origin,
+  Place,
+} from "./vendor/@r_masseater/masseater-utils/plugin-kit.js";
 
 /** @hime5 cc-jev-pruner.hooks-backend.backend-env */
 export interface BackendEnv {

@@ -1,5 +1,5 @@
-import { artifactBlock } from "./artifact-review.ts";
-import { sourceBlock } from "./source-check.ts";
+import { artifactBlock } from "./artifact-review.js";
+import { sourceBlock } from "./source-check.js";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.stop.options */

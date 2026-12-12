@@ -3,6 +3,7 @@ import { describe, expect, layer } from "@effect/vitest";
 import {
   Array as Arr,
   Context,
+  Duration,
   Effect,
   FileSystem,
   Layer,
@@ -18,29 +19,13 @@ import {
 } from "effect";
 import { ChildProcess } from "effect/process";
 
-/** @hime5 skills.plugin-manifests-test.ran */
-interface Ran {
-  readonly status: number;
-  readonly output: string;
-}
+import { claude } from "./claude-cli.test.support.ts";
+import type { Ran } from "./claude-cli.test.support.ts";
 
-const claude = Effect.fn("claude")(function* claude(
-  args: readonly string[],
-  where: { readonly cwd: string; readonly env: Readonly<Record<string, string>> },
-) {
-  const path = yield* Path.Path;
-  const bin = path.resolve(import.meta.dirname, "../node_modules/.bin/claude");
-  const handle = yield* ChildProcess.make(bin, args, {
-    cwd: where.cwd,
-    env: where.env,
-    extendEnv: true,
-    stdin: "ignore",
-  });
-  const output = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
-  const code = yield* handle.exitCode;
-  return { status: Number(code), output } satisfies Ran;
-}, Effect.scoped);
-
+/** @hime5 skills.plugin-manifests-test.cli-minutes */
+const CLI_MINUTES = 10;
+/** @hime5 skills.plugin-manifests-test.cli-timeout */
+const CLI_TIMEOUT = Duration.toMillis(Duration.minutes(CLI_MINUTES));
 /** @hime5 skills.plugin-manifests-test.passed */
 const PASSED = 0;
 /** @hime5 skills.plugin-manifests-test.md */
@@ -87,7 +72,7 @@ interface SandboxShape {
 }
 
 class Sandbox extends Context.Service<Sandbox, SandboxShape>()(
-  "masseater/plugins/plugin-manifests.test/Sandbox",
+  "masseater/plugin-manifests.test/Sandbox",
 ) {}
 
 const trackedFiles = Effect.fn("trackedFiles")(function* trackedFiles(root: string) {
@@ -272,52 +257,64 @@ const pluginWarnings = Effect.fn("pluginWarnings")(function* pluginWarnings(plug
   );
 });
 
-layer(SandboxLive, { timeout: "10 minutes" })("plugin manifests", (it) => {
+/** @hime5 skills.plugin-manifests-test.marketplace-validates */
+const marketplaceValidates = Effect.gen(function* marketplaceValidates() {
+  const ran = yield* inSandbox(["plugin", "validate", ".", "--json"]);
+  const warnings = yield* warningsOf(ran);
+  const unexpected = pipe(
+    warnings,
+    Arr.filter(
+      (warning) => !Str.startsWith(NO_DESCRIPTION)(warning) && !Str.includes(NO_VERSION)(warning),
+    ),
+  );
+
+  expect(unexpected, ran.output).toStrictEqual([]);
+});
+
+/** @hime5 skills.plugin-manifests-test.plugins-validate */
+const pluginsValidate = Effect.gen(function* pluginsValidate() {
+  const { plugins } = yield* Sandbox;
+  const warnings = yield* Effect.all(
+    pipe(
+      plugins,
+      Arr.map((plugin) => pluginWarnings(plugin)),
+    ),
+    { concurrency: 1 },
+  );
+
+  expect(Arr.flatten(warnings)).toStrictEqual([]);
+});
+
+/** @hime5 skills.plugin-manifests-test.plugins-install */
+const pluginsInstall = Effect.gen(function* pluginsInstall() {
+  const { plugins } = yield* Sandbox;
+  yield* Effect.all(
+    pipe(
+      plugins,
+      Arr.map((plugin) => contentsMatch(plugin)),
+    ),
+    { concurrency: 1 },
+  );
+});
+
+layer(SandboxLive, { timeout: Duration.minutes(CLI_MINUTES) })("plugin manifests", (it) => {
   describe("marketplace", () => {
     it.effect(
       "passes claude plugin validate with no warning but the description msch does not generate and the version plugins leave out",
-      () =>
-        Effect.gen(function* marketplaceValidates() {
-          const ran = yield* inSandbox(["plugin", "validate", ".", "--json"]);
-          const warnings = yield* warningsOf(ran);
-          const unexpected = pipe(
-            warnings,
-            Arr.filter(
-              (warning) =>
-                !Str.startsWith(NO_DESCRIPTION)(warning) && !Str.includes(NO_VERSION)(warning),
-            ),
-          );
-
-          expect(unexpected, ran.output).toStrictEqual([]);
-        }),
+      () => marketplaceValidates,
+      CLI_TIMEOUT,
     );
 
-    it.effect("validates every local plugin with no warning but the missing version", () =>
-      Effect.gen(function* pluginsValidate() {
-        const { plugins } = yield* Sandbox;
-        const warnings = yield* Effect.all(
-          pipe(
-            plugins,
-            Arr.map((plugin) => pluginWarnings(plugin)),
-          ),
-          { concurrency: 1 },
-        );
-
-        expect(Arr.flatten(warnings)).toStrictEqual([]);
-      }),
+    it.effect(
+      "validates every local plugin with no warning but the missing version",
+      () => pluginsValidate,
+      CLI_TIMEOUT,
     );
 
-    it.effect("installs every local plugin and loads each of its skills and agents", () =>
-      Effect.gen(function* pluginsInstall() {
-        const { plugins } = yield* Sandbox;
-        yield* Effect.all(
-          pipe(
-            plugins,
-            Arr.map((plugin) => contentsMatch(plugin)),
-          ),
-          { concurrency: 1 },
-        );
-      }),
+    it.effect(
+      "installs every local plugin and loads each of its skills and agents",
+      () => pluginsInstall,
+      CLI_TIMEOUT,
     );
   });
 });

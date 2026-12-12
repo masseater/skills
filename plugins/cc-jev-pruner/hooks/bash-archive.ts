@@ -1,13 +1,13 @@
-import { ARCHIVE_DIR } from "./bash-plan.ts";
-import type { BashPlan } from "./bash-plan.ts";
-import type { BashRecord } from "./bash-record.ts";
-import type { Step } from "./bash-steps.ts";
-import { traced } from "./bash-trace.ts";
-import type { TraceRef } from "./bash-trace.ts";
-import { Engine } from "./engine.ts";
-import { askerOf } from "./jev.ts";
-import type { Ask } from "./jev.ts";
-import type { Tally } from "./request-log.ts";
+import { ARCHIVE_DIR } from "./bash-plan.js";
+import type { BashPlan } from "./bash-plan.js";
+import type { BashRecord } from "./bash-record.js";
+import type { Step } from "./bash-steps.js";
+import { traced } from "./bash-trace.js";
+import type { TraceRef } from "./bash-trace.js";
+import { Engine } from "./engine.js";
+import { askerOf } from "./jev.js";
+import type { Ask } from "./jev.js";
+import type { Tally } from "./request-log.js";
 import { Effect, Option } from "./vendor/effect.js";
 
 const saveOutput = Effect.fn("saveOutput")(function* saveOutput(path: string, text: string) {

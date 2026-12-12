@@ -8,7 +8,7 @@ import {
   pipe,
 } from "effect";
 
-import { jsonParsed, choose } from "#hooks/index.ts";
+import { choose } from "#hooks/index.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-provider-reply.none */
 const NONE = 0;
@@ -33,7 +33,7 @@ const probability = (value: unknown): Option.Option<number> =>
 const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
 /** @hime5 cc-jev-pruner.jevgrep-provider-reply.reply */
 const Reply = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
-const decodeReply = Schema.decodeUnknownOption(Reply);
+const decodeReply = Schema.decodeUnknownOption(Schema.fromJsonString(Reply));
 
 const answerEntry = (
   answers: Readonly<Record<string, { readonly noul?: unknown }>>,
@@ -47,8 +47,7 @@ const answerEntry = (
 
 export const answersIn = (text: string, ids: readonly string[]): Option.Option<Answers> =>
   pipe(
-    jsonParsed(text),
-    Option.flatMap(decodeReply),
+    decodeReply(text),
     Option.flatMap((reply) =>
       pipe(
         ids,
@@ -91,6 +90,7 @@ const ErrorBody = Schema.Struct({
   detail: Schema.optional(Schema.Unknown),
 });
 const decodeErrorBody = Schema.decodeUnknownOption(ErrorBody);
+const decodeErrorText = Schema.decodeUnknownOption(Schema.fromJsonString(ErrorBody));
 
 const textOf = (value: unknown): Option.Option<string> =>
   pipe(Option.some(value), Option.filter(Predicate.isString));
@@ -101,9 +101,9 @@ const nestedMessage = (value: unknown): Option.Option<string> =>
     Option.flatMap((body) => textOf(body.message)),
   );
 
-const messageOf = (data: unknown): Option.Option<string> =>
+const messageOf = (text: string): Option.Option<string> =>
   pipe(
-    decodeErrorBody(data),
+    decodeErrorText(text),
     Option.flatMap((body) =>
       pipe(
         textOf(body.message),
@@ -119,8 +119,7 @@ const cleaned = (message: string): string =>
 
 export const providerMessage = (text: string, apiKey: string): Option.Option<string> =>
   pipe(
-    jsonParsed(text),
-    Option.flatMap(messageOf),
+    messageOf(text),
     Option.map(cleaned),
     Option.map((safe) =>
       choose(Str.isNonEmpty(apiKey), Str.replaceAll(apiKey, "[redacted]")(safe), safe),

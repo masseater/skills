@@ -10,8 +10,8 @@ import {
   failedCall,
   runTest,
   withoutHost,
-} from "./kit.test.support.ts";
-import { CONFIDENT, candidatesOf, urlsIn } from "./source-check.ts";
+} from "./kit.test.support.js";
+import { CONFIDENT, candidatesOf, urlsIn } from "./source-check.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.source-check.test.stop */

@@ -1,1 +1,14 @@
-export * from "effect";
+export { pipe } from "./effect/dist/Function.js";
+export * as Array from "./effect/dist/Array.js";
+export * as Context from "./effect/dist/Context.js";
+export * as Effect from "./effect/dist/Effect.js";
+export * as Function from "./effect/dist/Function.js";
+export * as Hash from "./effect/dist/Hash.js";
+export * as MutableRef from "./effect/dist/MutableRef.js";
+export * as Number from "./effect/dist/Number.js";
+export * as Option from "./effect/dist/Option.js";
+export * as Predicate from "./effect/dist/Predicate.js";
+export * as Record from "./effect/dist/Record.js";
+export * as Result from "./effect/dist/Result.js";
+export * as Schema from "./effect/dist/Schema.js";
+export * as String from "./effect/dist/String.js";

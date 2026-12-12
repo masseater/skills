@@ -15,6 +15,7 @@ import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk, PreRenderedChunk } from "rolldown";
 
 import { entrySource } from "./vendor-imports.ts";
+import { declarationFiles } from "./vendor-types.ts";
 
 /** @hime5 skills.mod-vendor-vendor-build.entry-prefix */
 const ENTRY_PREFIX = "\0mod-vendor:";
@@ -22,6 +23,10 @@ const ENTRY_PREFIX = "\0mod-vendor:";
 const NODE_MODULES = "node_modules";
 /** @hime5 skills.mod-vendor-vendor-build.separator */
 const SEPARATOR = "/";
+/** @hime5 skills.mod-vendor-vendor-build.scope */
+const SCOPE = "@";
+/** @hime5 skills.mod-vendor-vendor-build.one */
+const ONE = 1;
 /** @hime5 skills.mod-vendor-vendor-build.extension */
 const EXTENSION = ".js";
 /** @hime5 skills.mod-vendor-vendor-build.package-file */
@@ -44,6 +49,7 @@ const CLOSE_BRACKET = "]";
 export interface VendorRequest {
   readonly name: string;
   readonly names: readonly string[];
+  readonly types: readonly string[];
   readonly from: string;
   readonly root: string;
 }
@@ -115,6 +121,16 @@ const ancestors = (
       ),
   );
 
+const packageNameOf = (specifier: string): string => {
+  const parts = Str.split(specifier, SEPARATOR);
+  const length = pipe(
+    Arr.head(parts),
+    Option.exists(Str.startsWith(SCOPE)),
+    (scoped) => Number(scoped) + ONE,
+  );
+  return Arr.join(Arr.take(parts, length), SEPARATOR);
+};
+
 const packageDirectory = Effect.fn("packageDirectory")(function* packageDirectory(
   request: VendorRequest,
 ) {
@@ -122,7 +138,7 @@ const packageDirectory = Effect.fn("packageDirectory")(function* packageDirector
   const path = yield* Path.Path;
   const candidates = pipe(
     ancestors(request.from, request.root, path.dirname),
-    Arr.map((directory) => path.join(directory, NODE_MODULES, request.name)),
+    Arr.map((directory) => path.join(directory, NODE_MODULES, packageNameOf(request.name))),
   );
   const found = yield* Effect.findFirst(candidates, (candidate) =>
     fs.exists(path.join(candidate, PACKAGE_FILE)).pipe(Effect.orElseSucceed(() => false)),
@@ -169,8 +185,7 @@ const vendorPlugin = (request: VendorRequest): VirtualPlugin => {
   };
 };
 
-/** @internal */
-export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(request: VendorRequest) {
+const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(request: VendorRequest) {
   const path = yield* Path.Path;
   const directory = yield* packageDirectory(request);
   const built = yield* Effect.tryPromise({
@@ -200,7 +215,21 @@ export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(reques
     output.output,
     Arr.filter(isChunk),
     Arr.map((chunk) => [chunk.fileName, chunk.code] as const),
-    Rec.fromEntries,
-    Rec.set(`${request.name}.d.ts`, `export * from "${request.name}";\n`),
   );
+});
+
+/** @internal */
+export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(request: VendorRequest) {
+  const runtime = yield* Effect.suspend(() => {
+    if (Arr.isReadonlyArrayEmpty(request.names)) {
+      return packageDirectory(request).pipe(Effect.as([]));
+    }
+    return runtimeFiles(request);
+  });
+  const declarations = yield* declarationFiles(
+    request.name,
+    Arr.dedupe([...request.names, ...request.types]),
+    request.from,
+  );
+  return Rec.fromEntries([...runtime, ...declarations]);
 });

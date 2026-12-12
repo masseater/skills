@@ -1,15 +1,15 @@
 import type { ToolCallResult } from "claude-code";
 
-import { trimmedAnswer } from "./bash-output.ts";
-import { HOOK } from "./bash-plan.ts";
-import { recordOf } from "./bash-record.ts";
-import type { BashRecord } from "./bash-record.ts";
-import type { BashCall, BashContext } from "./bash-steps.ts";
-import { initialTrace, logDiagnostics, traced } from "./bash-trace.ts";
-import type { Before, TraceRef } from "./bash-trace.ts";
-import { log, now } from "./engine.ts";
-import { makeTally, writeRequestLog } from "./request-log.ts";
-import type { Tally } from "./request-log.ts";
+import { trimmedAnswer } from "./bash-output.js";
+import { HOOK } from "./bash-plan.js";
+import { recordOf } from "./bash-record.js";
+import type { BashRecord } from "./bash-record.js";
+import type { BashCall, BashContext } from "./bash-steps.js";
+import { initialTrace, logDiagnostics, traced } from "./bash-trace.js";
+import type { Before, TraceRef } from "./bash-trace.js";
+import { log, now } from "./engine.js";
+import { makeTally, writeRequestLog } from "./request-log.js";
+import type { Tally } from "./request-log.js";
 import { Effect, Option, Predicate, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-hook.trimmed */

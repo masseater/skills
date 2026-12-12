@@ -1,11 +1,11 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.ts";
-import { splitHistory } from "./bash-history-split.ts";
-import type { FragmentTooLarge } from "./bash-history-split.ts";
-import { historyEntries } from "./bash-history.ts";
-import type { ConversationMessage, OutputHistoryEntry, PartField } from "./bash-history.ts";
-import { foldLeft } from "./fold.ts";
+import { jsonText } from "./backend.js";
+import { splitHistory } from "./bash-history-split.js";
+import type { FragmentTooLarge } from "./bash-history-split.js";
+import { historyEntries } from "./bash-history.js";
+import type { ConversationMessage, OutputHistoryEntry, PartField } from "./bash-history.js";
+import { foldLeft } from "./fold.js";
 import {
   callInput,
   callResult,
@@ -16,8 +16,8 @@ import {
   resultOf,
   run,
   TWO,
-} from "./history.test.support.ts";
-import { estimateStateTokens } from "./tokens.ts";
+} from "./history.test.support.js";
+import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-history-split-test.small-segment */

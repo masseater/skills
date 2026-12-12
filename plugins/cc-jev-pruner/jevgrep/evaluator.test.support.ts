@@ -1,6 +1,6 @@
-import { Array as Arr, Effect, Option, Ref } from "effect";
+import { Array as Arr, Effect, Option, Ref, Schema } from "effect";
 
-import { backendFrom, jsonParsed, jsonText } from "#hooks/index.ts";
+import { backendFrom, jsonText } from "#hooks/index.ts";
 import type { JevBackend } from "#hooks/index.ts";
 import type { Cache } from "#jevgrep/cache.ts";
 import type { EvaluatorConfig, HttpReply, Send } from "#jevgrep/evaluator-attempts.ts";
@@ -16,6 +16,7 @@ const OK_END = 300;
 const LIMIT = 100;
 /** @hime5 cc-jev-pruner.jevgrep-evaluator-test-support.next */
 const NEXT = 1;
+const decodeBody = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
 export const BACKEND: JevBackend = backendFrom(
   { openrouter_api_key: "secret-key" },
@@ -54,7 +55,7 @@ export const fakeSend = Effect.fn("fakeSend")(function* fakeSend(replies: readon
   const send: Send = (request) =>
     Ref.update(sent, (all) => [
       ...all,
-      { url: request.url, body: Option.getOrNull(jsonParsed(request.body)) },
+      { url: request.url, body: Option.getOrNull(decodeBody(request.body)) },
     ]).pipe(
       Effect.andThen(
         Ref.modify(queue, (left) => [

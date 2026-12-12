@@ -1,7 +1,7 @@
 import type { SessionMessage } from "claude-code";
 
-import { compact } from "./compaction.ts";
-import { scoring } from "./output.test.support.ts";
+import { compact } from "./compaction.js";
+import { scoring } from "./output.test.support.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-session-test-support.file-lines */

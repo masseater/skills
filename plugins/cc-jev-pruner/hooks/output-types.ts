@@ -1,4 +1,4 @@
-import type { ConversationMessage } from "./bash-history.ts";
+import type { ConversationMessage } from "./bash-history.js";
 import { String as Str } from "./vendor/effect.js";
 import type { Option } from "./vendor/effect.js";
 

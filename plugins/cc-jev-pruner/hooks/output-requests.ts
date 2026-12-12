@@ -1,12 +1,12 @@
-import { jsonText } from "./backend.ts";
-import type { OutputHistoryEntry } from "./bash-history.ts";
-import { classifyInformation } from "./bash-retention.ts";
-import { onlyIf } from "./choose.ts";
-import { foldLeft } from "./fold.ts";
-import type { Questions } from "./jev.ts";
-import type { OutputChunk } from "./output-chunks.ts";
-import type { OutputCategory } from "./output-classify.ts";
-import { estimateStateTokens } from "./tokens.ts";
+import { jsonText } from "./backend.js";
+import type { OutputHistoryEntry } from "./bash-history.js";
+import { classifyInformation } from "./bash-retention.js";
+import { onlyIf } from "./choose.js";
+import { foldLeft } from "./fold.js";
+import type { Questions } from "./jev.js";
+import type { OutputChunk } from "./output-chunks.js";
+import type { OutputCategory } from "./output-classify.js";
+import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-requests.max-request-tokens */

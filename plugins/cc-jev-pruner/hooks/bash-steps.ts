@@ -1,15 +1,15 @@
 import type { ToolCallResult } from "claude-code";
 
-import type { BashConfig } from "./bash-config.ts";
-import { recordOf } from "./bash-record.ts";
-import type { BashRecord } from "./bash-record.ts";
-import { classifyInformation } from "./bash-retention.ts";
-import { looksSecret } from "./bash-secrets.ts";
-import { skipWhen, traced } from "./bash-trace.ts";
-import type { Skipped, TraceRef } from "./bash-trace.ts";
-import { Engine } from "./engine.ts";
-import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.ts";
-import { estimateTokens } from "./tokens.ts";
+import type { BashConfig } from "./bash-config.js";
+import { recordOf } from "./bash-record.js";
+import type { BashRecord } from "./bash-record.js";
+import { classifyInformation } from "./bash-retention.js";
+import { looksSecret } from "./bash-secrets.js";
+import { skipWhen, traced } from "./bash-trace.js";
+import type { Skipped, TraceRef } from "./bash-trace.js";
+import { Engine } from "./engine.js";
+import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.js";
+import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-steps.bash-call */

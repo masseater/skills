@@ -1,5 +1,5 @@
-import { choose } from "./choose.ts";
-import type { Ask } from "./jev.ts";
+import { choose } from "./choose.js";
+import type { Ask } from "./jev.js";
 import {
   answersFor,
   chunkTextsOf,
@@ -8,7 +8,7 @@ import {
   linesOf,
   ONE,
   repeated,
-} from "./output.test.support.ts";
+} from "./output.test.support.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-progress-test-support.lines */

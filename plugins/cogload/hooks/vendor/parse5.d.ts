@@ -1,1 +1,1 @@
-export * from "parse5";
+export * from "./parse5/dist/index.js";

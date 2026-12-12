@@ -1,13 +1,13 @@
-import { jsonText } from "./backend.ts";
-import { chunkOutput, diagnosticsOf, MAX_CHUNKS, splitLongLines } from "./output-chunks.ts";
-import type { OutputChunk } from "./output-chunks.ts";
-import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.ts";
-import { minimumRetainedChars } from "./output-render.ts";
-import { stateFor } from "./output-requests.ts";
-import type { Scoring } from "./output-requests.ts";
-import { untrimmed } from "./output-types.ts";
-import type { TrimInput, TrimOptions, TrimResult } from "./output-types.ts";
-import { estimateStateTokens } from "./tokens.ts";
+import { jsonText } from "./backend.js";
+import { chunkOutput, diagnosticsOf, MAX_CHUNKS, splitLongLines } from "./output-chunks.js";
+import type { OutputChunk } from "./output-chunks.js";
+import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.js";
+import { minimumRetainedChars } from "./output-render.js";
+import { stateFor } from "./output-requests.js";
+import type { Scoring } from "./output-requests.js";
+import { untrimmed } from "./output-types.js";
+import type { TrimInput, TrimOptions, TrimResult } from "./output-types.js";
+import { estimateStateTokens } from "./tokens.js";
 import { Result } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-prepare.max-history-tokens */

@@ -39,6 +39,8 @@ const PARENT_DIR = "../";
 const FILE_LIMIT = 1_048_576;
 /** @hime5 skills.mod-vendor-mod-vendor.total-limit */
 const TOTAL_LIMIT = 8_388_608;
+/** @hime5 skills.mod-vendor-mod-vendor.declaration */
+const DECLARATION = ".d.ts";
 /** @hime5 skills.mod-vendor-mod-vendor.concurrency */
 const CONCURRENCY = 4;
 /** @hime5 skills.mod-vendor-mod-vendor.empty */
@@ -57,8 +59,13 @@ export interface VendorProblem {
 
 /** @hime5 skills.mod-vendor-mod-vendor.files */
 type Files = Readonly<Record<string, string>>;
+/** @hime5 skills.mod-vendor-mod-vendor.wanted-names */
+interface WantedNames {
+  readonly names: readonly string[];
+  readonly types: readonly string[];
+}
 /** @hime5 skills.mod-vendor-mod-vendor.wanted */
-type Wanted = Readonly<Record<string, readonly string[]>>;
+type Wanted = Readonly<Record<string, WantedNames>>;
 
 /** @hime5 skills.mod-vendor-mod-vendor.vendored-mod */
 interface VendoredMod {
@@ -110,10 +117,10 @@ const wantedIn = Effect.fn("wantedIn")(function* wantedIn(mod: VendoredMod, file
   return pipe(
     importedNames(source),
     Arr.filter(({ specifier }) => isRelativeSpecifier(specifier)),
-    Arr.flatMap(({ specifier, names }) =>
+    Arr.flatMap(({ specifier, names, types }) =>
       pipe(
         packagesOf(specifier),
-        Arr.map((name) => [name, names] as const),
+        Arr.map((name) => [name, { names, types }] as const),
       ),
     ),
   );
@@ -126,14 +133,24 @@ const wantedOf = Effect.fn("wantedOf")(function* wantedOf(mod: VendoredMod) {
   return pipe(
     Arr.flatten(found),
     Arr.groupBy(([name]) => name),
-    Rec.map(Arr.flatMap(([, names]) => names)),
+    Rec.map((entries) => ({
+      names: pipe(
+        entries,
+        Arr.flatMap(([, { names }]) => names),
+      ),
+      types: pipe(
+        entries,
+        Arr.flatMap(([, { types }]) => types),
+      ),
+    })),
   ) satisfies Wanted;
 });
 
 const expectedOf = Effect.fn("expectedOf")(function* expectedOf(mod: VendoredMod, wanted: Wanted) {
   const built = yield* Effect.forEach(
     Rec.toEntries(wanted),
-    ([name, names]) => vendorFiles({ name, names, from: mod.from, root: mod.root }),
+    ([name, { names, types }]) =>
+      vendorFiles({ name, names, types, from: mod.from, root: mod.root }),
     { concurrency: 1 },
   );
   return pipe(built, Arr.flatMap(Rec.toEntries), Rec.fromEntries) satisfies Files;
@@ -181,11 +198,14 @@ const totalProblems = (
   sizes: Readonly<Record<string, number>>,
 ): readonly VendorProblem[] =>
   pipe(
-    Num.sumAll(Rec.values(sizes)),
+    sizes,
+    Rec.filter((_size, name) => !Str.endsWith(DECLARATION)(name)),
+    Rec.values,
+    Num.sumAll,
     Option.liftPredicate((total) => total > TOTAL_LIMIT),
     Option.map((total) => ({
       vendor: mod.vendor,
-      message: `The vendored files take ${total} bytes, over the ${TOTAL_LIMIT} bytes Claude Code reads for one mod.`,
+      message: `The vendored JavaScript takes ${total} bytes, over the ${TOTAL_LIMIT} bytes Claude Code loads for one mod.`,
     })),
     Option.toArray,
   );

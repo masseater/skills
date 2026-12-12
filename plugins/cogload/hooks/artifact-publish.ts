@@ -1,5 +1,5 @@
-import { updateAtom } from "./engine.ts";
-import { fieldsOf } from "./tool-input.ts";
+import { updateAtom } from "./engine.js";
+import { fieldsOf } from "./tool-input.js";
 import { Effect, Option, Predicate } from "./vendor/effect.js";
 
 export const isPagePublish = (input: unknown): boolean => {

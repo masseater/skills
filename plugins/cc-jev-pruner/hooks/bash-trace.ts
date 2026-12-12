@@ -1,8 +1,8 @@
-import { jsonText } from "./backend.ts";
-import type { InformationCategory } from "./bash-retention.ts";
-import { log, toast } from "./engine.ts";
-import type { Engine } from "./engine.ts";
-import type { TrimResult } from "./output-types.ts";
+import { jsonText } from "./backend.js";
+import type { InformationCategory } from "./bash-retention.js";
+import { log, toast } from "./engine.js";
+import type { Engine } from "./engine.js";
+import type { TrimResult } from "./output-types.js";
 import { Array as Arr, Effect, Option, Ref, Schema, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-trace.none */

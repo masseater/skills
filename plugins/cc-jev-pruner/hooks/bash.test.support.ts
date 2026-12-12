@@ -1,12 +1,12 @@
 import type { HttpResponse, SessionMessage, ToolCallResult } from "claude-code";
 
-import { jsonParsed, jsonText } from "./backend.ts";
-import { resolveBashConfig } from "./bash-config.ts";
-import { bashOutput } from "./bash-hook.ts";
-import type { Trimmed } from "./bash-hook.ts";
-import { Engine } from "./engine.ts";
-import type { EngineShape } from "./engine.ts";
-import { REQUEST_LOG_DIR } from "./request-log.ts";
+import { jsonParsed, jsonText } from "./backend.js";
+import { resolveBashConfig } from "./bash-config.js";
+import { bashOutput } from "./bash-hook.js";
+import type { Trimmed } from "./bash-hook.js";
+import { Engine } from "./engine.js";
+import type { EngineShape } from "./engine.js";
+import { REQUEST_LOG_DIR } from "./request-log.js";
 import {
   Array as Arr,
   Effect,
