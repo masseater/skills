@@ -18,8 +18,28 @@ import {
 } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { claude } from "./claude-cli.test.support.ts";
-import type { Ran } from "./claude-cli.test.support.ts";
+/** @hime5 skills.plugin-manifests-test.ran */
+interface Ran {
+  readonly status: number;
+  readonly output: string;
+}
+
+const claude = Effect.fn("claude")(function* claude(
+  args: readonly string[],
+  where: { readonly cwd: string; readonly env: Readonly<Record<string, string>> },
+) {
+  const path = yield* Path.Path;
+  const bin = path.resolve(import.meta.dirname, "../node_modules/.bin/claude");
+  const handle = yield* ChildProcess.make(bin, args, {
+    cwd: where.cwd,
+    env: where.env,
+    extendEnv: true,
+    stdin: "ignore",
+  });
+  const output = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
+  const code = yield* handle.exitCode;
+  return { status: Number(code), output } satisfies Ran;
+}, Effect.scoped);
 
 /** @hime5 skills.plugin-manifests-test.passed */
 const PASSED = 0;

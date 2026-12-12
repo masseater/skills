@@ -3,7 +3,15 @@ import { historyEntries } from "./bash-history.ts";
 import type { ConversationMessage, OutputHistoryEntry, PartField } from "./bash-history.ts";
 import { foldLeft } from "./fold.ts";
 import { estimateStateTokens } from "./tokens.ts";
-import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Schema,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
 const taggedError = Schema.TaggedError;
 
@@ -49,6 +57,29 @@ const longestFitting = (fits: (length: number) => boolean, low: number, high: nu
   return longestFitting(fits, low, middle - ONE);
 };
 
+const fittingBounds = (
+  fits: (length: number) => boolean,
+  low: number,
+  limit: number,
+): readonly [number, number] => {
+  const probe = Num.clamp(low * HALF, { minimum: ONE, maximum: limit });
+  if (probe <= low) {
+    return [low, low];
+  }
+  if (!fits(probe)) {
+    return [low, probe - ONE];
+  }
+  if (probe === limit) {
+    return [probe, probe];
+  }
+  return fittingBounds(fits, probe, limit);
+};
+
+const longestWithin = (fits: (length: number) => boolean, limit: number): number => {
+  const [low, high] = fittingBounds(fits, NONE, limit);
+  return longestFitting(fits, low, high);
+};
+
 const avoidSplitSurrogate = (text: string, offset: number, length: number): number => {
   const last = Str.charAt(offset + length - ONE)(text);
   const splits =
@@ -85,7 +116,7 @@ const splitField = (
   const fits = (part: OutputHistoryEntry): boolean => tokensOf([part]) <= maxTokens;
   const from = (offset: number): Effect.Effect<readonly OutputHistoryEntry[], FragmentTooLarge> => {
     const fragment = fragmentOf(field, offset);
-    const found = longestFitting((length) => fits(fragment(length)), NONE, total - offset);
+    const found = longestWithin((length) => fits(fragment(length)), total - offset);
     const length = avoidSplitSurrogate(field.text, offset, found);
     if ((length === NONE && offset < total) || !fits(fragment(length))) {
       return Effect.fail(

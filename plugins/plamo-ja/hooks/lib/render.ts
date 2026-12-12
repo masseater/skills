@@ -1,6 +1,8 @@
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-import type { Node, Parent } from "mdast";
+import type { Link, Node, Parent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmAutolinkLiteralFromMarkdown } from "mdast-util-gfm-autolink-literal";
+import { gfmAutolinkLiteral } from "micromark-extension-gfm-autolink-literal";
 
 import { closesFence, fenceOf, isLabelLine, isVerbatim, prefixOf } from "./render-syntax.ts";
 
@@ -54,34 +56,50 @@ const countLatin = (text: string): number => {
   return total;
 };
 
-const isWebAddress = (word: string): boolean =>
-  URL.canParse(word) && WEB_PROTOCOLS.has(new URL(word).protocol);
-
 const isParent = (node: Node): node is Parent => "children" in node;
 
-const visibleProse = (text: string): string => {
-  const tree = fromMarkdown(text);
-  const parts: string[] = [];
-  const visit = (node: Node): void => {
-    if (node.type === "inlineCode" || node.type === "code") {
-      return;
-    }
-    if (node.type === "text" && "value" in node && typeof node.value === "string") {
-      const words = pipe(
-        Str.split(/\s+/u)(node.value),
-        Arr.filter((word) => !isWebAddress(word)),
-      );
-      parts.push(Arr.join(words, " "));
-      return;
-    }
-    if (isParent(node)) {
-      for (const child of node.children) {
-        visit(child);
+const isLink = (node: Node): node is Link => node.type === "link";
+
+const labelOf = (link: Link): string =>
+  pipe(
+    link.children,
+    Arr.flatMap((child) => {
+      if (child.type === "text") {
+        return [child.value];
       }
-    }
-  };
-  visit(tree);
-  return Arr.join(parts, " ");
+      return [];
+    }),
+    Arr.join(""),
+  );
+
+const isBareWebAddress = (link: Link): boolean => {
+  const label = labelOf(link);
+  const shown = label === link.url || `http://${label}` === link.url;
+  return shown && URL.canParse(link.url) && WEB_PROTOCOLS.has(new URL(link.url).protocol);
+};
+
+const isHidden = (node: Node): boolean =>
+  node.type === "inlineCode" || node.type === "code" || (isLink(node) && isBareWebAddress(node));
+
+const proseOf = (node: Node): readonly string[] => {
+  if (isHidden(node)) {
+    return [];
+  }
+  if (node.type === "text" && "value" in node && typeof node.value === "string") {
+    return [node.value];
+  }
+  if (isParent(node)) {
+    return pipe(node.children, Arr.flatMap(proseOf));
+  }
+  return [];
+};
+
+const visibleProse = (text: string): string => {
+  const tree = fromMarkdown(text, {
+    extensions: [gfmAutolinkLiteral()],
+    mdastExtensions: [gfmAutolinkLiteralFromMarkdown()],
+  });
+  return Arr.join(proseOf(tree), " ");
 };
 
 const latinIn = (text: string): number => countLatin(visibleProse(text));
