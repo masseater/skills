@@ -1,7 +1,7 @@
 import { Preprocessor } from "./preprocessor.js";
 import { CODE_POINTS, SEQUENCES, isControlCodePoint, isSurrogate, isUndefinedCodePoint } from "../common/unicode.js";
 import { TokenType, getTokenAttr } from "../common/token.js";
-import { DecodingMode, HtmlEntityDecoder } from "../../../entities@9.0.0/node_modules/entities/dist/decode.js";
+import { DecodingMode, HtmlEntityDecoder } from "../../../entities/dist/decode.js";
 import { ERR } from "../common/error-codes.js";
 import { TAG_ID, getTagID } from "../common/html.js";
 // ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/tokenizer/index.js
@@ -830,7 +830,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._emitEOFToken();
@@ -845,7 +845,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._emitEOFToken();
@@ -860,7 +860,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._emitEOFToken();
@@ -872,7 +872,7 @@ var Tokenizer = class {
 		switch (cp) {
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._emitEOFToken();
@@ -950,7 +950,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				token.tagName += "�";
+				token.tagName += "\uFFFD";
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInTag);
@@ -1097,7 +1097,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInScriptHtmlCommentLikeText);
@@ -1118,7 +1118,7 @@ var Tokenizer = class {
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
 				this.state = State.SCRIPT_DATA_ESCAPED;
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInScriptHtmlCommentLikeText);
@@ -1144,7 +1144,7 @@ var Tokenizer = class {
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
 				this.state = State.SCRIPT_DATA_ESCAPED;
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInScriptHtmlCommentLikeText);
@@ -1206,7 +1206,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInScriptHtmlCommentLikeText);
@@ -1228,7 +1228,7 @@ var Tokenizer = class {
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
 				this.state = State.SCRIPT_DATA_DOUBLE_ESCAPED;
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInScriptHtmlCommentLikeText);
@@ -1255,7 +1255,7 @@ var Tokenizer = class {
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
 				this.state = State.SCRIPT_DATA_DOUBLE_ESCAPED;
-				this._emitChars("�");
+				this._emitChars("\uFFFD");
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInScriptHtmlCommentLikeText);
@@ -1333,7 +1333,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this.currentAttr.name += "�";
+				this.currentAttr.name += "\uFFFD";
 				break;
 			default: this.currentAttr.name += String.fromCodePoint(isAsciiUpper(cp) ? toAsciiLower(cp) : cp);
 		}
@@ -1396,7 +1396,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._extendRunWith("�", 0);
+				this._extendRunWith("\uFFFD", 0);
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInTag);
@@ -1415,7 +1415,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._extendRunWith("�", 0);
+				this._extendRunWith("\uFFFD", 0);
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInTag);
@@ -1443,7 +1443,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._extendRunWith("�", 0);
+				this._extendRunWith("\uFFFD", 0);
 				break;
 			case CODE_POINTS.QUOTATION_MARK:
 			case CODE_POINTS.APOSTROPHE:
@@ -1521,7 +1521,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._extendRunWith("�", 0);
+				this._extendRunWith("\uFFFD", 0);
 				break;
 			default: this._extendRun(cp);
 		}
@@ -1599,7 +1599,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._extendRunWith("�", 0);
+				this._extendRunWith("\uFFFD", 0);
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInComment);
@@ -1744,7 +1744,7 @@ var Tokenizer = class {
 			case CODE_POINTS.FORM_FEED: break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				this._createDoctypeToken("�");
+				this._createDoctypeToken("\uFFFD");
 				this.state = State.DOCTYPE_NAME;
 				break;
 			case CODE_POINTS.GREATER_THAN_SIGN: {
@@ -1785,7 +1785,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				token.name += "�";
+				token.name += "\uFFFD";
 				break;
 			case CODE_POINTS.EOF:
 				this._err(ERR.eofInDoctype);
@@ -1903,7 +1903,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				token.publicId += "�";
+				token.publicId += "\uFFFD";
 				break;
 			case CODE_POINTS.GREATER_THAN_SIGN:
 				this._err(ERR.abruptDoctypePublicIdentifier);
@@ -1928,7 +1928,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				token.publicId += "�";
+				token.publicId += "\uFFFD";
 				break;
 			case CODE_POINTS.GREATER_THAN_SIGN:
 				this._err(ERR.abruptDoctypePublicIdentifier);
@@ -2093,7 +2093,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				token.systemId += "�";
+				token.systemId += "\uFFFD";
 				break;
 			case CODE_POINTS.GREATER_THAN_SIGN:
 				this._err(ERR.abruptDoctypeSystemIdentifier);
@@ -2118,7 +2118,7 @@ var Tokenizer = class {
 				break;
 			case CODE_POINTS.NULL:
 				this._err(ERR.unexpectedNullCharacter);
-				token.systemId += "�";
+				token.systemId += "\uFFFD";
 				break;
 			case CODE_POINTS.GREATER_THAN_SIGN:
 				this._err(ERR.abruptDoctypeSystemIdentifier);

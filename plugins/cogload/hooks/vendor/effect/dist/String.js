@@ -759,7 +759,7 @@ const normalize = (form) => (self) => self.normalize(form);
 * @category transforming
 * @since 4.1.5
 */
-const toWellFormed = (self) => self.toWellFormed?.() ?? (isWellFormed(self) ? self : self.replace(loneSurrogates, "�"));
+const toWellFormed = (self) => self.toWellFormed?.() ?? (isWellFormed(self) ? self : self.replace(loneSurrogates, "\uFFFD"));
 /**
 * Pads the string from the end with a given fill string to a specified length.
 *

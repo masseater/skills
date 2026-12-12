@@ -7451,7 +7451,7 @@ const DateTimeUtcFromDate = /*#__PURE__*/ Date.pipe(/*#__PURE__*/ decodeTo(DateT
 const DateTimeUtcFromString = /*#__PURE__*/ String.annotate({ expected: "a string that will be decoded as a DateTime.Utc" }).pipe(/*#__PURE__*/ decodeTo(DateTimeUtc, dateTimeUtcFromString));
 const dateTimeUtcFromHttpDate = /*#__PURE__*/ transformEffect$1({
 	decode: (s, options) => match$1(parseHttpDate(s), {
-		onFailure: () => fail(new InvalidValue({ expected: "an HTTP date (RFC 9110 §5.6.7)" }, s, options)),
+		onFailure: () => fail(new InvalidValue({ expected: "an HTTP date (RFC 9110 \u00A75.6.7)" }, s, options)),
 		onSuccess: succeed
 	}),
 	encode: (utc) => succeed(formatHttpDate(utc))
@@ -9561,7 +9561,7 @@ const RetryAfter = /*#__PURE__*/ Union([/*#__PURE__*/ Struct({
 })]);
 const retryAfterFromString = /*#__PURE__*/ transformEffect$1({
 	decode: (s, options) => match$1(parseRetryAfter(s), {
-		onFailure: () => fail(new InvalidValue({ expected: "whole non-negative seconds or an HTTP date (RFC 9110 §10.2.3)" }, s, options)),
+		onFailure: () => fail(new InvalidValue({ expected: "whole non-negative seconds or an HTTP date (RFC 9110 \u00A710.2.3)" }, s, options)),
 		onSuccess: succeed
 	}),
 	encode: (self) => succeed(formatRetryAfter(self))

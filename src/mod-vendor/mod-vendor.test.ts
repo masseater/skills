@@ -1,6 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { repositoryWithMod } from "#/mod-fixture.test.support.ts";
 
@@ -91,6 +100,67 @@ const removesStale = Effect.gen(function* removesStale() {
   expect(left).toStrictEqual([]);
 });
 
+/** @hime5 skills.mod-vendor-mod-vendor-test.store-files */
+const STORE_FILES: Readonly<Record<string, string>> = {
+  "node_modules/.store/outer@1.0.0/node_modules/outer/package.json":
+    '{ "name": "outer", "type": "module", "exports": "./index.js" }\n',
+  "node_modules/.store/outer@1.0.0/node_modules/outer/index.js":
+    'import { inner } from "inner";\nexport const outer = () => inner();\n',
+  "node_modules/.store/inner@1.0.0/node_modules/inner/package.json":
+    '{ "name": "inner", "type": "module", "exports": "./index.js" }\n',
+  "node_modules/.store/inner@1.0.0/node_modules/inner/index.js":
+    'export const inner = () => "\u200B";\n',
+};
+
+const withStoredPackage = Effect.fn("withStoredPackage")(function* withStoredPackage() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* repositoryWithMod(
+    'import { outer } from "./vendor/outer.js";\nexport const register = () => outer();\n',
+  );
+  yield* Effect.forEach(
+    Rec.toEntries(STORE_FILES),
+    ([name, text]) => {
+      const file = path.join(root, name);
+      return fs
+        .makeDirectory(path.dirname(file), { recursive: true })
+        .pipe(Effect.andThen(fs.writeFileString(file, text)));
+    },
+    { concurrency: 1, discard: true },
+  );
+  yield* fs.symlink(
+    path.join(root, "node_modules/.store/inner@1.0.0/node_modules/inner"),
+    path.join(root, "node_modules/.store/outer@1.0.0/node_modules/inner"),
+  );
+  yield* fs.symlink(
+    path.join(root, "node_modules/.store/outer@1.0.0/node_modules/outer"),
+    path.join(root, "node_modules/outer"),
+  );
+  return root;
+});
+
+/** @hime5 skills.mod-vendor-mod-vendor-test.names-by-package */
+const namesByPackage = Effect.gen(function* namesByPackage() {
+  const root = yield* withStoredPackage();
+  yield* checkModVendor(root);
+  const files = yield* vendoredFiles(root);
+
+  expect(Arr.sort(files, Str.Order)).toStrictEqual([
+    "inner/index.js",
+    "outer.d.ts",
+    "outer.js",
+    "outer/index.js",
+  ]);
+
+  const outer = yield* vendoredText(root, "outer/index.js");
+
+  expect(outer).toContain('from "../inner/index.js"');
+
+  const inner = yield* vendoredText(root, "inner/index.js");
+
+  expect(inner).toContain(String.raw`"\u200B"`);
+});
+
 /** @hime5 skills.mod-vendor-mod-vendor-test.reports-missing */
 const reportsMissing = Effect.gen(function* reportsMissing() {
   const root = yield* repositoryWithMod(REGISTER);
@@ -106,6 +176,10 @@ layer(nodeServices)("checkModVendor", (it) => {
 
   it.effect("removes the vendored files once no source imports them", () =>
     Effect.scoped(removesStale),
+  );
+
+  it.effect("names a dependency installed outside the package by its own name, in ASCII", () =>
+    Effect.scoped(namesByPackage),
   );
 
   it.effect("reports a package that is not installed", () => Effect.scoped(reportsMissing));
