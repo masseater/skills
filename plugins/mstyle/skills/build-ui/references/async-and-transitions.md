@@ -16,7 +16,7 @@ description: 画面の非同期ウォーターフォールを避け、トラン�
 
 ### 一部だけが依存するグラフと認証の並列化
 
-`profile` が `user` に依存していても `config` まで待たせない。Elysia のルートと TanStack Start のサーバー関数では、セッション不要の読み取りを認証待ちの後ろに直列配置しない。認証に依存する枝と独立した枝を 1 つの `Effect.all` に並べる。
+`profile` が `user` に依存していても `config` まで待たせない。`plover` の `.server.ts` に書くクエリとコマンドでは、セッション不要の読み取りを認証待ちの後ろに直列配置しない。認証に依存する枝と独立した枝を 1 つの `Effect.all` に並べる。
 
 ```ts
 const loaded = Effect.all(

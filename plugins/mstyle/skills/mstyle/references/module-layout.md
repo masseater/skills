@@ -4,37 +4,17 @@ description: ファイル分割やエクスポートなどモジュール構成�
 
 # モジュール構成
 
-ワークスペースのコードは `vertical-slice-architecture` か `module-tree` のどちらかで並べる。どちらを使うかは msch がワークスペースごとに決め、wism が import の向きと入口を検査する。
-
-## どちらを使うか
-
-`apps/*` は常に `vertical-slice-architecture` を使う。`msch.kind` で変えることはできず、書けば msch がエラーにする。
-
-`libs/*`、`tools/*`、`infra/*`、`plugins/*` と Rust クレートは `module-tree` を使う。独立した機能がいくつもあるワークスペースに限り、`vite.config.ts` に `msch: { kind: "vertical-slice-architecture" }` と書いて切り替える。`module-tree` は既定なので、書けば msch がエラーにする。
+ワークスペースのコードと Rust クレートは、どれも `module-tree` で並べる。msch が全ワークスペースを `module-tree` として wism に渡し、wism が import の向きと入口を検査する。
 
 ## 理由
 
-1 画面や 1 操作に要るファイルが層ごとに散らばると、1 つの変更が複数の層に広がり、どのファイル同士が 1 つのまとまりなのか読み取れなくなる。まとまりを 1 つのディレクトリに集め、外からは入口だけを通すと、まとまりが表に出るうえ、wism が境界を保つ。
-
-ライブラリやツールには画面がなく、層を作っても空の層や 1 ファイルだけの層が残る。そこでは層を置かず、ディレクトリをそのままモジュールの木にする。
-
-## vertical-slice-architecture
-
-`src/` を `app`・`features`・`shared` の 3 層に分け、`app` から `features`、`features` から `shared` の下向きにだけ import する。
-
-`app/` には入口と組み立てを置く。ルーター、プロバイダー、Worker の入口、CLI コマンドの組み立て、アプリ全体を組んで動かすテスト、グローバルスタイルとテーマの読み込みがこれに当たる。
-
-`features/<slice>` には 1 画面か 1 操作に要るものをすべて置く。`@effect/ui` の画面の `Component`、その画面の `Message`、`Command.Service`、`plover` の `.server.ts` は同じスライスに同居させる。スライスの UI、ロジック、スタイル、テスト、テストヘルパーもそのスライスの中に置く。スライス同士は import しない。2 つのスライスで共有するものは `shared` に下ろす。
-
-`shared/<segment>` には、複数のスライスで共有する `Schema`、`Service`、`Query`、共通の UI 部品だけを置く。1 つのスライスしか使わないものは置かない。
-
-スライスとセグメントの外からは、`index.*` を通して import する。`app` はスライスの `*.server.*` も直接 import できる。スライスやセグメントの名前に動詞や目的語の決まりは置かない。
-
-`app` やスライスが 40 モジュールを超えると wism が `crowded-slice` を報告するため、スライスを分割する。
+1 画面や 1 操作に要るファイルが層ごとに散らばると、1 つの変更が複数の層に広がり、どのファイル同士が 1 つのまとまりなのか読み取れなくなる。`app`・`features`・`shared` のような層を置くと、共有できそうなものを `shared` へ引きはがす力が働き、一緒に変わるファイルが離れていく。層を置かずにまとまりを 1 つのディレクトリに集め、外からは入口だけを通すと、まとまりが表に出るうえ、wism が境界を保つ。
 
 ## module-tree
 
-層を置かない。`src/` の下のディレクトリが 1 つのモジュールで、外からはその入口だけを通して import する。入口は TypeScript では `index.*`、Rust では `mod.rs` か `<module>.rs` である。
+層を置かない。`src/` の下のディレクトリが 1 つのモジュールで、外からはその入口だけを通して import する。入口は TypeScript では `index.*`、Rust では `mod.rs` か `<module>.rs` である。`src/` の直下に Feature-Sliced Design の層の名前（`app`・`pages`・`widgets`・`features`・`entities`・`shared`）のディレクトリを置くと、wism が `layered-tree` を報告する。`model`・`ui`・`lib` のようなセグメントの名前のディレクトリも置かない。shadcn が生成する部品は `components.json` の `ui` エイリアスの先に置き、そこだけはこの限りでない。中身は、それぞれの働きを名前にしたディレクトリとして `src/` の直下へ上げる。
+
+複数のモジュールから使うものは `src/` の直下に置き、1 か所だけで使うものは使う場所の隣に置く。1 画面や 1 操作に要る UI、ロジック、スタイル、テスト、`plover` の `.server.ts` は同じディレクトリに同居させる。`plover` アプリの決まったファイル（`app.ts`・`entry.server.ts`・`styles.css`・`icon.svg`・`generated/`）も `src/` の直下に置く。
 
 入口では `export *` を使わず、公開する名前を書き並べる。モジュール同士は循環して import しない。循環したら、両方が使うものを別のモジュールに移し、両方からそれを import する。
 
@@ -50,7 +30,7 @@ Claude Code のプラグインではフックやスキルの配置がツール�
 
 Vite の設定ファイルや `bin/` のように Node.js が直接読むコードから使う処理は、UI を巻き込まない `*.server.ts` から公開する。`index.ts` が UI や `import.meta.env` を読み込むからといって、入口を飛ばしてモジュール内部のファイルを直接 import しない。
 
-スタイルは Tailwind v4 のユーティリティで書く。生の CSS は keyframes、複雑なセレクタ、外部部品の上書きに限り、使うスライスの中に置く。
+スタイルは Tailwind v4 のユーティリティで書く。生の CSS は keyframes、複雑なセレクタ、外部部品の上書きに限り、使うモジュールの中に置く。
 
 ## 列挙で合わせない
 

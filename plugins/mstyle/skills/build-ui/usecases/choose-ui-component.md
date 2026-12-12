@@ -20,7 +20,7 @@ description: 画面の要素を作る前に共有 UI 部品を選ぶときに読
 
 ### 共有ワークスペースへ集約
 
-一覧にない場面では、まず `libs/ui` や `libs/web-ui`、`libs/effect-ui`、`libs/media-notes-ui` の共有部品で賄えないか探す。新しく作るときもアプリ内に閉じ込めず、対応する共有 UI ワークスペースに置く。
+一覧にない場面では、まず masseater.dev の `libs/effect-ui` と、ecosystems の `react-ui`、`desktop-shell` の共有部品で賄えないか探す。新しく作るときもアプリ内に閉じ込めず、対応する共有 UI ワークスペースに置く。
 
 ### 機械検査は置かない
 

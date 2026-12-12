@@ -37,7 +37,7 @@ PR の作成からマージまでは `work-metrics pull-requests` を使い、�
 
 ## メモリ
 
-コマンド実行中のマシン全体のピーク使用量を測る。`lap` や CI のセットアップアクションが起動する Collector が、5 秒ごとの `system.memory.usage` をトレース横の `metrics.jsonl` に記録する。これを `@r_masseater/masseater-utils/vitest-otlp/collector-files` の `metricsInFile` で読む。
+コマンド実行中のマシン全体のピーク使用量を測る。`lap` や CI のセットアップアクションが起動する Collector が、5 秒ごとの `system.memory.usage` をトレース横の `metrics.jsonl` に記録する。これを `@r_masseater/workers-otel/vitest-otlp/collector-files` の `metricsInFile` で読む。
 
 クラウドセッションのメモリは約 16 GB であり、それを数 GB 超えるタスクは VM ごと止められることがある（[クラウド環境](https://web.archive.org/web/20261205152555/https://code.claude.com/docs/en/cloud-environments)）。
 
