@@ -37,8 +37,6 @@ const SMALLEST_BUDGET = 1000;
 const FITTING_BUDGET = 2000;
 /** @hime5 cc-jev-pruner.hooks-output-errors-test.largest-budget */
 const LARGEST_BUDGET = 4000;
-/** @hime5 cc-jev-pruner.hooks-output-errors-test.budgets */
-const BUDGETS = [SMALLEST_BUDGET, FITTING_BUDGET, LARGEST_BUDGET] as const;
 /** @hime5 cc-jev-pruner.hooks-output-errors-test.failures */
 const FAILURES = [
   "ERROR worker-3 failed to link checkout_v2",
@@ -114,19 +112,16 @@ const failureKept = (
   );
 };
 
-test("a reported failure and its neighbours stay at every budget", () =>
+const failuresKeptAt = (maxChars: number): Promise<void> =>
   runTest(
     Effect.gen(function* failures() {
-      const cases = pipe(
-        BUDGETS,
-        Arr.flatMap((maxChars) =>
-          pipe(
-            FAILURES,
-            Arr.map((line) => failureKept(maxChars, line)),
-          ),
+      const results = yield* Effect.all(
+        pipe(
+          FAILURES,
+          Arr.map((line) => failureKept(maxChars, line)),
         ),
+        { concurrency: 1 },
       );
-      const results = yield* Effect.all(cases, { concurrency: 1 });
 
       expect(
         pipe(
@@ -136,7 +131,16 @@ test("a reported failure and its neighbours stay at every budget", () =>
         ),
       ).toBe(true);
     }),
-  ));
+  );
+
+test("a reported failure and its neighbours stay whole when the budget is too small to trim", () =>
+  failuresKeptAt(SMALLEST_BUDGET));
+
+test("a reported failure and its neighbours stay when the output is trimmed to fit", () =>
+  failuresKeptAt(FITTING_BUDGET));
+
+test("a reported failure and its neighbours stay at the largest budget", () =>
+  failuresKeptAt(LARGEST_BUDGET));
 
 /** @hime5 cc-jev-pruner.hooks-output-errors-test.source-lines */
 const sourceLines = linesOf(
