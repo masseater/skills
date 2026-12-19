@@ -11,7 +11,7 @@
     "@effect/sql-sqlite-node": "4.2.1",
     "@r_masseater/node-repo": "0.15.0",
     "effect": "4.2.1",
-    "playwright": "1.65.2"
+    "playwright": "1.66.0"
   },
   "devDependencies": {
     "@r_masseater/agent-effect-plugins": "0.16.0"

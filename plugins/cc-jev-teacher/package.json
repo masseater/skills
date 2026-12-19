@@ -11,7 +11,7 @@
     "@effect/sql-sqlite-node": "4.2.1",
     "@r_masseater/agent-effect-plugins": "0.16.0",
     "@r_masseater/node-repo": "0.15.0",
-    "@r_masseater/quinvaro": "0.1.1",
+    "@r_masseater/quinvaro": "0.2.0",
     "@typesafe-ai/sdk": "0.7.0",
     "effect": "4.2.1",
     "textlint-rule-ux-writing-dead-cliche": "0.23.0"
