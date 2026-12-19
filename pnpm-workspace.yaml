@@ -10,21 +10,21 @@ catalog:
   rolldown: 1.4.0
   oxc-resolver: 11.25.0
   pathe: 2.0.3
-  vite-plus: 1.9.0
-  "@effect/tsgo": 0.76.0
+  vite-plus: 1.11.0
+  "@effect/tsgo": 0.79.0
   "@effect/platform-node": 4.2.1
   "@effect/vitest": 4.2.1
   "@types/node": 26.6.11
   effect: 4.2.1
   fallow-type-aware: 3.54.0
   oxlint-tsgolint: 7.0.2009
-  tsrs: 7.1.0-beta.tsrs9
+  tsrs: 7.1.0-rc.5
   typescript: 7.1.0-dev.20261129.1
 
 registry: https://npm.flatt.tech/
 
 overrides:
-  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.0 # exit: unused
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4000 # exit: unused
   glob@>=9.0.0 <=14.0.1: ^14.0.2 # exit: unused
   minimatch@<11.0.1: ^11.0.1 # exit: unused
 allowBuilds:
