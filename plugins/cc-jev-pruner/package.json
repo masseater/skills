@@ -12,15 +12,15 @@
     "@effect/sql-sqlite-node": "4.2.1",
     "@r_masseater/agent-effect-plugins": "0.16.0",
     "@r_masseater/node-repo": "0.15.0",
-    "@r_masseater/quinvaro": "0.1.1",
+    "@r_masseater/quinvaro": "0.2.0",
     "effect": "4.2.1",
-    "ignore": "7.0.17",
+    "ignore": "7.0.18",
     "pathe": "2.0.3",
     "shell-quote": "1.12.0",
     "tree-sitter-go": "0.25.0",
     "tree-sitter-python": "0.25.0",
     "tree-sitter-rust": "0.24.0",
     "typescript": "7.1.0-dev.20261202.1",
-    "web-tree-sitter": "0.27.2"
+    "web-tree-sitter": "0.27.3"
   }
 }

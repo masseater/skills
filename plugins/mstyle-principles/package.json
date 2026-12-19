@@ -10,7 +10,7 @@
     "@effect/platform-node": "4.2.1",
     "@effect/sql-sqlite-node": "4.2.1",
     "@r_masseater/agent-effect-plugins": "0.16.0",
-    "@r_masseater/quinvaro": "0.1.1",
+    "@r_masseater/quinvaro": "0.2.0",
     "effect": "4.2.1",
     "parse5": "8.1.1",
     "shell-quote": "1.12.0"
