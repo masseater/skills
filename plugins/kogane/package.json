@@ -12,8 +12,8 @@
     "@huggingface/transformers": "4.3.2",
     "@pnpm/workspace.projects-reader": "1101.1.9",
     "@pnpm/workspace.workspace-manifest-reader": "1100.3.4",
-    "@r_masseater/agent-effect-plugins": "0.16.0",
-    "@r_masseater/node-repo": "0.15.0",
+    "@r_masseater/agent-effect-plugins": "0.18.0",
+    "@r_masseater/node-repo": "0.17.0",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.2.1",
     "srvx": "1.0.8"
